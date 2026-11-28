@@ -1,0 +1,124 @@
+"""API-Tests: Upload (JSON+TTL, mehrere Dateien, Fehlerfaelle), History, SVG/PDF/File, Delete, Header, Auth, CSRF."""
+
+import base64
+
+from conftest import EXAMPLE_JSON, EXAMPLE_TTL, MINI_JSON
+
+from app import __version__
+
+
+def test_health_and_meta(client) -> None:
+    assert client.get("/api/health").json() == {"status": "ok"}
+    meta = client.get("/api/meta").json()
+    assert meta["name"] == "fox_orgtool"
+    assert meta["version"] == __version__
+
+
+def test_security_headers_on_index(client) -> None:
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert resp.headers["X-Content-Type-Options"] == "nosniff"
+    assert "frame-ancestors 'none'" in resp.headers["Content-Security-Policy"]
+    assert resp.headers["X-Frame-Options"] == "DENY"
+    assert resp.headers["Referrer-Policy"] == "no-referrer"
+    assert 'lang="de"' in resp.text
+    assert 'id="theme-toggle"' in resp.text
+    assert 'id="dropzone"' in resp.text
+
+
+def test_upload_json_and_ttl(client) -> None:
+    files = [
+        ("files", (EXAMPLE_JSON.name, EXAMPLE_JSON.read_bytes(), "application/json")),
+        ("files", (EXAMPLE_TTL.name, EXAMPLE_TTL.read_bytes(), "text/turtle")),
+    ]
+    resp = client.post("/api/documents", files=files)
+    assert resp.status_code == 201
+    data = resp.json()
+    assert len(data["created"]) == 2
+    assert data["errors"] == []
+    formats = {c["format"] for c in data["created"]}
+    assert formats == {"json", "ttl"}
+    assert all(c["unit_count"] > 50 for c in data["created"])
+
+    docs = client.get("/api/documents").json()["documents"]
+    assert len(docs) == 2
+    uuid = docs[0]["uuid"]
+
+    doc = client.get(f"/api/documents/{uuid}").json()
+    assert doc["unit_count"] > 50
+    assert "organisations" in doc
+
+    svg = client.get(f"/api/documents/{uuid}/svg")
+    assert svg.status_code == 200
+    assert svg.headers["content-type"].startswith("image/svg+xml")
+    assert svg.text.count('class="ot-node"') == doc["unit_count"]
+
+    svg_ind = client.get(f"/api/documents/{uuid}/svg?layout=indented")
+    assert svg_ind.status_code == 200
+    assert 'data-kind="indented"' in svg_ind.text
+
+    assert client.get(f"/api/documents/{uuid}/svg?layout=bogus").status_code == 400
+
+    pdf = client.get(f"/api/documents/{uuid}/pdf?paper=A3")
+    assert pdf.status_code == 200
+    assert pdf.headers["content-type"] == "application/pdf"
+    assert pdf.content.startswith(b"%PDF-")
+    assert client.get(f"/api/documents/{uuid}/pdf?paper=A9").status_code == 400
+
+    orig = client.get(f"/api/documents/{uuid}/file")
+    assert orig.status_code == 200
+
+    assert client.get(f"/api/documents/{uuid}").status_code == 200
+    assert client.delete(f"/api/documents/{uuid}").json() == {"deleted": uuid}
+    assert client.get(f"/api/documents/{uuid}").status_code == 404
+    assert client.delete(f"/api/documents/{uuid}").status_code == 404
+
+
+def test_upload_error_cases(client) -> None:
+    files = [
+        ("files", ("kaputt.json", b"{{{ kein json", "application/json")),
+        ("files", ("leer.ttl", b"   ", "text/turtle")),
+        ("files", ("ok.json", MINI_JSON.read_bytes(), "application/json")),
+    ]
+    resp = client.post("/api/documents", files=files)
+    assert resp.status_code == 201
+    data = resp.json()
+    assert len(data["created"]) == 1
+    assert len(data["errors"]) == 2
+    assert {e["filename"] for e in data["errors"]} == {"kaputt.json", "leer.ttl"}
+    # nur die gueltige Datei landet in der History
+    assert len(client.get("/api/documents").json()["documents"]) == 1
+
+
+def test_upload_too_many_files(client) -> None:
+    files = [("files", (f"f{i}.json", MINI_JSON.read_bytes(), "application/json")) for i in range(25)]
+    resp = client.post("/api/documents", files=files)
+    assert resp.status_code == 413
+
+
+def test_auth_required_when_enabled(auth_client) -> None:
+    assert auth_client.get("/api/documents").status_code == 401
+    assert auth_client.get("/api/health").status_code == 200  # Health bleibt oeffentlich
+    good = base64.b64encode(b"admin:ci-secret").decode()
+    resp = auth_client.get("/api/documents", headers={"Authorization": f"Basic {good}"})
+    assert resp.status_code == 200
+    bad = base64.b64encode(b"admin:falsch").decode()
+    assert auth_client.get("/api/documents", headers={"Authorization": f"Basic {bad}"}).status_code == 401
+
+
+def test_csrf_origin_check(auth_client) -> None:
+    good = base64.b64encode(b"admin:ci-secret").decode()
+    headers = {"Authorization": f"Basic {good}", "Origin": "https://evil.example"}
+    resp = auth_client.post(
+        "/api/documents",
+        files=[("files", (MINI_JSON.name, MINI_JSON.read_bytes(), "application/json"))],
+        headers=headers,
+    )
+    assert resp.status_code == 403
+    ok_headers = {"Authorization": f"Basic {good}", "Origin": "http://testserver"}
+    resp2 = auth_client.post(
+        "/api/documents",
+        files=[("files", (MINI_JSON.name, MINI_JSON.read_bytes(), "application/json"))],
+        headers=ok_headers,
+    )
+    assert resp2.status_code == 201

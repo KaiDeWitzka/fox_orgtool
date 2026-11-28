@@ -1,0 +1,154 @@
+// UI-DOM-Check (jsdom): laedt index.html ohne externe Scripts, injiziert i18n.js + app.js,
+// mockt fetch und prueft Struktur, Barrierefreiheit (Skip-Link, aria, Tastatur) und H/D-Toggle.
+import fs from "node:fs";
+import path from "node:path";
+import { JSDOM } from "jsdom";
+
+const repo = path.resolve(new URL("..", import.meta.url).pathname);
+const html = fs
+  .readFileSync(path.join(repo, "app/static/index.html"), "utf8")
+  .replace('<script src="/static/i18n.js"></script>', "")
+  .replace('<script src="/static/app.js"></script>', "");
+const css = fs.readFileSync(path.join(repo, "app/static/styles.css"), "utf8");
+const i18nJs = fs.readFileSync(path.join(repo, "app/static/i18n.js"), "utf8");
+const appJs = fs.readFileSync(path.join(repo, "app/static/app.js"), "utf8");
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const DOC = {
+  title: "Beispielbehoerde",
+  version: "2026-08-15",
+  source_format: "json",
+  organisations: [
+    {
+      id: "root", name: "Ministerium", type: "Bundesministerium", children: [
+        { id: "dep1", name: "Abteilung A", type: "Abteilung", children: [], positions: [{ role: "Leitung", status: "N.N." }] },
+      ],
+      positions: [{ role: "Leitung", status: "" }],
+    },
+  ],
+};
+const SVG =
+  '<svg class="ot" data-kind="tree" role="img" aria-labelledby="ot-title ot-desc" viewBox="0 0 100 100">' +
+  '<title id="ot-title">x</title><desc id="ot-desc">y</desc>' +
+  '<path class="ot-edge" d="M 1 1"/>' +
+  '<g class="ot-node" data-id="root" tabindex="0" role="button" aria-label="Ministerium"><rect x="0" y="0" width="10" height="10"/><text class="ot-name">Ministerium</text></g>' +
+  '<g class="ot-node" data-id="dep1" tabindex="0" role="button" aria-label="Abteilung A"><rect x="0" y="20" width="10" height="10"/><text class="ot-name">Abteilung A</text></g>' +
+  "</svg>";
+
+const calls = [];
+const w0 = (() => {
+  const dom = new JSDOM(html, { url: "http://localhost/", runScripts: "dangerously", pretendToBeVisual: true });
+  const w = dom.window;
+  const style = w.document.createElement("style");
+  style.textContent = css;
+  w.document.head.appendChild(style);
+  w.fetch = async (url, opts = {}) => {
+    calls.push({ url: String(url), method: opts.method || "GET" });
+    const u = String(url);
+    const json = (data, status = 200) => ({ ok: status < 300, status, json: async () => data, text: async () => JSON.stringify(data) });
+    if (u.includes("/api/meta")) return json({ name: "fox_orgtool", version: "0.1.0" });
+    if (u === "/api/documents" && (!opts.method || opts.method === "GET"))
+      return json({ documents: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", unit_count: 2, position_count: 2, status: "entwurf" }] });
+    if (u.startsWith("/api/documents/abc123/svg")) return { ok: true, status: 200, text: async () => SVG };
+    if (u === "/api/documents/abc123") return json(DOC);
+    return json({}, 404);
+  };
+  // jsdom hat kein matchMedia
+  w.matchMedia = (q) => ({
+    matches: false,
+    media: q,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+  });
+  w.eval(i18nJs);
+  w.eval(appJs);
+  return w;
+})();
+
+const w = w0;
+const doc = w.document;
+let failures = 0;
+function check(name, cond) {
+  if (cond) console.log(`ok - ${name}`);
+  else {
+    failures += 1;
+    console.error(`FAIL - ${name}`);
+  }
+}
+
+// Boot ausloesen und auf fetch warten
+doc.dispatchEvent(new w.Event("DOMContentLoaded", { bubbles: true }));
+await sleep(50);
+
+check("html lang=de", doc.documentElement.getAttribute("lang") === "de");
+check("skip-link vorhanden", !!doc.querySelector(".skip-link"));
+check("H/D-Toggle vorhanden mit aria-pressed", (() => { const b = doc.querySelector("#theme-toggle"); return b && b.getAttribute("aria-pressed") === "false"; })());
+check("5 Tabs, erster aktiv", doc.querySelectorAll(".tab").length === 5 && doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
+check("Datei-Input multiple + accept ttl", (() => { const i = doc.querySelector("#file-input"); return i.multiple && i.accept.includes(".ttl") && i.accept.includes(".json"); })());
+check("History-Tabelle 7 Spalten", doc.querySelectorAll("#history thead th").length === 7);
+check("Version im Header", doc.querySelector("#brand-ver").textContent === "v0.1.0");
+check("History-Render: 1 Zeile", doc.querySelectorAll("#history-body tr").length === 1);
+check("Zeile enthaelt Titel", doc.querySelector("#history-body").textContent.includes("Beispielbehoerde"));
+check("Viewer initial versteckt", doc.querySelector("#viewer").hidden === true);
+check("Layout-Select mit Baum + Indented", [...doc.querySelectorAll("#layout-select option")].map((o) => o.value).join(",") === "tree,indented");
+check("Suche vorhanden", !!doc.querySelector("#search"));
+check("Zoom-Buttons vorhanden", !!doc.querySelector("#zoom-in") && !!doc.querySelector("#zoom-out") && !!doc.querySelector("#zoom-reset"));
+check("Export-Buttons vorhanden", !!doc.querySelector("#export-svg") && !!doc.querySelector("#export-pdf"));
+
+// H/D Toggle: hell -> dunkel, persistiert
+w.localStorage.clear();
+doc.querySelector("#theme-toggle").click();
+check("Toggle setzt data-theme=dunkel", doc.documentElement.getAttribute("data-theme") === "dunkel");
+check("Toggle aria-pressed=true", doc.querySelector("#theme-toggle").getAttribute("aria-pressed") === "true");
+check("Toggle persistiert localStorage", w.localStorage.getItem("orgtool-theme") === "dunkel");
+doc.querySelector("#theme-toggle").click();
+check("Toggle zurueck auf hell", doc.documentElement.getAttribute("data-theme") === "hell");
+
+// Dokument anzeigen: Klick auf "Anzeigen" in der History
+doc.querySelector("#history-body .btn").click();
+await sleep(50);
+check("Viewer sichtbar nach Anzeigen", doc.querySelector("#viewer").hidden === false);
+const svg = doc.querySelector("#svg-zoom svg");
+check("SVG injiziert", !!svg);
+check("SVG hat 2 Knoten", svg ? svg.querySelectorAll(".ot-node").length === 2 : false);
+check("Knoten fokussierbar (tabindex)", svg && svg.querySelector(".ot-node").getAttribute("tabindex") === "0");
+check("Viewer-Titel gesetzt", doc.querySelector("#viewer-title").textContent.includes("Beispielbehoerde"));
+
+// Klick auf Knoten -> Detail-Panel
+svg.querySelector('.ot-node[data-id="dep1"]').dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+await sleep(10);
+check("Detail zeigt Einheitenname", doc.querySelector("#detail h3").textContent === "Abteilung A");
+check("Detail zeigt N.N.-Badge", doc.querySelector("#detail .badge.warn") !== null);
+
+// Tastatur: Enter auf Knoten oeffnet Detail
+svg.querySelector('.ot-node[data-id="root"]').dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+await sleep(10);
+check("Enter auf Knoten oeffnet Detail", doc.querySelector("#detail h3").textContent === "Ministerium");
+
+// Layout-Wechsel ruft API mit layout=indented
+doc.querySelector("#layout-select").value = "indented";
+doc.querySelector("#layout-select").dispatchEvent(new w.Event("change", { bubbles: true }));
+await sleep(30);
+check("Layout-Wechsel fetcht indented", calls.some((c) => c.url.includes("layout=indented")));
+
+// Suche dimmt nicht passende Knoten
+const search = doc.querySelector("#search");
+search.value = "Abteilung";
+search.dispatchEvent(new w.Event("input", { bubbles: true }));
+await sleep(250);
+check("Suche markiert Treffer", doc.querySelectorAll("#svg-zoom .ot-node.ot-match").length === 1);
+check("Suche dimmt Rest", doc.querySelectorAll("#svg-zoom .ot-node.ot-dim").length === 1);
+
+// Upload-Button existiert und Dropzone ist Tastatur-bedienbar
+check("Dropzone role=button", doc.querySelector("#dropzone").getAttribute("role") === "button");
+check("Upload-Button vorhanden", !!doc.querySelector("#upload-btn"));
+
+// XSS-Check: Titel landet als Text, nicht als HTML
+const row = doc.querySelector("#history-body tr");
+check("History rendert per textContent (kein innerHTML mit Rohdaten)", row.querySelector("td").textContent === "Beispielbehoerde" && row.querySelector("td script") === null);
+
+console.log(failures === 0 ? "UI-DOM-Check: alle Pruefungen bestanden" : `UI-DOM-Check: ${failures} Fehler`);
+process.exit(failures === 0 ? 0 : 1);

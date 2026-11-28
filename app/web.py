@@ -1,0 +1,100 @@
+"""FastAPI-App-Factory: Seiten, statische Dateien, Security-Header, Auth, API."""
+
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
+from pathlib import Path
+from urllib.parse import urlparse
+
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from . import api, db
+from .auth import auth_middleware
+from .config import Settings
+from .logsetup import get_logger
+from .security import STATIC_HEADERS
+
+logger = get_logger("web")
+
+STATIC_DIR = Path(__file__).parent / "static"
+
+_CallNext = Callable[[Request], Awaitable[Response]]
+
+
+class NoCacheStaticFiles(StaticFiles):
+    async def get_response(self, path: str, scope) -> Response:
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
+async def _csrf_origin_middleware(request: Request, call_next: _CallNext) -> Response:
+    """Unsichere Methoden mit Credentials brauchen passenden Origin/Referer (same-origin).
+
+    Ohne Origin/Referer (curl, API-Clients) bleibt der Request erlaubt; Browser senden
+    bei Formularen/CSRF immer einen Origin-Header.
+    """
+    if request.method in ("POST", "PUT", "PATCH", "DELETE"):
+        has_credentials = bool(request.headers.get("authorization")) or bool(request.cookies)
+        if has_credentials:
+            origin = request.headers.get("origin") or request.headers.get("referer")
+            if origin:
+                host = request.headers.get("x-forwarded-host") or request.headers.get("host") or ""
+                if urlparse(origin).netloc and urlparse(origin).netloc != host:
+                    return JSONResponse({"detail": "forbidden origin"}, status_code=403)
+    return await call_next(request)
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    from .config import get_settings
+
+    settings = settings or get_settings()
+    Path(settings.data_dir).mkdir(parents=True, exist_ok=True)
+    conn = db.connect(settings.data_dir)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        yield
+        conn.close()
+
+    app = FastAPI(
+        title="fox_orgtool",
+        docs_url=None,
+        redoc_url=None,
+        openapi_url="/api/openapi.json",
+        lifespan=lifespan,
+    )
+    app.state.settings = settings
+    app.state.conn = conn
+
+    app.middleware("http")(auth_middleware(settings))
+    app.middleware("http")(_csrf_origin_middleware)
+
+    @app.middleware("http")
+    async def headers_middleware(request: Request, call_next: _CallNext) -> Response:
+        response = await call_next(request)
+        for name, value in STATIC_HEADERS.items():
+            response.headers.setdefault(name, value)
+        return response
+
+    app.include_router(api.router)
+
+    @app.get("/", include_in_schema=False)
+    def index() -> FileResponse:
+        return FileResponse(STATIC_DIR / "index.html")
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon() -> FileResponse:
+        return FileResponse(STATIC_DIR / "favicon.svg", media_type="image/svg+xml")
+
+    app.mount("/static", NoCacheStaticFiles(directory=STATIC_DIR), name="static")
+
+    logger.info(
+        "fox_orgtool gestartet: data_dir=%s host=%s port=%d auth=%s",
+        settings.data_dir,
+        settings.host,
+        settings.port,
+        settings.auth_enabled,
+    )
+    return app

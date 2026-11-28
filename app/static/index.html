@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="de" data-theme="hell">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>fox_orgtool</title>
+    <meta name="description" content="Internes Werkzeug: Organigramme aus JSON/TTL publizieren (SVG, PDF, Berichte)" />
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="skip">Zum Inhalt springen</a>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-name">fox_orgtool</span>
+        <span class="brand-ver" id="brand-ver"></span>
+      </div>
+      <p class="tagline" data-i18n="tagline">Organigramme aus JSON/TTL publizieren: SVG, PDF, Berichte</p>
+      <nav class="tabs" aria-label="Hauptnavigation">
+        <button type="button" class="tab active" data-tab="organigramm" aria-current="page" data-i18n="tab_organigramm">Organigramm</button>
+        <button type="button" class="tab" data-tab="bericht" disabled data-i18n="tab_bericht" data-i18n-title="tip_w2">Bericht</button>
+        <button type="button" class="tab" data-tab="vergleich" disabled data-i18n="tab_vergleich" data-i18n-title="tip_w3">Versionsvergleich</button>
+        <button type="button" class="tab" data-tab="pseudonym" disabled data-i18n="tab_pseudo" data-i18n-title="tip_w6">Pseudonymisieren</button>
+        <button type="button" class="tab" data-tab="einstellungen" disabled data-i18n="tab_einstellungen" data-i18n-title="tip_w8">Einstellungen</button>
+      </nav>
+      <div class="top-actions">
+        <button type="button" id="theme-toggle" class="btn icon" aria-pressed="false" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel umschalten">
+          <span aria-hidden="true">H/D</span>
+        </button>
+      </div>
+    </header>
+    <main id="main">
+      <section id="tab-organigramm" aria-labelledby="h-organigramm">
+        <h1 id="h-organigramm" data-i18n="h_organigramm">Organigramm</h1>
+
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-describedby="drop-hint">
+          <p data-i18n="drop_text">Dateien hierher ziehen oder klicken zum Auswählen</p>
+          <input type="file" id="file-input" multiple accept=".json,.ttl,.rdf,.n3,.txt" aria-label="Organigramm-Dateien auswählen" />
+          <button type="button" id="upload-btn" class="btn primary" data-i18n="upload">Hochladen</button>
+        </div>
+        <p class="hint" id="drop-hint" data-i18n="drop_hint">
+          Akzeptiert werden JSON-Exporte und TTL/RDF-Dateien (auch mehrere auf einmal, Drag &amp; Drop möglich).
+        </p>
+        <p id="upload-status" class="status" role="status" aria-live="polite"></p>
+
+        <h2 data-i18n="h_history">Hochgeladene Organigramme</h2>
+        <div class="table-wrap">
+          <table id="history">
+            <thead>
+              <tr>
+                <th data-i18n="col_titel">Titel</th>
+                <th data-i18n="col_version">Version</th>
+                <th data-i18n="col_format">Format</th>
+                <th class="num" data-i18n="col_einheiten">Einheiten</th>
+                <th class="num" data-i18n="col_posten">Posten</th>
+                <th data-i18n="col_hochgeladen">Hochgeladen</th>
+                <th data-i18n="col_aktionen">Aktionen</th>
+              </tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+        <p id="history-empty" class="hint" data-i18n="history_empty" hidden>Noch keine Organigramme hochgeladen.</p>
+
+        <div id="viewer" hidden>
+          <h2 id="viewer-title"></h2>
+          <div class="toolbar" role="toolbar" aria-label="Ansicht und Export">
+            <label class="inline">
+              <span data-i18n="layout">Layout</span>
+              <select id="layout-select">
+                <option value="tree" data-i18n="layout_tree">Baum</option>
+                <option value="indented" data-i18n="layout_indented">Indented Tree</option>
+              </select>
+            </label>
+            <label class="inline grow">
+              <span class="visually-hidden" data-i18n="search_label">Suche in Einheiten, Rollen, Zwecken</span>
+              <input type="search" id="search" data-i18n-ph="search_ph" placeholder="Suche in Einheiten, Rollen, Zwecken" autocomplete="off" />
+            </label>
+            <span class="zoom-group" role="group" aria-label="Zoom">
+              <button type="button" id="zoom-out" class="btn icon" aria-label="Verkleinern">−</button>
+              <button type="button" id="zoom-reset" class="btn" aria-label="Zoom 100 Prozent">100 %</button>
+              <button type="button" id="zoom-in" class="btn icon" aria-label="Vergrößern">+</button>
+            </span>
+            <span class="export-group" role="group" aria-label="Export">
+              <button type="button" id="export-svg" class="btn" data-i18n="export_svg">SVG</button>
+              <label class="inline">
+                <span class="visually-hidden">PDF-Papierformat</span>
+                <select id="paper-select" aria-label="PDF-Papierformat">
+                  <option>A0</option>
+                  <option>A1</option>
+                  <option>A2</option>
+                  <option selected>A3</option>
+                  <option>A4</option>
+                </select>
+              </label>
+              <button type="button" id="export-pdf" class="btn" data-i18n="export_pdf">PDF</button>
+            </span>
+          </div>
+          <p class="hint" data-i18n="viewer_hint">Einheit in der Karte anklicken oder mit Tab fokussieren und Eingabe drücken.</p>
+          <div class="viewer-grid">
+            <div id="svg-wrap" class="svg-wrap" tabindex="0" aria-label="Organigramm-Karte, zoomen mit Mausrad oder Plus/Minus-Tasten">
+              <div id="svg-zoom"></div>
+            </div>
+            <aside id="detail" class="detail" aria-live="polite" aria-label="Details zur ausgewählten Einheit">
+              <h3 data-i18n="detail_empty">Keine Einheit ausgewählt</h3>
+              <p class="hint" data-i18n="detail_hint">Klicken Sie auf eine Einheit in der Karte.</p>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">
+      <span>fox_orgtool</span>
+      <span class="mut" data-i18n="footer_note">Internes Werkzeug · Daten bleiben lokal im Daten-Volume</span>
+    </footer>
+    <script src="/static/i18n.js"></script>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

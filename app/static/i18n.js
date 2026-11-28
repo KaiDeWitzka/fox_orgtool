@@ -1,0 +1,139 @@
+/* exported I18N, LANGS, currentLang, t, applyI18n */
+/* i18n: de (Default) + en. Umschalten ueber ?lang=en oder localStorage "orgtool-lang". */
+const LANGS = ["de", "en"];
+const I18N = {
+  de: {
+    skip: "Zum Inhalt springen",
+    tagline: "Organigramme aus JSON/TTL publizieren: SVG, PDF, Berichte",
+    tab_organigramm: "Organigramm",
+    tab_bericht: "Bericht",
+    tab_vergleich: "Versionsvergleich",
+    tab_pseudo: "Pseudonymisieren",
+    tab_einstellungen: "Einstellungen",
+    tip_w2: "kommt in Welle 2 (Datenqualität)",
+    tip_w3: "kommt in Welle 3 (Versionsvergleich)",
+    tip_w6: "kommt in Welle 6 (PDF/A & Pseudonymisierung)",
+    tip_w8: "kommt in Welle 8 (Benutzer & Freigabe)",
+    h_organigramm: "Organigramm",
+    drop_text: "Dateien hierher ziehen oder klicken zum Auswählen",
+    upload: "Hochladen",
+    drop_hint: "Akzeptiert werden JSON-Exporte und TTL/RDF-Dateien (auch mehrere auf einmal, Drag & Drop möglich).",
+    h_history: "Hochgeladene Organigramme",
+    col_titel: "Titel",
+    col_version: "Version",
+    col_format: "Format",
+    col_einheiten: "Einheiten",
+    col_posten: "Posten",
+    col_hochgeladen: "Hochgeladen",
+    col_aktionen: "Aktionen",
+    history_empty: "Noch keine Organigramme hochgeladen.",
+    layout: "Layout",
+    layout_tree: "Baum",
+    layout_indented: "Indented Tree",
+    search_label: "Suche in Einheiten, Rollen, Zwecken",
+    search_ph: "Suche in Einheiten, Rollen, Zwecken",
+    viewer_hint: "Einheit in der Karte anklicken oder mit Tab fokussieren und Eingabe drücken.",
+    export_svg: "SVG",
+    export_pdf: "PDF",
+    detail_empty: "Keine Einheit ausgewählt",
+    detail_hint: "Klicken Sie auf eine Einheit in der Karte.",
+    footer_note: "Internes Werkzeug · Daten bleiben lokal im Daten-Volume",
+    action_view: "Anzeigen",
+    action_delete: "Löschen",
+    upload_ok: "Hochgeladen: {n} Datei(en).",
+    upload_err: "Fehler bei {file}: {err}",
+    detail_name: "Name",
+    detail_type: "Typ",
+    detail_alt: "Kurzname",
+    detail_purpose: "Zweck",
+    detail_roles: "Posten",
+    detail_address: "Adresse",
+    detail_contact: "Kontakt",
+    detail_parent: "Übergeordnete Einheit",
+    detail_children: "Untergeordnete Einheiten",
+    detail_none: "—",
+    search_hits: "{n} Treffer",
+    zoom_label: "Zoom",
+    confirm_delete: "Organigramm wirklich löschen?",
+  },
+  en: {
+    skip: "Skip to content",
+    tagline: "Publish org charts from JSON/TTL: SVG, PDF, reports",
+    tab_organigramm: "Org chart",
+    tab_bericht: "Report",
+    tab_vergleich: "Version compare",
+    tab_pseudo: "Pseudonymize",
+    tab_einstellungen: "Settings",
+    tip_w2: "coming in wave 2 (data quality)",
+    tip_w3: "coming in wave 3 (version compare)",
+    tip_w6: "coming in wave 6 (PDF/A & pseudonymization)",
+    tip_w8: "coming in wave 8 (users & approval)",
+    h_organigramm: "Org chart",
+    drop_text: "Drag files here or click to select",
+    upload: "Upload",
+    drop_hint: "JSON exports and TTL/RDF files are accepted (multiple at once, drag & drop supported).",
+    h_history: "Uploaded org charts",
+    col_titel: "Title",
+    col_version: "Version",
+    col_format: "Format",
+    col_einheiten: "Units",
+    col_posten: "Positions",
+    col_hochgeladen: "Uploaded",
+    col_aktionen: "Actions",
+    history_empty: "No org charts uploaded yet.",
+    layout: "Layout",
+    layout_tree: "Tree",
+    layout_indented: "Indented tree",
+    search_label: "Search units, roles, purposes",
+    search_ph: "Search units, roles, purposes",
+    viewer_hint: "Click a unit in the map or focus it with Tab and press Enter.",
+    export_svg: "SVG",
+    export_pdf: "PDF",
+    detail_empty: "No unit selected",
+    detail_hint: "Click a unit in the map.",
+    footer_note: "Internal tool · data stays local in the data volume",
+    action_view: "View",
+    action_delete: "Delete",
+    upload_ok: "Uploaded: {n} file(s).",
+    upload_err: "Error for {file}: {err}",
+    detail_name: "Name",
+    detail_type: "Type",
+    detail_alt: "Short name",
+    detail_purpose: "Purpose",
+    detail_roles: "Positions",
+    detail_address: "Address",
+    detail_contact: "Contact",
+    detail_parent: "Parent unit",
+    detail_children: "Subordinate units",
+    detail_none: "—",
+    search_hits: "{n} matches",
+    zoom_label: "Zoom",
+    confirm_delete: "Really delete this org chart?",
+  },
+};
+
+function currentLang() {
+  const q = new URLSearchParams(window.location.search).get("lang");
+  const stored = window.localStorage.getItem("orgtool-lang");
+  const lang = q || stored || "de";
+  return LANGS.includes(lang) ? lang : "de";
+}
+
+function t(key) {
+  const lang = currentLang();
+  return (I18N[lang] && I18N[lang][key]) || I18N.de[key] || key;
+}
+
+function applyI18n() {
+  const lang = currentLang();
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t(el.getAttribute("data-i18n"));
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+    el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+    el.setAttribute("title", t(el.getAttribute("data-i18n-title")));
+  });
+}
