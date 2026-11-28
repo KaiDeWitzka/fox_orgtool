@@ -10,7 +10,7 @@ bedienbar, aria-label beschreibt Einheit und Posten).
 from xml.sax.saxutils import escape
 
 from . import __version__
-from .layout import LINE_H, Layout, edges, spine_edge_set, spine_groups, wrap_text
+from .layout import LINE_H, Layout, column_parents, column_segments, edges, spine_edge_set, spine_groups, wrap_text
 from .models import OrgDocument
 
 _CSS = """
@@ -62,9 +62,10 @@ def render_svg(doc: OrgDocument, layout: Layout, selected: str | None = None, ma
     )
     offset_y = 64.0
     spine = spine_edge_set(doc, layout)
+    cols = column_parents(doc, layout)
     for parent_id, child_id in edges(doc, layout):
-        if (parent_id, child_id) in spine:
-            continue  # diese Kanten werden als Spine gezeichnet (keine Ueberlappung)
+        if (parent_id, child_id) in spine or parent_id in cols:
+            continue  # Spine- bzw. Spalten-Kanten werden separat gezeichnet
         p = layout.boxes[parent_id]
         c = layout.boxes[child_id]
         mid_y = (p.bottom + offset_y + c.y + offset_y) / 2  # Knie auf halber Strecke
@@ -72,6 +73,10 @@ def render_svg(doc: OrgDocument, layout: Layout, selected: str | None = None, ma
             f'<path class="ot-edge" d="M {p.cx:.1f} {p.bottom + offset_y:.1f} V {mid_y:.1f} '
             f'H {c.cx:.1f} V {c.y + offset_y:.1f}"/>'
         )
+    for _parent_id, segs in column_segments(doc, layout):
+        # gerade Mittellinie durch die Luecken der Spalte (wie im Ziel-PDF)
+        d = " ".join(f"M {x:.1f} {y0 + offset_y:.1f} V {y1 + offset_y:.1f}" for x, y0, y1 in segs)
+        parts.append(f'<path class="ot-edge ot-column" d="{d}"/>')
     for parent_id, kids, spine_x, side in spine_groups(doc, layout):
         pb = layout.boxes[parent_id]
         p_cy = pb.y + offset_y + pb.h / 2

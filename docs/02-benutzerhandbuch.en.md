@@ -34,9 +34,10 @@ The map uses the full screen width.
   are stacked in a column to the right instead of side by side — that saves width, too.
   The same applies to **top-level units without their own sub-units** (they are separate
   roots in the file, e.g. unit B1, unit O3 from the example): they stack in a column
-  to the right of the main organisation. Connectors are drawn as spine lines (a vertical line next to the child boxes with short
-  feeders), so lines do not overlap and never run through boxes. Long names or IDs are
-  hard-wrapped so the text always fits inside the box (truncated text ends with "…").
+  to the right of the main organisation. **Vertically stacked columns** sit centered directly below their parent and are
+  connected by a **straight center line through the gaps** between boxes (like the target PDF); leaf columns on the right and
+  the indented tree use spine lines (a vertical line next to the boxes with short feeders) — so lines never overlap and never
+  run through boxes. Long names or IDs are hard-wrapped so the text always fits inside the box (truncated text ends with "…").
 - **Search:** typing in the search field highlights matching units (units, roles,
   purposes) and dims the rest.
 
@@ -46,7 +47,9 @@ The map uses the full screen width.
   `prefers-color-scheme` or `data-theme` on the `<svg>` element).
 - **PDF:** choose the DIN size (DIN A4 to DIN A0) and click **PDF** — pre-filled with the
   document's paper size (default A0 landscape); the tree is scaled to fit the chosen page
-  (fit-to-page, multiple pages for very large trees).
+  (fit-to-page, multiple pages for very large trees; up to 160 units on one page). In the
+  PDF, **positions are inline in the box** (person + role, up to 2 positions) like in the
+  target PDF; in the interactive map a click is enough for details.
 - Original file: `GET /api/documents/{uuid}/file`.
 
 ## 5. Hell/Dunkel (H/D)

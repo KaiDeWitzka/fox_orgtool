@@ -28,6 +28,12 @@ Korrektur 2 nicht. Blatt-Wurzeln stapeln sich jetzt ebenfalls in einer Spalte re
 Hauptwurzel (Beispieldokument 3204px -> 2593px Breite). PDF: <=160 Einheiten eine Seite
 (vorher je Wurzel eine Seite).
 
+Zusatz-Korrektur 4 (2026-11-28, Abgleich mit Ziel-PDF): Vertikale Spalten stehen jetzt
+zentriert direkt unter dem Elternteil und werden mit einer geraden Mittellinie durch die
+Luecken verbunden (vorher linker Saum + Spine) — wie im Ziel-PDF; Beispiel 2593px -> 2421px.
+PDF rendert Posten (Person + Rolle) inline im Kasten. SVG-Webansicht bleibt kompakt mit
+Klick-Details. Spine-Verbinder bleiben bei Blatt-Spalten rechts und im Indented Tree.
+
 ## Naechste Welle
 
 W3 — UC 1b Versionsvergleich (Diff zweier Uploads: neue/entfernte Einheiten, Verschiebungen, Rollenwechsel als Änderungsbericht + farblich markiertes Organigramm).
@@ -44,7 +50,7 @@ W3 — UC 1b Versionsvergleich (Diff zweier Uploads: neue/entfernte Einheiten, V
 
 ## Getroffene Entscheidungen
 
-Siehe `docs/entscheidungen.md` (D-1 … D-16). Kurz: Stack = fox_netmap-Konventionen;
+Siehe `docs/entscheidungen.md` (D-1 … D-17). Kurz: Stack = fox_netmap-Konventionen;
 JSON+TTL → ein Modell; Originaldaten nie ins Repo (Guard-Test); Port 8477/ORGT_*/UID 10002;
 de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 
