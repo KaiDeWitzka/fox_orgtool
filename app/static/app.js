@@ -1,0 +1,462 @@
+/* fox_orgtool · Frontend-Logik (Vanilla-JS, kein Inline-JS, textContent statt innerHTML). */
+(function () {
+  "use strict";
+
+  const $ = (sel) => document.querySelector(sel);
+  const state = {
+    docs: [],
+    current: null,
+    doc: null,
+    layout: "tree",
+    scale: 1,
+    panX: 0,
+    panY: 0,
+    selected: null,
+    matches: new Set(),
+  };
+
+  // --- Theme (H/D) -------------------------------------------------------------
+  function initTheme() {
+    const stored = window.localStorage.getItem("orgtool-theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const theme = stored || (prefersDark ? "dunkel" : "hell");
+    setTheme(theme);
+  }
+  function setTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    const btn = $("#theme-toggle");
+    btn.setAttribute("aria-pressed", theme === "dunkel" ? "true" : "false");
+    window.localStorage.setItem("orgtool-theme", theme);
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute("data-theme");
+    setTheme(cur === "dunkel" ? "hell" : "dunkel");
+  }
+
+  // --- API ---------------------------------------------------------------------
+  async function apiJson(url, opts) {
+    // Nur relative same-origin-URLs (CodeQL js/client-side-request-forgery)
+    if (!/^\/[^/]/.test(url) || url.includes("://")) throw new Error("nur relative API-URLs erlaubt");
+    const resp = await window.fetch(url, opts);
+    if (!resp.ok) {
+      let detail = resp.statusText;
+      try {
+        detail = (await resp.json()).detail || detail;
+      } catch (e) {
+        /* nicht-JSON-Fehler */
+      }
+      throw new Error(detail);
+    }
+    return resp.json();
+  }
+
+  // --- History -----------------------------------------------------------------
+  async function loadDocs() {
+    const data = await apiJson("/api/documents");
+    state.docs = data.documents || [];
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const body = $("#history-body");
+    body.replaceChildren();
+    $("#history-empty").hidden = state.docs.length > 0;
+    for (const d of state.docs) {
+      const tr = document.createElement("tr");
+      const cells = [d.title, d.version || "—", d.format, String(d.unit_count), String(d.position_count), d.uploaded_at];
+      for (const c of cells) {
+        const td = document.createElement("td");
+        td.textContent = c;
+        if (typeof c === "string" && /^\d+$/.test(c)) td.className = "num";
+        tr.appendChild(td);
+      }
+      const actions = document.createElement("td");
+      const view = document.createElement("button");
+      view.type = "button";
+      view.className = "btn";
+      view.textContent = t("action_view");
+      view.addEventListener("click", () => viewDoc(d.uuid));
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn";
+      del.textContent = t("action_delete");
+      del.addEventListener("click", () => deleteDoc(d.uuid));
+      actions.append(view, del);
+      tr.appendChild(actions);
+      body.appendChild(tr);
+    }
+  }
+
+  async function deleteDoc(uuid) {
+    if (!window.confirm(t("confirm_delete"))) return;
+    await apiJson(`/api/documents/${encodeURIComponent(uuid)}`, { method: "DELETE" });
+    if (state.current === uuid) hideViewer();
+    await loadDocs();
+  }
+
+  // --- Upload ------------------------------------------------------------------
+  function selectedFiles() {
+    return Array.from($("#file-input").files || []);
+  }
+
+  async function upload() {
+    const files = selectedFiles();
+    const status = $("#upload-status");
+    if (!files.length) {
+      status.className = "status err";
+      status.textContent = "—";
+      return;
+    }
+    const fd = new FormData();
+    for (const f of files) fd.append("files", f, f.name);
+    status.className = "status";
+    status.textContent = "…";
+    try {
+      const resp = await window.fetch("/api/documents", { method: "POST", body: fd });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.detail || resp.statusText);
+      const n = (data.created || []).length;
+      status.className = "status " + (n ? "ok" : "err");
+      status.textContent = t("upload_ok").replace("{n}", String(n));
+      for (const e of data.errors || []) {
+        status.textContent += " · " + t("upload_err").replace("{file}", e.filename).replace("{err}", e.error);
+      }
+      $("#file-input").value = "";
+      await loadDocs();
+      if (data.created && data.created.length) viewDoc(data.created[0].uuid);
+    } catch (err) {
+      status.className = "status err";
+      status.textContent = String(err.message || err);
+    }
+  }
+
+  function wireDropzone() {
+    const dz = $("#dropzone");
+    dz.addEventListener("click", () => $("#file-input").click());
+    dz.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        $("#file-input").click();
+      }
+    });
+    $("#file-input").addEventListener("change", upload);
+    $("#upload-btn").addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      upload();
+    });
+    for (const evName of ["dragenter", "dragover"]) {
+      dz.addEventListener(evName, (ev) => {
+        ev.preventDefault();
+        dz.classList.add("dragover");
+      });
+    }
+    for (const evName of ["dragleave", "drop"]) {
+      dz.addEventListener(evName, (ev) => {
+        ev.preventDefault();
+        dz.classList.remove("dragover");
+      });
+    }
+    dz.addEventListener("drop", (ev) => {
+      const dt = ev.dataTransfer;
+      if (dt && dt.files && dt.files.length) {
+        $("#file-input").files = dt.files;
+        upload();
+      }
+    });
+  }
+
+  // --- Viewer ------------------------------------------------------------------
+  function hideViewer() {
+    $("#viewer").hidden = true;
+    state.current = null;
+    state.doc = null;
+    state.selected = null;
+  }
+
+  async function viewDoc(uuid) {
+    state.current = uuid;
+    const doc = await apiJson(`/api/documents/${encodeURIComponent(uuid)}`);
+    state.doc = doc;
+    $("#viewer").hidden = false;
+    $("#viewer-title").textContent = `${doc.title || "—"} · ${doc.version || "—"}`;
+    await renderSvg();
+    window.location.hash = `#doc=${uuid}`;
+  }
+
+  async function renderSvg() {
+    if (!state.current) return;
+    const params = new URLSearchParams({ layout: state.layout });
+    if (state.selected) params.set("selected", state.selected);
+    if (state.matches.size) params.set("match", Array.from(state.matches).join(","));
+    const resp = await window.fetch(`/api/documents/${encodeURIComponent(state.current)}/svg?${params.toString()}`);
+    if (!resp.ok) throw new Error(resp.statusText);
+    const svgText = await resp.text();
+    const wrap = $("#svg-zoom");
+    wrap.replaceChildren();
+    // DOMParser statt innerHTML (CodeQL js/xss-through-dom): SVG wird inert geparst, Skripte laufen nicht
+    const parsed = new DOMParser().parseFromString(svgText.trim(), "image/svg+xml");
+    const svg = document.importNode(parsed.documentElement, true);
+    wrap.appendChild(svg);
+    applyZoom();
+    wireSvg(svg);
+    if (state.selected) renderDetail(state.selected);
+  }
+
+  function wireSvg(svg) {
+    svg.querySelectorAll(".ot-node").forEach((node) => {
+      const id = node.getAttribute("data-id");
+      node.addEventListener("click", () => selectUnit(id));
+      node.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          selectUnit(id);
+        }
+      });
+    });
+  }
+
+  function selectUnit(id) {
+    state.selected = id;
+    const svg = $("#svg-zoom svg");
+    if (svg) {
+      svg.querySelectorAll(".ot-node").forEach((n) => n.classList.toggle("ot-sel", n.getAttribute("data-id") === id));
+    }
+    renderDetail(id);
+  }
+
+  function renderDetail(id) {
+    const aside = $("#detail");
+    aside.replaceChildren();
+    const unit = findUnit(state.doc, id);
+    if (!unit) return;
+    const h = document.createElement("h3");
+    h.textContent = unit.name || unit.id;
+    aside.appendChild(h);
+    const dl = document.createElement("dl");
+    const rows = [
+      [t("detail_type"), unit.type],
+      [t("detail_alt"), unit.alt_name],
+      [t("detail_purpose"), unit.purpose],
+    ];
+    const parents = state.doc ? parentMap(state.doc) : {};
+    const parent = parents[id] ? findUnit(state.doc, parents[id]) : null;
+    rows.push([t("detail_parent"), parent ? parent.name : ""]);
+    rows.push([t("detail_children"), String(unit.children ? unit.children.length : 0)]);
+    for (const [k, v] of rows) {
+      const dt = document.createElement("dt");
+      dt.textContent = k;
+      const dd = document.createElement("dd");
+      dd.textContent = v || t("detail_none");
+      dl.append(dt, dd);
+    }
+    aside.appendChild(dl);
+    if (unit.positions && unit.positions.length) {
+      const h4 = document.createElement("h4");
+      h4.textContent = t("detail_roles");
+      aside.appendChild(h4);
+      const ul = document.createElement("ul");
+      for (const p of unit.positions) {
+        const li = document.createElement("li");
+        li.textContent = p.role || "—";
+        if (p.person_name) li.textContent += ` (${p.person_name})`;
+        if (p.status) {
+          const b = document.createElement("span");
+          b.className = "badge " + (isVacant(p.status) ? "warn" : "ok");
+          b.textContent = p.status;
+          li.appendChild(b);
+        }
+        ul.appendChild(li);
+      }
+      aside.appendChild(ul);
+    }
+    for (const [label, obj] of [
+      [t("detail_address"), unit.address],
+      [t("detail_contact"), unit.contact],
+    ]) {
+      const entries = obj ? Object.entries(obj).filter(([, v]) => v) : [];
+      if (!entries.length) continue;
+      const h4 = document.createElement("h4");
+      h4.textContent = label;
+      aside.appendChild(h4);
+      const ul = document.createElement("ul");
+      for (const [k, v] of entries) {
+        const li = document.createElement("li");
+        li.textContent = `${k}: ${typeof v === "string" ? v : JSON.stringify(v)}`;
+        ul.appendChild(li);
+      }
+      aside.appendChild(ul);
+    }
+  }
+
+  function isVacant(status) {
+    const s = String(status).toLowerCase();
+    return s.includes("n.n") || s.includes("unbesetzt");
+  }
+
+  function findUnit(doc, id) {
+    function walk(u) {
+      if (u.id === id) return u;
+      for (const c of u.children || []) {
+        const f = walk(c);
+        if (f) return f;
+      }
+      return null;
+    }
+    for (const r of doc.organisations || []) {
+      const f = walk(r);
+      if (f) return f;
+    }
+    return null;
+  }
+
+  function parentMap(doc) {
+    const map = {};
+    function walk(u, p) {
+      if (p) map[u.id] = p;
+      for (const c of u.children || []) walk(c, u.id);
+    }
+    for (const r of doc.organisations || []) walk(r, null);
+    return map;
+  }
+
+  // --- Zoom / Pan ----------------------------------------------------------------
+  function applyZoom() {
+    const el = $("#svg-zoom");
+    el.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.scale})`;
+    $("#zoom-reset").textContent = `${Math.round(state.scale * 100)} %`;
+  }
+  function zoomBy(factor) {
+    state.scale = Math.min(8, Math.max(0.1, state.scale * factor));
+    applyZoom();
+  }
+  function wireZoom() {
+    $("#zoom-in").addEventListener("click", () => zoomBy(1.25));
+    $("#zoom-out").addEventListener("click", () => zoomBy(0.8));
+    $("#zoom-reset").addEventListener("click", () => {
+      state.scale = 1;
+      state.panX = 0;
+      state.panY = 0;
+      applyZoom();
+    });
+    const wrap = $("#svg-wrap");
+    wrap.addEventListener("wheel", (ev) => {
+      ev.preventDefault();
+      zoomBy(ev.deltaY < 0 ? 1.1 : 0.9);
+    }, { passive: false });
+    wrap.addEventListener("keydown", (ev) => {
+      if (ev.key === "+" || ev.key === "=") zoomBy(1.25);
+      if (ev.key === "-") zoomBy(0.8);
+      if (ev.key === "0") {
+        state.scale = 1;
+        state.panX = 0;
+        state.panY = 0;
+        applyZoom();
+      }
+    });
+    let drag = null;
+    wrap.addEventListener("pointerdown", (ev) => {
+      if (ev.target.closest(".ot-node")) return;
+      drag = { x: ev.clientX, y: ev.clientY, px: state.panX, py: state.panY };
+      wrap.setPointerCapture(ev.pointerId);
+    });
+    wrap.addEventListener("pointermove", (ev) => {
+      if (!drag) return;
+      state.panX = drag.px + ev.clientX - drag.x;
+      state.panY = drag.py + ev.clientY - drag.y;
+      applyZoom();
+    });
+    wrap.addEventListener("pointerup", () => {
+      drag = null;
+    });
+  }
+
+  // --- Suche (clientseitig, Volltext folgt serverseitig in Welle 4) --------------
+  function wireSearch() {
+    const input = $("#search");
+    let timer = null;
+    input.addEventListener("input", () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const q = input.value.trim().toLowerCase();
+        state.matches = new Set();
+        if (q && state.doc) {
+          for (const u of iterUnits(state.doc)) {
+            const hay = [u.name, u.alt_name, u.type, u.purpose, ...(u.positions || []).map((p) => p.role + " " + p.person_name)]
+              .join(" ")
+              .toLowerCase();
+            if (hay.includes(q)) state.matches.add(u.id);
+          }
+        }
+        applySearchDim();
+      }, 150);
+    });
+  }
+
+  function iterUnits(doc) {
+    const out = [];
+    function walk(u) {
+      out.push(u);
+      for (const c of u.children || []) walk(c);
+    }
+    for (const r of doc.organisations || []) walk(r);
+    return out;
+  }
+
+  function applySearchDim() {
+    const svg = $("#svg-zoom svg");
+    if (!svg) return;
+    const any = state.matches.size > 0;
+    svg.querySelectorAll(".ot-node").forEach((n) => {
+      const id = n.getAttribute("data-id");
+      const match = state.matches.has(id);
+      n.classList.toggle("ot-match", match);
+      n.classList.toggle("ot-dim", any && !match);
+    });
+  }
+
+  // --- Toolbar -------------------------------------------------------------------
+  function wireToolbar() {
+    $("#layout-select").addEventListener("change", async (ev) => {
+      state.layout = ev.target.value;
+      await renderSvg();
+    });
+    $("#export-svg").addEventListener("click", () => {
+      if (state.current) window.location.href = `/api/documents/${encodeURIComponent(state.current)}/svg?layout=${encodeURIComponent(state.layout)}`;
+    });
+    $("#export-pdf").addEventListener("click", () => {
+      if (state.current) {
+        const paper = $("#paper-select").value;
+        window.location.href = `/api/documents/${encodeURIComponent(state.current)}/pdf?paper=${encodeURIComponent(paper)}`;
+      }
+    });
+  }
+
+  // --- Boot ----------------------------------------------------------------------
+  async function boot() {
+    initTheme();
+    applyI18n();
+    $("#theme-toggle").addEventListener("click", toggleTheme);
+    wireDropzone();
+    wireZoom();
+    wireSearch();
+    wireToolbar();
+    try {
+      const meta = await apiJson("/api/meta");
+      $("#brand-ver").textContent = `v${meta.version}`;
+      document.title = `fox_orgtool v${meta.version}`;
+    } catch (e) {
+      /* Meta optional */
+    }
+    try {
+      await loadDocs();
+    } catch (e) {
+      const status = $("#upload-status");
+      status.className = "status err";
+      status.textContent = String(e.message || e);
+    }
+    const hash = window.location.hash.match(/doc=([0-9a-f]+)/);
+    if (hash) viewDoc(hash[1]).catch(() => {});
+  }
+
+  document.addEventListener("DOMContentLoaded", boot);
+})();

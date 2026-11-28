@@ -1,0 +1,112 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - name: Gate (ruff, format, mypy, pytest+cov, UI-DOM, eslint, prettier, pip-audit)
+        run: bash scripts/gate.sh
+
+  docker:
+    # Baut das Image und prueft die Container-Haertung im laufenden Compose-Stack (nur 127.0.0.1).
+    runs-on: ubuntu-latest
+    needs: test
+    env:
+      COMPOSE_PROJECT_NAME: foxci
+      IMAGE: foxci-orgtool
+      ORGTOOL_PORT: "8477"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Image bauen
+        run: docker compose build
+      - name: Trivy-Cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/trivy
+          key: trivy-${{ github.run_id }}
+          restore-keys: trivy-
+      - name: Trivy - Schwachstellen im Image (Gate CRITICAL/HIGH mit Fix)
+        run: |
+          mkdir -p reports ~/.cache/trivy
+          scripts/trivy.sh image --scanners vuln --ignore-unfixed --severity CRITICAL,HIGH \
+            --ignorefile .trivyignore --exit-code 1 "$IMAGE"
+      - name: Trivy - Konfiguration und Repository (Dockerfile, Compose, Lockfiles)
+        run: |
+          scripts/trivy.sh fs --scanners vuln,misconfig,secret --ignore-unfixed --severity CRITICAL,HIGH \
+            --ignorefile .trivyignore --skip-dirs node_modules --exit-code 1 .
+      - name: SBOM erzeugen (CycloneDX + SPDX)
+        run: |
+          scripts/trivy.sh image --format cyclonedx --output reports/sbom.cdx.json "$IMAGE"
+          scripts/trivy.sh image --format spdx-json --output reports/sbom.spdx.json "$IMAGE"
+          scripts/trivy.sh image --scanners vuln --format table --output reports/trivy-image.txt "$IMAGE"
+      - name: SBOM und Scan-Bericht hochladen
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-und-scan
+          path: reports/
+          retention-days: 30
+      - name: Stack starten
+        run: docker compose up -d
+      - name: Auf healthy warten
+        run: |
+          for i in $(seq 1 45); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' fox-orgtool)
+            echo "health=$status"
+            [ "$status" = healthy ] && exit 0
+            sleep 2
+          done
+          exit 1
+      - name: Prozess laeuft als UID 10002 ohne Capabilities, read-only Root-FS
+        run: |
+          set -eu
+          p1=$(docker inspect -f '{{.State.Pid}}' fox-orgtool)
+          pid=$(pgrep -P "$p1" -o)
+          uid=$(awk '/^Uid:/{print $2}' /proc/$pid/status)
+          eff=$(awk '/^CapEff:/{print $2}' /proc/$pid/status)
+          nnp=$(awk '/^NoNewPrivs:/{print $2}' /proc/$pid/status)
+          echo "pid=$pid uid=$uid CapEff=$eff NoNewPrivs=$nnp"
+          test "$uid" = 10002
+          test "$eff" = 0000000000000000
+          test "$nnp" = 1
+          # read_only: Schreiben ins Root-Dateisystem muss fehlschlagen
+          if docker exec fox-orgtool touch /should-fail 2>/dev/null; then
+            echo "Root-Dateisystem ist beschreibbar"; exit 1
+          fi
+      - name: Endpunkte auf 127.0.0.1 (Upload -> History -> SVG -> PDF)
+        run: |
+          set -eu
+          curl -sf http://127.0.0.1:8477/api/health
+          curl -sf http://127.0.0.1:8477/ | grep -q 'id="theme-toggle"'
+          curl -sf -F "files=@examples/organigramm-beispiel.json" -F "files=@examples/organigramm-beispiel.ttl" \
+            http://127.0.0.1:8477/api/documents | grep -q '"created"'
+          uuid=$(curl -sf http://127.0.0.1:8477/api/documents | python3 -c 'import sys,json; print(json.load(sys.stdin)["documents"][0]["uuid"])')
+          curl -sf "http://127.0.0.1:8477/api/documents/$uuid/svg" | grep -q 'ot-node'
+          curl -sf "http://127.0.0.1:8477/api/documents/$uuid/pdf?paper=A3" | head -c 5 | grep -q '%PDF'
+          echo "Smoke-Test ok (uuid=$uuid)"
+      - name: Aufraeumen
+        if: always()
+        run: docker compose down -v

@@ -1,0 +1,194 @@
+"""REST-API v0 (Welle 1): Upload, History, Modell, SVG/PDF-Export, Loeschen.
+
+Versionierung folgt in Welle 7 (/api/v1/...) mit stabilem Vertrag fuer Intranet/Ticketsystem.
+Alle Antworten sind JSON; Fehler als {"detail": ...} mit passendem Statuscode.
+"""
+
+import sqlite3
+from typing import Any, cast
+
+from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
+from fastapi.responses import JSONResponse, Response
+
+from . import __version__, db, storage
+from .config import Settings
+from .layout import make_layout
+from .logsetup import get_logger
+from .models import OrgDocument
+from .parsers import ParseError, parse_document, slugify
+from .pdf import render_pdf
+from .svg import render_svg
+
+logger = get_logger("api")
+
+
+router = APIRouter(prefix="/api")
+
+LAYOUTS = {"tree", "indented"}
+PAPERS = {"A0", "A1", "A2", "A3", "A4"}
+
+
+def get_settings(request: Request) -> Settings:
+    return cast(Settings, request.app.state.settings)
+
+
+def get_conn(request: Request) -> sqlite3.Connection:
+    return cast(sqlite3.Connection, request.app.state.conn)
+
+
+def _summary(row: dict[str, Any]) -> dict[str, Any]:
+    return {
+        k: row[k]
+        for k in (
+            "uuid",
+            "title",
+            "version",
+            "format",
+            "filename",
+            "sha256",
+            "size",
+            "uploaded_at",
+            "unit_count",
+            "position_count",
+            "status",
+        )
+    }
+
+
+def _load_doc(request: Request, uuid: str) -> tuple[dict[str, Any], OrgDocument]:
+    row = db.get_document(get_conn(request), uuid)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Dokument nicht gefunden")
+    settings: Settings = request.app.state.settings
+    raw = storage.load_raw(settings.data_dir, row["storage_path"])
+    try:
+        doc = parse_document(row["filename"], raw)
+    except ValueError as exc:
+        # CodeQL py/stack-trace-exposure + py/log-injection: keine Exception-Texte oder User-Input ins Log
+        logger.warning("Dokument sha256=%s nicht mehr parsebar: %s", row["sha256"][:12], type(exc).__name__)
+        raise HTTPException(
+            status_code=422, detail="Gespeicherte Datei ist nicht mehr parsebar (Details im Server-Log)"
+        ) from exc
+    return row, doc
+
+
+@router.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@router.get("/meta")
+def meta() -> dict[str, str]:
+    return {"name": "fox_orgtool", "version": __version__}
+
+
+@router.get("/documents")
+def list_documents(request: Request) -> dict[str, Any]:
+    return {"documents": [_summary(r) for r in db.list_documents(get_conn(request))]}
+
+
+@router.post("/documents", status_code=201)
+async def upload_documents(
+    request: Request,
+    files: list[UploadFile] = File(...),
+) -> JSONResponse:
+    settings = get_settings(request)
+    if not files:
+        raise HTTPException(status_code=400, detail="keine Dateien uebergeben")
+    if len(files) > settings.max_files_per_request:
+        raise HTTPException(status_code=413, detail=f"zu viele Dateien (max. {settings.max_files_per_request})")
+    max_bytes = settings.max_upload_mb * 1024 * 1024
+    created: list[dict[str, Any]] = []
+    errors: list[dict[str, str]] = []
+    for f in files:
+        name = f.filename or "datei"
+        raw = await f.read(max_bytes + 1)
+        if len(raw) > max_bytes:
+            errors.append({"filename": name, "error": f"Datei groesser als {settings.max_upload_mb} MB"})
+            continue
+        try:
+            doc = parse_document(name, raw)
+        except ValueError as exc:
+            # CodeQL py/log-injection: keine User-Werte (Dateiname) ins Log, nur Typ + Groesse
+            logger.warning("Upload nicht parsebar: %s, %d Bytes", type(exc).__name__, len(raw))
+            # nur die sanitizierte Meldung geht an den Client (kein Dateiinhalt/Stacktrace)
+            public = exc.public if isinstance(exc, ParseError) else "Parse-Fehler (Details im Server-Log)"
+            errors.append({"filename": name, "error": public})
+            continue
+        saved = storage.save_upload(settings.data_dir, name, raw)
+        row = {
+            "uuid": saved.uuid,
+            "title": doc.title or name,
+            "version": doc.version,
+            "format": doc.source_format,
+            "filename": name,
+            "sha256": saved.sha256,
+            "size": saved.size,
+            "uploaded_at": db.utcnow(),
+            "unit_count": doc.unit_count,
+            "position_count": doc.position_count,
+            "status": "entwurf",
+            "storage_path": saved.storage_path,
+        }
+        db.insert_document(get_conn(request), row)
+        created.append(_summary(row))
+    return JSONResponse(status_code=201, content={"created": created, "errors": errors})
+
+
+@router.get("/documents/{uuid}")
+def get_document(request: Request, uuid: str) -> dict[str, Any]:
+    _row, doc = _load_doc(request, uuid)
+    data = doc.model_dump()
+    data["unit_count"] = doc.unit_count  # Properties sind nicht serialisiert
+    data["position_count"] = doc.position_count
+    return data
+
+
+@router.get("/documents/{uuid}/svg")
+def get_svg(
+    request: Request, uuid: str, layout: str = Query("tree"), selected: str = Query(""), match: str = Query("")
+) -> Response:
+    if layout not in LAYOUTS:
+        raise HTTPException(status_code=400, detail=f"unbekanntes Layout '{layout}' (erlaubt: {sorted(LAYOUTS)})")
+    _row, doc = _load_doc(request, uuid)
+    lay = make_layout(doc, layout)
+    matches = {m for m in match.split(",") if m} if match else None
+    svg = render_svg(doc, lay, selected=selected or None, matches=matches)
+    return Response(content=svg, media_type="image/svg+xml", headers={"Cache-Control": "no-cache"})
+
+
+@router.get("/documents/{uuid}/pdf")
+def get_pdf(request: Request, uuid: str, paper: str = Query(""), orientation: str = Query("")) -> Response:
+    if paper and paper.upper() not in PAPERS:
+        raise HTTPException(status_code=400, detail=f"unbekanntes Papierformat '{paper}' (erlaubt: {sorted(PAPERS)})")
+    _row, doc = _load_doc(request, uuid)
+    pdf = render_pdf(doc, paper=paper.upper(), orientation=orientation)
+    fname = f"{slugify(doc.title or 'organigramm')}-{doc.version or 'stand'}.pdf"
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"', "Cache-Control": "no-cache"},
+    )
+
+
+@router.get("/documents/{uuid}/file")
+def get_file(request: Request, uuid: str) -> Response:
+    row, _doc = _load_doc(request, uuid)
+    settings: Settings = request.app.state.settings
+    raw = storage.load_raw(settings.data_dir, row["storage_path"])
+    media = "application/json" if row["format"] == "json" else "text/turtle"
+    return Response(
+        content=raw,
+        media_type=media,
+        headers={"Content-Disposition": f'attachment; filename="{row["filename"]}"', "Cache-Control": "no-cache"},
+    )
+
+
+@router.delete("/documents/{uuid}")
+def delete_document(request: Request, uuid: str) -> dict[str, Any]:
+    settings = get_settings(request)
+    row = db.delete_document(get_conn(request), uuid)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Dokument nicht gefunden")
+    storage.delete_raw(settings.data_dir, row["storage_path"])
+    return {"deleted": uuid}

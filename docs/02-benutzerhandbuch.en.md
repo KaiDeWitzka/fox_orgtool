@@ -1,0 +1,71 @@
+# User manual
+
+fox_orgtool v0.1.0 — internal tool for publishing org charts from JSON/TTL files.
+
+## 1. Hochladen (Upload)
+
+In the **Org chart** tab, drag files into the drop zone or click to select. Multiple files
+at once are possible (max. 20 per upload, 25 MB each, configurable). Accepted: JSON exports
+and TTL/RDF files (`.json`, `.ttl`, `.rdf`, `.n3`, `.txt`). Invalid files are reported
+with an error message; valid ones are still stored.
+
+## 2. History
+
+The **Uploaded org charts** table lists all uploads with title, version, format, units,
+positions and timestamp. Actions per row: **View** (loads the map), **Delete** (removes
+document and original file).
+
+## 3. Karte (Ansicht)
+
+- **Zoom:** mouse wheel over the map, plus/minus keys (with focus on the map) or the zoom
+  buttons; "100 %" resets. **Pan:** drag with the mouse.
+- **Details:** click a unit or focus it with `Tab` and press `Enter` — the detail panel
+  shows name, type, short name, purpose, parent/subordinate units, positions (role,
+  person, status badge: N.N./vacant = orange, deputy = green) plus address and contact.
+- **Layout:** "Tree" (classic org chart) or "Indented tree" (indented list, also
+  well suited for screen readers).
+- **Search:** typing in the search field highlights matching units (units, roles,
+  purposes) and dims the rest.
+
+## 4. Export
+
+- **SVG:** downloads the current view as a standalone SVG file (own light/dark via
+  `prefers-color-scheme` or `data-theme` on the `<svg>` element).
+- **PDF:** choose the paper size (A0–A4, default A3) and click **PDF** — the document
+  carries its own format (default A0 landscape), the request can override it.
+- Original file: `GET /api/documents/{uuid}/file`.
+
+## 5. Hell/Dunkel (H/D)
+
+The **H/D** switch at the top right toggles light and dark mode, with `aria-pressed` for
+screen readers. The choice is stored in `localStorage`; without a choice the app follows
+the OS (`prefers-color-scheme`). Both modes meet WCAG 2.1 AA (contrast ≥ 4.5:1).
+
+## 6. REST-API
+
+| Method | Path                                | Description                  |
+| ------ | ----------------------------------- | ---------------------------- |
+| GET    | `/api/health`                       | health check                 |
+| GET    | `/api/meta`                         | name + version               |
+| GET    | `/api/documents`                    | history (list)               |
+| POST   | `/api/documents`                    | upload (multipart `files[]`) |
+| GET    | `/api/documents/{uuid}`             | parsed model (JSON)          |
+| GET    | `/api/documents/{uuid}/svg?layout=` | SVG (`tree`/`indented`)      |
+| GET    | `/api/documents/{uuid}/pdf?paper=`  | PDF (A0–A4)                  |
+| GET    | `/api/documents/{uuid}/file`        | original file                |
+| DELETE | `/api/documents/{uuid}`             | delete                       |
+
+OpenAPI schema: `/api/openapi.json`. A versioned contract `/api/v1/...` follows in wave 7.
+
+## 7. Barrierefreiheit
+
+Skip link ("Skip to content"), visible focus (3px outline), all interactive elements
+keyboard reachable, SVG nodes as `role="button"` with `tabindex="0"` and `aria-label`,
+status messages via `aria-live`, `prefers-reduced-motion` respected, text scales to 200 %
+without breaking layout.
+
+## 8. Datenschutz-Hinweis
+
+Uploaded files stay local in the container's data volume (`./data`). No original data ends
+up in the repo or in logs; the samples in `examples/` are pseudonymized. See
+[docs/04-datenschutz.md](docs/04-datenschutz.md).

@@ -1,0 +1,1126 @@
+@prefix bundorgs: <https://example.org/vokabular/bundorgs/> .
+@prefix org: <http://www.w3.org/ns/org#> .
+@prefix organigram: <https://example.org/datensatz/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+organigram:orgtype-003af7a92a a rdfs:Class ;
+    rdfs:label "Parlamentarische Staatssekretärin"@de ;
+    rdfs:subClassOf org:OrganizationalUnit .
+
+organigram:orgtype-004be92cc4 a rdfs:Class ;
+    rdfs:label "Beauftragte"@de ;
+    rdfs:subClassOf org:OrganizationalUnit .
+
+organigram:organigram-3d812a05db a bundorgs:Organogram ;
+    rdfs:label "Organisationsplan der Beispielbehörde"@de ;
+    bundorgs:contains organigram:organisation-685c884b0d .
+
+organigram:organisation-0152d1a973 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R1"@de ;
+    skos:altLabel "R1"@de ;
+    skos:prefLabel "Referat R1"@de ;
+    org:hasPost organigram:position-af257ee7f9 ;
+    org:unitOf organigram:organisation-8d94b25b26 .
+
+organigram:organisation-09861c4dc0 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R2"@de ;
+    skos:altLabel "R2"@de ;
+    skos:prefLabel "Referat R2"@de ;
+    org:hasPost organigram:position-e91e7cb214 ;
+    org:unitOf organigram:organisation-bc6bd0d338 .
+
+organigram:organisation-0aa8f41abc a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R3"@de ;
+    skos:altLabel "R3"@de ;
+    skos:prefLabel "Referat R3"@de ;
+    org:hasPost organigram:position-cfa52c5549 ;
+    org:unitOf organigram:organisation-e36f429053 .
+
+organigram:organisation-0aea3f555b a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R4"@de ;
+    skos:altLabel "R4"@de ;
+    skos:prefLabel "Referat R4"@de ;
+    org:hasPost organigram:position-e4faf63727 ;
+    org:unitOf organigram:organisation-37980d974a .
+
+organigram:organisation-0e0a4a8ef6 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R5"@de ;
+    skos:altLabel "R5"@de ;
+    skos:prefLabel "Referat R5"@de ;
+    org:hasPost organigram:position-4d8a5fcaa6 ;
+    org:unitOf organigram:organisation-abd1982193 .
+
+organigram:organisation-1694081a31 a org:OrganizationalUnit,
+        bundorgs:Projektgruppe ;
+    rdfs:label "Projektgruppe PG1"@de ;
+    skos:altLabel "PG1"@de ;
+    skos:prefLabel "Projektgruppe PG1"@de ;
+    org:hasPost organigram:position-c3c936298f ;
+    org:unitOf organigram:organisation-8d94b25b26 .
+
+organigram:organisation-1b3d50a82b a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R6"@de ;
+    skos:altLabel "R6"@de ;
+    skos:prefLabel "Referat R6"@de ;
+    org:hasPost organigram:position-4aca60525f ;
+    org:unitOf organigram:organisation-8d94b25b26 .
+
+organigram:organisation-20f6bc4809 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R7"@de ;
+    skos:altLabel "R7"@de ;
+    skos:prefLabel "Referat R7"@de ;
+    org:hasPost organigram:position-c4bfd3f576 ;
+    org:unitOf organigram:organisation-d4b5ca3f42 .
+
+organigram:organisation-291042a131 a org:OrganizationalUnit,
+        bundorgs:ParlamentarischeRStaatssekretaerInOrgUnit ;
+    rdfs:label "Parlamentarisches Staatssekretariat PStS1"@de ;
+    skos:prefLabel "Parlamentarisches Staatssekretariat PStS1"@de ;
+    org:hasPost organigram:position-bba1b0cd13,
+        organigram:position-cbb1320b96 ;
+    org:unitOf organigram:organisation-685c884b0d .
+
+organigram:organisation-35c726b97e a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R8"@de ;
+    skos:altLabel "R8"@de ;
+    skos:prefLabel "Referat R8"@de ;
+    org:hasPost organigram:position-8c38b1261f ;
+    org:unitOf organigram:organisation-8885f3db32 .
+
+organigram:organisation-38801b598a a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R9"@de ;
+    skos:altLabel "R9"@de ;
+    skos:prefLabel "Referat R9"@de ;
+    org:hasPost organigram:position-d9c75be25f ;
+    org:unitOf organigram:organisation-3212dbe5a6 .
+
+organigram:organisation-394fcccf3a a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R10"@de ;
+    skos:altLabel "R10"@de ;
+    skos:prefLabel "Referat R10"@de ;
+    org:hasPost organigram:position-ddba858085 ;
+    org:unitOf organigram:organisation-abd1982193 .
+
+organigram:organisation-3fdd6b4252 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R11"@de ;
+    skos:altLabel "R11"@de ;
+    skos:prefLabel "Referat R11"@de ;
+    org:hasPost organigram:position-5c844d1240 ;
+    org:unitOf organigram:organisation-bc6bd0d338 .
+
+organigram:organisation-478bd2a405 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R12"@de ;
+    skos:altLabel "R12"@de ;
+    skos:prefLabel "Referat R12"@de ;
+    org:hasPost organigram:position-334601480c ;
+    org:unitOf organigram:organisation-8885f3db32 .
+
+organigram:organisation-59512ae4ee a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R13"@de ;
+    skos:altLabel "R13"@de ;
+    skos:prefLabel "Referat R13"@de ;
+    org:hasPost organigram:position-b6b35f8b33 ;
+    org:unitOf organigram:organisation-3212dbe5a6 .
+
+organigram:organisation-5e37ba30d3 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R14"@de ;
+    skos:altLabel "R14"@de ;
+    skos:prefLabel "Referat R14"@de ;
+    org:hasPost organigram:position-c9800a972f ;
+    org:unitOf organigram:organisation-8d94b25b26 .
+
+organigram:organisation-6590266d62 a org:OrganizationalUnit,
+        bundorgs:Organisationseinheit ;
+    rdfs:label "Organisationseinheit O1"@de ;
+    skos:prefLabel "Organisationseinheit O1"@de ;
+    org:hasPost organigram:position-a30aa92fae,
+        organigram:position-cc4bbc127a .
+
+organigram:organisation-6606924f6d a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R15"@de ;
+    skos:altLabel "R15"@de ;
+    skos:prefLabel "Referat R15"@de ;
+    org:hasPost organigram:position-565edc3893 ;
+    org:unitOf organigram:organisation-3212dbe5a6 .
+
+organigram:organisation-668566c36e a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R16"@de ;
+    skos:altLabel "R16"@de ;
+    skos:prefLabel "Referat R16"@de ;
+    org:hasPost organigram:position-cb417a3476 ;
+    org:unitOf organigram:organisation-abd1982193 .
+
+organigram:organisation-6a6a64fefd a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R17"@de ;
+    skos:altLabel "R17"@de ;
+    skos:prefLabel "Referat R17"@de ;
+    org:hasPost organigram:position-0db6074fde ;
+    org:unitOf organigram:organisation-7cdd6b6d3e .
+
+organigram:organisation-6eb57d3d08 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R18"@de ;
+    skos:altLabel "R18"@de ;
+    skos:prefLabel "Referat R18"@de ;
+    org:hasPost organigram:position-3ecb7634fc ;
+    org:unitOf organigram:organisation-d4b5ca3f42 .
+
+organigram:organisation-71f6752747 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R19"@de ;
+    skos:altLabel "R19"@de ;
+    skos:prefLabel "Referat R19"@de ;
+    org:hasPost organigram:position-7a802fb68e,
+        organigram:position-7fa426c3a0 ;
+    org:unitOf organigram:organisation-8d94b25b26 .
+
+organigram:organisation-722406979c a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R20"@de ;
+    skos:altLabel "R20"@de ;
+    skos:prefLabel "Referat R20"@de ;
+    org:hasPost organigram:position-84bff99744 ;
+    org:unitOf organigram:organisation-e36f429053 .
+
+organigram:organisation-726d4ffc28 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R21"@de ;
+    skos:altLabel "R21"@de ;
+    skos:prefLabel "Referat R21"@de ;
+    org:hasPost organigram:position-6ae38f3073 ;
+    org:unitOf organigram:organisation-abd1982193 .
+
+organigram:organisation-79fc500a96 a org:OrganizationalUnit,
+        bundorgs:Organisationseinheit ;
+    rdfs:label "Organisationseinheit O2"@de ;
+    skos:prefLabel "Organisationseinheit O2"@de ;
+    org:hasPost organigram:position-d57fa22a0a ;
+    org:purpose "O2"@de ;
+    org:unitOf organigram:organisation-ef35d26055 .
+
+organigram:organisation-80b7cb2416 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R22"@de ;
+    skos:altLabel "R22"@de ;
+    skos:prefLabel "Referat R22"@de ;
+    org:hasPost organigram:position-df5a65ad49 ;
+    org:unitOf organigram:organisation-3212dbe5a6 .
+
+organigram:organisation-8fae11f6da a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R23"@de ;
+    skos:altLabel "R23"@de ;
+    skos:prefLabel "Referat R23"@de ;
+    org:hasPost organigram:position-abc3995030 ;
+    org:unitOf organigram:organisation-7cdd6b6d3e .
+
+organigram:organisation-981af1059e a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R24"@de ;
+    skos:altLabel "R24"@de ;
+    skos:prefLabel "Referat R24"@de ;
+    org:hasPost organigram:position-84a036f8c5 ;
+    org:unitOf organigram:organisation-d4b5ca3f42 .
+
+organigram:organisation-9b41ae646b a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R25"@de ;
+    skos:altLabel "R25"@de ;
+    skos:prefLabel "Referat R25"@de ;
+    org:hasPost organigram:position-1f9e644f5c ;
+    org:unitOf organigram:organisation-8885f3db32 .
+
+organigram:organisation-9facd8dcbd a org:OrganizationalUnit,
+        bundorgs:Organisationseinheit ;
+    rdfs:label "Organisationseinheit O3"@de ;
+    skos:prefLabel "Organisationseinheit O3"@de ;
+    org:hasPost organigram:position-6a7b21260b ;
+    org:purpose "O3"@de ;
+    org:unitOf organigram:organisation-ef35d26055 .
+
+organigram:organisation-a0b85a17e1 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R26"@de ;
+    skos:altLabel "R26"@de ;
+    skos:prefLabel "Referat R26"@de ;
+    org:hasPost organigram:position-111c076cd7 ;
+    org:unitOf organigram:organisation-bc6bd0d338 .
+
+organigram:organisation-a50a3b2d1c a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R27"@de ;
+    skos:altLabel "R27"@de ;
+    skos:prefLabel "Referat R27"@de ;
+    org:hasPost organigram:position-39f1071082 ;
+    org:unitOf organigram:organisation-37980d974a .
+
+organigram:organisation-a6dce8d71e a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R28"@de ;
+    skos:altLabel "R28"@de ;
+    skos:prefLabel "Referat R28"@de ;
+    org:hasPost organigram:position-506914b020,
+        organigram:position-bd621e1646 ;
+    org:unitOf organigram:organisation-3212dbe5a6 .
+
+organigram:organisation-a9fc1dd4be a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R29"@de ;
+    skos:altLabel "R29"@de ;
+    skos:prefLabel "Referat R29"@de ;
+    org:hasPost organigram:position-22bd9739e3 ;
+    org:unitOf organigram:organisation-e36f429053 .
+
+organigram:organisation-aa9c4a64d0 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R30"@de ;
+    skos:altLabel "R30"@de ;
+    skos:prefLabel "Referat R30"@de ;
+    org:hasPost organigram:position-c9c9e9ab60 ;
+    org:unitOf organigram:organisation-e36f429053 .
+
+organigram:organisation-adb72adc1c a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R31"@de ;
+    skos:altLabel "R31"@de ;
+    skos:prefLabel "Referat R31"@de ;
+    org:hasPost organigram:position-5189ce9d81 ;
+    org:unitOf organigram:organisation-3212dbe5a6 .
+
+organigram:organisation-b07dee61dc a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R32"@de ;
+    skos:altLabel "R32"@de ;
+    skos:prefLabel "Referat R32"@de ;
+    org:hasPost organigram:position-240ca33590,
+        organigram:position-c24db5b555 ;
+    org:unitOf organigram:organisation-37980d974a .
+
+organigram:organisation-b88db410b3 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R33"@de ;
+    skos:altLabel "R33"@de ;
+    skos:prefLabel "Referat R33"@de ;
+    org:hasPost organigram:position-e1e5238d8f ;
+    org:unitOf organigram:organisation-abd1982193 .
+
+organigram:organisation-babc4a85cb a org:OrganizationalUnit,
+        organigram:orgtype-003af7a92a ;
+    rdfs:label "Organisationseinheit O4"@de ;
+    skos:prefLabel "Organisationseinheit O4"@de ;
+    org:hasPost organigram:position-2d6b38edca,
+        organigram:position-a70306f364 ;
+    org:unitOf organigram:organisation-685c884b0d .
+
+organigram:organisation-c10cc9d306 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R34"@de ;
+    skos:altLabel "R34"@de ;
+    skos:prefLabel "Referat R34"@de ;
+    org:hasPost organigram:position-a3955f1417 ;
+    org:unitOf organigram:organisation-7cdd6b6d3e .
+
+organigram:organisation-c2b60cf3c9 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R35"@de ;
+    skos:altLabel "R35"@de ;
+    skos:prefLabel "Referat R35"@de ;
+    org:hasPost organigram:position-698b2b69b8 ;
+    org:unitOf organigram:organisation-bc6bd0d338 .
+
+organigram:organisation-c2d08e03dd a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R36"@de ;
+    skos:altLabel "R36"@de ;
+    skos:prefLabel "Referat R36"@de ;
+    org:hasPost organigram:position-087bed5965 ;
+    org:unitOf organigram:organisation-e36f429053 .
+
+organigram:organisation-c36c394d71 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R37"@de ;
+    skos:altLabel "R37"@de ;
+    skos:prefLabel "Referat R37"@de ;
+    org:hasPost organigram:position-c6c61c7684 ;
+    org:unitOf organigram:organisation-37980d974a .
+
+organigram:organisation-c912766bf5 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R38"@de ;
+    skos:altLabel "R38"@de ;
+    skos:prefLabel "Referat R38"@de ;
+    org:hasPost organigram:position-e809158edb ;
+    org:unitOf organigram:organisation-7cdd6b6d3e .
+
+organigram:organisation-cb4f8e0b85 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R39"@de ;
+    skos:altLabel "R39"@de ;
+    skos:prefLabel "Referat R39"@de ;
+    org:hasPost organigram:position-a0872600ed ;
+    org:unitOf organigram:organisation-bc6bd0d338 .
+
+organigram:organisation-cbc1daea49 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R40"@de ;
+    skos:altLabel "R40"@de ;
+    skos:prefLabel "Referat R40"@de ;
+    org:hasPost organigram:position-9b93629eff ;
+    org:unitOf organigram:organisation-d4b5ca3f42 .
+
+organigram:organisation-d0f048914a a org:OrganizationalUnit,
+        bundorgs:Organisationseinheit ;
+    rdfs:label "Organisationseinheit O5"@de ;
+    skos:prefLabel "Organisationseinheit O5"@de ;
+    org:hasPost organigram:position-e2a247ab1e .
+
+organigram:organisation-d32cb6250c a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R41"@de ;
+    skos:altLabel "R41"@de ;
+    skos:prefLabel "Referat R41"@de ;
+    org:hasPost organigram:position-2b8a5baf9c ;
+    org:unitOf organigram:organisation-abd1982193 .
+
+organigram:organisation-d40ecaa736 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R42"@de ;
+    skos:altLabel "R42"@de ;
+    skos:prefLabel "Referat R42"@de ;
+    org:hasPost organigram:position-223f5ab87d ;
+    org:unitOf organigram:organisation-e36f429053 .
+
+organigram:organisation-d8dbb33946 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R43"@de ;
+    skos:altLabel "R43"@de ;
+    skos:prefLabel "Referat R43"@de ;
+    org:hasPost organigram:position-b2d08c8f04 ;
+    org:unitOf organigram:organisation-3212dbe5a6 .
+
+organigram:organisation-d99d2b5d92 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R44"@de ;
+    skos:altLabel "R44"@de ;
+    skos:prefLabel "Referat R44"@de ;
+    org:hasPost organigram:position-bff4152ec2 ;
+    org:unitOf organigram:organisation-d4b5ca3f42 .
+
+organigram:organisation-dae4985171 a org:OrganizationalUnit,
+        organigram:orgtype-004be92cc4 ;
+    rdfs:label "Organisationseinheit O6"@de ;
+    skos:prefLabel "Organisationseinheit O6"@de ;
+    org:hasPost organigram:position-261801ba64,
+        organigram:position-3069183966,
+        organigram:position-745a5f0bde,
+        organigram:position-7a05b269f0,
+        organigram:position-821f441c67,
+        organigram:position-b037de663f .
+
+organigram:organisation-ddc1a73c69 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R45"@de ;
+    skos:altLabel "R45"@de ;
+    skos:prefLabel "Referat R45"@de ;
+    org:hasPost organigram:position-8bd77184c5 ;
+    org:unitOf organigram:organisation-37980d974a .
+
+organigram:organisation-eb71f7636c a org:OrganizationalUnit,
+        bundorgs:Beratungsgremium ;
+    rdfs:label "Beratungsgremium G1"@de ;
+    skos:prefLabel "Beratungsgremium G1"@de ;
+    org:hasPost organigram:position-0eed2f1960,
+        organigram:position-577e086924 .
+
+organigram:organisation-f047744883 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R47"@de ;
+    skos:altLabel "R47"@de ;
+    skos:prefLabel "Referat R47"@de ;
+    org:hasPost organigram:position-f8c7ed5cda ;
+    org:unitOf organigram:organisation-8885f3db32 .
+
+organigram:organisation-f38eff87fe a org:OrganizationalUnit,
+        bundorgs:Arbeitsgruppe ;
+    rdfs:label "Arbeitsgruppe AG1"@de ;
+    skos:altLabel "AG1"@de ;
+    skos:prefLabel "Arbeitsgruppe AG1"@de ;
+    org:hasPost organigram:position-34e771d1f6 ;
+    org:unitOf organigram:organisation-8885f3db32 .
+
+organigram:organisation-f43f8c3ee6 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R48"@de ;
+    skos:altLabel "R48"@de ;
+    skos:prefLabel "Referat R48"@de ;
+    org:hasPost organigram:position-709fc3672f ;
+    org:unitOf organigram:organisation-8d94b25b26 .
+
+organigram:organisation-f5f6c40a2e a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R49"@de ;
+    skos:altLabel "R49"@de ;
+    skos:prefLabel "Referat R49"@de ;
+    org:hasPost organigram:position-bcf79ee0ea ;
+    org:unitOf organigram:organisation-bc6bd0d338 .
+
+organigram:organisation-f68bad9fcb a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R50"@de ;
+    skos:altLabel "R50"@de ;
+    skos:prefLabel "Referat R50"@de ;
+    org:hasPost organigram:position-ae75c7a4a7 ;
+    org:unitOf organigram:organisation-7cdd6b6d3e .
+
+organigram:organisation-f81ae3fef4 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R51"@de ;
+    skos:altLabel "R51"@de ;
+    skos:prefLabel "Referat R51"@de ;
+    org:hasPost organigram:position-057b173c10 ;
+    org:unitOf organigram:organisation-e36f429053 .
+
+organigram:organisation-f9727a61ee a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R52"@de ;
+    skos:altLabel "R52"@de ;
+    skos:prefLabel "Referat R52"@de ;
+    org:hasPost organigram:position-713fbb49bf ;
+    org:unitOf organigram:organisation-7cdd6b6d3e .
+
+organigram:organisation-fec8418d8f a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R53"@de ;
+    skos:altLabel "R53"@de ;
+    skos:prefLabel "Referat R53"@de ;
+    org:hasPost organigram:position-8512e99036 ;
+    org:unitOf organigram:organisation-d4b5ca3f42 .
+
+organigram:organisation-ffe4942a5d a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R54"@de ;
+    skos:altLabel "R54"@de ;
+    skos:prefLabel "Referat R54"@de ;
+    org:hasPost organigram:position-d10ae776c9 ;
+    org:unitOf organigram:organisation-8885f3db32 .
+
+organigram:position-057b173c10 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-087bed5965 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-0db6074fde a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-0eed2f1960 a org:Post ;
+    rdfs:label "Vorsitzender" ;
+    org:role organigram:role-0017e1bfcd .
+
+organigram:position-111c076cd7 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-168fff0285 a org:Post ;
+    rdfs:label "Unterabteilungsleitung (Ist Ansprechperson bis auf Weiteres)" ;
+    org:role bundorgs:Unterabteilungsleitung ;
+    bundorgs:positionsstatus bundorgs:VertretenDurchAnsprechperson .
+
+organigram:position-1f9e644f5c a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-223f5ab87d a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-22bd9739e3 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-240ca33590 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-261801ba64 a org:Post ;
+    rdfs:label "Informationssicherheitsbeauftragte:r" ;
+    org:role bundorgs:InformationssicherheitsbeauftragteR .
+
+organigram:position-26ab5e5c1d a org:Post ;
+    rdfs:label "Bundesminister:in" ;
+    org:role bundorgs:BundesministerIn .
+
+organigram:position-2b4b4889e0 a org:Post ;
+    rdfs:label "Abteilungsleitung" ;
+    org:role bundorgs:Abteilungsleitung .
+
+organigram:position-2b8a5baf9c a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-2d6b38edca a org:Post ;
+    rdfs:label "Parlamentarische:r Staatssekretär:in" ;
+    org:role bundorgs:ParlamentarischeRStaatssekretaerIn .
+
+organigram:position-3069183966 a org:Post ;
+    rdfs:label "Datenschutzbeauftragte:r" ;
+    org:role bundorgs:DatenschutzbeauftragteR .
+
+organigram:position-317a44992d a org:Post ;
+    rdfs:label "Persönliche:r Referent:in" ;
+    org:role bundorgs:PersoenlicheRReferentIn .
+
+organigram:position-334601480c a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-34e771d1f6 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-39f1071082 a org:Post ;
+    rdfs:label "Referatsleitung (Ist Ansprechperson bis auf Weiteres)" ;
+    org:role bundorgs:Referatsleitung ;
+    bundorgs:positionsstatus bundorgs:VertretenDurchAnsprechperson .
+
+organigram:position-3ecb7634fc a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-48835deb18 a org:Post ;
+    rdfs:label "Unterabteilungsleitung" ;
+    org:role bundorgs:Unterabteilungsleitung .
+
+organigram:position-4aca60525f a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-4b0a55035d a org:Post ;
+    rdfs:label "Ständige:r Vertreter:in" ;
+    org:role bundorgs:StaendigeRVertreterIn .
+
+organigram:position-4d8a5fcaa6 a org:Post ;
+    rdfs:label "Referatsleitung (Ist Ansprechperson bis auf Weiteres)" ;
+    org:role bundorgs:Referatsleitung ;
+    bundorgs:positionsstatus bundorgs:VertretenDurchAnsprechperson .
+
+organigram:position-506914b020 a org:Post ;
+    rdfs:label "Referatsleitung (Ist Ansprechperson bis auf Weiteres)" ;
+    org:role bundorgs:Referatsleitung ;
+    bundorgs:positionsstatus bundorgs:VertretenDurchAnsprechperson .
+
+organigram:position-5189ce9d81 a org:Post ;
+    rdfs:label "Referatsleitung (Ist Ansprechperson bis auf Weiteres)" ;
+    org:role bundorgs:Referatsleitung ;
+    bundorgs:positionsstatus bundorgs:VertretenDurchAnsprechperson .
+
+organigram:position-565edc3893 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-577e086924 a org:Post ;
+    rdfs:label "Sekretär:in (Ist Ansprechperson bis auf Weiteres)" ;
+    org:role bundorgs:SekretaerIn ;
+    bundorgs:positionsstatus bundorgs:VertretenDurchAnsprechperson .
+
+organigram:position-5c844d1240 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-698b2b69b8 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-6a7b21260b a org:Post ;
+    rdfs:label "Leitung der Organisationseinheit (Ist Ansprechperson bis auf Weiteres)" ;
+    org:role bundorgs:Leitung ;
+    bundorgs:positionsstatus bundorgs:VertretenDurchAnsprechperson .
+
+organigram:position-6ae38f3073 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-6f87d71f12 a org:Post ;
+    rdfs:label "Ständige:r Vertreter:in" ;
+    org:role bundorgs:StaendigeRVertreterIn .
+
+organigram:position-709fc3672f a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-713fbb49bf a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-745a5f0bde a org:Post ;
+    rdfs:label "Gleichstellungsbeauftragte:r" ;
+    org:role bundorgs:GleichstellungsbeauftragteR .
+
+organigram:position-7a05b269f0 a org:Post ;
+    rdfs:label "Ansprechperson für Korruptionsprävention" ;
+    org:role bundorgs:AnsprechpersonKorruptionspraevention .
+
+organigram:position-7a802fb68e a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-7fa426c3a0 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-811efde0a6 a org:Post ;
+    rdfs:label "Abteilungsleitung" ;
+    org:role bundorgs:Abteilungsleitung .
+
+organigram:position-821f441c67 a org:Post ;
+    rdfs:label "Gleichstellungsbeauftragte:r (Stellvertretung)" ;
+    rdfs:comment "Stellvertretung" ;
+    org:role bundorgs:GleichstellungsbeauftragteR .
+
+organigram:position-84a036f8c5 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-84bff99744 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-8512e99036 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-8bd77184c5 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-8c38b1261f a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-8d980e4464 a org:Post ;
+    rdfs:label "Abteilungsleitung (Ist Ansprechperson)" ;
+    rdfs:comment "Ist Ansprechperson" ;
+    org:role bundorgs:Abteilungsleitung .
+
+organigram:position-9b93629eff a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-a0872600ed a org:Post ;
+    rdfs:label "Referatsleitung (N.N.)" ;
+    org:role bundorgs:Referatsleitung ;
+    bundorgs:positionsstatus bundorgs:Unbesetzt .
+
+organigram:position-a30aa92fae a org:Post ;
+    rdfs:label "Personalrat (Vorsitzender)" ;
+    rdfs:comment "Vorsitzender" ;
+    org:role bundorgs:Personalrat .
+
+organigram:position-a3955f1417 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-a641b3dfcf a org:Post ;
+    rdfs:label "Unterabteilungsleitung" ;
+    org:role bundorgs:Unterabteilungsleitung .
+
+organigram:position-a70306f364 a org:Post ;
+    rdfs:label "Persönliche:r Referent:in" ;
+    org:role bundorgs:PersoenlicheRReferentIn .
+
+organigram:position-abc3995030 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-ae75c7a4a7 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-af257ee7f9 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-b037de663f a org:Post ;
+    rdfs:label "Beauftragte:r für Sponsoring" ;
+    org:role bundorgs:BeauftragteRFuerSponsoring .
+
+organigram:position-b2d08c8f04 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-b6b35f8b33 a org:Post ;
+    rdfs:label "Referatsleitung (Ist Ansprechperson bis auf Weiteres)" ;
+    org:role bundorgs:Referatsleitung ;
+    bundorgs:positionsstatus bundorgs:VertretenDurchAnsprechperson .
+
+organigram:position-bba1b0cd13 a org:Post ;
+    rdfs:label "Parlamentarische:r Staatssekretär:in" ;
+    org:role bundorgs:ParlamentarischeRStaatssekretaerIn .
+
+organigram:position-bcf79ee0ea a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-bd0f058e80 a org:Post ;
+    rdfs:label "Persönliche:r Referent:in" ;
+    org:role bundorgs:PersoenlicheRReferentIn .
+
+organigram:position-bd621e1646 a org:Post ;
+    rdfs:label "Referatsleitung (Ist Ansprechperson bis auf Weiteres)" ;
+    org:role bundorgs:Referatsleitung ;
+    bundorgs:positionsstatus bundorgs:VertretenDurchAnsprechperson .
+
+organigram:position-bff4152ec2 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-c24db5b555 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-c3c936298f a org:Post ;
+    rdfs:label "Leitung der Organisationseinheit" ;
+    org:role bundorgs:Leitung .
+
+organigram:position-c4bfd3f576 a org:Post ;
+    rdfs:label "Referatsleitung (N.N.)" ;
+    org:role bundorgs:Referatsleitung ;
+    bundorgs:positionsstatus bundorgs:Unbesetzt .
+
+organigram:position-c6c61c7684 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-c9800a972f a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-c9c9e9ab60 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-cb417a3476 a org:Post ;
+    rdfs:label "Referatsleitung (Ist Ansprechperson bis auf Weiteres)" ;
+    org:role bundorgs:Referatsleitung ;
+    bundorgs:positionsstatus bundorgs:VertretenDurchAnsprechperson .
+
+organigram:position-cb8cea12f4 a org:Post ;
+    rdfs:label "Sonstige:r Vertretunger:in (Ist Ansprechperson bis auf Weiteres)" ;
+    org:role bundorgs:VertreterIn ;
+    bundorgs:positionsstatus bundorgs:VertretenDurchAnsprechperson .
+
+organigram:position-cbb1320b96 a org:Post ;
+    rdfs:label "Persönliche:r Referent:in" ;
+    org:role bundorgs:PersoenlicheRReferentIn .
+
+organigram:position-cc4bbc127a a org:Post ;
+    rdfs:label "Personalrat (Stellvertretung)" ;
+    rdfs:comment "Stellvertretung" ;
+    org:role bundorgs:Personalrat .
+
+organigram:position-ce55e49c45 a org:Post ;
+    rdfs:label "Abteilungsleitung" ;
+    org:role bundorgs:Abteilungsleitung .
+
+organigram:position-cfa52c5549 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-d10ae776c9 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-d4476d46b1 a org:Post ;
+    rdfs:label "Abteilungsleitung" ;
+    org:role bundorgs:Abteilungsleitung .
+
+organigram:position-d57fa22a0a a org:Post ;
+    rdfs:label "Leitung der Organisationseinheit" ;
+    org:role bundorgs:Leitung .
+
+organigram:position-d9c75be25f a org:Post ;
+    rdfs:label "Referatsleitung (Ist Ansprechperson bis auf Weiteres)" ;
+    org:role bundorgs:Referatsleitung ;
+    bundorgs:positionsstatus bundorgs:VertretenDurchAnsprechperson .
+
+organigram:position-daa2e552d9 a org:Post ;
+    rdfs:label "Unterabteilungsleitung (Ist Ansprechperson bis auf Weiteres)" ;
+    org:role bundorgs:Unterabteilungsleitung ;
+    bundorgs:positionsstatus bundorgs:VertretenDurchAnsprechperson .
+
+organigram:position-dc4096b5da a org:Post ;
+    rdfs:label "Unterabteilungsleitung" ;
+    org:role bundorgs:Unterabteilungsleitung .
+
+organigram:position-ddba858085 a org:Post ;
+    rdfs:label "Referatsleitung (Ist Ansprechperson bis auf Weiteres)" ;
+    org:role bundorgs:Referatsleitung ;
+    bundorgs:positionsstatus bundorgs:VertretenDurchAnsprechperson .
+
+organigram:position-df5a65ad49 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-e1e5238d8f a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-e2a247ab1e a org:Post ;
+    rdfs:label "BSI-Präsidentin" ;
+    org:role organigram:role-00114a884f .
+
+organigram:position-e4faf63727 a org:Post ;
+    rdfs:label "Referatsleitung (Ist Ansprechperson bis auf Weiteres)" ;
+    org:role bundorgs:Referatsleitung ;
+    bundorgs:positionsstatus bundorgs:VertretenDurchAnsprechperson .
+
+organigram:position-e63fa8408d a org:Post ;
+    rdfs:label "Unterabteilungsleitung" ;
+    org:role bundorgs:Unterabteilungsleitung .
+
+organigram:position-e809158edb a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-e91e7cb214 a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-edb19537e9 a org:Post ;
+    rdfs:label "Abteilungsleitung" ;
+    org:role bundorgs:Abteilungsleitung .
+
+organigram:position-f8c7ed5cda a org:Post ;
+    rdfs:label "Referatsleitung" ;
+    org:role bundorgs:Referatsleitung .
+
+organigram:position-f9abc84270 a org:Post ;
+    rdfs:label "Staatssekretär:in" ;
+    org:role bundorgs:StaatssekretaerIn .
+
+organigram:role-00114a884f a org:Role ;
+    skos:prefLabel "BSI-Präsidentin"@de .
+
+organigram:role-0017e1bfcd a org:Role ;
+    skos:prefLabel "Vorsitzender"@de .
+
+organigram:organisation-34f89534d3 a org:OrganizationalUnit,
+        bundorgs:Abteilung ;
+    rdfs:label "Abteilung A2"@de ;
+    skos:altLabel "A2"@de ;
+    skos:prefLabel "Abteilung A2"@de ;
+    org:hasPost organigram:position-ce55e49c45 ;
+    org:hasUnit organigram:organisation-37980d974a,
+        organigram:organisation-8885f3db32 ;
+    org:unitOf organigram:organisation-be1df63f38 .
+
+organigram:organisation-b0f0e90be1 a org:OrganizationalUnit,
+        bundorgs:Abteilung ;
+    rdfs:label "Abteilung A4"@de ;
+    skos:altLabel "A4"@de ;
+    skos:prefLabel "Abteilung A4"@de ;
+    org:hasPost organigram:position-811efde0a6 ;
+    org:hasUnit organigram:organisation-7cdd6b6d3e,
+        organigram:organisation-d4b5ca3f42 ;
+    org:unitOf organigram:organisation-be1df63f38 .
+
+organigram:organisation-b16499fd45 a org:OrganizationalUnit,
+        bundorgs:Abteilung ;
+    rdfs:label "Abteilung A5"@de ;
+    skos:altLabel "A5"@de ;
+    skos:prefLabel "Abteilung A5"@de ;
+    org:hasPost organigram:position-2b4b4889e0 ;
+    org:hasUnit organigram:organisation-8d94b25b26,
+        organigram:organisation-bc6bd0d338 ;
+    org:unitOf organigram:organisation-be1df63f38 .
+
+organigram:organisation-ef35d26055 a org:OrganizationalUnit,
+        bundorgs:Referat ;
+    rdfs:label "Referat R46"@de ;
+    skos:altLabel "R46"@de ;
+    skos:prefLabel "Referat R46"@de ;
+    org:hasUnit organigram:organisation-79fc500a96,
+        organigram:organisation-9facd8dcbd ;
+    org:unitOf organigram:organisation-e36f429053 .
+
+organigram:organisation-685c884b0d a org:Organization,
+        bundorgs:Bundesministerium ;
+    rdfs:label "Beispielministerium"@de ;
+    skos:altLabel "BM"@de ;
+    skos:prefLabel "Beispielministerium"@de ;
+    org:hasPost organigram:position-26ab5e5c1d,
+        organigram:position-317a44992d ;
+    org:hasUnit organigram:organisation-291042a131,
+        organigram:organisation-6590266d62,
+        organigram:organisation-abd1982193,
+        organigram:organisation-babc4a85cb,
+        organigram:organisation-be1df63f38,
+        organigram:organisation-d0f048914a,
+        organigram:organisation-dae4985171,
+        organigram:organisation-eb71f7636c .
+
+organigram:organisation-37980d974a a org:OrganizationalUnit,
+        bundorgs:Unterabteilung ;
+    rdfs:label "Unterabteilung U1"@de ;
+    skos:altLabel "U1"@de ;
+    skos:prefLabel "Unterabteilung U1"@de ;
+    org:hasPost organigram:position-daa2e552d9 ;
+    org:hasUnit organigram:organisation-0aea3f555b,
+        organigram:organisation-a50a3b2d1c,
+        organigram:organisation-b07dee61dc,
+        organigram:organisation-c36c394d71,
+        organigram:organisation-ddc1a73c69 ;
+    org:unitOf organigram:organisation-34f89534d3 .
+
+organigram:organisation-be1df63f38 a org:OrganizationalUnit,
+        bundorgs:StaatssekretaerInOrgUnit ;
+    rdfs:label "Staatssekretariat STS1"@de ;
+    skos:prefLabel "Staatssekretariat STS1"@de ;
+    org:hasPost organigram:position-bd0f058e80,
+        organigram:position-f9abc84270 ;
+    org:hasUnit organigram:organisation-3212dbe5a6,
+        organigram:organisation-34f89534d3,
+        organigram:organisation-b0f0e90be1,
+        organigram:organisation-b16499fd45,
+        organigram:organisation-e36f429053 ;
+    org:unitOf organigram:organisation-685c884b0d .
+
+organigram:organisation-7cdd6b6d3e a org:OrganizationalUnit,
+        bundorgs:Unterabteilung ;
+    rdfs:label "Unterabteilung U2"@de ;
+    skos:altLabel "U2"@de ;
+    skos:prefLabel "Unterabteilung U2"@de ;
+    org:hasPost organigram:position-e63fa8408d ;
+    org:hasUnit organigram:organisation-6a6a64fefd,
+        organigram:organisation-8fae11f6da,
+        organigram:organisation-c10cc9d306,
+        organigram:organisation-c912766bf5,
+        organigram:organisation-f68bad9fcb,
+        organigram:organisation-f9727a61ee ;
+    org:unitOf organigram:organisation-b0f0e90be1 .
+
+organigram:organisation-8885f3db32 a org:OrganizationalUnit,
+        bundorgs:Unterabteilung ;
+    rdfs:label "Unterabteilung U3"@de ;
+    skos:altLabel "U3"@de ;
+    skos:prefLabel "Unterabteilung U3"@de ;
+    org:hasPost organigram:position-48835deb18 ;
+    org:hasUnit organigram:organisation-35c726b97e,
+        organigram:organisation-478bd2a405,
+        organigram:organisation-9b41ae646b,
+        organigram:organisation-f047744883,
+        organigram:organisation-f38eff87fe,
+        organigram:organisation-ffe4942a5d ;
+    org:unitOf organigram:organisation-34f89534d3 .
+
+organigram:organisation-8d94b25b26 a org:OrganizationalUnit,
+        bundorgs:Unterabteilung ;
+    rdfs:label "Unterabteilung U4"@de ;
+    skos:altLabel "U4"@de ;
+    skos:prefLabel "Unterabteilung U4"@de ;
+    org:hasPost organigram:position-168fff0285 ;
+    org:hasUnit organigram:organisation-0152d1a973,
+        organigram:organisation-1694081a31,
+        organigram:organisation-1b3d50a82b,
+        organigram:organisation-5e37ba30d3,
+        organigram:organisation-71f6752747,
+        organigram:organisation-f43f8c3ee6 ;
+    org:unitOf organigram:organisation-b16499fd45 .
+
+organigram:organisation-abd1982193 a org:OrganizationalUnit,
+        bundorgs:Abteilung ;
+    rdfs:label "Abteilung A3"@de ;
+    skos:altLabel "A3"@de ;
+    skos:prefLabel "Abteilung A3"@de ;
+    org:hasPost organigram:position-cb8cea12f4,
+        organigram:position-edb19537e9 ;
+    org:hasUnit organigram:organisation-0e0a4a8ef6,
+        organigram:organisation-394fcccf3a,
+        organigram:organisation-668566c36e,
+        organigram:organisation-726d4ffc28,
+        organigram:organisation-b88db410b3,
+        organigram:organisation-d32cb6250c ;
+    org:unitOf organigram:organisation-685c884b0d .
+
+organigram:organisation-bc6bd0d338 a org:OrganizationalUnit,
+        bundorgs:Unterabteilung ;
+    rdfs:label "Unterabteilung U5"@de ;
+    skos:altLabel "U5"@de ;
+    skos:prefLabel "Unterabteilung U5"@de ;
+    org:hasPost organigram:position-dc4096b5da ;
+    org:hasUnit organigram:organisation-09861c4dc0,
+        organigram:organisation-3fdd6b4252,
+        organigram:organisation-a0b85a17e1,
+        organigram:organisation-c2b60cf3c9,
+        organigram:organisation-cb4f8e0b85,
+        organigram:organisation-f5f6c40a2e ;
+    org:unitOf organigram:organisation-b16499fd45 .
+
+organigram:organisation-d4b5ca3f42 a org:OrganizationalUnit,
+        bundorgs:Unterabteilung ;
+    rdfs:label "Unterabteilung U6"@de ;
+    skos:altLabel "U6"@de ;
+    skos:prefLabel "Unterabteilung U6"@de ;
+    org:hasPost organigram:position-a641b3dfcf ;
+    org:hasUnit organigram:organisation-20f6bc4809,
+        organigram:organisation-6eb57d3d08,
+        organigram:organisation-981af1059e,
+        organigram:organisation-cbc1daea49,
+        organigram:organisation-d99d2b5d92,
+        organigram:organisation-fec8418d8f ;
+    org:unitOf organigram:organisation-b0f0e90be1 .
+
+organigram:organisation-3212dbe5a6 a org:OrganizationalUnit,
+        bundorgs:Abteilung ;
+    rdfs:label "Abteilung A1"@de ;
+    skos:altLabel "A1"@de ;
+    skos:prefLabel "Abteilung A1"@de ;
+    org:hasPost organigram:position-6f87d71f12,
+        organigram:position-8d980e4464 ;
+    org:hasUnit organigram:organisation-38801b598a,
+        organigram:organisation-59512ae4ee,
+        organigram:organisation-6606924f6d,
+        organigram:organisation-80b7cb2416,
+        organigram:organisation-a6dce8d71e,
+        organigram:organisation-adb72adc1c,
+        organigram:organisation-d8dbb33946 ;
+    org:unitOf organigram:organisation-be1df63f38 .
+
+organigram:organisation-e36f429053 a org:OrganizationalUnit,
+        bundorgs:Abteilung ;
+    rdfs:label "Abteilung A6"@de ;
+    skos:altLabel "A6"@de ;
+    skos:prefLabel "Abteilung A6"@de ;
+    org:hasPost organigram:position-4b0a55035d,
+        organigram:position-d4476d46b1 ;
+    org:hasUnit organigram:organisation-0aa8f41abc,
+        organigram:organisation-722406979c,
+        organigram:organisation-a9fc1dd4be,
+        organigram:organisation-aa9c4a64d0,
+        organigram:organisation-c2d08e03dd,
+        organigram:organisation-d40ecaa736,
+        organigram:organisation-ef35d26055,
+        organigram:organisation-f81ae3fef4 ;
+    org:unitOf organigram:organisation-be1df63f38 .
+

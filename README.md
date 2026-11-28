@@ -1,2 +1,65 @@
-# coding_vorlage
-Template
+# fox_orgtool v0.1.0
+
+Internes Werkzeug: **Organigramme aus JSON- oder TTL(RDF)-Dateien publizieren** — als
+interaktive, barrierefreie SVG-Karte in der Web-UI, als SVG-Datei und als PDF
+(Druck/Poster, z. B. A0), inkl. Upload-History und REST-API für andere Systeme.
+
+- **Quellformate:** JSON-Export und TTL/RDF (W3C ORG + bundorgs-Vokabular) des
+  Open-Source-Organigramm-Tools — beide werden in ein gemeinsames Modell normalisiert.
+- **Beispieldaten:** `examples/` enthält ausschließlich pseudonymisierte Beispieldaten
+  (Basis-URI `example.org`). **Originaldaten gehören nie ins Repo** — ein Guard-Test
+  (`tests/test_no_real_data.py`) und gitleaks in der CI verhindern das.
+- **Barrierefreiheit:** WCAG 2.1 AA / BITV 2.0 — Tastaturbedienung, Fokus-Sichtbarkeit,
+  aria-Labels, Kontraste, `prefers-reduced-motion`, Hell/Dunkel-Modus (H/D-Schalter).
+- **Datenschutz/Grundschutz:** Daten bleiben lokal im Daten-Volume, gehärtetes
+  Docker-Image (non-root UID 10002, read-only Root-FS, keine Capabilities), optionale
+  HTTP-Basic-Auth, Security-Header, Trivy/Gitleaks/CodeQL in der CI, SBOM je Release.
+
+## Schnellstart
+
+```bash
+git clone https://github.com/KaiDeWitzka/fox_orgtool.git && cd fox_orgtool
+uv sync
+npm ci
+bash scripts/gate.sh        # ruff + format + mypy + pytest+cov + UI-DOM + eslint + prettier + pip-audit
+uv run python -m app web    # http://127.0.0.1:8477 (loopback only)
+```
+
+CLI ohne Server: `uv run python -m app parse examples/organigramm-beispiel.json --svg out.svg --pdf out.pdf`
+
+## Docker
+
+```bash
+docker compose up -d --build   # http://localhost:8477, Daten in ./data
+```
+
+Image: `ghcr.io/kaidewitzka/fox_orgtool` (Tags siehe Releases; SBOM + Trivy-Bericht hängen
+an jedem GitHub-Release). Alle Einstellungen als `ORGT_*`-Umgebungsvariablen, siehe
+`.env.example` und [docs/05-betrieb.md](docs/05-betrieb.md).
+
+## Funktionsumfang (Welle 1)
+
+- Upload einzelner oder mehrerer JSON/TTL-Dateien (Drag & Drop), History aller Uploads
+- Interaktive SVG-Karte: Zoom (Mausrad/Tasten/Buttons), Pan, Klick/Tastatur-Details pro
+  Einheit (Rollen, Stellvertretung, Zweck, Kontakt), Layouts „Baum“ und „Indented Tree“
+- Suche in Einheiten/Rollen/Zwecken (clientseitig; serverseitige Volltextsuche folgt)
+- Export: SVG (Datei), PDF (A0–A4 wählbar), Originaldatei-Download
+- REST-API: `POST/GET/DELETE /api/documents`, `GET /api/documents/{uuid}`,
+  `/svg`, `/pdf`, `/file`, `/api/health`, `/api/meta` (OpenAPI: `/api/openapi.json`)
+- Hell/Dunkel-Umschalter (H/D), persistiert; Default folgt `prefers-color-scheme`
+
+Weitere Use Cases (Versionsvergleich, Konsistenz-Reports, Kennzahlen, PDF/A,
+Pseudonymisierung, Freigabeprozess mit Rollen) sind in
+[docs/01-anforderungen.md](docs/01-anforderungen.md) als Wellen W2–W8 geplant.
+
+## Dokumentation
+
+- [Anforderungen & Use Cases](docs/01-anforderungen.md)
+- [Benutzerhandbuch](docs/02-benutzerhandbuch.md) · [User manual (en)](docs/02-benutzerhandbuch.en.md)
+- [Sicherheit](docs/03-sicherheit.md) · [Datenschutz](docs/04-datenschutz.md)
+- [Betrieb](docs/05-betrieb.md) · [Architektur](docs/06-architektur.md) · [Entscheidungen](docs/entscheidungen.md)
+- [Mitmachen (Contributing)](CONTRIBUTING.md) · [Security Policy](SECURITY.md) · [Changelog](CHANGELOG.md)
+
+## Lizenz
+
+MIT, siehe [LICENSE](LICENSE). Fremdkomponenten siehe [THIRD_PARTY.md](THIRD_PARTY.md).

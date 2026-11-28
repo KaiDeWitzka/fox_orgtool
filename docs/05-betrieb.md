@@ -1,0 +1,57 @@
+# Betrieb
+
+## Start
+
+```bash
+docker compose up -d --build     # http://localhost:8477
+# lokal ohne Docker:
+uv sync && uv run python -m app web   # http://127.0.0.1:8477
+```
+
+Healthcheck: `GET /api/health` bzw. `python -m app health` (nur 127.0.0.1).
+
+## Umgebungsvariablen (alle `ORGT_*`, siehe `.env.example`)
+
+| Variable                     | Default     | Bedeutung                                                       |
+| ---------------------------- | ----------- | --------------------------------------------------------------- |
+| `ORGT_DATA_DIR`              | `./data`    | Daten-Volume (SQLite + uploads/); im Container `/data`          |
+| `ORGT_HOST`                  | `127.0.0.1` | Bind-Adresse; Compose setzt `0.0.0.0`                           |
+| `ORGT_PORT`                  | `8477`      | Port                                                            |
+| `ORGT_AUTH_ENABLED`          | `false`     | HTTP-Basic-Auth an/aus                                          |
+| `ORGT_AUTH_USER`             | `admin`     | Benutzername                                                    |
+| `ORGT_AUTH_PASS`             | leer        | Passwort (Secret! nie committen)                                |
+| `ORGT_LANG`                  | `de`        | UI-Sprache (de/en)                                              |
+| `ORGT_THEME`                 | `auto`      | `auto`/`hell`/`dunkel` (Default; H/D-Schalter lokal)            |
+| `ORGT_MAX_UPLOAD_MB`         | `25`        | Größenlimit pro Datei                                           |
+| `ORGT_MAX_FILES_PER_REQUEST` | `20`        | Anzahl Dateien pro Upload                                       |
+| `ORGT_FORWARDED_ALLOW_IPS`   | leer        | Proxy-IPs für `X-Forwarded-*` (nur hinter eigenem Proxy setzen) |
+
+## Daten & Backup
+
+- `./data/orgtool.db` (Metadaten/History) + `./data/uploads/` (Originaldateien), Rechte
+  `umask 077` im Container (nur App-UID 10002)
+- Backup: `./data` sichern (SQLite im WAL-Modus → konsistent kopieren bei laufendem
+  Betrieb via `sqlite3 .backup` oder Container stoppen); Restore = Volume zurückspielen
+- Löschen: `DELETE /api/documents/{uuid}` oder Datei + DB-Eintrag entfernen
+
+## Updates
+
+- Image pullen (`docker compose pull && docker compose up -d`); Basis-Image-Digests und
+  Python-Pakete werden über Dependabot/Trivy aktuell gehalten
+- Version wird nur vom Maintainer gebumpt (Tag `vX.Y.Z` = `app.__version__`); `release.yml`
+  baut Multi-Arch-Images, hängt SBOM + Trivy-Bericht an das Release
+- Nachscan der Images wöchentlich (`image-scan.yml`)
+
+## CLI
+
+```bash
+uv run python -m app web                          # Server
+uv run python -m app health                       # Healthcheck (127.0.0.1)
+uv run python -m app parse DATEI [--svg out.svg] [--pdf out.pdf] [--layout tree|indented]
+```
+
+## Runtipi
+
+Runtipi-Apps werden bis zur Freigabe im privaten Repo `fox_tmp` gepflegt, produktiv in
+`foxhole` (siehe Projektkonvention). Compose-Datei ist runtipi-kompatibel (ein Dienst,
+Port über `ORGTOOL_PORT`, Volume `./data`).

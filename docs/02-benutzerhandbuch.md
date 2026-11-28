@@ -1,0 +1,74 @@
+# Benutzerhandbuch
+
+fox_orgtool v0.1.0 — internes Werkzeug zum Publizieren von Organigrammen aus JSON/TTL-Dateien.
+
+## 1. Hochladen (Upload)
+
+Im Tab **Organigramm** Dateien per Drag & Drop in die Dropzone ziehen oder anklicken und
+auswählen. Mehrere Dateien auf einmal sind möglich (max. 20 pro Upload, je max. 25 MB,
+konfigurierbar). Akzeptiert werden JSON-Exporte und TTL/RDF-Dateien (`.json`, `.ttl`,
+`.rdf`, `.n3`, `.txt`). Ungültige Dateien werden mit Fehlermeldung gemeldet, gültige
+werden trotzdem gespeichert.
+
+## 2. History
+
+Die Tabelle **Hochgeladene Organigramme** listet alle Uploads mit Titel, Version, Format,
+Einheiten, Posten und Zeitpunkt. Aktionen pro Zeile: **Anzeigen** (lädt die Karte),
+**Löschen** (entfernt Dokument und Originaldatei).
+
+## 3. Karte (Ansicht)
+
+- **Zoom:** Mausrad über der Karte, Plus/Minus-Tasten (Fokus auf der Karte) oder die
+  Zoom-Buttons; „100 %“ setzt zurück. **Pan:** Ziehen mit der Maus.
+- **Details:** Einheit anklicken oder mit `Tab` fokussieren und `Eingabe` drücken — das
+  Detail-Panel zeigt Name, Typ, Kurzname, Zweck, übergeordnete/untergeordnete Einheiten,
+  Posten (Rolle, Person, Status-Badge: N.N./unbesetzt = orange, Stellvertretung = grün)
+  sowie Adresse und Kontakt.
+- **Layout:** „Baum“ (klassisches Organigramm) oder „Indented Tree“ (eingerückte Liste,
+  auch für Screenreader gut geeignet).
+- **Suche:** Eingabe im Suchfeld hebt passende Einheiten hervor (Einheiten, Rollen,
+  Zwecke) und dimmt den Rest.
+
+## 4. Export
+
+- **SVG:** Download der aktuellen Ansicht als standalone SVG-Datei (eigenes Hell/Dunkel
+  über `prefers-color-scheme` bzw. `data-theme` am `<svg>`-Element).
+- **PDF:** Papierformat wählen (A0–A4, Default A3) und **PDF** klicken — das Dokument
+  trägt sein eigenes Format (Default A0 landscape), der Request kann es überschreiben.
+- Originaldatei: `GET /api/documents/{uuid}/file`.
+
+## 5. Hell/Dunkel (H/D)
+
+Der **H/D**-Schalter oben rechts wechselt zwischen hellem und dunklem Modus, oben
+`aria-pressed` für Screenreader. Die Wahl wird in `localStorage` gespeichert; ohne Wahl
+folgt die App dem Betriebssystem (`prefers-color-scheme`). Beide Modi erfüllen WCAG 2.1
+AA (Kontrast ≥ 4,5:1).
+
+## 6. REST-API
+
+| Methode | Pfad                                | Beschreibung                 |
+| ------- | ----------------------------------- | ---------------------------- |
+| GET     | `/api/health`                       | Healthcheck                  |
+| GET     | `/api/meta`                         | Name + Version               |
+| GET     | `/api/documents`                    | History (Liste)              |
+| POST    | `/api/documents`                    | Upload (multipart `files[]`) |
+| GET     | `/api/documents/{uuid}`             | geparstes Modell (JSON)      |
+| GET     | `/api/documents/{uuid}/svg?layout=` | SVG (`tree`/`indented`)      |
+| GET     | `/api/documents/{uuid}/pdf?paper=`  | PDF (A0–A4)                  |
+| GET     | `/api/documents/{uuid}/file`        | Originaldatei                |
+| DELETE  | `/api/documents/{uuid}`             | löschen                      |
+
+OpenAPI-Schema: `/api/openapi.json`. Versionierter Vertrag `/api/v1/...` folgt in Welle 7.
+
+## 7. Barrierefreiheit
+
+Skip-Link („Zum Inhalt springen"), sichtbarer Fokus (3px-Rahmen), alle interaktiven
+Elemente per Tastatur erreichbar, SVG-Knoten als `role="button"` mit `tabindex="0"` und
+`aria-label`, Statusmeldungen über `aria-live`, `prefers-reduced-motion` wird respektiert,
+Texte skalieren bis 200 % ohne Umbruch-Probleme.
+
+## 8. Datenschutz-Hinweis
+
+Hochgeladene Dateien bleiben lokal im Daten-Volume des Containers (`./data`). Im Repo
+und in Logs landen keine Originaldaten; die Beispieldateien in `examples/` sind
+pseudonymisiert. Siehe [docs/04-datenschutz.md](docs/04-datenschutz.md).

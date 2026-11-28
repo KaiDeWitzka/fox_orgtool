@@ -1,0 +1,65 @@
+# fox_orgtool v0.1.0
+
+Internal tool: **publish org charts from JSON or TTL (RDF) files** — as an interactive,
+accessible SVG map in the web UI, as an SVG file and as PDF (print/poster, e.g. A0),
+including an upload history and a REST API for other systems.
+
+- **Source formats:** JSON export and TTL/RDF (W3C ORG + bundorgs vocabulary) of the
+  open-source organigram tool — both are normalized into one common model.
+- **Sample data:** `examples/` contains pseudonymized sample data only (base URI
+  `example.org`). **Original data never belongs in the repo** — a guard test
+  (`tests/test_no_real_data.py`) and gitleaks in CI prevent that.
+- **Accessibility:** WCAG 2.1 AA / BITV 2.0 — keyboard operation, visible focus, aria
+  labels, contrast, `prefers-reduced-motion`, light/dark mode (H/D switch).
+- **Privacy/security:** data stays local in the data volume, hardened Docker image
+  (non-root UID 10002, read-only root FS, no capabilities), optional HTTP basic auth,
+  security headers, Trivy/Gitleaks/CodeQL in CI, SBOM with every release.
+
+## Quick start
+
+```bash
+git clone https://github.com/KaiDeWitzka/fox_orgtool.git && cd fox_orgtool
+uv sync
+npm ci
+bash scripts/gate.sh        # ruff + format + mypy + pytest+cov + UI-DOM + eslint + prettier + pip-audit
+uv run python -m app web    # http://127.0.0.1:8477 (loopback only)
+```
+
+CLI without server: `uv run python -m app parse examples/organigramm-beispiel.json --svg out.svg --pdf out.pdf`
+
+## Docker
+
+```bash
+docker compose up -d --build   # http://localhost:8477, data in ./data
+```
+
+Image: `ghcr.io/kaidewitzka/fox_orgtool` (tags see releases; SBOM + Trivy report are
+attached to every GitHub release). All settings via `ORGT_*` environment variables, see
+`.env.example` and [docs/05-betrieb.md](docs/05-betrieb.md).
+
+## Features (wave 1)
+
+- Upload of single or multiple JSON/TTL files (drag & drop), history of all uploads
+- Interactive SVG map: zoom (mouse wheel/keys/buttons), pan, click/keyboard details per
+  unit (roles, deputies, purpose, contact), layouts "tree" and "indented tree"
+- Search across units/roles/purposes (client-side; server-side full text follows)
+- Export: SVG (file), PDF (A0–A4 selectable), original file download
+- REST API: `POST/GET/DELETE /api/documents`, `GET /api/documents/{uuid}`,
+  `/svg`, `/pdf`, `/file`, `/api/health`, `/api/meta` (OpenAPI: `/api/openapi.json`)
+- Light/dark switch (H/D), persisted; default follows `prefers-color-scheme`
+
+Further use cases (version compare, consistency reports, metrics, PDF/A,
+pseudonymization, approval workflow with roles) are planned as waves W2–W8 in
+[docs/01-anforderungen.md](docs/01-anforderungen.md).
+
+## Documentation
+
+- [Requirements & use cases](docs/01-anforderungen.md)
+- [User manual (de)](docs/02-benutzerhandbuch.md) · [Benutzerhandbuch (en)](docs/02-benutzerhandbuch.en.md)
+- [Security](docs/03-sicherheit.md) · [Privacy](docs/04-datenschutz.md)
+- [Operations](docs/05-betrieb.md) · [Architecture](docs/06-architektur.md) · [Decisions](docs/entscheidungen.md)
+- [Contributing](CONTRIBUTING.md) · [Security Policy](SECURITY.md) · [Changelog](CHANGELOG.md)
+
+## License
+
+MIT, see [LICENSE](LICENSE). Third-party components see [THIRD_PARTY.md](THIRD_PARTY.md).
