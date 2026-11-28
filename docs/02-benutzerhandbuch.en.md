@@ -30,10 +30,10 @@ The map uses the full screen width.
   (indented list with generous row spacing, well suited for screen readers). Units with
   `suborganizationOrientation: "vertical"` in the source document stack their sub-units
   **below each other** in the tree instead of side by side — the tree stays narrow and
-  becomes deeper. Units **without their own sub-units** (e.g. CISO, standards council)
+  becomes deeper. Units **without their own sub-units** (e.g. staff unit B1, council G1 from the example file)
   are stacked in a column to the right instead of side by side — that saves width, too.
   The same applies to **top-level units without their own sub-units** (they are separate
-  roots in the file, e.g. CISO, standards council, staff council): they stack in a column
+  roots in the file, e.g. unit B1, unit O3 from the example): they stack in a column
   to the right of the main organisation. Connectors are drawn as spine lines (a vertical line next to the child boxes with short
   feeders), so lines do not overlap and never run through boxes. Long names or IDs are
   hard-wrapped so the text always fits inside the box (truncated text ends with "…").

@@ -95,8 +95,8 @@ vertikaler Ausrichtung als **Spine-Linie** gezeichnet (vertikale Linie links der
 
 ## D-15: Blatt-Kaestchen stapeln sich, Text passt garantiert ins Kasten (2026-11-28)
 
-Einheiten **ohne eigene Untereinheiten** (keine Zuweisung — im Original z. B. CISO Bund,
-Normenkontrollrat) werden im Baum-Layout nicht nebeneinander in die Breite gezogen, sondern
+Einheiten **ohne eigene Untereinheiten** (keine Zuweisung — im pseudonymisierten Beispiel
+z. B. Beauftragtenstelle B1, Beratungsgremium G1) werden im Baum-Layout nicht nebeneinander in die Breite gezogen, sondern
 in einer **Spalte rechts** neben der Nicht-Blatt-Zeile untereinander gestapelt und per rechter
 Spine-Linie verbunden (Elternteil wird dabei ueber der Nicht-Blatt-Zeile zentriert, damit
 Knie-Verbinder die Spine nicht kreuzen). Ergebnis Beispieldokument: 3902px -> 3204px Breite.
@@ -106,8 +106,8 @@ mit Ellipsis. Per Test abgesichert: Zeilen <= 24 Zeichen und Textbreite + Paddin
 
 ## D-16: Blatt-Wurzeln stapeln sich rechts der Hauptwurzel (2026-11-28)
 
-Im Quellformat sind Einheiten ohne Zuweisung (CISO Bund, Normenkontrollrat, Beauftragte,
-Personalrat) **eigene Eintraege im `organisations`-Array** (Top-Level-Wurzeln), keine
+Im Quellformat sind Einheiten ohne Zuweisung (im Beispiel Beauftragtenstelle B1,
+Beratungsgremium G1, Organisationseinheit O3/O4) **eigene Eintraege im `organisations`-Array** (Top-Level-Wurzeln), keine
 Kinder der Hauptorganisation. Bisher wurden alle Wurzeln nebeneinander in eine Zeile
 gelegt — das machte den Baum extrem breit. Jetzt stapeln sich Blatt-Wurzeln (wie
 Blatt-Kinder, siehe D-15) in einer Spalte rechts neben den Hauptwurzeln; Hauptwurzeln

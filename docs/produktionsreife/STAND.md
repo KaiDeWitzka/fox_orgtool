@@ -18,15 +18,15 @@ bei vertikalen Eltern werden als Spine-Linien gerendert, damit Linien sich nicht
 nicht durch Kästchen laufen (SVG + PDF). Tests inkl. geometrischem Nachweis siehe CHANGELOG.
 
 Zusatz-Korrektur 2 (2026-11-28, nach Merge PR #5): Blatt-Kästchen ohne eigene Untereinheiten
-(z. B. CISO Bund, Normenkontrollrat) stapeln sich im Baum in einer Spalte rechts daneben
+(z. B. Beauftragtenstelle B1, Beratungsgremium G1 aus dem pseudonymisierten Beispiel) stapeln sich im Baum in einer Spalte rechts daneben
 (3902px -> 3204px Breite) und werden per rechter Spine verbunden; Text wird hart umgebrochen,
 damit er immer ins Kästchen passt (CHAR_W 7.6, max. 24 Zeichen/Zeile + Ellipsis).
 
-Zusatz-Korrektur 3 (2026-11-28, nach Screenshot + Ziel-PDF): Im Original sind CISO Bund /
-Normenkontrollrat / Beauftragte / Personalrat **eigene Top-Level-Wurzeln** (organisations-Array),
-nicht Kinder — deshalb griff Korrektur 2 nicht. Blatt-Wurzeln stapeln sich jetzt ebenfalls in
-einer Spalte rechts der Hauptwurzel (reales TTL: 2826px breit statt +~1536px Zeilenbreite;
-Beispiel 3204px -> 2593px). PDF: <=160 Einheiten eine Seite (vorher je Wurzel eine Seite).
+Zusatz-Korrektur 3 (2026-11-28, nach Screenshot-Review): Einheiten ohne Zuweisung sind im
+Quellformat **eigene Top-Level-Wurzeln** (organisations-Array), keine Kinder — deshalb griff
+Korrektur 2 nicht. Blatt-Wurzeln stapeln sich jetzt ebenfalls in einer Spalte rechts der
+Hauptwurzel (Beispieldokument 3204px -> 2593px Breite). PDF: <=160 Einheiten eine Seite
+(vorher je Wurzel eine Seite).
 
 ## Naechste Welle
 

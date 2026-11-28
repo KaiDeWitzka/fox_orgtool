@@ -52,7 +52,7 @@ def test_pdf_huge_doc_paginates() -> None:
 
     main1 = Unit(id="m1", name="Ministerium Eins", children=[abt(i) for i in range(10)])
     main2 = Unit(id="m2", name="Ministerium Zwei", children=[abt(100 + i) for i in range(10)])
-    leaf = Unit(id="leaf1", name="CISO Bund")
+    leaf = Unit(id="leaf1", name="Beauftragtenstelle B1")
     doc = OrgDocument(title="gross", organisations=[main1, main2, leaf])
     assert doc.unit_count > 160
     pdf = render_pdf(doc, paper="A0")

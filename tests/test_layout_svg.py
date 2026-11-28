@@ -137,8 +137,8 @@ def test_example_root_leaves_stacked() -> None:
 
 
 def test_leaf_roots_stack_in_column() -> None:
-    """Blatt-Wurzeln (Top-Level ohne Zuweisung, z. B. CISO/Normenkontrollrat/Personalrat)
-    stapeln sich rechts neben der Hauptwurzel in einer Spalte statt in eine breite Zeile."""
+    """Blatt-Wurzeln (Top-Level ohne Zuweisung, z. B. Beauftragtenstelle/Gremium aus dem
+    pseudonymisierten Beispiel) stapeln sich rechts neben der Hauptwurzel in einer Spalte."""
     main = Unit(
         id="bm",
         name="Bundesministerium",
@@ -146,7 +146,9 @@ def test_leaf_roots_stack_in_column() -> None:
     )
     leafs = [
         Unit(id=f"leaf{i}", name=n)
-        for i, n in enumerate(["Beauftragte im BM", "Normenkontrollrat", "CISO Bund", "Personalrat"])
+        for i, n in enumerate(
+            ["Beauftragtenstelle B1", "Beratungsgremium G1", "Stabsstelle S9", "Externe Pruefstelle X1"]
+        )
     ]
     doc = OrgDocument(title="t", organisations=[main, *leafs])
     lay = tree_layout(doc)
