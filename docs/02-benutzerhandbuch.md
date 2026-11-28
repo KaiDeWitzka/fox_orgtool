@@ -30,7 +30,11 @@ Die Karte nutzt die volle Bildschirmbreite.
   sowie Adresse und Kontakt.
 - **Layout:** „Baum“ (klassisches Organigramm, kompakte Kästchen — wenig Scrollen) oder
   „Indented Tree“ (eingerückte Liste mit großzügigem Zeilenabstand, auch für Screenreader
-  gut geeignet).
+  gut geeignet). Einheiten mit `suborganizationOrientation: "vertical"` im Quelldokument
+  stapeln ihre Untereinheiten im Baum **untereinander** statt nebeneinander — der Baum
+  bleibt dadurch schmal und wird tiefer. Die Verbinder werden als Spine-Linien gezeichnet
+  (eine vertikale Linie links der Kind-Kästchen mit kurzen Zubringern), sodass sich
+  Linien nicht überlappen und nicht durch Kästchen laufen.
 - **Suche:** Eingabe im Suchfeld hebt passende Einheiten hervor (Einheiten, Rollen,
   Zwecke) und dimmt den Rest.
 

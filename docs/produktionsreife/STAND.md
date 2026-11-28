@@ -11,6 +11,12 @@ Historie unter der Karte + Löschdatum-Spalte + Cap 20 (UI: letzte 5 + Scroll) +
 (`ORGT_RETENTION_DAYS`/`ORGT_MAX_DOCUMENTS`); PDF DIN A4–A0 skalierbar; Baum kompakter; Indented
 Tree luftiger. Details siehe CHANGELOG [Unreleased].
 
+Zusatz-Korrektur (2026-11-28, nach Screenshot-Review): `suborganizationOrientation: "vertical"`
+wird im Baum-Layout jetzt ausgewertet (Kinder stapeln sich in einer Spalte -> Baum deutlich
+schmaler und tiefer, Beispieldokument 10963px -> 3902px Breite); Verbinder im Indented Tree und
+bei vertikalen Eltern werden als Spine-Linien gerendert, damit Linien sich nicht überlappen und
+nicht durch Kästchen laufen (SVG + PDF). Tests inkl. geometrischem Nachweis siehe CHANGELOG.
+
 ## Naechste Welle
 
 W3 — UC 1b Versionsvergleich (Diff zweier Uploads: neue/entfernte Einheiten, Verschiebungen, Rollenwechsel als Änderungsbericht + farblich markiertes Organigramm).
@@ -27,7 +33,7 @@ W3 — UC 1b Versionsvergleich (Diff zweier Uploads: neue/entfernte Einheiten, V
 
 ## Getroffene Entscheidungen
 
-Siehe `docs/entscheidungen.md` (D-1 … D-12). Kurz: Stack = fox_netmap-Konventionen;
+Siehe `docs/entscheidungen.md` (D-1 … D-14). Kurz: Stack = fox_netmap-Konventionen;
 JSON+TTL → ein Modell; Originaldaten nie ins Repo (Guard-Test); Port 8477/ORGT_*/UID 10002;
 de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 

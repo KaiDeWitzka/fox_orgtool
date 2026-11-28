@@ -10,7 +10,7 @@ bedienbar, aria-label beschreibt Einheit und Posten).
 from xml.sax.saxutils import escape
 
 from . import __version__
-from .layout import LINE_H, Layout, edges, wrap_text
+from .layout import LINE_H, Layout, edges, spine_groups, spine_parents, wrap_text
 from .models import OrgDocument
 
 _CSS = """
@@ -20,6 +20,7 @@ _CSS = """
 .ot [data-theme=dunkel]{--ot-bg:#0d1117;--ot-fg:#e6edf3;--ot-card:#161b22;--ot-line:#30363d;--ot-mut:#9da7b3;--ot-accent:#8ab4ff;--ot-edge:#6e7681;--ot-sel:#f0b35c;--ot-match:#3fb950}
 .ot{background:var(--ot-bg);color:var(--ot-fg);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
 .ot .ot-edge{stroke:var(--ot-edge);stroke-width:1.5;fill:none}
+.ot .ot-spine{stroke:var(--ot-edge);stroke-width:1.5;fill:none}
 .ot .ot-node{cursor:pointer;outline:none}
 .ot .ot-node rect{fill:var(--ot-card);stroke:var(--ot-line);stroke-width:1.2;rx:8}
 .ot .ot-node:hover rect,.ot .ot-node:focus-visible rect{stroke:var(--ot-accent);stroke-width:2}
@@ -60,7 +61,10 @@ def render_svg(doc: OrgDocument, layout: Layout, selected: str | None = None, ma
         f"{doc.unit_count} Einheiten · {doc.position_count} Posten · fox_orgtool v{__version__}</text>"
     )
     offset_y = 64.0
+    spines = spine_parents(doc, layout)
     for parent_id, child_id in edges(doc, layout):
+        if parent_id in spines:
+            continue  # diese Kanten werden als Spine gezeichnet (keine Ueberlappung)
         p = layout.boxes[parent_id]
         c = layout.boxes[child_id]
         mid_y = (p.bottom + offset_y + c.y + offset_y) / 2  # Knie auf halber Strecke
@@ -68,6 +72,17 @@ def render_svg(doc: OrgDocument, layout: Layout, selected: str | None = None, ma
             f'<path class="ot-edge" d="M {p.cx:.1f} {p.bottom + offset_y:.1f} V {mid_y:.1f} '
             f'H {c.cx:.1f} V {c.y + offset_y:.1f}"/>'
         )
+    for parent_id, kids, spine_x in spine_groups(doc, layout):
+        pb = layout.boxes[parent_id]
+        p_cy = pb.y + offset_y + pb.h / 2
+        last = layout.boxes[kids[-1]]
+        last_cy = last.y + offset_y + last.h / 2
+        d = f"M {pb.x:.1f} {p_cy:.1f} H {spine_x:.1f} V {last_cy:.1f}"
+        for k in kids:
+            kb = layout.boxes[k]
+            c_cy = kb.y + offset_y + kb.h / 2
+            d += f" M {spine_x:.1f} {c_cy:.1f} H {kb.x:.1f}"
+        parts.append(f'<path class="ot-edge ot-spine" d="{d}"/>')
     for unit in doc.iter_units():
         box = layout.boxes.get(unit.id)
         if box is None:
