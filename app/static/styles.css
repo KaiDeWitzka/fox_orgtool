@@ -180,6 +180,14 @@ body {
 .btn:active {
   transform: scale(0.97);
 }
+a.btn {
+  display: inline-block;
+  text-decoration: none;
+}
+a.btn:not([href]) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 .btn.primary {
   background: var(--accent);
   border-color: var(--accent);

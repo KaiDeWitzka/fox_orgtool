@@ -75,7 +75,7 @@
               <button type="button" id="zoom-in" class="btn icon" aria-label="Vergrößern">+</button>
             </span>
             <span class="export-group" role="group" aria-label="Export">
-              <button type="button" id="export-svg" class="btn" data-i18n="export_svg">SVG</button>
+              <a id="export-svg" class="btn" download data-i18n="export_svg">SVG</a>
               <label class="inline">
                 <span class="visually-hidden">PDF-Papierformat</span>
                 <select id="paper-select" aria-label="PDF-Papierformat (DIN A4 bis DIN A0)">
@@ -86,7 +86,7 @@
                   <option value="A0">DIN A0</option>
                 </select>
               </label>
-              <button type="button" id="export-pdf" class="btn" data-i18n="export_pdf">PDF</button>
+              <a id="export-pdf" class="btn" download data-i18n="export_pdf">PDF</a>
             </span>
           </div>
           <p class="hint" data-i18n="viewer_hint">Einheit in der Karte anklicken oder mit Tab fokussieren und Eingabe drücken.</p>

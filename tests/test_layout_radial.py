@@ -74,6 +74,38 @@ def test_sunburst_labels_use_short_code() -> None:
     assert any(escape_code in svg for escape_code in [c.alt_name for c in coded[:5]])
 
 
+def test_sunburst_labels_readable_and_fit() -> None:
+    """Sunburst-Labels: nie kopfueber (Rotation mod 360 in [0,90] oder [270,360)) und per
+    fit_text auf die Segmentlaenge gekuerzt - kein Label ragt aus seinem Segment."""
+    import re
+    from html import unescape
+
+    from app.layout import est_text_width
+
+    doc = _doc(EXAMPLE_JSON)
+    lay = sunburst_layout(doc)
+    svg = render_svg(doc, lay)
+    rots = [float(x) for x in re.findall(r'<text class="ot-sun-label"[^>]*transform="rotate\(([-\d.]+)', svg)]
+    assert rots, "es sollte tangentiale Labels geben"
+    for r in rots:
+        m = r % 360
+        assert m <= 90 + 1e-6 or m >= 270 - 1e-6, f"Label steht kopfueber: rotate({r})"
+    texts = [unescape(t) for t in re.findall(r'<text class="ot-sun-label"[^>]*>([^<]*)</text>', svg)]
+    room_per_arc = []
+    for arc in lay.arcs:
+        rm = (arc.r0 + arc.r1) / 2
+        arc_len = rm * (arc.a1 - arc.a0)
+        chord = 2 * rm * math.sin((arc.a1 - arc.a0) / 2)
+        ring_h = arc.r1 - arc.r0
+        if arc_len >= 20 and ring_h >= 14:
+            room_per_arc.append(arc_len - 8)  # tangential entlang des Bogens
+        elif chord >= 20 and ring_h >= 14:
+            room_per_arc.append(chord - 8)  # waagerecht zentriert
+    assert len(texts) == len(room_per_arc)  # jedes passende Segment traegt genau ein Label
+    for text, room in zip(texts, room_per_arc, strict=True):
+        assert est_text_width(text, 11.0) <= room + 0.01, f"Label ragt aus dem Segment: {text!r} (Platz {room:.1f}px)"
+
+
 def test_sunburst_header_title_fits() -> None:
     """Langer Titel wird im Sunburst (schmaler viewBox) mit Ellipsis gekuerzt und passt in die Breite."""
     import re

@@ -259,29 +259,29 @@ def _render_radial(
                 f'role="button" aria-label="{escape(_a11y_label(unit))}">'
                 f'<path d="{d}"{_node_fill(unit)}/></g>'
             )
-            # Beschriftung IN das Segment: Kurzname/Code (altName) bevorzugt — der ist kurz
-            # und passt meist; tangential, wenn die Bogenlaenge reicht, sonst radial
+            # Beschriftung IN das Segment: Kurzname/Code (altName) bevorzugt. Tangential
+            # entlang des Bogens, auf Segmentlaenge gekuerzt (fit_text -> nie zu breit);
+            # breite/innere Segmente waagerecht zentriert. Nie auf dem Kopf (Flip-Regel).
             label = unit.alt_name or wrap_text(unit.name or unit.type or unit.id)[0]
             am = (arc.a0 + arc.a1) / 2
             rm = (arc.r0 + arc.r1) / 2
             arc_len = rm * (arc.a1 - arc.a0)
             ring_h = arc.r1 - arc.r0
+            chord = 2 * rm * math.sin((arc.a1 - arc.a0) / 2)  # Segmentbreite auf Label-Hoehe
             deg = math.degrees(am) % 360
-            flip = 90 < deg < 270  # linke Seite spiegeln -> lesbar
-            est11 = est_text_width(label, 11.0)
-            if arc_len >= est11 + 8 and ring_h > 14:
-                lx, ly = polar(layout.cx, layout.cy, rm, am)
-                rot = deg + (180 if flip else 0)  # tangential
+            flip = 90 < deg < 270  # dort waere der Text kopfüber -> um 180 drehen
+            lx, ly = polar(layout.cx, layout.cy, rm, am)
+            if arc_len >= 20 and ring_h >= 14:
+                lab = fit_text(label, 11.0, arc_len - 8)
+                rot = deg + (180 if flip else 0)  # tangential, immer lesbar
                 parts.append(
                     f'<text class="ot-sun-label" x="{lx:.1f}" y="{ly:.1f}" text-anchor="middle" '
-                    f'transform="rotate({rot:.1f} {lx:.1f} {ly:.1f})">{escape(label)}</text>'
+                    f'transform="rotate({rot:.1f} {lx:.1f} {ly:.1f})">{escape(lab)}</text>'
                 )
-            elif ring_h >= est_text_width(label, 10.0) + 6 and arc_len > 18:
-                lx, ly = polar(layout.cx, layout.cy, arc.r0 + 5, am)
-                rot = deg - 90 + (180 if flip else 0)  # radial, von innen nach aussen
+            elif chord >= 20 and ring_h >= 14:
+                lab = fit_text(label, 11.0, chord - 8)  # waagerecht, nie kopfüber
                 parts.append(
-                    f'<text class="ot-sun-label" x="{lx:.1f}" y="{ly:.1f}" text-anchor="start" '
-                    f'transform="rotate({rot:.1f} {lx:.1f} {ly:.1f})" style="font-size:10px">{escape(label)}</text>'
+                    f'<text class="ot-sun-label" x="{lx:.1f}" y="{ly:.1f}" text-anchor="middle">{escape(lab)}</text>'
                 )
     else:  # radial: Kanten zuerst, dann Knoten
         pos = {n.unit_id: n for n in layout.nodes}

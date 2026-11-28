@@ -40,7 +40,7 @@ The map uses the full screen width.
   to the right of the main organisation. **Vertically stacked columns** sit centered directly below their parent and are
   connected by a **straight center line through the gaps** between boxes (like the target PDF); leaf columns on the right and
   the indented tree use spine lines (a vertical line next to the boxes with short feeders) — so lines never overlap and never
-  run through boxes. Long names or IDs are hard-wrapped so the text always fits inside the box (truncated text ends with "…").
+  run through boxes. Long names or IDs are hard-wrapped so the text always fits inside the box (truncated text ends with "…"). In the **Sunburst**, the label (short name/code, e.g. "DS I 1") sits inside its segment: tangential along the arc or centered horizontally, truncated to the segment width and never upside down.
 - **Color scheme:** "Off" (document colors) or "By level" (color per hierarchy level) or
   "By branch" (color per top-level branch) — contrast-checked palettes, light/dark automatic.
   Applies to the map, SVG export and PDF.
@@ -52,9 +52,9 @@ The map uses the full screen width.
 
 ## 4. Export
 
-- **SVG:** downloads the current view as a standalone SVG file (own light/dark via
+- **SVG:** downloads the current view as a standalone SVG file — always with the currently selected layout and color scheme (own light/dark via
   `prefers-color-scheme` or `data-theme` on the `<svg>` element).
-- **PDF:** choose the DIN size (DIN A4 to DIN A0) and click **PDF** — pre-filled with the
+- **PDF:** choose the DIN size (DIN A4 to DIN A0) and click **PDF** — the PDF always uses the currently selected layout (tree, indented tree, sunburst, radial); — pre-filled with the
   document's paper size (default A0 landscape); the tree is scaled to fit the chosen page
   (fit-to-page, multiple pages for very large trees; up to 160 units on one page). In the
   PDF, **positions are inline in the box** (person + role, up to 2 positions) like in the
@@ -69,17 +69,17 @@ the OS (`prefers-color-scheme`). Both modes meet WCAG 2.1 AA (contrast ≥ 4.5:1
 
 ## 6. REST-API
 
-| Method | Path                                | Description                  |
-| ------ | ----------------------------------- | ---------------------------- |
-| GET    | `/api/health`                       | health check                 |
-| GET    | `/api/meta`                         | name + version               |
-| GET    | `/api/documents`                    | history (list)               |
-| POST   | `/api/documents`                    | upload (multipart `files[]`) |
-| GET    | `/api/documents/{uuid}`             | parsed model (JSON)          |
-| GET    | `/api/documents/{uuid}/svg?layout=` | SVG (`tree`/`indented`)      |
-| GET    | `/api/documents/{uuid}/pdf?paper=`  | PDF (A0–A4)                  |
-| GET    | `/api/documents/{uuid}/file`        | original file                |
-| DELETE | `/api/documents/{uuid}`             | delete                       |
+| Method | Path                                | Description                   |
+| ------ | ----------------------------------- | ----------------------------- |
+| GET    | `/api/health`                       | health check                  |
+| GET    | `/api/meta`                         | name + version                |
+| GET    | `/api/documents`                    | history (list)                |
+| POST   | `/api/documents`                    | upload (multipart `files[]`)  |
+| GET    | `/api/documents/{uuid}`             | parsed model (JSON)           |
+| GET    | `/api/documents/{uuid}/svg?layout=` | SVG (all layouts)             |
+| GET    | `/api/documents/{uuid}/pdf?paper=`  | PDF (A0–A4, ?layout=&scheme=) |
+| GET    | `/api/documents/{uuid}/file`        | original file                 |
+| DELETE | `/api/documents/{uuid}`             | delete                        |
 
 OpenAPI schema: `/api/openapi.json`. A versioned contract `/api/v1/...` follows in wave 7.
 

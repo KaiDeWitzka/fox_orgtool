@@ -92,6 +92,17 @@ def test_upload_json_and_ttl(client) -> None:
     assert gone2.status_code == 404
 
 
+def test_pdf_layout_param(client) -> None:
+    """PDF-Export nutzt das gewaehlte Layout (alle vier), unbekanntes Layout -> 400."""
+    files = [("files", (MINI_JSON.name, MINI_JSON.read_bytes(), "application/json"))]
+    uuid = client.post("/api/documents", files=files).json()["created"][0]["uuid"]
+    for kind in ("tree", "indented", "sunburst", "radial"):
+        r = client.get(f"/api/documents/{uuid}/pdf?layout={kind}&paper=A3&scheme=ebenen")
+        assert r.status_code == 200, kind
+        assert r.content.startswith(b"%PDF-"), kind
+    assert client.get(f"/api/documents/{uuid}/pdf?layout=bogus").status_code == 400
+
+
 def test_report_endpoint(client) -> None:
     files = [("files", (BERICHT_JSON.name, BERICHT_JSON.read_bytes(), "application/json"))]
     resp = client.post("/api/documents", files=files)

@@ -170,3 +170,19 @@ Runtipi-Apps entstehen bis zur Freigabe in `fox_tmp`, produktiv in `foxhole`
 2026-11-28, Kai): Das Repo enthaelt ausschliesslich pseudonymisierte Beispieldaten —
 der Guard `tests/test_no_real_data.py` + gitleaks stellen sicher, dass Originaldaten nie
 eingecheckt werden. Interne Daten liegen nur im Daten-Volume der jeweiligen Instanz.
+
+## D-21: Export immer mit gewaehltem Layout; Sunburst-Labels lesbar (2026-11-28)
+
+- **Export = gewaehlte Ansicht**: SVG- und PDF-Export nutzen das in der UI gewaehlte Layout
+  (Baum / Indented Tree / Sunburst / Radial) plus Farbschema und (beim PDF) Papierformat.
+  API: `GET /svg?layout=&scheme=`, `GET /pdf?paper=&orientation=&scheme=&layout=` (400 bei
+  unbekanntem Wert). UI: Export sind echte Links (`<a class="btn" download>`), deren `href` bei
+  jedem Wechsel neu gesetzt wird; SVG-Export mit `Content-Disposition`-Dateinamen. CLI `--layout`
+  gilt fuer SVG und PDF gleichermassen.
+- **PDF mit radialen Layouts**: Sunburst als Ringsegmente (Vektor-Pfade), Radial als Knoten +
+  Kanten + Label darunter, seitenweise auf das Papier skaliert; Posten-inline-im-Kasten gilt nur
+  fuer die Kasten-Layouts (wie im Ziel-PDF).
+- **Sunburst-Labels**: sitzen im Segment, bevorzugt `altName` (Code); tangential wenn die
+  Bogenlaenge >= 20px und die Ringhoehe >= 14px, sonst waagerecht zentriert; per `fit_text()` mit
+  Ellipsis auf die verfuegbare Breite gekuerzt (nie breiter als das Segment); linke Seite
+  (90° < Winkel < 270°) wird um 180° gedreht — nie kopfueber.

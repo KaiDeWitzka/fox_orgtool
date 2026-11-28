@@ -200,19 +200,31 @@ def get_svg(
     lay = make_layout(doc, layout)
     matches = {m for m in match.split(",") if m} if match else None
     svg = render_svg(doc, lay, selected=selected or None, matches=matches, scheme=scheme)
-    return Response(content=svg, media_type="image/svg+xml", headers={"Cache-Control": "no-cache"})
+    fname = f"{slugify(doc.title or 'organigramm')}-{doc.version or 'stand'}.svg"
+    return Response(
+        content=svg,
+        media_type="image/svg+xml",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"', "Cache-Control": "no-cache"},
+    )
 
 
 @router.get("/documents/{uuid}/pdf")
 def get_pdf(
-    request: Request, uuid: str, paper: str = Query(""), orientation: str = Query(""), scheme: str = Query("aus")
+    request: Request,
+    uuid: str,
+    paper: str = Query(""),
+    orientation: str = Query(""),
+    scheme: str = Query("aus"),
+    layout: str = Query("tree"),
 ) -> Response:
     if paper and paper.upper() not in PAPERS:
         raise HTTPException(status_code=400, detail=f"unbekanntes Papierformat '{paper}' (erlaubt: {sorted(PAPERS)})")
     if scheme not in SCHEMES:
         raise HTTPException(status_code=400, detail=f"unbekanntes Farbschema '{scheme}' (erlaubt: {sorted(SCHEMES)})")
+    if layout not in LAYOUTS:
+        raise HTTPException(status_code=400, detail=f"unbekanntes Layout '{layout}' (erlaubt: {sorted(LAYOUTS)})")
     _row, doc = _load_doc(request, uuid)
-    pdf = render_pdf(doc, paper=paper.upper(), orientation=orientation, scheme=scheme)
+    pdf = render_pdf(doc, paper=paper.upper(), orientation=orientation, scheme=scheme, layout=layout)
     fname = f"{slugify(doc.title or 'organigramm')}-{doc.version or 'stand'}.pdf"
     return Response(
         content=pdf,
