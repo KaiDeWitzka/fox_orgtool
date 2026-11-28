@@ -14,8 +14,11 @@ N.N.-Markierungen, fehlende Elterndaten) als `app/report.py` + UI-Tab "Bericht" 
 
 - Freigabeprozess (UC 7): welche Rollen genau (admin/editor/view?) und welcher Status-Flow?
   Default-Vorschlag in docs/01-anforderungen.md W8.
-- PDF/A-Profil: PDF/A-2b oder -3b bevorzugt?
-- Sunburst/Treemap: d3 clientseitig (vendored) oder serverseitiges SVG?
+
+## Erledigte Entscheidungen (2026-11-28, Kai)
+
+- Archivierung: **PDF/A-3b** (mit eingebetteter Quelldatei), siehe D-6
+- SVG-Rendering: **serverseitig** fuer alle Layouts, siehe D-13
 
 ## Getroffene Entscheidungen
 

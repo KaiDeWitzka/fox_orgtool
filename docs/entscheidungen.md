@@ -30,11 +30,14 @@ Die SVG enthält eigene CSS-Variablen (`.ot-*`) → funktioniert standalone (Exp
 `prefers-color-scheme`) und inline in der UI (Theme über `data-theme` auf `<html>`).
 Barrierefreiheit (tabindex/aria auf Knoten) ist serverseitig fest eingebaut.
 
-## D-6: PDF via reportlab, Papier aus Dokument
+## D-6: PDF via reportlab, Papier aus Dokument; Archivierung als PDF/A-3b (beschlossen 2026-11-28)
 
-Default A0 landscape (Poster), pro Request A0–A4 überschreibbar. PDF/A (Langzeit-
-archivierung) folgt in W6 (XMP-Metadaten + ICC-Output-Intent, z. B. via pikepdf);
-OCR ist bei digital erzeugten PDFs nicht nötig (Text ist eingebettet).
+Default A0 landscape (Poster), pro Request A0–A4 überschreibbar. W6 liefert **PDF/A-3b**
+(beschlossen): gegenueber PDF/A-2b duerfen beliebige Dateien eingebettet werden — die
+maschinenlesbare Quelle (JSON/TTL/CSV) wird als Attachment in die PDF/A eingebettet
+(Provenance/eAkte-tauglich). Technisch: XMP-Metadaten + sRGB-ICC-Output-Intent via pikepdf,
+eingebettete TTF (DejaVu, reportlab-Standard-14 sind nicht eingebettet), keine Verschluesselung
+(in PDF/A verboten). OCR nur bei Scans; digital erzeugte PDFs sind textbasiert.
 
 ## D-7: Sprachen de + en (nicht 6 wie fox_netmap)
 
@@ -68,6 +71,14 @@ History-Tabelle) wurde 1:1 in `app/static/index.html` umgesetzt.
 Für diese Aufgabe arbeitet der Orchestrator selbst auf dem stärksten verfügbaren Modell
 (mistral-large-4-0); Scouts/Writes würden bei Verfügbarkeit auf kleineren bzw.
 Coding-Modellen laufen (siehe UEBERGABE.md Abschnitt 9, Modelltabelle).
+
+## D-13: SVG serverseitig gerendert (beschlossen 2026-11-28)
+
+Alle Layouts (Baum, Indented Tree, spaeter Sunburst/Treemap) werden serverseitig in
+`app/layout.py`/`app/svg.py` berechnet — eine Code-Path fuer Web-UI, SVG-Export und Tests
+(Geometrie, aria, Escaping). Client-JS bleibt auf Zoom/Pan/Selektion/Suche beschraenkt.
+Begruendung: kein zusaetzliches JS-Bundle, UI und Export koennen nicht auseinanderlaufen,
+Barrierefreiheit (echtes SVG-DOM, tabindex/aria) ist serverseitig testbar. Kein vendored d3.
 
 ## D-12: Runtipi-Verteilung
 

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Beschlossene Vorgaben (2026-11-28)
+
+- PDF/A-**3b** als Archivformat (W6): Quelle (JSON/TTL/CSV) wird eingebettet, XMP + sRGB-ICC + TTF-Schriften
+- SVG-Rendering **serverseitig** fuer alle Layouts (auch Sunburst/Treemap); Client-JS nur Zoom/Pan/Selektion
+
 ### CI-Feedback W0/W1 (CodeQL + Trivy)
 
 - ruff format: `docs/produktionsreife/UEBERGABE.md` per `extend-exclude` ausgenommen (ruff >= 0.14 formatiert Python-Bloecke in Markdown; Vorgabe-Doku bleibt unangetastet)

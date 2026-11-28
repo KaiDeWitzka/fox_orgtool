@@ -45,8 +45,9 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 
 ## Welle 6 (W6) — UC 5: Archivierung & Compliance
 
-- PDF/A statt „nur“ PDF (Langzeitarchivierung für Behörden; Metadaten, eingebettetes
-  sRGB-ICC-Profil; OCR nur bei Scans nötig — digital erzeugte PDFs sind textbasiert)
+- PDF/A-3b statt „nur“ PDF (beschlossen): Langzeitarchivierung für Behörden mit XMP-
+  Metadaten, eingebettetem sRGB-ICC-Profil, eingebetteten Schriften (TTF) und der
+  maschinenlesbaren Quelle (JSON/TTL/CSV) als eingebettete Datei; OCR nur bei Scans nötig
 - Pseudonymisierung als wiederverwendbarer Schritt: Personen/Kontakte werden
   deterministisch ersetzt (Mapping serverseitig im Daten-Volume, nie im Repo), Export
   als pseudonymisierte JSON/TTL/SVG/PDF
