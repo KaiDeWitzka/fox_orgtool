@@ -103,12 +103,17 @@
       view.className = "btn";
       view.textContent = t("action_view");
       view.addEventListener("click", () => viewDoc(d.uuid));
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "btn";
+      edit.textContent = t("action_edit");
+      edit.addEventListener("click", () => editDoc(d.uuid));
       const del = document.createElement("button");
       del.type = "button";
       del.className = "btn";
       del.textContent = t("action_delete");
       del.addEventListener("click", () => deleteDoc(d.uuid));
-      actions.append(view, del);
+      actions.append(view, edit, del);
       tr.appendChild(actions);
       body.appendChild(tr);
     }
@@ -497,11 +502,139 @@
       sec.hidden = sec.id !== "tab-" + name;
     });
     if (name === "bericht") loadBericht();
+    if (name === "editor") loadEditor();
   }
 
   // --- Bericht (UC2) ---------------------------------------------------------------
   function wireBericht() {
     $("#bericht-doc").addEventListener("change", renderBericht);
+  }
+
+  // --- Editor (UC 8: Syntax-Check & Formatieren) --------------------------------
+  function wireEditor() {
+    $("#editor-doc").addEventListener("change", () => {
+      loadEditorDoc().catch((e) => setEditorStatus(String((e && e.message) || e), true));
+    });
+    $("#editor-check").addEventListener("click", () => {
+      runEditorCheck().catch((e) => setEditorStatus(String((e && e.message) || e), true));
+    });
+    $("#editor-format").addEventListener("click", () => {
+      runEditorFormat().catch((e) => setEditorStatus(String((e && e.message) || e), true));
+    });
+    $("#editor-load").addEventListener("click", () => {
+      loadEditorAsDoc().catch((e) => setEditorStatus(String((e && e.message) || e), true));
+    });
+  }
+
+  function loadEditor() {
+    const sel = $("#editor-doc");
+    sel.replaceChildren();
+    for (const d of state.docs) {
+      const o = document.createElement("option");
+      o.value = d.uuid;
+      o.textContent = `${d.title || d.filename} · ${d.version || "—"}`;
+      sel.appendChild(o);
+    }
+    if (state.current && state.docs.some((d) => d.uuid === state.current)) sel.value = state.current;
+    if (sel.value) loadEditorDoc().catch(() => {});
+  }
+
+  function editorFilename() {
+    const d = state.docs.find((x) => x.uuid === $("#editor-doc").value);
+    return (d && d.filename) || "organigramm.json";
+  }
+
+  async function loadEditorDoc() {
+    const uuid = $("#editor-doc").value;
+    if (!uuid) return;
+    const resp = await window.fetch(`/api/documents/${encodeURIComponent(uuid)}/file`);
+    if (!resp.ok) throw new Error(resp.statusText);
+    $("#editor").value = await resp.text();
+    const d = state.docs.find((x) => x.uuid === uuid);
+    setEditorStatus(t("editor_loaded").replace("{filename}", d ? d.filename : uuid).replace("{format}", d ? d.format : ""));
+  }
+
+  async function editDoc(uuid) {
+    if (!$("#editor-doc").querySelector(`option[value="${uuid}"]`)) loadEditor();
+    $("#editor-doc").value = uuid;
+    await loadEditorDoc();
+    activateTab("editor");
+  }
+
+  function setEditorStatus(msg, isErr) {
+    const s = $("#editor-status");
+    s.className = isErr ? "status err" : "status ok";
+    s.textContent = msg;
+  }
+
+  function renderEditorErrors(errors) {
+    const ul = $("#editor-errors");
+    ul.replaceChildren();
+    for (const e of errors || []) {
+      const li = document.createElement("li");
+      // textContent statt innerHTML: Fehlermeldungen duerfen nie als HTML gerendert werden
+      li.textContent = e.line
+        ? t("editor_err_line").replace("{line}", String(e.line)).replace("{col}", String(e.col)).replace("{msg}", e.message)
+        : t("editor_err_noline").replace("{msg}", e.message);
+      ul.appendChild(li);
+    }
+  }
+
+  function editorPayload() {
+    return { filename: editorFilename(), content: $("#editor").value };
+  }
+
+  async function runEditorCheck() {
+    setEditorStatus("…");
+    const res = await apiJson("/api/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(editorPayload()),
+    });
+    renderEditorErrors(res.errors);
+    if (res.ok) {
+      setEditorStatus(t("editor_ok").replace("{format}", res.format).replace("{units}", String(res.unit_count)).replace("{posts}", String(res.position_count)));
+    } else {
+      setEditorStatus(t("editor_err").replace("{count}", String((res.errors || []).length)), true);
+    }
+  }
+
+  async function runEditorFormat() {
+    setEditorStatus("…");
+    const res = await apiJson("/api/format", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(editorPayload()),
+    });
+    renderEditorErrors(res.errors);
+    if (res.ok) {
+      $("#editor").value = res.content;
+      setEditorStatus(t("editor_ok").replace("{format}", res.format).replace("{units}", String(res.unit_count || 0)).replace("{posts}", String(res.position_count || 0)));
+    } else {
+      setEditorStatus(t("editor_err").replace("{count}", String((res.errors || []).length)), true);
+    }
+  }
+
+  async function loadEditorAsDoc() {
+    setEditorStatus("…");
+    const name = editorFilename();
+    const file = new File([$("#editor").value], name, { type: name.endsWith(".json") ? "application/json" : "text/turtle" });
+    const fd = new FormData();
+    fd.append("files", file);
+    const resp = await window.fetch("/api/documents", { method: "POST", body: fd });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || resp.statusText);
+    if (data.errors && data.errors.length) {
+      renderEditorErrors(data.errors.map((e) => ({ line: 0, col: 0, message: `${e.filename}: ${e.error}` })));
+      setEditorStatus(t("editor_saved_err").replace("{msg}", data.errors.map((e) => e.error).join("; ")), true);
+      return;
+    }
+    renderEditorErrors([]);
+    await loadDocs();
+    const c = data.created[0];
+    setEditorStatus(t("editor_saved").replace("{title}", c.title || c.filename).replace("{version}", c.version || "—"));
+    await viewDoc(c.uuid);
+    activateTab("organigramm");
   }
 
   function loadBericht() {
@@ -607,6 +740,7 @@
     wireToolbar();
     wireTabs();
     wireBericht();
+    wireEditor();
     try {
       const meta = await apiJson("/api/meta");
       $("#brand-ver").textContent = `v${meta.version}`;

@@ -50,7 +50,7 @@ W3 — UC 1b Versionsvergleich (Diff zweier Uploads: neue/entfernte Einheiten, V
 
 ## Getroffene Entscheidungen
 
-Siehe `docs/entscheidungen.md` (D-1 … D-22). Kurz: Stack = fox_netmap-Konventionen;
+Siehe `docs/entscheidungen.md` (D-1 … D-24). Kurz: Stack = fox_netmap-Konventionen;
 JSON+TTL → ein Modell; Originaldaten nie ins Repo (Guard-Test); Port 8477/ORGT_*/UID 10002;
 de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 
@@ -74,6 +74,7 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W6    | UC 5 PDF/A + Pseudonymisierung                                 | offen     | —                                             |
 | W7    | UC 6 REST-API /api/v1                                          | offen     | —                                             |
 | W8    | UC 7 Benutzer, Rollen, Freigabe                                | offen     | —                                             |
+| W9    | UC 8 Syntax-Check & Editor (JSON/TTL)                          | in_arbeit | `tests/test_editor.py`, UI-DOM Editor-Tab     |
 
 Fix (2026-11-28, Screenshots): Titel im Sunburst wird per fit_text() mit Ellipsis auf die
 viewBox-Breite gekuerzt (nicht mehr abgeschnitten); Typ-Zeile im Baum wird gekuerzt (Ellipsis)
@@ -103,3 +104,12 @@ Reihenfolge-Korrektur (2026-11-28): Untereinheiten werden natuerlich nach Code s
 (altName: DS I 1 < DS I 2 < DS I 10), sonst Name — wie im Ziel-PDF. Bisher sortierte der
 TTL-Pfad alphabetisch nach Langname (rdflib-Subjectorder beliebig) -> DS I 1 landete an 3. Stelle. Jetzt in `order_document()` fuer JSON+TTL gleich; Hauptorganisation erste Wurzel
 (isMainOrganisation-Bugfix: bisher alle JSON-Wurzeln als main markiert). Siehe D-18.
+
+Farbschema „typen“ (2026-11-28): Abteilung, Unterabteilung, Referatsgruppe und Referat bekommen
+je eine eigene Farbe (bekannte Typen fest verdrahtet, unbekannte deterministisch per crc32);
+Schema per `?scheme=typen` in UI + SVG/PDF + API. Siehe D-23.
+
+W9 / UC 8 Editor (2026-11-28): eigener Editor-Button in der Menüleiste — Syntax-Check
+(`POST /api/check`, JSON mit Zeile/Spalte, TTL via rdflib + Modell), Formatieren
+(`POST /api/format`), Bearbeiten und als neue Version in die History laden. Prüfen speichert
+nichts, Fehlermeldungen sanitizert und per textContent gerendert. Siehe D-24.

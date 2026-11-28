@@ -41,8 +41,9 @@ The map uses the full screen width.
   connected by a **straight center line through the gaps** between boxes (like the target PDF); leaf columns on the right and
   the indented tree use spine lines (a vertical line next to the boxes with short feeders) — so lines never overlap and never
   run through boxes. Long names or IDs are hard-wrapped so the text always fits inside the box (truncated text ends with "…"). In the **Sunburst**, labels are always readable: inner rings curved along the arc (left side mirrored, never upside down), the outer ring horizontal — inside the segment if it fits, otherwise right next to it outside the ring; everything truncated to the available width.
-- **Color scheme:** "Off" (document colors) or "By level" (color per hierarchy level) or
-  "By branch" (color per top-level branch) — contrast-checked palettes, light/dark automatic.
+- **Color scheme:** "Off" (document colors), "By level" (color per hierarchy level), "By branch"
+  (color per top-level branch) or "By type" (own color per unit type — department, sub-department,
+  section group, section, etc.) — contrast-checked palettes, light/dark automatic.
   Applies to the map, SVG export and PDF.
 - **Ordering:** sub-units are sorted naturally by their short name/code (e.g. "DS I 1" before
   "DS I 2" before "DS I 10", then by name) — as in the target PDF. The main organisation
@@ -104,3 +105,18 @@ leadership role**, **duplicate leadership role**, **N.N. marker**, **missing par
 (TTL: `org:unitOf` pointing to an unknown unit), **unit without positions**. "Show in org
 chart" jumps straight to the highlighted unit in the map. API:
 `GET /api/documents/{uuid}/report`.
+
+## 10. Editor (Syntax-Check & Formatieren)
+
+In the **Editor** tab (own button in the menu bar) you load a document from the history
+("Edit" in the history or the select at the top) or edit the content directly in the
+text field:
+
+- **Check syntax**: `POST /api/check` with `{filename, content}` — validates JSON (with
+  line/column) or TTL (rdflib) and then the org-chart model; errors are shown as text
+  (never as HTML) with line/column, valid files report units/positions. Checking **stores
+  nothing**.
+- **Format**: `POST /api/format` — JSON neatly indented (2 spaces), TTL canonical via
+  rdflib (prefixes sorted; note: comments in the TTL are lost).
+- **Load as org chart**: sends the edited content as a new upload (`POST /api/documents`) —
+  a **new version appears in the history** and the map switches to it automatically.

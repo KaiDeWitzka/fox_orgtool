@@ -61,3 +61,13 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Einfache Benutzerverwaltung mit Rollen in den Einstellungen (z. B. admin/editor/view)
   auf Basis der bestehenden Auth; Freigabeprozess pro Organigramm
   (Status: Entwurf → in Prüfung → freigegeben), serverseitig erzwungen
+
+## Welle 9 (W9) — UC 8: Syntax-Check & Editor (JSON/TTL)
+
+- Neuer Tab „Editor“ in der Menüleiste: Datei aus der History laden/bearbeiten (Textarea),
+  Syntax prüfen (JSON mit Zeile/Spalte, TTL via rdflib + Modell-Check), sauber formatieren
+  (JSON indent 2, TTL kanonisch), bearbeitet als neues Organigramm in die History laden
+- API: `POST /api/check`, `POST /api/format` (Body `{filename, content}`, ohne Speichern,
+  gleiches Größenlimit wie Upload, Fehlermeldungen sanitizert — nie Dateiinhalt/Stacktrace)
+- Sicherheit: Fehler-Rendering per textContent (kein HTML), CSRF-Middleware gilt für die
+  POSTs; Barrierefreiheit: Textarea mit Label, Status via aria-live, Tastatur bedienbar
