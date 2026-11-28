@@ -107,10 +107,10 @@ def test_leaf_children_stack_in_column() -> None:
     assert lay.boxes["dep1"].y == lay.boxes["dep2"].y
     assert lay.boxes["dep1"].x + lay.boxes["dep1"].w <= lay.boxes["dep2"].x + 0.01
     # Blatt-Kaestchen untereinander in derselben Spalte rechts daneben
-    lxs = [lay.boxes[f"l{i}"].x for i in range(3)]
+    lxs = [lay.boxes[f"l{i}"].cx for i in range(3)]
     lys = [lay.boxes[f"l{i}"].y for i in range(3)]
     assert len(set(lys)) == 3 and lys == sorted(lys)
-    assert max(lxs) - min(lxs) < 1
+    assert max(lxs) - min(lxs) < 1  # eine Spalte (Mittelachsen)
     assert min(lxs) > lay.boxes["dep2"].x + lay.boxes["dep2"].w  # Spalte rechts der Zeile
     # platzsparender als alles nebeneinander (5 Kaesten a 140 + Abstaende waeren > 740px)
     assert lay.width < 700
@@ -134,6 +134,44 @@ def test_example_root_leaves_stacked() -> None:
             continue
         ys = [lay.boxes[leaf].y for leaf in leaves]
         assert len(set(ys)) == len(ys)  # untereinander statt nebeneinander
+
+
+def test_leaf_roots_stack_in_column() -> None:
+    """Blatt-Wurzeln (Top-Level ohne Zuweisung, z. B. CISO/Normenkontrollrat/Personalrat)
+    stapeln sich rechts neben der Hauptwurzel in einer Spalte statt in eine breite Zeile."""
+    main = Unit(
+        id="bm",
+        name="Bundesministerium",
+        children=[Unit(id="sts", name="Staatssekretaer", children=[Unit(id="abt1", name="Abteilung S")])],
+    )
+    leafs = [
+        Unit(id=f"leaf{i}", name=n)
+        for i, n in enumerate(["Beauftragte im BM", "Normenkontrollrat", "CISO Bund", "Personalrat"])
+    ]
+    doc = OrgDocument(title="t", organisations=[main, *leafs])
+    lay = tree_layout(doc)
+    xs = [lay.boxes[f"leaf{i}"].cx for i in range(4)]
+    ys = [lay.boxes[f"leaf{i}"].y for i in range(4)]
+    assert len(set(ys)) == 4 and ys == sorted(ys)  # untereinander
+    assert max(xs) - min(xs) < 1  # eine Spalte (Mittelachsen)
+    main_right = lay.boxes["bm"].x + lay.boxes["bm"].w
+    assert min(xs) > main_right - 140  # Spalte hinter der Hauptwurzel
+    _no_overlap(lay.boxes)
+    # platzsparender als alle Wurzeln nebeneinander
+    side_by_side = sum(max(140.0, len(r.name) * CHAR_W + 24) for r in doc.organisations)
+    assert lay.width < lay.boxes["bm"].x + lay.boxes["bm"].w + side_by_side * 0.6
+
+
+def test_example_leaf_roots_stacked() -> None:
+    """Beispieldokument: Blatt-Wurzeln (Beauftragtenstelle, Gremien, Organisationseinheiten)."""
+    doc = _doc(EXAMPLE_JSON)
+    lay = tree_layout(doc)
+    leaf_roots = [r.id for r in doc.organisations if not r.children]
+    assert len(leaf_roots) >= 3
+    ys = [lay.boxes[r].y for r in leaf_roots]
+    assert len(set(ys)) == len(ys)  # gestapelt, nicht nebeneinander
+    main_right = max(lay.boxes[r.id].x + lay.boxes[r.id].w for r in doc.organisations if r.children)
+    assert all(lay.boxes[r].x >= main_right - 1 for r in leaf_roots)  # Spalte rechts
 
 
 def test_vertical_unit_stacks_children() -> None:

@@ -104,6 +104,18 @@ Text-Fit: `wrap_text` bricht Worte hart bei 24 Zeichen (lange IDs als Fallback-N
 nicht ueberstehen), `CHAR_W` = 7.6 als Puffer fuer 13px-Schrift, abgeschnittener Text endet
 mit Ellipsis. Per Test abgesichert: Zeilen <= 24 Zeichen und Textbreite + Padding <= Kastenbreite.
 
+## D-16: Blatt-Wurzeln stapeln sich rechts der Hauptwurzel (2026-11-28)
+
+Im Quellformat sind Einheiten ohne Zuweisung (CISO Bund, Normenkontrollrat, Beauftragte,
+Personalrat) **eigene Eintraege im `organisations`-Array** (Top-Level-Wurzeln), keine
+Kinder der Hauptorganisation. Bisher wurden alle Wurzeln nebeneinander in eine Zeile
+gelegt — das machte den Baum extrem breit. Jetzt stapeln sich Blatt-Wurzeln (wie
+Blatt-Kinder, siehe D-15) in einer Spalte rechts neben den Hauptwurzeln; Hauptwurzeln
+mit Untereinheiten bleiben nebeneinander. Zielbild ist das PDF des Original-Tools:
+Abteilungen in einer Zeile, Referate darunter vertikal gestapelt (dafür sorgt bei
+JSON `suborganizationOrientation=vertical`, bei TTL ohne Orientation die
+Blatt-Spalten-Regel aus D-15). PDF-Paginierung: bis 160 Einheiten eine Seite.
+
 ## D-12: Runtipi-Verteilung und Sichtbarkeit
 
 Runtipi-Apps entstehen bis zur Freigabe in `fox_tmp`, produktiv in `foxhole`

@@ -34,7 +34,10 @@ Die Karte nutzt die volle Bildschirmbreite.
   stapeln ihre Untereinheiten im Baum **untereinander** statt nebeneinander — der Baum
   bleibt dadurch schmal und wird tiefer. Einheiten **ohne eigene Untereinheiten**
   (z. B. CISO Bund, Normenkontrollrat) werden im Baum in einer Spalte rechts daneben
-  untereinander gestapelt statt nebeneinander — das spart zusätzlich Breite. Die
+  untereinander gestapelt statt nebeneinander — das spart zusätzlich Breite. Dasselbe
+  gilt für **Top-Level-Einheiten ohne eigene Untereinheiten** (sie sind eigene Wurzeln
+  in der Datei, z. B. CISO Bund, Normenkontrollrat, Personalrat): Sie stapeln sich in
+  einer Spalte rechts neben der Hauptorganisation. Die
   Verbinder werden als Spine-Linien gezeichnet (vertikale Linie neben den Kind-Kästchen
   mit kurzen Zubringern), sodass sich Linien nicht überlappen und nicht durch Kästchen
   laufen. Lange Namen oder IDs werden hart umgebrochen, damit der Text immer in das
