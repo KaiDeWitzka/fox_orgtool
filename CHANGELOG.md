@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Sunburst: Beschriftung im Kaestchen entlang der Laengsseite (2026-11-28)
+
+- Jedes Sunburst-Segment traegt sein Label jetzt IM Kaestchen entlang der laengeren Seite: breite Segmente (Bogenlaenge >= Ringhoehe) gebogen per `textPath`, schmale Segmente gerade entlang des Radius gedreht (rechts nach aussen, links nach innen gelesen - nie kopfueber). Vorher standen die Labels des Aussenrings waagerecht ausserhalb und wurden zu „R4…“ gekuerzt, schmale Innen-Segmente zeigten nur „…“
+- Schrift passt sich der Segmentdicke an (11 px bis 7 px, gemessen an der engsten belegten Stelle), Text per `fit_text` auf die Laenge gekuerzt; Ringhoehe adaptiv nach dem laengsten Code/Namen (46-96); der Platz fuer Aussen-Labels entfaellt, der Kreis wird dadurch groesser dargestellt. Beispieldokument: 80 von 84 Segmenten beschriftet (vorher 16 Labels nur „…“)
+- Ein Baustein fuer SVG und PDF (`sunburst_label()` in `app/layout.py`); PDF zeichnet gebogene Labels zeichenweise entlang des Bogens; Breite mit echter Helvetica-Bold-Metrik abgesichert, Schrift nie aufgerundet, bei Platzmangel kuerzere Praefixe statt gar kein Label
+- Bugfix PDF: Ringsegmente wurden zerrissen gefuellt (Aussenbogen begann per `arc()` einen zweiten Teilpfad -> Keile im Druck); jetzt ein geschlossener Teilpfad (`arcTo`). Sunburst/Radial stehen im PDF waagerecht mittig statt am linken Rand
+- Tests: Labels entlang der Laengsseite im Segment (Modus, Drehung, Radius, Schrift <= Dicke, Text <= Laenge, >= 90 % beschriftet), PDF nutzt denselben Baustein, PDF-Segment = ein Teilpfad, PDF zentriert; Doku: Handbuch de/en, D-23, STAND
+
 ### Druck fuellt die Seite voll; Sunburst: Aussenring waagerecht, Innenringe gebogen (2026-11-28)
 
 - PDF fit-to-page ohne 1.0-Cap und ohne Mindestschrift-Clamp: das Layout skaliert auf A0/A1 HOCH und auf A4 herunter und nutzt die verfuegbare Seitenflaeche voll (Seitenrand ~10mm statt 24mm, Kopf-/Fusszeile unskaliert mit fester Hoehe). Vorher: A0 wurde nicht hochskaliert, A4 lief Gefahr zu beschneiden. Papier/orientierung landen geprueft in der MediaBox (`?paper=&orientation=`, CLI `--paper/--orientation`); UI: Papier-Wechsel aktualisiert den Export-Link sofort

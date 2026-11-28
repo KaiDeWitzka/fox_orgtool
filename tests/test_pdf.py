@@ -102,3 +102,16 @@ def test_pdf_unknown_paper_falls_back() -> None:
     w, _h = (float(x) for x in m.group(1).split()[2:])
     assert abs(w - 1189 * 72 / 25.4) < 1  # Fallback A0 Querformat
     assert paper_size("A3", "landscape") == pytest.approx((420 * 72 / 25.4, 297 * 72 / 25.4))  # A3 Querformat 420x297mm
+
+
+def test_radial_pdf_centered_horizontally() -> None:
+    """Sunburst/Radial im Querformat: Kreis steht waagerecht mittig, nicht am linken Rand."""
+    from app.layout import sunburst_layout
+    from app.pdf import _fit_scale, _radial_origin, paper_size
+
+    doc = parse_document(EXAMPLE_JSON.name, EXAMPLE_JSON.read_bytes())
+    lay = sunburst_layout(doc)
+    pw, ph = paper_size("A3", "landscape")
+    scale = _fit_scale(lay.width, lay.height, pw - 60, ph - 120)
+    x, _ = _radial_origin(lay, pw, ph, scale, 40.0)
+    assert abs((x + lay.width * scale / 2) - pw / 2) < 0.5

@@ -74,67 +74,84 @@ def test_sunburst_labels_use_short_code() -> None:
     assert any(escape_code in svg for escape_code in [c.alt_name for c in coded[:5]])
 
 
-def test_sunburst_labels_readable_and_fit() -> None:
-    """Sunburst-Labels: Aussenring waagerecht (kein rotate-Transform), Innenringe gebogen per
-    textPath; linke Seite (90<Winkel<270) laeuft der Guide-Pfad rueckwaerts -> nie kopfueber;
-    jedes Label per fit_text gekuerzt (nie breiter als das Segment)."""
+def test_sunburst_labels_along_long_side_inside_segment() -> None:
+    """Sunburst-Labels stehen IM Kaestchen entlang seiner Laengsseite: breite Segmente
+    (Bogenlaenge >= Ringhoehe) gebogen per textPath, schmale Segmente radial gedreht.
+    Kein Label ausserhalb des Rings, kein Label nur aus "…", nie kopfueber, Text passt
+    in Laenge und Dicke des Segments; (fast) jedes Segment traegt ein Label."""
     import re
     from html import unescape
 
-    from app.layout import est_text_width, polar, wrap_text
+    from app.layout import SUN_FILL, SUN_FONT_MAX, SUN_FONT_MIN, SUN_PAD, sun_chord
+    from app.layout import sun_text_width as est_text_width
 
     doc = _doc(EXAMPLE_JSON)
     lay = sunburst_layout(doc)
     svg = render_svg(doc, lay)
-    max_depth = max(a.depth for a in lay.arcs)
-    # 1) kein Label wird per rotate() gedreht (Aussenring bleibt waagerecht)
-    assert not re.search(r'ot-sun-label"[^>]*transform=', svg)
-    # 2) textPath-Guide-Pfade: bei flip (linke Seite) startet der Pfad am a1-Ende (rueckwaerts)
-    starts = {
-        int(i): (float(x), float(y)) for i, x, y in re.findall(r'<path id="ot-sp(\d+)" d="M ([-\d.]+) ([-\d.]+)', svg)
-    }
-    curved = 0
+    assert "ot-sun-out" not in svg  # nichts mehr ausserhalb des Rings
+    guides = {int(i): float(r) for i, r in re.findall(r'<path id="ot-sp(\d+)" d="M [-\d.]+ [-\d.]+ A ([\d.]+) ', svg)}
+    labels = {}
+    for attrs, body in re.findall(r'<text class="ot-sun-label"([^>]*)>(.*?)</text>', svg):
+        i = int(re.search(r'data-arc="(\d+)"', attrs).group(1))
+        fs = re.search(r"font-size:([\d.]+)px", attrs)
+        labels[i] = (attrs + body, unescape(re.sub(r"<[^>]+>", "", body)), float(fs.group(1)) if fs else SUN_FONT_MAX)
+    tang = rad = 0
     for i, arc in enumerate(lay.arcs):
+        span = arc.a1 - arc.a0
         rm = (arc.r0 + arc.r1) / 2
-        if arc.depth != max_depth and rm * (arc.a1 - arc.a0) >= 20 and (arc.r1 - arc.r0) >= 14:
-            curved += 1
-            assert i in starts, f"Innenring-Segment {i} hat keinen Guide-Pfad"
-            deg = math.degrees((arc.a0 + arc.a1) / 2) % 360
-            flip = 90 < deg < 270
-            ex, ey = polar(lay.cx, lay.cy, rm, arc.a1 if flip else arc.a0)
-            assert math.hypot(starts[i][0] - ex, starts[i][1] - ey) < 0.2, f"Pfad {i} startet falsch (flip={flip})"
-    assert curved > 0, "es sollte gebogene Innenring-Labels geben"
-    # 3) Label-Texte in Arc-Reihenfolge: jedes passende Segment genau ein Label, Breite <= verfuegbarer Platz
-    label_re = re.compile(r'<text class="ot-sun-label[^"]*"[^>]*>(?:<textPath[^>]*>)?([^<]+)(?:</textPath>)?</text>')
-    texts = [unescape(t) for t in label_re.findall(svg)]
-    by_id = {u.id: u for u in doc.iter_units()}
-    expected = []  # (raum, font) je Label, in Arc-Reihenfolge
-    outer_n = 0
-    for arc in lay.arcs:
-        rm = (arc.r0 + arc.r1) / 2
-        arc_len = rm * (arc.a1 - arc.a0)
-        chord = 2 * rm * math.sin((arc.a1 - arc.a0) / 2)
         ring_h = arc.r1 - arc.r0
-        u = by_id[arc.unit_id]
-        label = u.alt_name or wrap_text(u.name or u.type or u.id)[0]
-        if arc.depth == max_depth:
-            if est_text_width(label, 11.0) <= chord - 8:
-                expected.append((chord - 8, 11.0))  # aussen innen, waagerecht
-            else:
-                rl = arc.r1 + 14.0 + (12.0 if outer_n % 2 else 0.0)
-                outer_n += 1
-                room = rl * (arc.a1 - arc.a0) - 6.0
-                if room >= 12:
-                    expected.append((room, 10.0))  # aussen daneben, waagerecht
-        elif arc_len >= 20 and ring_h >= 14:
-            expected.append((arc_len - 8, 11.0))  # innen gebogen entlang des Bogens
-        elif chord >= 16:
-            expected.append((chord - 8, 11.0))  # innen zu schmal -> waagerecht
-    assert len(texts) == len(expected)  # jedes passende Segment traegt genau ein Label
-    for text, (room, font) in zip(texts, expected, strict=True):
-        assert est_text_width(text, font) <= room + 0.01, (
-            f"Label ragt ueber seinen Platz: {text!r} (Platz {room:.1f}px)"
-        )
+        arc_len = rm * span
+        tangential = arc_len >= ring_h
+        if i not in labels:  # nur wenn selbst die Mindestschrift in der Segmentmitte nicht passt
+            assert (ring_h if tangential else sun_chord(rm, span)) * SUN_FILL < SUN_FONT_MIN + 1.5, (
+                f"Segment {i} ohne Label, obwohl Platz ist"
+            )
+            continue
+        attrs, text, font = labels[i]
+        assert text and text != "…", f"Segment {i}: leeres Label"
+        # Schrift passt in die Dicke an der engsten belegten Stelle (Bogen: Ringhoehe;
+        # radial: Sehne am inneren Textende)
+        r_in = max(arc.r0, rm - est_text_width(text, font) / 2)
+        thickness = ring_h if tangential else sun_chord(r_in, span)
+        assert SUN_FONT_MIN - 0.01 <= font <= min(SUN_FONT_MAX, thickness * SUN_FILL) + 1e-6
+        if tangential:
+            tang += 1
+            assert f'<textPath href="#ot-sp{i}"' in attrs and i in guides, f"Segment {i}: Bogen-Label ohne Guide-Pfad"
+            assert abs(guides[i] - rm) < 0.2  # Mittellinie des Rings
+            assert est_text_width(text, font) <= arc_len - 2 * SUN_PAD + 0.01
+        else:
+            rad += 1
+            m = re.search(r'x="([-\d.]+)" y="([-\d.]+)"[^>]*transform="rotate\(([-\d.]+) ', attrs)
+            assert m, f"Segment {i}: schmales Segment ohne radiale Drehung"
+            x, y, rot = (float(v) for v in m.groups())
+            assert abs(math.hypot(x - lay.cx, y - lay.cy) - rm) < 0.3  # Mitte des Segments
+            assert -90.01 <= rot <= 90.01  # nie kopfueber
+            radial_dir = (math.degrees((arc.a0 + arc.a1) / 2) - 90) % 180
+            assert min(abs(rot % 180 - radial_dir), 180 - abs(rot % 180 - radial_dir)) < 0.2
+            assert est_text_width(text, font) <= ring_h - 2 * SUN_PAD + 0.01
+    assert tang > 0 and rad > 0
+    assert len(labels) >= 0.9 * len(lay.arcs)
+
+
+def test_sunburst_pdf_labels_inside() -> None:
+    """PDF-Sunburst: Labels aus demselben Baustein wie das SVG - eine Beschriftung je Segment,
+    keine Labels ausserhalb des Rings."""
+    from app import pdf as pdfmod
+    from app.layout import sunburst_label
+
+    doc = _doc(EXAMPLE_JSON)
+    lay = sunburst_layout(doc)
+    by_id = {u.id: u for u in doc.iter_units()}
+    want = [sunburst_label(a, by_id[a.unit_id], lay.cx, lay.cy) for a in lay.arcs]
+    drawn: list[str] = []
+    orig = pdfmod._draw_sun_label
+    pdfmod._draw_sun_label = lambda c, lab: drawn.append(lab.text) or orig(c, lab)  # type: ignore[assignment]
+    try:
+        out = pdfmod.render_pdf(doc, layout="sunburst")
+    finally:
+        pdfmod._draw_sun_label = orig  # type: ignore[assignment]
+    assert out.startswith(b"%PDF")
+    assert drawn == [w.text for w in want if w is not None]
 
 
 def test_guide_path_full_circle_split() -> None:
@@ -193,3 +210,55 @@ def test_radial_svg_a11y_and_escape() -> None:
         assert "&lt;Ministerium&gt;" in svg and "<Ministerium>" not in svg  # XSS-Escaping
         assert "ot-sel" in svg and "ot-match" in svg
         assert "prefers-color-scheme" in svg  # Theme wie bei den anderen Layouts
+
+
+def test_sunburst_pdf_segment_is_one_closed_subpath() -> None:
+    """PDF-Ringsegment = genau EIN Teilpfad (ein moveTo). Vorher begann der Aussenbogen per
+    arc() einen zweiten Teilpfad -> Segmente wurden zerrissen gefuellt (Keile im Druck)."""
+    from io import BytesIO
+
+    from reportlab.pdfgen import canvas
+
+    from app.layout import Arc
+    from app.pdf import _sun_path
+
+    c = canvas.Canvas(BytesIO())
+    for a0, a1 in ((0.1, 0.4), (1.0, 3.5), (0.0, 2 * math.pi - 0.01)):
+        code = _sun_path(c, 300.0, 300.0, Arc("u", 100.0, 150.0, a0, a1, 1)).getCode()
+        assert code.split().count("m") == 1, code
+        assert code.split()[-1] == "h"  # geschlossen
+
+
+def _fan(n: int, name: str) -> object:
+    from app.models import OrgDocument, Unit
+
+    kids = [Unit(id=f"k{i}", name=name) for i in range(n)]
+    return OrgDocument(title="T", organisations=[Unit(id="r", name="Wurzel", alt_name="W", children=kids)])
+
+
+def test_sunburst_label_fits_real_pdf_metrics_and_font_never_rounded_up() -> None:
+    """Advisor-Faelle: (a) lange Kleinbuchstaben-Namen passen auch mit echter Helvetica-Bold-
+    Breite in die Segmentlaenge; (b) bei sehr vielen Kindern gibt es trotzdem ein (kuerzeres)
+    Label mit Mindestschrift statt keinem; (c) Schrift wird nie ueber die Dicke aufgerundet."""
+    from reportlab.pdfbase import pdfmetrics
+
+    from app.layout import SUN_FILL, SUN_FONT_MIN, SUN_PAD, sun_chord, sunburst_label
+
+    for n, name in ((36, "Kommunalmanagement"), (94, "Kommunalmanagement"), (53, "A5"), (2, "VERWALTUNG")):
+        doc = _fan(n, name)
+        lay = sunburst_layout(doc)
+        by_id = {u.id: u for u in doc.iter_units()}
+        labs = [(a, sunburst_label(a, by_id[a.unit_id], lay.cx, lay.cy)) for a in lay.arcs if a.depth == 1]
+        assert all(lab is not None for _, lab in labs), f"{n}x{name}: Segment ohne Label"
+        for arc, lab in labs:
+            assert lab is not None
+            span, rm, ring_h = arc.a1 - arc.a0, (arc.r0 + arc.r1) / 2, arc.r1 - arc.r0
+            real = pdfmetrics.stringWidth(lab.text, "Helvetica-Bold", lab.font)
+            length = rm * span if lab.mode == "tangential" else ring_h
+            assert real <= length - 2 * SUN_PAD, f"{n}x{name}: {lab.text!r} {real:.1f} > {length - 8:.1f}"
+            assert lab.font >= SUN_FONT_MIN
+            if lab.mode == "radial":
+                r_in = max(arc.r0, rm - real / 2)
+                assert lab.font <= sun_chord(r_in, span) * SUN_FILL + 1e-9
+            else:
+                assert lab.font <= ring_h * SUN_FILL + 1e-9
