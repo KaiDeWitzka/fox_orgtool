@@ -47,8 +47,9 @@ Die Karte nutzt die volle Bildschirmbreite.
   Zubringern) — so überlappen sich Linien nicht und laufen nie durch Kästchen. Lange Namen
   oder IDs werden hart umgebrochen, damit der Text immer in das Kästchen passt
   (abgeschnittener Text endet mit „…“). Beim **Sunburst** steht die Bezeichnung (Kurzname/Code,
-  z. B. „DS I 1“) direkt im Segment: tangential entlang des Bogens oder waagerecht zentriert,
-  auf die Segmentbreite gekürzt und nie kopfüber gedreht.
+  z. B. „DS I 1“) immer lesbar: Innenringe gebogen entlang des Bogens (linke Seite gespiegelt,
+  nie kopfüber), der Außenring waagerecht — innen im Segment, wenn es passt, sonst direkt daneben
+  außerhalb des Rings; alles auf die verfügbare Breite gekürzt.
 - **Farbschema:** „Aus“ (Dokumentfarben) oder „Ebenen“ (Farbe pro Hierarchieebene) bzw.
   „Zweige“ (Farbe pro Top-Level-Zweig) — kontrastgeprüfte Paletten, hell/dunkel automatisch.
   Gilt für die Karte, den SVG-Export und das PDF.
@@ -65,7 +66,7 @@ Die Karte nutzt die volle Bildschirmbreite.
 - **PDF:** DIN-Format wählen (DIN A4 bis DIN A0) und **PDF** klicken — das PDF nutzt immer das aktuell gewählte Layout (Baum, Indented Tree, Sunburst, Radial); — vorbelegt ist das
   Papierformat des Dokuments (Default A0 landscape); die Skalierung passt den Baum auf die
   gewählte Seite an (fit-to-page, bei sehr großen Bäumen mehrere Seiten; bis 160 Einheiten
-  eine Seite). Im PDF stehen **Posten inline im Kästchen** (Person + Rolle, bis zu 2 Posten)
+  eine Seite; die verfügbare Fläche wird voll ausgenutzt — auf A0 wird hoch-, auf A4 heruntergerechnet, Seitenrand ca. 10 mm). Im PDF stehen **Posten inline im Kästchen** (Person + Rolle, bis zu 2 Posten)
   wie im Ziel-PDF; in der interaktiven Karte genügt ein Klick für die Details.
 - Originaldatei: `GET /api/documents/{uuid}/file`.
 

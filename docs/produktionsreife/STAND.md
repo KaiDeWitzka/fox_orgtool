@@ -50,7 +50,7 @@ W3 — UC 1b Versionsvergleich (Diff zweier Uploads: neue/entfernte Einheiten, V
 
 ## Getroffene Entscheidungen
 
-Siehe `docs/entscheidungen.md` (D-1 … D-21). Kurz: Stack = fox_netmap-Konventionen;
+Siehe `docs/entscheidungen.md` (D-1 … D-22). Kurz: Stack = fox_netmap-Konventionen;
 JSON+TTL → ein Modell; Originaldaten nie ins Repo (Guard-Test); Port 8477/ORGT_*/UID 10002;
 de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 
@@ -93,6 +93,11 @@ Export-Korrektur (2026-11-28): SVG- und PDF-Export nutzen immer das in der UI ge
 (PDF war bisher hart Baum; API `GET /pdf?layout=`, CLI `--layout`, UI-Export als echte Links mit
 passendem href). Sunburst-Labels sitzen im Segment, tangential oder waagerecht, per fit_text auf
 die Segmentbreite gekuerzt und nie kopfueber (Rotation mod 360 in [0,90] ∪ [270,360)). Siehe D-21.
+
+Druck-Korrektur (2026-11-28): PDF nutzt die Seite voll (fit-to-page ohne 1.0-Cap/Mindestschrift,
+Rand ~10mm, Kopf/Fuss unskaliert; A0 skaliert hoch, A4 herunter — MediaBox-getestet). Sunburst:
+Aussenring-Labels waagerecht (innen oder daneben ausserhalb, nie ~90 gedreht), Innenringe gebogen
+per textPath (linke Seite rueckwaerts). CLI `--paper/--orientation`. Siehe D-22.
 
 Reihenfolge-Korrektur (2026-11-28): Untereinheiten werden natuerlich nach Code sortiert
 (altName: DS I 1 < DS I 2 < DS I 10), sonst Name — wie im Ziel-PDF. Bisher sortierte der

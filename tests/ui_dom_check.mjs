@@ -154,6 +154,9 @@ check("Layout-Wechsel fetcht indented", calls.some((c) => c.url.includes("layout
 check("Export-PDF-Link traegt gewaehltes Layout", (expPdf.getAttribute("href") || "").includes("layout=indented"));
 check("Export-SVG-Link traegt gewaehltes Layout", (expSvg.getAttribute("href") || "").includes("layout=indented"));
 check("Export-PDF-Link enthaelt Papier+Schema", (expPdf.getAttribute("href") || "").includes("paper=A0") && (expPdf.getAttribute("href") || "").includes("scheme=aus"));
+doc.querySelector("#paper-select").value = "A4";
+doc.querySelector("#paper-select").dispatchEvent(new w.Event("change", { bubbles: true }));
+check("Papier-Wechsel aktualisiert Export-PDF-Href auf A4", (expPdf.getAttribute("href") || "").includes("paper=A4"));
 
 // Suche dimmt nicht passende Knoten
 const search = doc.querySelector("#search");

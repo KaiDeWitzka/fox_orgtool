@@ -47,7 +47,7 @@ Healthcheck: `GET /api/health` bzw. `python -m app health` (nur 127.0.0.1).
 ```bash
 uv run python -m app web                          # Server
 uv run python -m app health                       # Healthcheck (127.0.0.1)
-uv run python -m app parse DATEI [--svg out.svg] [--pdf out.pdf] [--layout tree|indented]
+uv run python -m app parse DATEI [--svg out.svg] [--pdf out.pdf] [--layout tree|indented|sunburst|radial] [--paper A0|A1|A2|A3|A4] [--orientation portrait|landscape]
 ```
 
 ## Runtipi

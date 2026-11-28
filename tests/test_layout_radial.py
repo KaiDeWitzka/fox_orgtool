@@ -75,35 +75,87 @@ def test_sunburst_labels_use_short_code() -> None:
 
 
 def test_sunburst_labels_readable_and_fit() -> None:
-    """Sunburst-Labels: nie kopfueber (Rotation mod 360 in [0,90] oder [270,360)) und per
-    fit_text auf die Segmentlaenge gekuerzt - kein Label ragt aus seinem Segment."""
+    """Sunburst-Labels: Aussenring waagerecht (kein rotate-Transform), Innenringe gebogen per
+    textPath; linke Seite (90<Winkel<270) laeuft der Guide-Pfad rueckwaerts -> nie kopfueber;
+    jedes Label per fit_text gekuerzt (nie breiter als das Segment)."""
     import re
     from html import unescape
 
-    from app.layout import est_text_width
+    from app.layout import est_text_width, polar, wrap_text
 
     doc = _doc(EXAMPLE_JSON)
     lay = sunburst_layout(doc)
     svg = render_svg(doc, lay)
-    rots = [float(x) for x in re.findall(r'<text class="ot-sun-label"[^>]*transform="rotate\(([-\d.]+)', svg)]
-    assert rots, "es sollte tangentiale Labels geben"
-    for r in rots:
-        m = r % 360
-        assert m <= 90 + 1e-6 or m >= 270 - 1e-6, f"Label steht kopfueber: rotate({r})"
-    texts = [unescape(t) for t in re.findall(r'<text class="ot-sun-label"[^>]*>([^<]*)</text>', svg)]
-    room_per_arc = []
+    max_depth = max(a.depth for a in lay.arcs)
+    # 1) kein Label wird per rotate() gedreht (Aussenring bleibt waagerecht)
+    assert not re.search(r'ot-sun-label"[^>]*transform=', svg)
+    # 2) textPath-Guide-Pfade: bei flip (linke Seite) startet der Pfad am a1-Ende (rueckwaerts)
+    starts = {
+        int(i): (float(x), float(y)) for i, x, y in re.findall(r'<path id="ot-sp(\d+)" d="M ([-\d.]+) ([-\d.]+)', svg)
+    }
+    curved = 0
+    for i, arc in enumerate(lay.arcs):
+        rm = (arc.r0 + arc.r1) / 2
+        if arc.depth != max_depth and rm * (arc.a1 - arc.a0) >= 20 and (arc.r1 - arc.r0) >= 14:
+            curved += 1
+            assert i in starts, f"Innenring-Segment {i} hat keinen Guide-Pfad"
+            deg = math.degrees((arc.a0 + arc.a1) / 2) % 360
+            flip = 90 < deg < 270
+            ex, ey = polar(lay.cx, lay.cy, rm, arc.a1 if flip else arc.a0)
+            assert math.hypot(starts[i][0] - ex, starts[i][1] - ey) < 0.2, f"Pfad {i} startet falsch (flip={flip})"
+    assert curved > 0, "es sollte gebogene Innenring-Labels geben"
+    # 3) Label-Texte in Arc-Reihenfolge: jedes passende Segment genau ein Label, Breite <= verfuegbarer Platz
+    label_re = re.compile(r'<text class="ot-sun-label[^"]*"[^>]*>(?:<textPath[^>]*>)?([^<]+)(?:</textPath>)?</text>')
+    texts = [unescape(t) for t in label_re.findall(svg)]
+    by_id = {u.id: u for u in doc.iter_units()}
+    expected = []  # (raum, font) je Label, in Arc-Reihenfolge
+    outer_n = 0
     for arc in lay.arcs:
         rm = (arc.r0 + arc.r1) / 2
         arc_len = rm * (arc.a1 - arc.a0)
         chord = 2 * rm * math.sin((arc.a1 - arc.a0) / 2)
         ring_h = arc.r1 - arc.r0
-        if arc_len >= 20 and ring_h >= 14:
-            room_per_arc.append(arc_len - 8)  # tangential entlang des Bogens
-        elif chord >= 20 and ring_h >= 14:
-            room_per_arc.append(chord - 8)  # waagerecht zentriert
-    assert len(texts) == len(room_per_arc)  # jedes passende Segment traegt genau ein Label
-    for text, room in zip(texts, room_per_arc, strict=True):
-        assert est_text_width(text, 11.0) <= room + 0.01, f"Label ragt aus dem Segment: {text!r} (Platz {room:.1f}px)"
+        u = by_id[arc.unit_id]
+        label = u.alt_name or wrap_text(u.name or u.type or u.id)[0]
+        if arc.depth == max_depth:
+            if est_text_width(label, 11.0) <= chord - 8:
+                expected.append((chord - 8, 11.0))  # aussen innen, waagerecht
+            else:
+                rl = arc.r1 + 14.0 + (12.0 if outer_n % 2 else 0.0)
+                outer_n += 1
+                room = rl * (arc.a1 - arc.a0) - 6.0
+                if room >= 12:
+                    expected.append((room, 10.0))  # aussen daneben, waagerecht
+        elif arc_len >= 20 and ring_h >= 14:
+            expected.append((arc_len - 8, 11.0))  # innen gebogen entlang des Bogens
+        elif chord >= 16:
+            expected.append((chord - 8, 11.0))  # innen zu schmal -> waagerecht
+    assert len(texts) == len(expected)  # jedes passende Segment traegt genau ein Label
+    for text, (room, font) in zip(texts, expected, strict=True):
+        assert est_text_width(text, font) <= room + 0.01, (
+            f"Label ragt ueber seinen Platz: {text!r} (Platz {room:.1f}px)"
+        )
+
+
+def test_guide_path_full_circle_split() -> None:
+    """Guide-Pfad: Vollkreis (Start==Ziel) wird in zwei Halbboegen zerlegt, sonst zeichnet ein
+    einzelner A-Befehl nichts; Teilbogen bleibt ein A-Befehl; flip kehrt die Richtung um."""
+    from app.svg import _guide_path
+
+    full = _guide_path(100, 100, 50, 0.0, 2 * math.pi, False, "ot-spX")
+    assert 'id="ot-spX"' in full and full.count(" A ") == 2
+    part = _guide_path(100, 100, 50, 0.0, math.pi / 2, False, "ot-spY")
+    assert part.count(" A ") == 1 and " 0 0 1 " in part  # sweep=1 vorwaerts
+    flipped = _guide_path(100, 100, 50, 0.0, math.pi / 2, True, "ot-spZ")
+    assert flipped.count(" A ") == 1 and " 0 0 0 " in flipped  # sweep=0 rueckwaerts
+
+
+def test_sunburst_mini_has_textpath_labels() -> None:
+    """Kleines Dokument (ein Ring mit Kindern): Innenring-Labels sind gebogen (textPath)."""
+    doc = _doc(MINI_JSON)
+    lay = sunburst_layout(doc)
+    svg = render_svg(doc, lay)
+    assert "<textPath" in svg and "ot-sp0" in svg
 
 
 def test_sunburst_header_title_fits() -> None:

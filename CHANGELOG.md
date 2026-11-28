@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Druck fuellt die Seite voll; Sunburst: Aussenring waagerecht, Innenringe gebogen (2026-11-28)
+
+- PDF fit-to-page ohne 1.0-Cap und ohne Mindestschrift-Clamp: das Layout skaliert auf A0/A1 HOCH und auf A4 herunter und nutzt die verfuegbare Seitenflaeche voll (Seitenrand ~10mm statt 24mm, Kopf-/Fusszeile unskaliert mit fester Hoehe). Vorher: A0 wurde nicht hochskaliert, A4 lief Gefahr zu beschneiden. Papier/orientierung landen geprueft in der MediaBox (`?paper=&orientation=`, CLI `--paper/--orientation`); UI: Papier-Wechsel aktualisiert den Export-Link sofort
+- Sunburst-Beschriftungen immer lesbar: Aussenring waagerecht (nie um ~90 gedreht) - innen im Segment wenn es passt, sonst direkt daneben ausserhalb des Rings (abwechselnd zwei Radien gegen Ueberlappung, eigener Platz im viewBox); Innenringe gebogen entlang des Bogens per `textPath` (linke Seite laeuft der Pfad rueckwaerts -> nie kopfueber); weiterhin per `fit_text` auf die verfuegbare Breite gekuerzt. PDF: Labels waagerecht innen/aussen (reportlab kennt keinen Text-auf-Pfad)
+- Tests: 69 gesamt (+`_fit_scale` hoch/runter, +MediaBox A0/A4 via render_pdf und API, +Sunburst textPath-Richtung/Fit/Aussenring-innen-vs-aussen, +Vollkreis-Guide-Pfad, +UI-DOM Papier-Wechsel -> Export-Href); Doku: CHANGELOG, Handbuch de/en, Betrieb (CLI), STAND, D-22
+
 ### Export immer mit dem gewaehlten Layout; Sunburst-Labels lesbar (2026-11-28)
 
 - SVG- und PDF-Export verwenden immer das in der UI gewaehlte Layout (Baum / Indented Tree / Sunburst / Radial) statt PDF-hart Baum: API `GET /pdf?paper=&orientation=&scheme=&layout=` (400 bei unbekanntem Layout), CLI `--layout` gilt fuer SVG und PDF; UI-Export sind jetzt echte Links (`<a class="btn" download>`), deren `href` bei jedem Layout-/Schema-/Papier-Wechsel neu gesetzt wird und das gewaehlte Layout mitfuehrt; SVG-Export mit `Content-Disposition` (Dateiname aus Titel+Version)
