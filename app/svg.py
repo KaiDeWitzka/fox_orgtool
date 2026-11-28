@@ -14,6 +14,7 @@ from . import __version__
 from .colors import PALETTE_DARK, PALETTE_LIGHT, scheme_fill_class
 from .layout import (
     LINE_H,
+    SUN_FONT_MAX,
     Arc,
     Layout,
     RadialLayout,
@@ -26,6 +27,7 @@ from .layout import (
     polar,
     spine_edge_set,
     spine_groups,
+    sunburst_label,
     wrap_text,
 )
 from .models import OrgDocument, Unit
@@ -46,7 +48,6 @@ _CSS = """
 .ot .ot-node.ot-sel rect,.ot .ot-node.ot-sel path,.ot .ot-node.ot-sel circle{stroke:var(--ot-sel);stroke-width:2.5}
 .ot .ot-node.ot-match rect,.ot .ot-node.ot-match path,.ot .ot-node.ot-match circle{stroke:var(--ot-match);stroke-width:2.5;stroke-dasharray:5 3}
 .ot .ot-sun-label{fill:var(--ot-fg);font-size:11px;font-weight:600;pointer-events:none}
-.ot .ot-sun-out{font-size:10px;font-weight:600}
 .ot .ot-rad-label{fill:var(--ot-fg);font-size:11px;pointer-events:none}
 .ot .ot-name{fill:var(--ot-fg);font-weight:600;font-size:13px}
 .ot .ot-type{fill:var(--ot-mut);font-size:11px}
@@ -270,9 +271,7 @@ def _render_radial(
     )
     by_id = {u.id: u for u in doc.iter_units()}
     if layout.kind == "sunburst":
-        max_depth = max(a.depth for a in layout.arcs)
         guides: list[str] = []
-        outer_n = 0  # fuer abwechselnde Label-Radien am Aussenring
         for i, arc in enumerate(layout.arcs):
             unit = by_id[arc.unit_id]
             d = _arc_path(layout.cx, layout.cy, arc)
@@ -281,46 +280,24 @@ def _render_radial(
                 f'role="button" aria-label="{escape(_a11y_label(unit))}">'
                 f'<path d="{d}"{_node_fill(unit)}/></g>'
             )
-            # Beschriftung: Kurzname/Code (altName) bevorzugt, per fit_text auf die verfuegbare
-            # Breite gekuerzt (nie breiter als das Segment). Innenringe: gebogen entlang des Bogens
-            # per textPath (linke Seite rueckwaerts -> nie kopfueber). Aussenring: waagerecht, nie
-            # gedreht - innen wenn es passt, sonst direkt daneben ausserhalb des Rings.
-            label = unit.alt_name or wrap_text(unit.name or unit.type or unit.id)[0]
-            am = (arc.a0 + arc.a1) / 2
-            rm = (arc.r0 + arc.r1) / 2
-            arc_len = rm * (arc.a1 - arc.a0)
-            ring_h = arc.r1 - arc.r0
-            chord = 2 * rm * math.sin((arc.a1 - arc.a0) / 2)  # Segmentbreite auf Label-Hoehe
-            deg = math.degrees(am) % 360
-            flip = 90 < deg < 270  # dort waere gebogener Text kopfüber -> Pfad umkehren
-            lx, ly = polar(layout.cx, layout.cy, rm, am)
-            if arc.depth == max_depth:
-                if est_text_width(label, 11.0) <= chord - 8:
-                    parts.append(
-                        f'<text class="ot-sun-label" x="{lx:.1f}" y="{ly:.1f}" text-anchor="middle" dominant-baseline="central">{escape(label)}</text>'
-                    )
-                else:  # passt nicht hinein: waagerecht ausserhalb, abwechselnd zwei Radien
-                    rl = arc.r1 + 14.0 + (12.0 if outer_n % 2 else 0.0)
-                    outer_n += 1
-                    room = rl * (arc.a1 - arc.a0) - 6.0
-                    if room >= 12:
-                        ox, oy = polar(layout.cx, layout.cy, rl, am)
-                        lab = fit_text(label, 10.0, room)
-                        parts.append(
-                            f'<text class="ot-sun-label ot-sun-out" x="{ox:.1f}" y="{oy:.1f}" text-anchor="middle" dominant-baseline="central">{escape(lab)}</text>'
-                        )
-            elif arc_len >= 20 and ring_h >= 14:
+            # Beschriftung IM Kaestchen entlang der Laengsseite (D-23): breite Segmente gebogen
+            # per textPath (linke Seite rueckwaerts -> nie kopfueber), schmale radial gedreht.
+            lab = sunburst_label(arc, unit, layout.cx, layout.cy)
+            if lab is None:
+                continue
+            fs = "" if lab.font >= SUN_FONT_MAX else f' style="font-size:{lab.font:.1f}px"'
+            if lab.mode == "tangential":
                 pid = f"ot-sp{i}"
-                guides.append(_guide_path(layout.cx, layout.cy, rm, arc.a0, arc.a1, flip, pid))
-                lab = fit_text(label, 11.0, arc_len - 8)
+                guides.append(_guide_path(layout.cx, layout.cy, lab.r, lab.a0, lab.a1, lab.flip, pid))
                 parts.append(
-                    f'<text class="ot-sun-label" dominant-baseline="central">'
-                    f'<textPath href="#{pid}" startOffset="50%" text-anchor="middle">{escape(lab)}</textPath></text>'
+                    f'<text class="ot-sun-label" data-arc="{i}"{fs} dominant-baseline="central">'
+                    f'<textPath href="#{pid}" startOffset="50%" text-anchor="middle">{escape(lab.text)}</textPath></text>'
                 )
-            elif chord >= 16:
-                lab = fit_text(label, 11.0, chord - 8)  # zu schmal fuer Bogen: waagerecht
+            else:
                 parts.append(
-                    f'<text class="ot-sun-label" x="{lx:.1f}" y="{ly:.1f}" text-anchor="middle" dominant-baseline="central">{escape(lab)}</text>'
+                    f'<text class="ot-sun-label" data-arc="{i}"{fs} x="{lab.x:.1f}" y="{lab.y:.1f}" '
+                    f'text-anchor="middle" dominant-baseline="central" '
+                    f'transform="rotate({lab.rot:.1f} {lab.x:.1f} {lab.y:.1f})">{escape(lab.text)}</text>'
                 )
         if guides:
             parts.append(f"<defs>{''.join(guides)}</defs>")

@@ -187,6 +187,24 @@ eingecheckt werden. Interne Daten liegen nur im Daten-Volume der jeweiligen Inst
   Ellipsis auf die verfuegbare Breite gekuerzt (nie breiter als das Segment); linke Seite
   (90° < Winkel < 270°) wird um 180° gedreht — nie kopfueber.
 
+## D-23: Sunburst-Labels im Kaestchen entlang der Laengsseite (2026-11-28, ersetzt die Label-Regel aus D-21/D-22)
+
+Feedback Kai: Der Text soll lesbar IN den Kaestchen entlang der Laengsseite stehen. Die
+waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf „R4…“ gekuerzt.
+
+- **Laengsseite entscheidet**: Bogenlaenge auf Ringmitte >= Ringhoehe -> gebogen per
+  `textPath` (linke Seite Pfad rueckwaerts); sonst radial gedreht, `rotate` in [-90, 90]
+  (rechts von innen nach aussen, links von aussen nach innen gelesen) - nie kopfueber.
+- **Passt immer hinein**: Schrift = min(11, 0,7 x Dicke), Dicke bei radial = Sehne am inneren
+  Textende; Text per `fit_text` auf Laenge minus 2 x 4 Innenabstand. Unter 7 px kein Label
+  (aria-label + Klick-Details bleiben, WCAG 1.1.1/2.1.1).
+- **Ringhoehe adaptiv** (46-96) nach dem laengsten Code/Namen; kein Aussenplatz mehr.
+- **Ein Baustein** `sunburst_label()` fuer SVG und PDF; PDF setzt gebogenen Text zeichenweise.
+- **Breite sicher gemessen**: `sun_text_width()` = Maximum aus Schaetzung und echter
+  Helvetica-Bold-Metrik (PDF-Schrift) + 5 %; Schrift in 0,1er-Schritten abwaerts (nie
+  aufgerundet); passt der volle Text nicht, werden kuerzere Praefixe mit „…“ probiert,
+  bevor ein Segment unbeschriftet bleibt.
+
 ## D-22: PDF fuellt die Seite voll; Sunburst: Aussenring waagerecht, innen gebogen (2026-11-28)
 
 - **PDF fit-to-page vollflächig**: `_fit_scale()` = `min(avail_w/w, avail_h/h)` ohne 1.0-Cap und
@@ -201,7 +219,7 @@ eingecheckt werden. Interne Daten liegen nur im Daten-Volume der jeweiligen Inst
   Vollkreis wird in zwei Halbboegen zerlegt. Alle Labels per `fit_text` gekuerzt. PDF: Labels
   waagerecht innen/aussen (reportlab kann keinen Text auf Pfad legen).
 
-## D-23: Farbschema „typen“ — Farbe pro Einheitentyp (2026-11-28)
+## D-24: Farbschema „typen“ — Farbe pro Einheitentyp (2026-11-28)
 
 - Schema `?scheme=typen` (UI-Select + SVG/PDF-Export + API, 400 bei unbekannt): Abteilung,
   Unterabteilung, Referatsgruppe, Referat usw. bekommen je eine eigene Palette-Farbe
@@ -210,7 +228,7 @@ eingecheckt werden. Interne Daten liegen nur im Daten-Volume der jeweiligen Inst
   Dokument-eigene `bgColor` gewinnt weiterhin vor jedem Schema. Bestehende Schemata
   `aus`/`ebenen`/`zweige` bleiben.
 
-## D-24: UC 8 (W9) — Editor-Tab: Syntax-Check & Formatieren (2026-11-28)
+## D-25: UC 8 (W9) — Editor-Tab: Syntax-Check & Formatieren (2026-11-28)
 
 - Eigener aktiver Tab „Editor“ in der Menüleiste (de/en). Inhalt: Dokument aus der History
   per „Bearbeiten“/Select laden (`GET /api/documents/{uuid}/file`) oder frei editieren.

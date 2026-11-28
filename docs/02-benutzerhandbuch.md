@@ -47,9 +47,13 @@ Die Karte nutzt die volle Bildschirmbreite.
   Zubringern) — so überlappen sich Linien nicht und laufen nie durch Kästchen. Lange Namen
   oder IDs werden hart umgebrochen, damit der Text immer in das Kästchen passt
   (abgeschnittener Text endet mit „…“). Beim **Sunburst** steht die Bezeichnung (Kurzname/Code,
-  z. B. „DS I 1“) immer lesbar: Innenringe gebogen entlang des Bogens (linke Seite gespiegelt,
-  nie kopfüber), der Außenring waagerecht — innen im Segment, wenn es passt, sonst direkt daneben
-  außerhalb des Rings; alles auf die verfügbare Breite gekürzt.
+  z. B. „DS I 1“, sonst der Name) immer lesbar **im Kästchen entlang seiner Längsseite**: breite
+  Segmente tragen den Text gebogen entlang des Bogens, schmale Segmente gerade entlang des
+  Radius (rechte Hälfte von innen nach außen, linke von außen nach innen gelesen — nie
+  kopfüber). Die Schrift wird auf die Dicke des Segments verkleinert und der Text auf seine
+  Länge gekürzt („…“); die Ringhöhe passt sich dem längsten Code an. Nur Segmente, in die
+  selbst die Mindestschrift (7 px) nicht passt, bleiben unbeschriftet — Details per Klick oder
+  Tastatur, für Screenreader trägt jedes Segment den vollen Namen.
 - **Farbschema:** „Aus“ (Dokumentfarben), „Ebenen“ (Farbe pro Hierarchieebene), „Zweige“
   (Farbe pro Top-Level-Zweig) oder „Typen“ (eigene Farbe pro Einheitentyp — Abteilung,
   Unterabteilung, Referatsgruppe, Referat usw.) — kontrastgeprüfte Paletten, hell/dunkel

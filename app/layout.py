@@ -7,6 +7,8 @@ Gesamtgroesse. Sunburst/Treemap/Poster folgen in spaeteren Wellen.
 import math
 from dataclasses import dataclass, field
 
+from reportlab.pdfbase import pdfmetrics
+
 from .models import OrgDocument, Unit
 
 NODE_H = 60
@@ -367,25 +369,129 @@ def polar(cx: float, cy: float, r: float, a: float) -> tuple[float, float]:
 HEADER_H = 64.0  # Platz fuer Titel/Untertitel wie bei den kartesischen Layouts
 
 
-def sunburst_layout(doc: OrgDocument, ring_h: float = 46.0, r0: float = 78.0, gap: float = 0.006) -> RadialLayout:
-    """Sunburst: Einheit = Ringsegment, Ring pro Ebene, Winkelanteil nach Blattzahl."""
+SUN_FONT_MAX = 11.0  # Schriftgroesse der Sunburst-Labels (viewBox-Einheiten)
+SUN_FONT_MIN = 7.0  # darunter kein Label (Details per Klick/Tastatur, aria-label bleibt)
+SUN_PAD = 4.0  # Innenabstand des Labels zu den Segmentkanten
+SUN_FILL = 0.7  # Anteil der Segmentdicke, den die Schrift hoechstens belegt
+SUN_RING_MAX = 96.0  # Obergrenze der adaptiven Ringhoehe
+
+
+def sun_label_text(unit: Unit) -> str:
+    """Beschriftung eines Sunburst-Segments: Kurzname/Code bevorzugt (D-20), sonst Name."""
+    return unit.alt_name or unit.name or unit.type or unit.id
+
+
+@dataclass
+class SunLabel:
+    """Beschriftung eines Sunburst-Segments entlang seiner Laengsseite (D-23).
+
+    mode "tangential": gebogen entlang des Bogens auf Radius r (flip = Pfad rueckwaerts,
+    linke Seite). mode "radial": gerade entlang des Radius, Mittelpunkt (x, y), um rot Grad
+    gedreht (SVG-Konvention, im Uhrzeigersinn ab +x, immer in [-90, 90] -> nie kopfueber)."""
+
+    mode: str
+    text: str
+    font: float
+    x: float
+    y: float
+    rot: float
+    r: float
+    a0: float
+    a1: float
+    flip: bool
+
+
+def sun_text_width(s: str, font_px: float) -> float:
+    """Sichere Breite eines Sunburst-Labels: Maximum aus der Schaetzung und der echten
+    Helvetica-Bold-Metrik (PDF-Schrift, breiter als die meisten Sans-Semibold-Schriften im
+    Browser) mit 5 % Reserve - damit der Text weder im SVG noch im PDF aus dem Segment ragt."""
+    return max(est_text_width(s, font_px), float(pdfmetrics.stringWidth(s, "Helvetica-Bold", font_px)) * 1.05)
+
+
+def fit_sun_text(text: str, font_px: float, max_w: float) -> str:
+    """Wie fit_text, aber mit sun_text_width gemessen."""
+    if sun_text_width(text, font_px) <= max_w:
+        return text
+    out = text
+    while out and sun_text_width(out + "…", font_px) > max_w:
+        out = out[:-1]
+    return out + "…"
+
+
+def sun_chord(r: float, span: float) -> float:
+    """Breite eines Segments mit Winkel span auf Radius r (Sehne, fuer span > pi der Durchmesser)."""
+    return 2 * r * math.sin(min(span, math.pi) / 2)
+
+
+def sunburst_label(arc: Arc, unit: Unit, cx: float, cy: float) -> SunLabel | None:
+    """Label so legen, dass es IN das Kaestchen passt - entlang der Laengsseite: breite
+    Segmente (Bogenlaenge >= Ringhoehe) gebogen, schmale radial. Schrift wird auf die Dicke
+    des Segments verkleinert, Text per fit_text auf die Laenge gekuerzt. None, wenn selbst
+    die Mindestschrift nicht hineinpasst."""
+    span = arc.a1 - arc.a0
+    rm = (arc.r0 + arc.r1) / 2
+    ring_h = arc.r1 - arc.r0
+    arc_len = rm * span
+    am = (arc.a0 + arc.a1) / 2
+    deg = math.degrees(am) % 360
+    room = (arc_len if arc_len >= ring_h else ring_h) - 2 * SUN_PAD
+    label = sun_label_text(unit)
+    tangential = arc_len >= ring_h
+    mode = "tangential" if tangential else "radial"
+    # Kandidaten: voller Text, dann immer kuerzere Praefixe mit "…". Gesucht wird die groesste
+    # Schrift (0,1er Schritte abwaerts, nie aufgerundet), bei der ein Kandidat mit mindestens
+    # 4 Zeichen (oder der volle Text) in Laenge UND Dicke passt; bei Mindestschrift reicht jeder
+    # Kandidat ausser "…". radial: Dicke = Sehne am inneren Textende (engste belegte Stelle).
+    cands = [label] + [label[:k].rstrip() + "…" for k in range(len(label) - 1, 0, -1)]
+    f = math.floor(min(SUN_FONT_MAX, (ring_h if tangential else sun_chord(rm, span)) * SUN_FILL) * 10) / 10
+    found: tuple[str, float] | None = None
+    while found is None and f >= SUN_FONT_MIN - 1e-9:
+        last = f - 0.1 < SUN_FONT_MIN - 1e-9
+        for cand in cands:
+            if not last and cand != label and len(cand) < 5:
+                break
+            w = sun_text_width(cand, f)
+            if w > room or f > room:
+                continue
+            if tangential or f <= sun_chord(max(arc.r0, rm - w / 2), span) * SUN_FILL + 1e-9:
+                found = (cand, f)
+                break
+        f = round(f - 0.1, 1)
+    if found is None:
+        return None
+    text, font = found
+    x, y = polar(cx, cy, rm, am)
+    rot = deg - 90.0 if deg <= 180 else deg - 270.0  # rechts nach aussen, links nach innen lesen
+    return SunLabel(mode, text, font, x, y, rot, rm, arc.a0, arc.a1, 90 < deg < 270)
+
+
+def sunburst_layout(
+    doc: OrgDocument, ring_h: float | None = None, r0: float = 78.0, gap: float = 0.006
+) -> RadialLayout:
+    """Sunburst: Einheit = Ringsegment, Ring pro Ebene, Winkelanteil nach Blattzahl.
+
+    Die Ringhoehe ist adaptiv: so hoch, dass der laengste Code/Name radial in ein schmales
+    Segment passt (mind. 46, hoechstens SUN_RING_MAX) - Labels stehen immer im Segment."""
     roots = doc.organisations
     alloc = _alloc_angles(roots)
     depth = max((_max_depth(r) for r in roots), default=0)
+    if ring_h is None:
+        need = max((sun_text_width(sun_label_text(u), SUN_FONT_MAX) for u in doc.iter_units()), default=0.0)
+        ring_h = min(SUN_RING_MAX, max(46.0, need + 2 * SUN_PAD + 2))
+    h = ring_h
     arcs: list[Arc] = []
 
     def rec(u: Unit, d: int) -> None:
         a0, a1 = alloc[u.id]
         pad = gap if (a1 - a0) > 2 * gap + 0.002 else 0.0
-        arcs.append(Arc(u.id, r0 + d * ring_h, r0 + (d + 1) * ring_h, a0 + pad, a1 - pad, d))
+        arcs.append(Arc(u.id, r0 + d * h, r0 + (d + 1) * h, a0 + pad, a1 - pad, d))
         for c in u.children:
             rec(c, d + 1)
 
     for r in roots:
         rec(r, 0)
-    radius = r0 + (depth + 1) * ring_h
-    label_room = 84.0  # Platz fuer waagerechte Aussenring-Labels neben den Segmenten
-    size = 2 * (radius + label_room) + 2 * MARGIN
+    radius = r0 + (depth + 1) * h
+    size = 2 * radius + 2 * MARGIN  # Labels liegen im Ring -> kein Platz ausserhalb noetig
     return RadialLayout(
         kind="sunburst",
         width=size,

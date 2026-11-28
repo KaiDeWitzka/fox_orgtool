@@ -34,6 +34,15 @@ Luecken verbunden (vorher linker Saum + Spine) — wie im Ziel-PDF; Beispiel 259
 PDF rendert Posten (Person + Rolle) inline im Kasten. SVG-Webansicht bleibt kompakt mit
 Klick-Details. Spine-Verbinder bleiben bei Blatt-Spalten rechts und im Indented Tree.
 
+Sunburst-Korrektur (2026-11-28, Kai-Feedback): Labels stehen IM Kaestchen entlang der
+Laengsseite (breit: gebogen, schmal: radial), Schrift auf Segmentdicke, keine Aussen-Labels
+mehr; PDF-Segmente nicht mehr zerrissen, Kreis zentriert. Siehe D-23. W2 bleibt in Arbeit.
+Advisor-Nacharbeit uebernommen: echte Schriftmetrik, kuerzere Praefixe statt kein Label,
+Schrift nie aufgerundet. Abgelehnt (Begruendung): gebogener Text mittig bei 90/270 Grad
+steht an den Enden bis ca. 10 Grad ueber der Senkrechten - das ist senkrecht laufender,
+lesbarer Text wie bei radialen Labels an 0/180 Grad, nicht kopfueber (erst ab 90 Grad
+Abweichung); eine Teilbogen-Verschiebung wuerde Labels aus der Segmentmitte ruecken.
+
 ## Naechste Welle
 
 W3 — UC 1b Versionsvergleich (Diff zweier Uploads: neue/entfernte Einheiten, Verschiebungen, Rollenwechsel als Änderungsbericht + farblich markiertes Organigramm).
@@ -50,7 +59,7 @@ W3 — UC 1b Versionsvergleich (Diff zweier Uploads: neue/entfernte Einheiten, V
 
 ## Getroffene Entscheidungen
 
-Siehe `docs/entscheidungen.md` (D-1 … D-24). Kurz: Stack = fox_netmap-Konventionen;
+Siehe `docs/entscheidungen.md` (D-1 … D-25). Kurz: Stack = fox_netmap-Konventionen;
 JSON+TTL → ein Modell; Originaldaten nie ins Repo (Guard-Test); Port 8477/ORGT_*/UID 10002;
 de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 
@@ -107,9 +116,9 @@ TTL-Pfad alphabetisch nach Langname (rdflib-Subjectorder beliebig) -> DS I 1 lan
 
 Farbschema „typen“ (2026-11-28): Abteilung, Unterabteilung, Referatsgruppe und Referat bekommen
 je eine eigene Farbe (bekannte Typen fest verdrahtet, unbekannte deterministisch per crc32);
-Schema per `?scheme=typen` in UI + SVG/PDF + API. Siehe D-23.
+Schema per `?scheme=typen` in UI + SVG/PDF + API. Siehe D-24.
 
 W9 / UC 8 Editor (2026-11-28): eigener Editor-Button in der Menüleiste — Syntax-Check
 (`POST /api/check`, JSON mit Zeile/Spalte, TTL via rdflib + Modell), Formatieren
 (`POST /api/format`), Bearbeiten und als neue Version in die History laden. Prüfen speichert
-nichts, Fehlermeldungen sanitizert und per textContent gerendert. Siehe D-24.
+nichts, Fehlermeldungen sanitizert und per textContent gerendert. Siehe D-25.

@@ -14,22 +14,25 @@ from io import BytesIO
 
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen import canvas
+from reportlab.pdfgen.pathobject import PDFPathObject
 
 from . import __version__
 from .colors import PALETTE_LIGHT, depth_map, root_index_map, type_index
 from .layout import (
+    Arc,
     Box,
     RadialLayout,
+    SunLabel,
     box_lines,
     column_parents,
     column_segments,
     edges,
-    est_text_width,
     fit_text,
     make_layout,
     polar,
     spine_edge_set,
     spine_groups,
+    sunburst_label,
 )
 from .models import OrgDocument, Unit
 
@@ -242,6 +245,13 @@ def _unit_fill(unit: Unit, doc: OrgDocument, scheme: str) -> "HexColor":
     return CARD
 
 
+def _radial_origin(layout: RadialLayout, pw: float, ph: float, scale: float, header_h: float) -> tuple[float, float]:
+    """Ursprung fuer Sunburst/Radial: Kreis waagerecht auf der Seite zentriert (statt am
+    linken Rand zu kleben), oben unter der Kopfzeile."""
+    avail_w = pw - 2 * PDF_MARGIN * _MM
+    return PDF_MARGIN * _MM + max(0.0, (avail_w - layout.width * scale) / 2), ph - header_h - PDF_MARGIN * _MM
+
+
 def _draw_radial_page(
     c: canvas.Canvas,
     doc: OrgDocument,
@@ -258,49 +268,22 @@ def _draw_radial_page(
     """Sunburst (Ringsegmente) und Radial (Knoten/Linien) als Vektor-PDF auf die Seite skaliert."""
     c.saveState()
     _draw_header(c, doc, sub, pw, ph, page_no, page_count)
-    c.translate(PDF_MARGIN * _MM, ph - header_h - PDF_MARGIN * _MM)
+    c.translate(*_radial_origin(layout, pw, ph, scale, header_h))
     c.scale(scale, scale)
     by_id = {u.id: u for u in sub.iter_units()}
     cx, cy = layout.cx, layout.cy
     if layout.kind == "sunburst":
-        max_depth = max(a.depth for a in layout.arcs)
-        outer_n = 0
         for arc in layout.arcs:
             unit = by_id[arc.unit_id]
-            a0d, a1d = math.degrees(arc.a0), math.degrees(arc.a1)
-            # reportlab arc(): Winkel gegen den Uhrzeigersinn ab +x (y nach oben); unsere
-            # Winkel: 0 = oben, Uhrzeigersinn, y nach unten -> start = 90 - a0, extent = -(a1-a0)
-            p = c.beginPath()
-            p.arc(cx - arc.r0, -(cy + arc.r0), cx + arc.r0, -(cy - arc.r0), 90 - a0d, -(a1d - a0d))
-            xo, yo = polar(cx, cy, arc.r1, arc.a1)
-            p.lineTo(xo, -yo)
-            p.arc(cx - arc.r1, -(cy + arc.r1), cx + arc.r1, -(cy - arc.r1), 90 - a1d, a1d - a0d)
-            p.close()
+            p = _sun_path(c, cx, cy, arc)
             c.setFillColor(_unit_fill(unit, sub, scheme))
             c.setStrokeColor(LINE)
             c.setLineWidth(1.2)
             c.drawPath(p, stroke=1, fill=1)
-            # Labels waagerecht (nie gedreht): innen wenn die Sehne reicht, sonst ausserhalb
-            # des Aussenrings (abwechselnd zwei Radien gegen Ueberlappung) - wie im SVG.
-            am = (arc.a0 + arc.a1) / 2
-            rm = (arc.r0 + arc.r1) / 2
-            chord = 2 * rm * math.sin((arc.a1 - arc.a0) / 2)
-            label = unit.alt_name or unit.name or unit.id
-            if arc.depth == max_depth and est_text_width(label, 11.0) > chord - 8:
-                rl = arc.r1 + 14.0 + (12.0 if outer_n % 2 else 0.0)
-                outer_n += 1
-                room = rl * (arc.a1 - arc.a0) - 6.0
-                if room >= 12:
-                    ox, oy = polar(cx, cy, rl, am)
-                    c.setFillColor(INK)
-                    c.setFont("Helvetica-Bold", 10)
-                    c.drawCentredString(ox, -oy, _clip(fit_text(label, 10.0, room), 40))
-            elif chord >= 24:
-                lab = fit_text(label, 11.0, chord - 8)
-                lx, ly = polar(cx, cy, rm, am)
-                c.setFillColor(INK)
-                c.setFont("Helvetica-Bold", 11)
-                c.drawCentredString(lx, -ly, _clip(lab, 40))
+            # Label IM Segment entlang der Laengsseite - derselbe Baustein wie im SVG (D-23)
+            lab = sunburst_label(arc, unit, cx, cy)
+            if lab is not None:
+                _draw_sun_label(c, lab)
     else:  # radial: Kanten, dann Knoten, Label darunter
         pos = {n.unit_id: n for n in layout.nodes}
         c.setStrokeColor(EDGE)
@@ -315,9 +298,60 @@ def _draw_radial_page(
             c.setStrokeColor(LINE)
             c.setLineWidth(1.2)
             c.circle(n.x, -n.y, n.r, stroke=1, fill=1)
-            lab = fit_text(unit.alt_name or unit.name or unit.id, 10.0, 140.0)
+            rlab = fit_text(unit.alt_name or unit.name or unit.id, 10.0, 140.0)
             c.setFillColor(INK)
             c.setFont("Helvetica", 10)
-            c.drawCentredString(n.x, -n.y - n.r - 10, _clip(lab, 30))
+            c.drawCentredString(n.x, -n.y - n.r - 10, _clip(rlab, 30))
     c.restoreState()
     _draw_footer(c, pw, ph, page_no, page_count)
+
+
+def _sun_path(c: canvas.Canvas, cx: float, cy: float, arc: Arc) -> PDFPathObject:
+    """Ringsegment als EIN geschlossener Teilpfad (Innenbogen, Kante, Aussenbogen zurueck).
+
+    reportlab arc(): Winkel gegen den Uhrzeigersinn ab +x (y nach oben); unsere Winkel:
+    0 = oben, Uhrzeigersinn, y nach unten -> start = 90 - a0, extent = -(a1-a0). Der
+    Aussenbogen nutzt arcTo() - arc() wuerde einen neuen Teilpfad beginnen und das Segment
+    beim Fuellen zerreissen."""
+    a0d, a1d = math.degrees(arc.a0), math.degrees(arc.a1)
+    p = c.beginPath()
+    p.arc(cx - arc.r0, -(cy + arc.r0), cx + arc.r0, -(cy - arc.r0), 90 - a0d, -(a1d - a0d))
+    p.arcTo(cx - arc.r1, -(cy + arc.r1), cx + arc.r1, -(cy - arc.r1), 90 - a1d, a1d - a0d)
+    p.close()
+    return p
+
+
+SUN_PDF_FONT = "Helvetica-Bold"
+
+
+def _draw_sun_label(c: canvas.Canvas, lab: SunLabel) -> None:
+    """Sunburst-Label ins PDF zeichnen (Koordinaten im Layout-Raum, y nach unten -> -y).
+
+    radial: gerader Text, um den Radius gedreht. tangential: Zeichen einzeln entlang des
+    Bogens (reportlab kennt keinen Text-auf-Pfad), linke Seite rueckwaerts -> nie kopfueber.
+    Die Grundlinie wird um ~0,35 em verschoben, damit der Text mittig im Ring sitzt."""
+    c.setFillColor(INK)
+    c.setFont(SUN_PDF_FONT, lab.font)
+    base = -0.35 * lab.font
+    if lab.mode == "radial":
+        c.saveState()
+        c.translate(lab.x, -lab.y)
+        c.rotate(-lab.rot)
+        c.drawCentredString(0, base, lab.text)
+        c.restoreState()
+        return
+    widths = [c.stringWidth(ch, SUN_PDF_FONT, lab.font) for ch in lab.text]
+    total = sum(widths)
+    am = (lab.a0 + lab.a1) / 2
+    sign = -1.0 if lab.flip else 1.0  # flip: Zeichen laufen gegen den Uhrzeigersinn
+    ccx, ccy = lab.x - lab.r * math.sin(am), lab.y + lab.r * math.cos(am)  # Kreismittelpunkt
+    cur = -total / 2
+    for ch, w in zip(lab.text, widths, strict=True):
+        a = am + sign * (cur + w / 2) / lab.r
+        x, y = polar(ccx, ccy, lab.r, a)
+        c.saveState()
+        c.translate(x, -y)
+        c.rotate(-math.degrees(a + (math.pi if lab.flip else 0.0)))
+        c.drawCentredString(0, base, ch)
+        c.restoreState()
+        cur += w
