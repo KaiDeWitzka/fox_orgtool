@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### W1-Ergaenzung: neue Layouts Sunburst + Radial (2026-11-28)
+
+- **Sunburst**: Einheit = Ringsegment, eine Ebene pro Ring, Winkelanteil nach Blattzahl des Teilbaums (`sunburst_layout`); Segmente pro Ring disjunkt, Labels tangential gedreht (linke Seite gespiegelt lesbar)
+- **Radial** (Node-Link im Kreis wie das Referenzbild): Wurzel innen, eine Kreisbahn pro Ebene, Kanten als gerade Linien; Knotenradius/Ringradius adaptiv so gewaehlt, dass keine Knoten ueberlappen
+- Beides serverseitig gerendert (D-13) mit denselben Interaktionsmustern: `ot-node`+`data-id`+`tabindex`+`aria-label`, ot-sel/ot-match, bg_color, Hell/Dunkel-CSS — Zoom/Pan/Klick/Suche funktionieren ohne Aenderung am Client
+- UI: Layout-Select um „Sunburst“ und „Radial“ erweitert (i18n de/en); API `GET /svg?layout=sunburst|radial` (LAYOUTS erweitert, 400 bei unbekannt); CLI `--layout`
+- Tests: Sunburst-Geometrie (Ringe disjunkt in [0,2pi]), Radial-Geometrie (keine Knoten-Ueberlappung, Kanten = parent_map), SVG-a11y/Escaping/Selektion fuer beide, API-Tests, UI-DOM (4 Optionen); 56 Tests gesamt
+
 ### Reihenfolge der Einheiten wie im Ziel-PDF: natuerliche Sortierung nach Code (2026-11-28)
 
 - Parser sortiert Untereinheiten natuerlich nach Kurzname/Code (`altName`, z. B. `DS I 1` < `DS I 2` < `DS I 10`), sonst Name/URI; Posten nach Rolle/Person; Hauptorganisation (`isMainOrganisation` bzw. `org:Organization`) bleibt erste Wurzel. Gilt fuer JSON und TTL gleich — bisher sortierte der TTL-Pfad alphabetisch nach Langname (rdflib liefert Subjects in beliebiger Reihenfolge), dadurch landete z. B. `DS I 1` an 3. Stelle

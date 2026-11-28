@@ -59,6 +59,11 @@ def test_upload_json_and_ttl(client) -> None:
     svg_ind = client.get(f"/api/documents/{uuid}/svg?layout=indented")
     assert svg_ind.status_code == 200
     assert 'data-kind="indented"' in svg_ind.text
+    for kind in ("sunburst", "radial"):
+        svg_r = client.get(f"/api/documents/{uuid}/svg?layout={kind}")
+        assert svg_r.status_code == 200
+        assert f'data-kind="{kind}"' in svg_r.text
+        assert svg_r.text.count('class="ot-node') == doc["unit_count"]
 
     assert client.get(f"/api/documents/{uuid}/svg?layout=bogus").status_code == 400
 

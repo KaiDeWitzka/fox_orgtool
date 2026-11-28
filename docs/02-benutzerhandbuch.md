@@ -28,8 +28,11 @@ Die Karte nutzt die volle Bildschirmbreite.
   Detail-Panel zeigt Name, Typ, Kurzname, Zweck, übergeordnete/untergeordnete Einheiten,
   Posten (Rolle, Person, Status-Badge: N.N./unbesetzt = orange, Stellvertretung = grün)
   sowie Adresse und Kontakt.
-- **Layout:** „Baum“ (klassisches Organigramm, kompakte Kästchen — wenig Scrollen) oder
-  „Indented Tree“ (eingerückte Liste mit großzügigem Zeilenabstand, auch für Screenreader
+- **Layout:** „Baum“ (klassisches Organigramm, kompakte Kästchen — wenig Scrollen),
+  „Indented Tree“ (eingerückte Liste), **„Sunburst“** (Ringe: eine Ebene pro Ring, Winkelanteil
+  nach Anzahl der Untereinheiten) oder **„Radial“** (Node-Link im Kreis: Wurzel innen, eine
+  Kreisbahn pro Ebene, Kanten als Linien — wie das Referenzbild). Alle Layouts sind serverseitig
+  gerendert, zoomen/pannen und sind per Tastatur bedienbar. (eingerückte Liste mit großzügigem Zeilenabstand, auch für Screenreader
   gut geeignet). Einheiten mit `suborganizationOrientation: "vertical"` im Quelldokument
   stapeln ihre Untereinheiten im Baum **untereinander** statt nebeneinander — der Baum
   bleibt dadurch schmal und wird tiefer. Einheiten **ohne eigene Untereinheiten**

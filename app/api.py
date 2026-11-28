@@ -26,7 +26,7 @@ logger = get_logger("api")
 
 router = APIRouter(prefix="/api")
 
-LAYOUTS = {"tree", "indented"}
+LAYOUTS = {"tree", "indented", "sunburst", "radial"}
 PAPERS = {"A0", "A1", "A2", "A3", "A4"}
 
 

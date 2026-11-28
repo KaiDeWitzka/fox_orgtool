@@ -26,7 +26,10 @@ The map uses the full screen width.
 - **Details:** click a unit or focus it with `Tab` and press `Enter` — the detail panel
   shows name, type, short name, purpose, parent/subordinate units, positions (role,
   person, status badge: N.N./vacant = orange, deputy = green) plus address and contact.
-- **Layout:** "Tree" (classic org chart, compact boxes — less scrolling) or "Indented tree"
+- **Layout:** "Tree" (classic org chart, compact boxes — less scrolling), "Indented tree",
+  **"Sunburst"** (rings: one ring per level, angular share by number of sub-units) or **"Radial"**
+  (node-link in a circle: root in the center, one circular orbit per level, edges as lines — like
+  the reference image). All layouts are rendered server-side, support zoom/pan and keyboard use.
   (indented list with generous row spacing, well suited for screen readers). Units with
   `suborganizationOrientation: "vertical"` in the source document stack their sub-units
   **below each other** in the tree instead of side by side — the tree stays narrow and

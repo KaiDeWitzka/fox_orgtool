@@ -4,6 +4,7 @@ Ergebnis ist eine Map unit.id -> Box (x, y, w, h) in SVG-Einheiten plus die
 Gesamtgroesse. Sunburst/Treemap/Poster folgen in spaeteren Wellen.
 """
 
+import math
 from dataclasses import dataclass, field
 
 from .models import OrgDocument, Unit
@@ -250,10 +251,183 @@ def indented_layout(doc: OrgDocument, with_positions: bool = False) -> Layout:
     return Layout(boxes=boxes, width=width + MARGIN, height=y + MARGIN, kind="indented")
 
 
-def make_layout(doc: OrgDocument, kind: str = "tree", with_positions: bool = False) -> Layout:
+def make_layout(doc: OrgDocument, kind: str = "tree", with_positions: bool = False) -> "Layout | RadialLayout":
     if kind == "indented":
         return indented_layout(doc, with_positions)
+    if kind == "sunburst":
+        return sunburst_layout(doc)
+    if kind == "radial":
+        return radial_layout(doc)
     return tree_layout(doc, with_positions)
+
+
+# --- Radiale Layouts: Sunburst (Ringe) und Radial (Node-Link im Kreis) ------------------------
+
+
+@dataclass
+class Arc:
+    """Ein Ringsegment im Sunburst: Einheit unit_id zwischen r0..r1 und Winkeln a0..a1 (rad, 0 = oben)."""
+
+    unit_id: str
+    r0: float
+    r1: float
+    a0: float
+    a1: float
+    depth: int
+
+
+@dataclass
+class PolarNode:
+    """Ein Knoten im radialen Node-Link-Baum."""
+
+    unit_id: str
+    x: float
+    y: float
+    r: float
+    depth: int
+    am: float  # Mittelwinkel (rad, 0 = oben)
+
+
+@dataclass
+class RadialLayout:
+    kind: str  # "sunburst" | "radial"
+    width: float
+    height: float
+    cx: float
+    cy: float
+    arcs: list[Arc] = field(default_factory=list)  # sunburst
+    nodes: list[PolarNode] = field(default_factory=list)  # radial
+    edges: list[tuple[str, str]] = field(default_factory=list)  # radial: Eltern -> Kind
+
+
+def _leaf_count(u: Unit) -> int:
+    return 1 if not u.children else sum(_leaf_count(c) for c in u.children)
+
+
+def _max_depth(u: Unit) -> int:
+    return 0 if not u.children else 1 + max(_max_depth(c) for c in u.children)
+
+
+def _alloc_angles(roots: list[Unit]) -> dict[str, tuple[float, float]]:
+    """Jede Einheit bekommt einen Winkelbereich; Blaetter gleiche Anteile, interne Knoten
+    die Summe ihrer Kinder (a0..a1 in rad, 0 = oben, im Uhrzeigersinn)."""
+    out: dict[str, tuple[float, float]] = {}
+
+    def rec(u: Unit, a0: float, a1: float) -> None:
+        out[u.id] = (a0, a1)
+        if not u.children:
+            return
+        total = _leaf_count(u)
+        cur = a0
+        for c in u.children:
+            span = (a1 - a0) * _leaf_count(c) / total
+            rec(c, cur, cur + span)
+            cur += span
+
+    total = sum(_leaf_count(r) for r in roots) or 1
+    cur = 0.0
+    for r in roots:
+        span = 2 * math.pi * _leaf_count(r) / total
+        rec(r, cur, cur + span)
+        cur += span
+    return out
+
+
+def polar(cx: float, cy: float, r: float, a: float) -> tuple[float, float]:
+    """Winkel a (0 = oben, Uhrzeigersinn) -> kartesische Koordinate."""
+    return cx + r * math.sin(a), cy - r * math.cos(a)
+
+
+HEADER_H = 64.0  # Platz fuer Titel/Untertitel wie bei den kartesischen Layouts
+
+
+def sunburst_layout(doc: OrgDocument, ring_h: float = 46.0, r0: float = 78.0, gap: float = 0.006) -> RadialLayout:
+    """Sunburst: Einheit = Ringsegment, Ring pro Ebene, Winkelanteil nach Blattzahl."""
+    roots = doc.organisations
+    alloc = _alloc_angles(roots)
+    depth = max((_max_depth(r) for r in roots), default=0)
+    arcs: list[Arc] = []
+
+    def rec(u: Unit, d: int) -> None:
+        a0, a1 = alloc[u.id]
+        pad = gap if (a1 - a0) > 2 * gap + 0.002 else 0.0
+        arcs.append(Arc(u.id, r0 + d * ring_h, r0 + (d + 1) * ring_h, a0 + pad, a1 - pad, d))
+        for c in u.children:
+            rec(c, d + 1)
+
+    for r in roots:
+        rec(r, 0)
+    radius = r0 + (depth + 1) * ring_h
+    size = 2 * radius + 2 * MARGIN
+    return RadialLayout(
+        kind="sunburst",
+        width=size,
+        height=size + HEADER_H,
+        cx=size / 2,
+        cy=HEADER_H + size / 2,
+        arcs=arcs,
+    )
+
+
+def radial_layout(doc: OrgDocument, ring_gap: float = 120.0, r0: float = 80.0) -> RadialLayout:
+    """Radialer Node-Link-Baum (wie das Referenzbild): Wurzel innen, eine Kreisbahn pro
+    Ebene, Knotenwinkel = Mitte des Kind-Winkelbereichs, Kanten als gerade Linien.
+    Knotenradius wird so gewaehlt, dass Geschwister auf einer Bahn sich nicht ueberlappen."""
+    roots = doc.organisations
+    alloc = _alloc_angles(roots)
+    depth = max((_max_depth(r) for r in roots), default=0)
+    depth_map: dict[str, int] = {}
+
+    def _depths(u: Unit, d: int) -> None:
+        depth_map[u.id] = d
+        for c in u.children:
+            _depths(c, d + 1)
+
+    for r in roots:
+        _depths(r, 0)
+    # Wurzel-Ring so gross, dass sich die Wurzelknoten nicht ueberlappen
+    root_spans = [alloc[r.id][1] - alloc[r.id][0] for r in roots]
+    node_r = min(28.0, ring_gap * 0.28)
+    if len(root_spans) > 1:
+        r0 = max(r0, (2 * node_r + 6) / (2 * math.sin(min(root_spans) / 2)))
+    # kleinster Abstand zweier Nachbarknoten: Bogenlaenge auf der Kind-Bahn ~ r * Winkeldifferenz
+    min_dist = 2 * r0 * math.sin(min(root_spans) / 2) if len(root_spans) > 1 else ring_gap
+    for u in doc.iter_units():
+        if not u.children:
+            continue
+        ring_r = r0 + (depth_map[u.id] + 1) * ring_gap
+        spans = [alloc[c.id][1] - alloc[c.id][0] for c in u.children]
+        min_dist = min(min_dist, 2 * ring_r * math.sin(min(spans) / 2))
+    node_r = max(7.0, min(node_r, min_dist / 2 - 2))
+    label_room = 150.0  # Platz fuer Beschriftungen aussen
+    radius = r0 + depth * ring_gap + node_r + label_room
+    size = 2 * radius + 2 * MARGIN
+    cx = size / 2
+    cy = HEADER_H + size / 2
+    nodes: list[PolarNode] = []
+    edges: list[tuple[str, str]] = []
+
+    def rec(u: Unit, d: int) -> None:
+        a0, a1 = alloc[u.id]
+        am = (a0 + a1) / 2
+        r = r0 + d * ring_gap
+        x, y = polar(cx, cy, r, am)
+        nodes.append(PolarNode(u.id, x, y, node_r, d, am))
+        for c in u.children:
+            edges.append((u.id, c.id))
+            rec(c, d + 1)
+
+    for r in roots:
+        rec(r, 0)
+    return RadialLayout(
+        kind="radial",
+        width=size,
+        height=size + HEADER_H,
+        cx=cx,
+        cy=cy,
+        nodes=nodes,
+        edges=edges,
+    )
 
 
 def edges(doc: OrgDocument, layout: Layout) -> list[tuple[str, str]]:

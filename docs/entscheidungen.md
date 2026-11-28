@@ -138,6 +138,17 @@ wodurch ohne Sortierung z. B. `DS I 1` an 3. Stelle landen konnte. Hauptorganisa
 (`isMainOrganisation` / `org:Organization`) bleibt erste Wurzel. `order_document()` im Parser,
 wirkt auf alle Ausgaben (SVG, PDF, Indented, Berichte).
 
+## D-19: Zwei weitere Layouts: Sunburst + Radial (2026-11-28)
+
+Neben Baum und Indented Tree gibt es **Sunburst** (Ringsegment pro Einheit, Ring pro Ebene,
+Winkelanteil proportional zur Blattzahl des Teilbaums — klassische Sunburst-Konvention) und
+**Radial** (Node-Link-Baum im Kreis wie das Referenzbild: Wurzel innen, Kreisbahn pro Ebene,
+gerade Kanten). Beide serverseitig in `app/layout.py` (`RadialLayout`, `_alloc_angles` mit
+gleicher Blattgewichtung) und `app/svg.py` gerendert (D-13) — gleiche a11y/Interaktion wie der
+Baum (`ot-node`, `data-id`, `tabindex`, `aria-label`, ot-sel/ot-match, bg_color, Theme-CSS).
+Knotenradius und Wurzelring werden adaptiv so gewaehlt, dass keine Knoten ueberlappen
+(per Test abgesichert). PDF-Export bleibt Baum (Poster). Treemap folgt spaeter.
+
 ## D-12: Runtipi-Verteilung und Sichtbarkeit
 
 Runtipi-Apps entstehen bis zur Freigabe in `fox_tmp`, produktiv in `foxhole`
