@@ -12,12 +12,13 @@ NODE_H = 60
 VGAP = 34  # kompakter: mehr Ebenen passen auf den Bildschirm
 HGAP = 12
 MARGIN = 24
-CHAR_W = 7.2
+CHAR_W = 7.6  # etwas Puffer, damit 13px-Text sicher in das Kastenmass passt
 LINE_H = 16
 MAX_NAME_CHARS = 24
 MAX_LINES = 2
 NODE_MAX_W = 230  # schmalere Kaesten -> weniger horizontale Breite
-VGUTTER = 24  # linker Saum fuer Spine-Verbinder bei vertikaler Ausrichtung
+VGUTTER = 24  # linker Saum fuer Spine-Verbinder (vertikale Spalte)
+LGAP = 24  # Spalt zwischen Nicht-Blatt-Zeile und Blatt-Spalte
 
 
 @dataclass
@@ -45,25 +46,41 @@ class Layout:
 
 
 def wrap_text(text: str, max_chars: int = MAX_NAME_CHARS, max_lines: int = MAX_LINES) -> list[str]:
-    """Wortbasiertes Umbrechen auf hoechstens max_lines Zeilen."""
+    """Wortbasiertes Umbrechen auf hoechstens max_lines Zeilen.
+
+    Worte, die laenger als max_chars sind (z. B. lange IDs ohne Leerzeichen), werden
+    hart getrennt, damit keine Zeile das Kastenmass ueberschreitet; abgeschnittener
+    Text endet mit Ellipsis.
+    """
     words = text.split()
     if not words:
         return [""]
+    pieces: list[str] = []
+    for w in words:
+        while len(w) > max_chars:
+            pieces.append(w[:max_chars])
+            w = w[max_chars:]
+        if w:
+            pieces.append(w)
     lines: list[str] = []
     cur = ""
-    for w in words:
-        candidate = f"{cur} {w}".strip()
+    truncated = False
+    for p in pieces:
+        if len(lines) >= max_lines:
+            truncated = True
+            break
+        candidate = f"{cur} {p}".strip()
         if len(candidate) <= max_chars or not cur:
             cur = candidate
         else:
             lines.append(cur)
-            cur = w
-            if len(lines) == max_lines:
-                break
+            cur = p
     if cur and len(lines) < max_lines:
         lines.append(cur)
-    if len(lines) == max_lines and cur and lines[-1] != cur:
-        lines[-1] = (lines[-1] + " " + cur)[: max_chars - 1] + "…"
+    elif cur:
+        truncated = True
+    if truncated and lines:
+        lines[-1] = lines[-1][: max_chars - 1] + "…"
     return lines[:max_lines]
 
 
@@ -76,6 +93,15 @@ def node_size(unit: Unit) -> tuple[float, float]:
 def _is_vertical(unit: Unit) -> bool:
     """suborganizationOrientation=vertical: Kinder werden untereinander statt nebeneinander gestapelt."""
     return unit.orientation.strip().lower() == "vertical"
+
+
+def _split_subs(kids: list["_Sub"]) -> tuple[list["_Sub"], list["_Sub"]]:
+    """Kinder mit eigenen Untereinheiten vs. Blatt-Kaestchen (keine Zuweisung, z. B. CISO/Normenkontrollrat).
+
+    Blatt-Kaestchen werden platzsparender in einer Spalte untereinander gestapelt statt
+    nebeneinander in die Breite zu ziehen.
+    """
+    return [k for k in kids if k.kids], [k for k in kids if not k.kids]
 
 
 @dataclass
@@ -96,15 +122,27 @@ def _measure(unit: Unit) -> _Sub:
         col_w = max(k.width for k in kids)
         width = max(w, col_w) + VGUTTER  # linker Saum fuer die Spine-Linie
         height = h + VGAP + sum(k.height for k in kids) + VGAP * (len(kids) - 1)
+        return _Sub(unit, width, height, kids)
+    non_leaf, leaves = _split_subs(kids)
+    row_w = sum(k.width for k in non_leaf) + HGAP * max(len(non_leaf) - 1, 0)
+    col_w = max((k.width for k in leaves), default=0.0)
+    if non_leaf and leaves:
+        width = max(w, row_w + LGAP + col_w)  # Zeile + Blatt-Spalte rechts
+    elif non_leaf:
+        width = max(w, row_w)
     else:
-        width = max(w, sum(k.width for k in kids) + HGAP * (len(kids) - 1))
-        height = h + VGAP + max(k.height for k in kids)
+        width = max(w, col_w) + VGUTTER  # nur Blatt-Kinder: Spalte mittig mit Saum
+    row_h = max((k.height for k in non_leaf), default=0.0)
+    col_h = sum(k.height for k in leaves) + VGAP * max(len(leaves) - 1, 0)
+    height = h + VGAP + max(row_h, col_h)
     return _Sub(unit, width, height, kids)
 
 
 def _place(sub: _Sub, x: float, y: float) -> Box:
     w, h = node_size(sub.unit)
-    if sub.kids and _is_vertical(sub.unit):
+    non_leaf, leaves = _split_subs(sub.kids)
+    if sub.kids and (_is_vertical(sub.unit) or not non_leaf):
+        # Spalte unter dem Elternteil (vertikale Ausrichtung oder nur Blatt-Kinder)
         box = Box(x + VGUTTER + (sub.width - VGUTTER - w) / 2, y, w, h)
         sub.box = box
         col_w = sub.width - VGUTTER
@@ -113,14 +151,23 @@ def _place(sub: _Sub, x: float, y: float) -> Box:
             _place(k, x + VGUTTER + (col_w - k.width) / 2, child_y)
             child_y += k.height + VGAP
         return box
-    box = Box(x + (sub.width - w) / 2, y, w, h)
+    row_w = sum(k.width for k in non_leaf) + HGAP * max(len(non_leaf) - 1, 0)
+    col_w = max((k.width for k in leaves), default=0.0)
+    block_w = row_w + (LGAP + col_w if leaves else 0.0)
+    block_x = x + (sub.width - block_w) / 2
+    # Elternteil zentriert ueber der Nicht-Blatt-Zeile (damit Knie die Spine nicht kreuzen)
+    box_x = block_x + (row_w - w) / 2 if w <= row_w else x + (sub.width - w) / 2
+    box = Box(box_x, y, w, h)
     sub.box = box
-    if sub.kids:
-        total = sum(k.width for k in sub.kids) + HGAP * (len(sub.kids) - 1)
-        child_x = box.cx - total / 2
-        for k in sub.kids:
-            _place(k, child_x, y + h + VGAP)
-            child_x += k.width + HGAP
+    child_y = y + h + VGAP
+    child_x = block_x
+    for k in non_leaf:
+        _place(k, child_x, child_y)
+        child_x += k.width + HGAP
+    leaf_y = child_y
+    for k in leaves:
+        _place(k, block_x + row_w + LGAP + (col_w - k.width) / 2, leaf_y)
+        leaf_y += k.height + VGAP
     return box
 
 
@@ -128,7 +175,8 @@ def tree_layout(doc: OrgDocument) -> Layout:
     """Klassischer Organigramm-Baum, Wurzeln nebeneinander.
 
     Einheiten mit suborganizationOrientation=vertical stapeln ihre Kinder in einer
-    Spalte (statt nebeneinander) -> der Baum wird schmaler und tiefer.
+    Spalte; Blatt-Kaestchen (ohne eigene Untereinheiten) horizontaler Eltern werden in
+    einer Spalte rechts daneben gestapelt -> der Baum wird schmaler statt breiter.
     """
     boxes: dict[str, Box] = {}
     x = float(MARGIN)
@@ -182,40 +230,61 @@ def edges(doc: OrgDocument, layout: Layout) -> list[tuple[str, str]]:
     return [(p, c) for c, p in parents.items() if p in layout.boxes and c in layout.boxes]
 
 
-def spine_parents(doc: OrgDocument, layout: Layout) -> set[str]:
-    """Eltern-IDs, deren Kinder per Spine-Linie statt Knie verbunden werden.
+def spine_edge_set(doc: OrgDocument, layout: Layout) -> set[tuple[str, str]]:
+    """(Eltern, Kind)-Paare, die per Spine-Linie statt Knie verbunden werden.
 
-    Im Indented Tree werden alle Kanten als Spine gefuehrt (Knie wuerden durch die
-    dazwischenliegenden Kaesten laufen); im Baum nur bei vertikaler Ausrichtung.
+    Indented Tree: alle Kanten (Knie wuerden durch zwischenliegende Kaesten laufen).
+    Baum: alle Kinder vertikaler Eltern sowie Blatt-Kinder horizontaler Eltern — die
+    werden in einer Spalte gestapelt und brauchen ebenfalls eine Spine.
     """
-    valid = {p for _c, p in doc.parent_map().items() if p in layout.boxes and _c in layout.boxes}
+    parents = doc.parent_map()
     if layout.kind == "indented":
-        return valid
+        return {(p, c) for c, p in parents.items() if p in layout.boxes and c in layout.boxes}
     by_id = {u.id: u for u in doc.iter_units()}
-    return {p for p in valid if (u := by_id.get(p)) is not None and _is_vertical(u)}
+    out: set[tuple[str, str]] = set()
+    for child, parent in parents.items():
+        if parent not in layout.boxes or child not in layout.boxes:
+            continue
+        pu = by_id.get(parent)
+        cu = by_id.get(child)
+        if pu is None or cu is None:
+            continue
+        if _is_vertical(pu) or not cu.children:
+            out.add((parent, child))
+    return out
 
 
-def spine_groups(doc: OrgDocument, layout: Layout) -> list[tuple[str, list[str], float]]:
-    """(Eltern-ID, Kinder nach y sortiert, spine_x) je Spine-Gruppe.
+def spine_parents(doc: OrgDocument, layout: Layout) -> set[str]:
+    """Eltern-IDs mit mindestens einer Spine-Kante."""
+    return {p for p, _c in spine_edge_set(doc, layout)}
 
-    spine_x liegt links von ALLEN Kaesten des Teilbaums (bei vertikaler Ausrichtung kann
-    ein Kind-Kasten zentriert in seinem breiteren Teilbaum liegen und sonst links ueber
-    die Spalte hinausragen), damit die Spine-Linie kein Kaesten-Inneres schneidet.
+
+def spine_groups(doc: OrgDocument, layout: Layout) -> list[tuple[str, list[str], float, str]]:
+    """(Eltern-ID, Spine-Kinder nach y sortiert, spine_x, Seite 'links'/'rechts').
+
+    spine_x liegt so, dass die Spine-Linie kein Kaesten-Inneres schneidet: bei Spalten
+    mittig unter dem Elternteil links von ALLEN Teilbaum-Kaesten, bei der Blatt-Spalte
+    rechts im Spalt zwischen Nicht-Blatt-Zeile und Blatt-Spalte.
     """
-    spines = spine_parents(doc, layout)
-    groups: dict[str, list[str]] = {}
-    for child, parent in doc.parent_map().items():
-        if parent in spines and parent in layout.boxes and child in layout.boxes:
-            groups.setdefault(parent, []).append(child)
     by_id = {u.id: u for u in doc.iter_units()}
-    out: list[tuple[str, list[str], float]] = []
+    parents = doc.parent_map()
+    spine = spine_edge_set(doc, layout)
+    groups: dict[str, list[str]] = {}
+    for child, parent in parents.items():
+        if (parent, child) in spine:
+            groups.setdefault(parent, []).append(child)
+    out: list[tuple[str, list[str], float, str]] = []
     for parent, kids in groups.items():
         kids.sort(key=lambda k: layout.boxes[k].y)
         pb = layout.boxes[parent]
         if layout.kind == "indented":
-            spine_x = pb.x - 24.0
+            out.append((parent, kids, pb.x - 24.0, "links"))
+            continue
+        pu = by_id[parent]
+        children = [c for c, p in parents.items() if p == parent]
+        if _is_vertical(pu) or all(not by_id[c].children for c in children):
+            sub_boxes = [layout.boxes[u.id] for u in pu.iter_units() if u.id in layout.boxes]
+            out.append((parent, kids, min(b.x for b in sub_boxes) - 12.0, "links"))
         else:
-            sub_boxes = [layout.boxes[u.id] for u in by_id[parent].iter_units() if u.id in layout.boxes]
-            spine_x = min(b.x for b in sub_boxes) - 12.0
-        out.append((parent, kids, spine_x))
+            out.append((parent, kids, min(layout.boxes[k].x for k in kids) - 12.0, "rechts"))
     return out

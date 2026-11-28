@@ -17,6 +17,11 @@ schmaler und tiefer, Beispieldokument 10963px -> 3902px Breite); Verbinder im In
 bei vertikalen Eltern werden als Spine-Linien gerendert, damit Linien sich nicht überlappen und
 nicht durch Kästchen laufen (SVG + PDF). Tests inkl. geometrischem Nachweis siehe CHANGELOG.
 
+Zusatz-Korrektur 2 (2026-11-28, nach Merge PR #5): Blatt-Kästchen ohne eigene Untereinheiten
+(z. B. CISO Bund, Normenkontrollrat) stapeln sich im Baum in einer Spalte rechts daneben
+(3902px -> 3204px Breite) und werden per rechter Spine verbunden; Text wird hart umgebrochen,
+damit er immer ins Kästchen passt (CHAR_W 7.6, max. 24 Zeichen/Zeile + Ellipsis).
+
 ## Naechste Welle
 
 W3 — UC 1b Versionsvergleich (Diff zweier Uploads: neue/entfernte Einheiten, Verschiebungen, Rollenwechsel als Änderungsbericht + farblich markiertes Organigramm).
@@ -33,7 +38,7 @@ W3 — UC 1b Versionsvergleich (Diff zweier Uploads: neue/entfernte Einheiten, V
 
 ## Getroffene Entscheidungen
 
-Siehe `docs/entscheidungen.md` (D-1 … D-14). Kurz: Stack = fox_netmap-Konventionen;
+Siehe `docs/entscheidungen.md` (D-1 … D-15). Kurz: Stack = fox_netmap-Konventionen;
 JSON+TTL → ein Modell; Originaldaten nie ins Repo (Guard-Test); Port 8477/ORGT_*/UID 10002;
 de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 

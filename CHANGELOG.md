@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Layout-Korrekturen 2: Blatt-Kaestchen stapeln sich, Text passt immer ins Kasten (2026-11-28)
+
+- Baum-Layout: Einheiten **ohne eigene Untereinheiten** (Blatt-Kaestchen, z. B. CISO Bund / Normenkontrollrat) werden nicht mehr nebeneinander in die Breite gezogen, sondern in einer Spalte rechts daneben **untereinander** gestapelt (per rechter Spine-Linie verbunden); Nicht-Blatt-Kinder bleiben nebeneinander mit Knie-Verbindern. Beispieldokument: 3902px -> 3204px Breite (vom urspruenglichen 10963px)
+- Text-Fit: `wrap_text` bricht Worte hart, die laenger als 24 Zeichen sind (z. B. UUIDs als Fallback-Name) — keine Zeile ueberschreitet mehr das Kastenmass; `CHAR_W` 7.2 -> 7.6 als Puffer fuer 13px-Text; abgeschnittener Text endet mit Ellipsis
+- Tests: Blatt-Spalte (gleiche Spalte, eigene Zeile, rechts der Zeile, schmaler als Nebeneinander), Spine-Geometrie links+rechts inkl. Zubringer, Textfit (Zeilen <= 24 Zeichen, Textbreite + Padding <= Kastenbreite)
+
 ### Layout-Korrekturen: Baum schmaler, Verbinder ohne Ueberlappung (2026-11-28)
 
 - `suborganizationOrientation: "vertical"` wird im Baum-Layout beruecksichtigt: Kinder werden in einer Spalte gestapelt statt nebeneinander (Beispieldokument: 10963px -> 3902px Breite, dafuer tiefer statt flach)
