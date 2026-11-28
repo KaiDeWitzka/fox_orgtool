@@ -78,9 +78,18 @@
     const body = $("#history-body");
     body.replaceChildren();
     $("#history-empty").hidden = state.docs.length > 0;
+    const note = $("#history-note");
+    if (note && state.docs.length) {
+      const d0 = state.docs[0];
+      note.textContent = t("history_note_full")
+        .replace("{shown}", "5")
+        .replace("{max}", String(d0.max_documents || 20))
+        .replace("{days}", String(d0.retention_days || 90));
+    }
     for (const d of state.docs) {
       const tr = document.createElement("tr");
-      const cells = [d.title, d.version || "—", d.format, String(d.unit_count), String(d.position_count), d.uploaded_at];
+      const expiry = d.expires_at ? d.expires_at.slice(0, 10) : "—";
+      const cells = [d.title, d.version || "—", d.format, String(d.unit_count), String(d.position_count), d.uploaded_at.slice(0, 19).replace("T", " "), expiry];
       for (const c of cells) {
         const td = document.createElement("td");
         td.textContent = c;
@@ -197,6 +206,10 @@
     state.doc = doc;
     $("#viewer").hidden = false;
     $("#viewer-title").textContent = `${doc.title || "—"} · ${doc.version || "—"}`;
+    const ps = $("#paper-select");
+    if (ps && doc.paper_size && [...ps.options].some((o) => o.value === doc.paper_size.toUpperCase())) {
+      ps.value = doc.paper_size.toUpperCase(); // DIN-Format aus dem Dokument vorbelegen
+    }
     await renderSvg();
     window.location.hash = `#doc=${uuid}`;
   }

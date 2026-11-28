@@ -262,6 +262,16 @@ h2 {
 .table-wrap {
   overflow-x: auto;
 }
+.history-scroll {
+  max-height: 236px; /* ca. 5 Zeilen + Header, Rest per Scroll */
+  overflow-y: auto;
+}
+.history-scroll thead th {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 1;
+}
 table {
   border-collapse: collapse;
   width: 100%;

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### UI-Korrekturen vor W3 (2026-11-28)
+
+- Historie steht jetzt UNTER der Organigramm-Karte; Spalte „Löschung am“ (Auto-Löschung nach `ORGT_RETENTION_DAYS`, Default 90d); Cap `ORGT_MAX_DOCUMENTS` (Default 20) — älteste Uploads inkl. Datei werden beim Upload/Start automatisch entfernt; UI zeigt die letzten 5 Einträge, Rest per Scroll (sticky Header)
+- PDF-Export skalierbar auf DIN A4–A0 (Select mit DIN-Labels, vorbelegt mit dem Dokument-Format)
+- Baum-Layout kompakter (Kästchen max. 230px, engerer Abstand) — weniger horizontales Scrollen, mehr Tiefe sichtbar; Indented Tree mit mehr Zeilenabstand (NODE_H+18)
+- Tests: Cap/Retention (API), kompakte Boxen + Indented-Abstand (Layout), 5 neue UI-DOM-Checks (49 gesamt)
+
 ### Welle 2 – UC2 Konsistenz-Reports (2026-11-28)
 
 - `app/report.py`: Befunde referat_ohne_leitung / doppelte_leitung / nn_markierung / fehlende_eltern / einheit_ohne_posten mit Schwere (Warnung/Hinweis)

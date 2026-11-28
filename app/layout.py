@@ -8,14 +8,15 @@ from dataclasses import dataclass, field
 
 from .models import OrgDocument, Unit
 
-NODE_H = 64
-VGAP = 56
-HGAP = 20
+NODE_H = 60
+VGAP = 34  # kompakter: mehr Ebenen passen auf den Bildschirm
+HGAP = 12
 MARGIN = 24
-CHAR_W = 7.4
-LINE_H = 17
-MAX_NAME_CHARS = 26
+CHAR_W = 7.2
+LINE_H = 16
+MAX_NAME_CHARS = 24
 MAX_LINES = 2
+NODE_MAX_W = 230  # schmalere Kaesten -> weniger horizontale Breite
 
 
 @dataclass
@@ -67,7 +68,7 @@ def wrap_text(text: str, max_chars: int = MAX_NAME_CHARS, max_lines: int = MAX_L
 
 def node_size(unit: Unit) -> tuple[float, float]:
     lines = wrap_text(unit.name or unit.alt_name or unit.type or unit.id)
-    w = max(150.0, min(320.0, max(len(line) for line in lines) * CHAR_W + 28))
+    w = max(140.0, min(float(NODE_MAX_W), max(len(line) for line in lines) * CHAR_W + 24))
     return w, float(NODE_H)
 
 
@@ -133,12 +134,12 @@ def indented_layout(doc: OrgDocument) -> Layout:
     """Eingerueckte Baumansicht: eine Zeile pro Einheit, Tiefe = Einrueckung."""
     boxes: dict[str, Box] = {}
     row = 0
-    indent = 240.0
+    indent = 220.0
 
     def walk(u: Unit, depth: int) -> None:
         nonlocal row
         w = max(220.0, min(640.0, len(u.name) * CHAR_W + 200))
-        boxes[u.id] = Box(MARGIN + depth * indent, MARGIN + row * (NODE_H + 8), w, float(NODE_H))
+        boxes[u.id] = Box(MARGIN + depth * indent, MARGIN + row * (NODE_H + 18), w, float(NODE_H))
         row += 1
         for c in u.children:
             walk(c, depth + 1)
@@ -146,7 +147,7 @@ def indented_layout(doc: OrgDocument) -> Layout:
     for root in doc.organisations:
         walk(root, 0)
     width = MARGIN + max((b.x + b.w for b in boxes.values()), default=0.0)
-    height = MARGIN + row * (NODE_H + 8)
+    height = MARGIN + row * (NODE_H + 18)
     return Layout(boxes=boxes, width=width + MARGIN, height=height, kind="indented")
 
 

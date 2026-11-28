@@ -19,6 +19,8 @@ const DOC = {
   title: "Beispielbehoerde",
   version: "2026-08-15",
   source_format: "json",
+  paper_size: "A0",
+  paper_orientation: "landscape",
   organisations: [
     {
       id: "root", name: "Ministerium", type: "Bundesministerium", children: [
@@ -49,9 +51,9 @@ const w0 = (() => {
     const json = (data, status = 200) => ({ ok: status < 300, status, json: async () => data, text: async () => JSON.stringify(data) });
     if (u.includes("/api/meta")) return json({ name: "fox_orgtool", version: "0.1.0" });
     if (u === "/api/documents" && opts.method === "POST")
-      return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", unit_count: 2, position_count: 2, status: "entwurf" }], errors: [] }, 201);
+      return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" }], errors: [] }, 201);
     if (u === "/api/documents" && (!opts.method || opts.method === "GET"))
-      return json({ documents: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", unit_count: 2, position_count: 2, status: "entwurf" }] });
+      return json({ documents: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" }] });
     if (u.startsWith("/api/documents/abc123/svg")) return { ok: true, status: 200, text: async () => SVG };
     if (u === "/api/documents/abc123/report")
       return json({ unit_count: 2, position_count: 2, finding_count: 2, by_kind: { referat_ohne_leitung: 1, nn_markierung: 1 }, by_severity: { warnung: 1, hinweis: 1 },
@@ -96,7 +98,11 @@ check("skip-link vorhanden", !!doc.querySelector(".skip-link"));
 check("H/D-Toggle vorhanden mit aria-pressed", (() => { const b = doc.querySelector("#theme-toggle"); return b && b.getAttribute("aria-pressed") === "false"; })());
 check("5 Tabs, erster aktiv", doc.querySelectorAll(".tab").length === 5 && doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
 check("Datei-Input multiple + accept ttl", (() => { const i = doc.querySelector("#file-input"); return i.multiple && i.accept.includes(".ttl") && i.accept.includes(".json"); })());
-check("History-Tabelle 7 Spalten", doc.querySelectorAll("#history thead th").length === 7);
+check("History-Tabelle 8 Spalten (inkl. Löschung am)", doc.querySelectorAll("#history thead th").length === 8);
+check("Historie steht UNTER der Karte", !!(doc.querySelector("#viewer").compareDocumentPosition(doc.querySelector("#history")) & w.Node.DOCUMENT_POSITION_FOLLOWING));
+check("History-Scroll-Container vorhanden (letzte 5, Rest scroll)", !!doc.querySelector(".history-scroll"));
+check("Historie zeigt Löschdatum", doc.querySelector("#history-body").textContent.includes("2027-02-24"));
+check("Papier-Select mit DIN A4..A0", [...doc.querySelectorAll("#paper-select option")].map((o) => o.textContent).join(",") === "DIN A4,DIN A3,DIN A2,DIN A1,DIN A0");
 check("Version im Header", doc.querySelector("#brand-ver").textContent === "v0.1.0");
 check("History-Render: 1 Zeile", doc.querySelectorAll("#history-body tr").length === 1);
 check("Zeile enthaelt Titel", doc.querySelector("#history-body").textContent.includes("Beispielbehoerde"));
@@ -124,6 +130,7 @@ check("SVG injiziert", !!svg);
 check("SVG hat 2 Knoten", svg ? svg.querySelectorAll(".ot-node").length === 2 : false);
 check("Knoten fokussierbar (tabindex)", svg && svg.querySelector(".ot-node").getAttribute("tabindex") === "0");
 check("Viewer-Titel gesetzt", doc.querySelector("#viewer-title").textContent.includes("Beispielbehoerde"));
+check("Papier-Select auf Dokument-Format (A0) vorbelegt", doc.querySelector("#paper-select").value === "A0");
 
 // Klick auf Knoten -> Detail-Panel
 svg.querySelector('.ot-node[data-id="dep1"]').dispatchEvent(new w.MouseEvent("click", { bubbles: true }));

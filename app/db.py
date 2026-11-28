@@ -72,7 +72,7 @@ def insert_document(conn: sqlite3.Connection, row: dict[str, Any]) -> None:
 
 def list_documents(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     with _lock:
-        cur = conn.execute("SELECT * FROM documents ORDER BY uploaded_at DESC, uuid DESC")
+        cur = conn.execute("SELECT * FROM documents ORDER BY uploaded_at DESC, rowid DESC")
         return [dict(r) for r in cur.fetchall()]
 
 
@@ -81,6 +81,21 @@ def get_document(conn: sqlite3.Connection, uuid: str) -> dict[str, Any] | None:
         cur = conn.execute("SELECT * FROM documents WHERE uuid = ?", (uuid,))
         row = cur.fetchone()
         return dict(row) if row else None
+
+
+def count_documents(conn: sqlite3.Connection) -> int:
+    with _lock:
+        cur = conn.execute("SELECT COUNT(*) FROM documents")
+        return int(cur.fetchone()[0])
+
+
+def oldest_documents(conn: sqlite3.Connection, limit: int) -> list[dict[str, Any]]:
+    """Die aeltesten Eintraege (Ueberhang beim Cap bzw. abgelaufene Retention)."""
+    with _lock:
+        cur = conn.execute(
+            "SELECT * FROM documents ORDER BY uploaded_at ASC, rowid ASC LIMIT ?", (limit,)
+        )  # rowid = Einfuegereihenfolge
+        return [dict(r) for r in cur.fetchall()]
 
 
 def delete_document(conn: sqlite3.Connection, uuid: str) -> dict[str, Any] | None:

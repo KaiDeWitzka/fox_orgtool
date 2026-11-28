@@ -3,7 +3,7 @@
 import base64
 from pathlib import Path
 
-from conftest import EXAMPLE_JSON, EXAMPLE_TTL, MINI_JSON
+from conftest import EXAMPLE_JSON, EXAMPLE_TTL, MINI_JSON, make_client
 
 BERICHT_JSON = Path(__file__).parent / "fixtures" / "bericht.json"
 
@@ -114,6 +114,26 @@ def test_upload_too_many_files(client) -> None:
     files = [("files", (f"f{i}.json", MINI_JSON.read_bytes(), "application/json")) for i in range(25)]
     resp = client.post("/api/documents", files=files)
     assert resp.status_code == 413
+
+
+def test_history_cap_and_expiry(tmp_path) -> None:
+    with make_client(tmp_path, max_documents=3, retention_days=90) as c:
+        for i in range(5):
+            r = c.post("/api/documents", files=[("files", (f"f{i}.json", MINI_JSON.read_bytes(), "application/json"))])
+            assert r.status_code == 201
+        docs = c.get("/api/documents").json()["documents"]
+        assert len(docs) == 3  # Cap: nur die letzten 3 bleiben
+        assert all("expires_at" in d and "retention_days" in d and d["max_documents"] == 3 for d in docs)
+        # neueste zuerst, aelteste 2 sind raus
+        assert all(d["filename"] in {"f2.json", "f3.json", "f4.json"} for d in docs)
+
+
+def test_retention_autodelete(tmp_path) -> None:
+    with make_client(tmp_path, retention_days=0) as c:  # 0 Tage = sofort ablaufend
+        r = c.post("/api/documents", files=[("files", ("f.json", MINI_JSON.read_bytes(), "application/json"))])
+        assert r.status_code == 201
+        assert c.get("/api/documents").json()["documents"] == []  # beim naechsten List-Call geloescht
+        assert c.get(f"/api/documents/{r.json()['created'][0]['uuid']}").status_code == 404
 
 
 def test_auth_required_when_enabled(auth_client) -> None:

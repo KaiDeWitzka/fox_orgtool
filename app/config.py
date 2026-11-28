@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     theme: str = "auto"  # auto | hell | dunkel
     max_upload_mb: int = 25
     max_files_per_request: int = 20
+    retention_days: int = 90  # Auto-Loeschung der Historie nach dieser Frist
+    max_documents: int = 20  # Historie wird auf diese Anzahl beschraenkt (aelteste zuerst weg)
     forwarded_allow_ips: str = ""
 
 

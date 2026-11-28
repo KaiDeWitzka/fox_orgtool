@@ -12,9 +12,11 @@ werden trotzdem gespeichert.
 
 ## 2. History
 
-Die Tabelle **Hochgeladene Organigramme** listet alle Uploads mit Titel, Version, Format,
-Einheiten, Posten und Zeitpunkt. Aktionen pro Zeile: **Anzeigen** (lädt die Karte),
-**Löschen** (entfernt Dokument und Originaldatei).
+Die Tabelle **Hochgeladene Organigramme** steht unterhalb der Karte und listet Uploads mit
+Titel, Version, Format, Einheiten, Posten, Zeitpunkt und **Löschung am** (Auto-Löschung nach
+`ORGT_RETENTION_DAYS`, Default 90 Tage). Es werden immer die letzten 5 Einträge angezeigt,
+der Rest ist per Scroll erreichbar; insgesamt werden maximal `ORGT_MAX_DOCUMENTS` (Default 20) Organigramme vorgehalten — älteste werden beim Upload/Start automatisch inkl. Datei
+gelöscht. Aktionen pro Zeile: **Anzeigen** (lädt die Karte), **Löschen**.
 
 ## 3. Karte (Ansicht)
 
@@ -26,8 +28,9 @@ Die Karte nutzt die volle Bildschirmbreite.
   Detail-Panel zeigt Name, Typ, Kurzname, Zweck, übergeordnete/untergeordnete Einheiten,
   Posten (Rolle, Person, Status-Badge: N.N./unbesetzt = orange, Stellvertretung = grün)
   sowie Adresse und Kontakt.
-- **Layout:** „Baum“ (klassisches Organigramm) oder „Indented Tree“ (eingerückte Liste,
-  auch für Screenreader gut geeignet).
+- **Layout:** „Baum“ (klassisches Organigramm, kompakte Kästchen — wenig Scrollen) oder
+  „Indented Tree“ (eingerückte Liste mit großzügigem Zeilenabstand, auch für Screenreader
+  gut geeignet).
 - **Suche:** Eingabe im Suchfeld hebt passende Einheiten hervor (Einheiten, Rollen,
   Zwecke) und dimmt den Rest.
 
@@ -35,8 +38,9 @@ Die Karte nutzt die volle Bildschirmbreite.
 
 - **SVG:** Download der aktuellen Ansicht als standalone SVG-Datei (eigenes Hell/Dunkel
   über `prefers-color-scheme` bzw. `data-theme` am `<svg>`-Element).
-- **PDF:** Papierformat wählen (A0–A4, Default A3) und **PDF** klicken — das Dokument
-  trägt sein eigenes Format (Default A0 landscape), der Request kann es überschreiben.
+- **PDF:** DIN-Format wählen (DIN A4 bis DIN A0) und **PDF** klicken — vorbelegt ist das
+  Papierformat des Dokuments (Default A0 landscape); die Skalierung passt den Baum auf die
+  gewählte Seite an (fit-to-page, bei sehr großen Bäumen mehrere Seiten).
 - Originaldatei: `GET /api/documents/{uuid}/file`.
 
 ## 5. Hell/Dunkel (H/D)
