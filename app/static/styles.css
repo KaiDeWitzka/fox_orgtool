@@ -461,6 +461,10 @@ input[type="search"] {
   color: var(--mut);
 }
 .chips {
+.chip.mark-neu{background:#dcfce7;color:#166534}
+.chip.mark-entfernt{background:#fee2e2;color:#991b1b}
+.chip.mark-verschoben{background:#fef3c7;color:#92400e}
+.chip.mark-umbenannt,.chip.mark-typ_geaendert,.chip.mark-posten_geaendert{background:#dbeafe;color:#1e40af}
   display: flex;
   flex-wrap: wrap;
   gap: 6px;

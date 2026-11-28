@@ -59,7 +59,7 @@ W3 — UC 1b Versionsvergleich (Diff zweier Uploads: neue/entfernte Einheiten, V
 
 ## Getroffene Entscheidungen
 
-Siehe `docs/entscheidungen.md` (D-1 … D-25). Kurz: Stack = fox_netmap-Konventionen;
+Siehe `docs/entscheidungen.md` (D-1 … D-26). Kurz: Stack = fox_netmap-Konventionen;
 JSON+TTL → ein Modell; Originaldaten nie ins Repo (Guard-Test); Port 8477/ORGT_*/UID 10002;
 de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 
@@ -77,7 +77,7 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W0    | Fundament (Stack, CI, Docker, Doku, Parser, Guard)             | erledigt  | `bash scripts/gate.sh` grün, Commit siehe Log |
 | W1    | UC 1a Visualisierung (Upload, SVG-Karte, H/D, Exporte, API v0) | erledigt  | `tests/test_api.py`, `tests/ui_dom_check.mjs` |
 | W2    | UC 2 Konsistenz-Reports                                        | in_arbeit | —                                             |
-| W3    | UC 1b Versionsvergleich                                        | offen     | —                                             |
+| W3    | UC 1b Versionsvergleich                                        | erledigt  | `tests/test_compare.py`, UI-DOM Vergleich     |
 | W4    | UC 3 Suche & Erreichbarkeit                                    | offen     | —                                             |
 | W5    | UC 4 Kennzahlen + CSV/Excel                                    | offen     | —                                             |
 | W6    | UC 5 PDF/A + Pseudonymisierung                                 | offen     | —                                             |
@@ -122,3 +122,7 @@ W9 / UC 8 Editor (2026-11-28): eigener Editor-Button in der Menüleiste — Synt
 (`POST /api/check`, JSON mit Zeile/Spalte, TTL via rdflib + Modell), Formatieren
 (`POST /api/format`), Bearbeiten und als neue Version in die History laden. Prüfen speichert
 nichts, Fehlermeldungen sanitizert und per textContent gerendert. Siehe D-25.
+
+W3 / UC 1b Versionsvergleich (2026-11-28): Tab „Versionsvergleich“ aktiv — Diff zweier History-Stände
+(neu/entfernt/verschoben/umbenannt/Typ/Posten) als Bericht + farblich markierte Karte
+(`/api/compare?a=&b=`, `/svg?compare=`; Match über id, sonst uri). Siehe D-26.

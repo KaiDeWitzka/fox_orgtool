@@ -12,6 +12,7 @@ from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse, Response
 
 from . import __version__, db, editor, storage
+from .compare import compare_documents, diff_marks
 from .config import Settings
 from .layout import make_layout
 from .logsetup import get_logger
@@ -225,6 +226,7 @@ def get_svg(
     selected: str = Query(""),
     match: str = Query(""),
     scheme: str = Query("aus"),
+    compare: str = Query(""),
 ) -> Response:
     if layout not in LAYOUTS:
         raise HTTPException(status_code=400, detail=f"unbekanntes Layout '{layout}' (erlaubt: {sorted(LAYOUTS)})")
@@ -233,7 +235,11 @@ def get_svg(
     _row, doc = _load_doc(request, uuid)
     lay = make_layout(doc, layout)
     matches = {m for m in match.split(",") if m} if match else None
-    svg = render_svg(doc, lay, selected=selected or None, matches=matches, scheme=scheme)
+    marks = None
+    if compare:
+        _row_a, doc_a = _load_doc(request, compare)  # 404, wenn der Vergleichsstand fehlt
+        marks = diff_marks(doc_a, doc)  # A = alt, dieses Dokument = neu
+    svg = render_svg(doc, lay, selected=selected or None, matches=matches, scheme=scheme, marks=marks)
     fname = f"{slugify(doc.title or 'organigramm')}-{doc.version or 'stand'}.svg"
     return Response(
         content=svg,
@@ -265,6 +271,14 @@ def get_pdf(
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="{fname}"', "Cache-Control": "no-cache"},
     )
+
+
+@router.get("/compare")
+def compare_docs(request: Request, a: str = Query(...), b: str = Query(...)) -> dict[str, Any]:
+    """Versionsvergleich (UC 1b / W3): Diff zweier hochgeladener Staende a (alt) -> b (neu)."""
+    _row_a, doc_a = _load_doc(request, a)
+    _row_b, doc_b = _load_doc(request, b)
+    return compare_documents(doc_a, doc_b)
 
 
 @router.get("/documents/{uuid}/report")

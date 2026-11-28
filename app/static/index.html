@@ -20,7 +20,7 @@
         <button type="button" class="tab active" data-tab="organigramm" aria-current="page" data-i18n="tab_organigramm">Organigramm</button>
         <button type="button" class="tab" data-tab="bericht" data-i18n="tab_bericht">Bericht</button>
         <button type="button" class="tab" data-tab="editor" data-i18n="tab_editor">Editor</button>
-        <button type="button" class="tab" data-tab="vergleich" disabled data-i18n="tab_vergleich" data-i18n-title="tip_w3">Versionsvergleich</button>
+        <button type="button" class="tab" data-tab="vergleich" data-i18n="tab_vergleich">Versionsvergleich</button>
         <button type="button" class="tab" data-tab="pseudonym" disabled data-i18n="tab_pseudo" data-i18n-title="tip_w6">Pseudonymisieren</button>
         <button type="button" class="tab" data-tab="einstellungen" disabled data-i18n="tab_einstellungen" data-i18n-title="tip_w8">Einstellungen</button>
       </nav>
@@ -167,6 +167,37 @@
         </div>
         <p id="editor-status" class="status" role="status" aria-live="polite"></p>
         <ul id="editor-errors" class="errors"></ul>
+      </section>
+      <section id="tab-vergleich" hidden aria-labelledby="h-vergleich">
+        <h1 id="h-vergleich" data-i18n="h_vergleich">Versionsvergleich</h1>
+        <p class="hint" data-i18n="cmp_hint">Zwei Stände aus der History vergleichen: neue/entfernte Einheiten, Verschiebungen, Rollenwechsel — als Bericht und farblich markierte Karte.</p>
+        <label class="inline">
+          <span data-i18n="cmp_a">Alt (Basis)</span>
+          <select id="cmp-a"></select>
+        </label>
+        <label class="inline">
+          <span data-i18n="cmp_b">Neu (Vergleich)</span>
+          <select id="cmp-b"></select>
+        </label>
+        <div class="btn-row">
+          <button type="button" id="cmp-run" class="btn primary" data-i18n="cmp_run">Vergleichen</button>
+          <button type="button" id="cmp-show" class="btn" data-i18n="cmp_show" disabled>In Karte markieren</button>
+        </div>
+        <p id="cmp-status" class="status" role="status" aria-live="polite"></p>
+        <div id="cmp-summary" class="chips"></div>
+        <div class="table-wrap">
+          <table id="cmp-table">
+            <thead>
+              <tr>
+                <th data-i18n="col_aenderung">Änderung</th>
+                <th data-i18n="col_einheit">Einheit</th>
+                <th data-i18n="col_detail">Detail</th>
+              </tr>
+            </thead>
+            <tbody id="cmp-body"></tbody>
+          </table>
+        </div>
+        <p id="cmp-empty" class="hint" data-i18n="cmp_empty" hidden>Keine Unterschiede zwischen den beiden Ständen.</p>
       </section>
     </main>
     <footer class="footer">

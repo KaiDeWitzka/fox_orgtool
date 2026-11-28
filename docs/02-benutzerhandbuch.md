@@ -134,3 +134,14 @@ Im Tab **Editor** (eigener Button in der Menüleiste) lädst du ein Dokument aus
 - **Als Organigramm laden**: schickt den bearbeiteten Inhalt als neuen Upload
   (`POST /api/documents`) — es entsteht eine **neue Version in der History**, die Karte
   wechselt automatisch darauf.
+
+## 11. Versionsvergleich
+
+Im Tab **Versionsvergleich** wählst du zwei Stände aus der History (Default: die zwei neuesten;
+„Alt (Basis)“ vs. „Neu (Vergleich)“) und klickst **Vergleichen**: Der Änderungsbericht listet
+**neue/entfernte Einheiten, Verschiebungen, Umbenennungen, Typ- und Postenwechsel** (Rolle/Person/
+Status) mit Detail. **In Karte markieren** zeigt den neuen Stand in der Karte mit farbigen
+Rahmen: grün = neu, amber gestrichelt = verschoben, blau = geändert; entfernte Einheiten
+erscheinen nur im Bericht. API: `GET /api/compare?a=<uuid>&b=<uuid>`,
+`GET /api/documents/{uuid}/svg?compare=<alt-uuid>`. Einheiten werden über die stabile `id`
+verglichen, sonst über die `uri`.

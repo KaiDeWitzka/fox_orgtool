@@ -241,3 +241,14 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   TTL-Kommentare beim Formatieren verloren gehen.
 - „Als Organigramm laden“ = normaler Upload (`POST /api/documents`) → neue Version in der
   History (Cap 20/Retention greifen), Karte wechselt automatisch. CSRF-Middleware gilt.
+
+## D-26: UC 1b (W3) — Versionsvergleich (Bericht + markierte Karte) (2026-11-28)
+
+- Tab „Versionsvergleich“ aktiv. Vergleich zweier History-Stände A (alt) → B (neu):
+  `GET /api/compare?a=&b=` liefert `changes` (kind: neu/entfernt/verschoben/umbenannt/
+  typ_geaendert/posten_geaendert mit Detail), `by_kind`, `marks`.
+- Einheiten-Match: stabile `id`, Fallback `uri` (id kann sich zwischen Exporten ändern).
+- Farbige Markierung auf der Karte von B: `/svg?compare=<uuidA>` — grün=neu, amber
+  gestrichelt=verschoben, blau=geändert (umbenannt/typ/posten); in allen 4 Layouts; entfernte
+  Einheiten nur im Bericht (existieren auf B nicht mehr). 404 bei unbekanntem Vergleichsstand.
+- UI rendert Namen/Details per `textContent` (kein HTML/XSS), Status via `aria-live`.

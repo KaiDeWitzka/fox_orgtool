@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### W3 / UC 1b: Versionsvergleich als Bericht + farblich markierte Karte (2026-11-28)
+
+- Tab **Versionsvergleich** ist aktiv (eigener Button in der Menüleiste): zwei Stände aus der History wählen (Default: die zwei neuesten), **Vergleichen** zeigt den Änderungsbericht — neue/entfernte Einheiten, Verschiebungen, Umbenennungen, Typ- und Postenwechsel (Rolle/Person/Status) mit Chips pro Kategorie; **In Karte markieren** zeigt den neuen Stand mit farbigen Rahmen (grün=neu, amber gestrichelt=verschoben, blau=geändert)
+- API: `GET /api/compare?a=<uuid>&b=<uuid>` (Diff-JSON mit `marks`), `GET /api/documents/{uuid}/svg?compare=<alt-uuid>` (Markierung in allen 4 Layouts, 404 bei unbekanntem Vergleichsstand); Einheiten-Match über stabile `id`, sonst `uri`
+- Tests: 89 gesamt (+Diff-Kinds inkl. uri-Fallback, identische Stände = 0 Änderungen, SVG-Mark-Klassen, API 200/404, UI-DOM: Tab aktiv, Vergleich-Flow, XSS-Check Namen); Doku: Anforderungen W3, Handbuch de/en §11, CHANGELOG, STAND, D-26
+
 ### Sunburst: Beschriftung im Kaestchen entlang der Laengsseite (2026-11-28)
 
 - Jedes Sunburst-Segment traegt sein Label jetzt IM Kaestchen entlang der laengeren Seite: breite Segmente (Bogenlaenge >= Ringhoehe) gebogen per `textPath`, schmale Segmente gerade entlang des Radius gedreht (rechts nach aussen, links nach innen gelesen - nie kopfueber). Vorher standen die Labels des Aussenrings waagerecht ausserhalb und wurden zu „R4…“ gekuerzt, schmale Innen-Segmente zeigten nur „…“
