@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Layout-Korrekturen: Baum schmaler, Verbinder ohne Ueberlappung (2026-11-28)
+
+- `suborganizationOrientation: "vertical"` wird im Baum-Layout beruecksichtigt: Kinder werden in einer Spalte gestapelt statt nebeneinander (Beispieldokument: 10963px -> 3902px Breite, dafuer tiefer statt flach)
+- Verbinder als **Spine-Linien** (`ot-spine`): im Indented Tree fuer alle Kanten, im Baum bei vertikaler Ausrichtung — Knie-Linien liefen bisher durch dazwischenliegende Kaesten (ueberlappende Linien). `spine_x` liegt links von allen Kaesten des Teilbaums
+- PDF-Export zeichnet dieselben Spine-Verbinder
+- Tests: vertikale Stapelung (gleiche Spalte, eigene Zeile pro Kind), Breitenvergleich horizontal vs. vertikal, SVG-Spines, geometrischer Nachweis, dass Spine-Linien kein Kaesten-Inneres schneiden
+
 ### UI-Korrekturen vor W3 (2026-11-28)
 
 - Historie steht jetzt UNTER der Organigramm-Karte; Spalte „Löschung am“ (Auto-Löschung nach `ORGT_RETENTION_DAYS`, Default 90d); Cap `ORGT_MAX_DOCUMENTS` (Default 20) — älteste Uploads inkl. Datei werden beim Upload/Start automatisch entfernt; UI zeigt die letzten 5 Einträge, Rest per Scroll (sticky Header)

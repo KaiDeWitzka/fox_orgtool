@@ -80,6 +80,19 @@ Alle Layouts (Baum, Indented Tree, spaeter Sunburst/Treemap) werden serverseitig
 Begruendung: kein zusaetzliches JS-Bundle, UI und Export koennen nicht auseinanderlaufen,
 Barrierefreiheit (echtes SVG-DOM, tabindex/aria) ist serverseitig testbar. Kein vendored d3.
 
+## D-14: Layout-Ausrichtung aus den Quelldaten + Spine-Verbinder (2026-11-28)
+
+`suborganizationOrientation` (`vertical`/`horizontal`) wird beim Baum-Layout ausgewertet:
+`vertical` stapelt die Kinder in einer Spalte unter dem Elternteil (plus linkem Saum für die
+Spine-Linie), `horizontal` bleibt nebeneinander. Dadurch wird der Baum schmaler und tiefer
+statt extrem breit und flach. Verbinder werden im Indented Tree generell und im Baum bei
+vertikaler Ausrichtung als **Spine-Linie** gezeichnet (vertikale Linie links der Kind-Kästchen
+
+- horizontale Zubringer) — Knie-Linien würden bei gestapelten/Listen-Ansichten durch
+  zwischenliegende Kästchen laufen und sich überlappen. Gilt für SVG und PDF gleichermaßen
+  (serverseitig, siehe D-13). Geometrie per Test abgesichert (keine Kasten-Überlappung,
+  Spine schneidet kein Kasten-Inneres).
+
 ## D-12: Runtipi-Verteilung und Sichtbarkeit
 
 Runtipi-Apps entstehen bis zur Freigabe in `fox_tmp`, produktiv in `foxhole`

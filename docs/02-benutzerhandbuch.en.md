@@ -27,7 +27,11 @@ The map uses the full screen width.
   shows name, type, short name, purpose, parent/subordinate units, positions (role,
   person, status badge: N.N./vacant = orange, deputy = green) plus address and contact.
 - **Layout:** "Tree" (classic org chart, compact boxes — less scrolling) or "Indented tree"
-  (indented list with generous row spacing, well suited for screen readers).
+  (indented list with generous row spacing, well suited for screen readers). Units with
+  `suborganizationOrientation: "vertical"` in the source document stack their sub-units
+  **below each other** in the tree instead of side by side — the tree stays narrow and
+  becomes deeper. Connectors are drawn as spine lines (one vertical line to the left of
+  the child boxes with short feeders), so lines do not overlap and never run through boxes.
 - **Search:** typing in the search field highlights matching units (units, roles,
   purposes) and dims the rest.
 
