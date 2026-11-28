@@ -2,15 +2,21 @@
 
 ## [Unreleased]
 
+### Datenschutz-Guard verschaerft: nur noch pseudonymisierte Belege im Repo (2026-11-28)
+
+- Alle Beispiele in Doku/Tests/Code-Kommentaren konsequent auf das pseudonymisierte Beispiel (example.org) umgestellt — keine Einheiten-Namen des Originals mehr in Dateien
+- `tests/test_no_real_data.py`: FORBIDDEN-Marker erweitert (Dateiname, Datensatz-URI, typische Einheiten-Namen des Originals); neuer Test `test_no_real_data_markers_in_pr_commit_messages` prueft Commit-Messages des Branches (origin/main..HEAD) auf die Marker
+- `ci.yml`: checkout mit `fetch-depth: 0`, damit der Commit-Message-Guard in der CI greift (gitleaks scannt weiterhin die volle History)
+
 ### Layout-Korrekturen 3: Blatt-Wurzeln stapeln sich (2026-11-28)
 
-- Baum-Layout: Top-Level-Wurzeln **ohne eigene Untereinheiten** (im Original z. B. CISO Bund, Normenkontrollrat, Beauftragte, Personalrat — sie sind eigene `organisations`-Wurzeln im JSON/TTL) wurden bisher nebeneinander in eine breite Zeile gezogen; sie stapeln sich jetzt in einer Spalte rechts neben den Hauptwurzeln. Reales TTL (78 Einheiten): Baum 2826px breit statt ~1536px zusaetzlicher Zeilenbreite; Beispieldokument 3204px -> 2593px
+- Baum-Layout: Top-Level-Wurzeln **ohne eigene Untereinheiten** (im pseudonymisierten Beispiel z. B. Beauftragtenstelle B1, Beratungsgremium G1, Organisationseinheit O3/O4 — sie sind eigene `organisations`-Wurzeln im JSON/TTL) wurden bisher nebeneinander in eine breite Zeile gezogen; sie stapeln sich jetzt in einer Spalte rechts neben den Hauptwurzeln. Beispieldokument 3204px -> 2593px
 - PDF-Paginierung: Dokumente bis 160 Einheiten landen auf EINER Seite (vorher je Wurzel eine Seite — Blatt-Wurzeln bekamen halb leere Seiten); groessere Baeume je Haupt-Wurzel eine Seite, Blatt-Wurzeln auf Seite 1
 - Tests: Blatt-Wurzel-Spalte (Mittelachsen, eigene Zeile, rechts der Hauptwurzel, keine Ueberlappung), Beispiel-Dokument, PDF-Seitenzahl (1 Seite klein / 2 Seiten gross)
 
 ### Layout-Korrekturen 2: Blatt-Kaestchen stapeln sich, Text passt immer ins Kasten (2026-11-28)
 
-- Baum-Layout: Einheiten **ohne eigene Untereinheiten** (Blatt-Kaestchen, z. B. CISO Bund / Normenkontrollrat) werden nicht mehr nebeneinander in die Breite gezogen, sondern in einer Spalte rechts daneben **untereinander** gestapelt (per rechter Spine-Linie verbunden); Nicht-Blatt-Kinder bleiben nebeneinander mit Knie-Verbindern. Beispieldokument: 3902px -> 3204px Breite (vom urspruenglichen 10963px)
+- Baum-Layout: Einheiten **ohne eigene Untereinheiten** (Blatt-Kaestchen, z. B. Beauftragtenstelle B1 / Beratungsgremium G1 im Beispiel) werden nicht mehr nebeneinander in die Breite gezogen, sondern in einer Spalte rechts daneben **untereinander** gestapelt (per rechter Spine-Linie verbunden); Nicht-Blatt-Kinder bleiben nebeneinander mit Knie-Verbindern. Beispieldokument: 3902px -> 3204px Breite (vom urspruenglichen 10963px)
 - Text-Fit: `wrap_text` bricht Worte hart, die laenger als 24 Zeichen sind (z. B. UUIDs als Fallback-Name) — keine Zeile ueberschreitet mehr das Kastenmass; `CHAR_W` 7.2 -> 7.6 als Puffer fuer 13px-Text; abgeschnittener Text endet mit Ellipsis
 - Tests: Blatt-Spalte (gleiche Spalte, eigene Zeile, rechts der Zeile, schmaler als Nebeneinander), Spine-Geometrie links+rechts inkl. Zubringer, Textfit (Zeilen <= 24 Zeichen, Textbreite + Padding <= Kastenbreite)
 

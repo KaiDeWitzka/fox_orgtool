@@ -96,7 +96,7 @@ def _is_vertical(unit: Unit) -> bool:
 
 
 def _split_subs(kids: list["_Sub"]) -> tuple[list["_Sub"], list["_Sub"]]:
-    """Kinder mit eigenen Untereinheiten vs. Blatt-Kaestchen (keine Zuweisung, z. B. CISO/Normenkontrollrat).
+    """Kinder mit eigenen Untereinheiten vs. Blatt-Kaestchen (keine Zuweisung, z. B. Stabsstelle/Beauftragtenstelle ohne Untereinheiten).
 
     Blatt-Kaestchen werden platzsparender in einer Spalte untereinander gestapelt statt
     nebeneinander in die Breite zu ziehen.
@@ -175,8 +175,8 @@ def tree_layout(doc: OrgDocument) -> Layout:
     """Klassischer Organigramm-Baum.
 
     Wurzeln mit Untereinheiten stehen nebeneinander; **Blatt-Wurzeln** (Top-Level-
-    Kaestchen ohne Zuweisung, im Original z. B. CISO Bund, Normenkontrollrat,
-    Personalrat) stapeln sich in einer Spalte rechts daneben statt in eine breite
+    Kaestchen ohne Zuweisung (im pseudonymisierten Beispiel z. B. Beauftragtenstelle B1,
+    Beratungsgremium G1) stapeln sich in einer Spalte rechts daneben statt in eine breite
     Zeile gezogen zu werden. Einheiten mit suborganizationOrientation=vertical
     stapeln ihre Kinder in einer Spalte; Blatt-Kinder horizontaler Eltern in einer
     Spalte rechts daneben -> insgesamt schmaler statt breiter.

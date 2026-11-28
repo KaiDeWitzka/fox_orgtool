@@ -1,13 +1,24 @@
-"""Guard: Die Originaldaten (Real-Organigramm) duerfen niemals ins Repo gelangen.
+"""Guard: Die Originaldaten duerfen niemals ins Repo gelangen — weder in Dateien noch in
+Commit-Messages (nur pseudonymisierte Beispiele mit base URI example.org erlaubt).
 
-Marker: Dateiname des Originals und die produktive Datensatz-Basis-URI. Die pseudonymisierten
-Beispiele (examples/) muessen dagegen example.org verwenden. CI scannt zusaetzlich mit gitleaks.
+Marker: Dateiname des Originals, die produktive Datensatz-Basis-URI sowie typische
+Einheiten-Namen des Originals. Die pseudonymisierten Beispiele (examples/) muessen dagegen
+example.org verwenden. CI scannt zusaetzlich die volle History mit gitleaks.
 """
 
+import subprocess
 from pathlib import Path
 
+import pytest
+
 REPO = Path(__file__).resolve().parents[1]
-FORBIDDEN = [b"Organigramm 15.08.2026", b"technologiestiftung.github.io/DATENREPO"]
+FORBIDDEN = [
+    b"Organigramm 15.08.2026",
+    b"technologiestiftung.github.io/DATENREPO",
+    b"CISO Bund",
+    b"Normenkontrollrat",
+    b"Beauftragte im Bundesministerium",
+]
 SKIP_DIRS = {
     ".git",
     ".venv",
@@ -66,3 +77,19 @@ def test_examples_are_pseudonymized() -> None:
             assert doc_uri.startswith("https://example.org/")
         for marker in FORBIDDEN:
             assert marker not in data
+
+
+def test_no_real_data_markers_in_pr_commit_messages() -> None:
+    """Commit-Messages des Branches (origin/main..HEAD) duerfen keine Realdaten-Marker enthalten."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(REPO), "log", "--format=%B", "origin/main..HEAD"],
+            capture_output=True,
+            timeout=60,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        pytest.skip("git nicht verfuegbar")
+    if out.returncode != 0 or not out.stdout.strip():
+        pytest.skip("keine Branch-History gegen origin/main verfuegbar (shallow checkout)")
+    for marker in FORBIDDEN:
+        assert marker not in out.stdout, f"Realdaten-Marker in Commit-Message: {marker.decode()}"
