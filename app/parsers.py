@@ -20,6 +20,19 @@ from .models import OrgDocument, Position, Unit
 
 VCARD = Namespace("http://www.w3.org/2006/vcard/ns#")
 
+
+class ParseError(ValueError):
+    """Parse-Fehler mit oeffentlich weitergebbarer Meldung.
+
+    `public` enthaelt weder Dateiinhalt noch Exception-/Stacktrace-Text (CodeQL
+    py/stack-trace-exposure): nur feste Texte und Integer (Zeile/Spalte).
+    """
+
+    def __init__(self, public: str) -> None:
+        super().__init__(public)
+        self.public = public
+
+
 _JSON_EXTS = {"json", "jsonld"}
 _TTL_EXTS = {"ttl", "rdf", "n3", "turtle", "txt"}
 
@@ -57,21 +70,23 @@ def detect_format(filename: str, raw: bytes) -> str:
 
 
 def parse_document(filename: str, raw: bytes) -> OrgDocument:
-    """Parst eine Datei in ein OrgDocument; ValueError mit deutscher Fehlermeldung bei Problemen."""
+    """Parst eine Datei in ein OrgDocument; ParseError mit sanitizierter Meldung bei Problemen."""
     if not raw.strip():
-        raise ValueError("Datei ist leer")
+        raise ParseError("Datei ist leer")
     fmt = detect_format(filename, raw)
     try:
         text = raw.decode("utf-8-sig")
-    except UnicodeDecodeError as exc:
-        raise ValueError(f"Datei ist kein UTF-8-Text: {exc}") from exc
+    except UnicodeDecodeError:
+        raise ParseError("Datei ist kein UTF-8-Text") from None
     if fmt == "json":
         try:
             data = json.loads(text)
-        except ValueError as exc:
-            raise ValueError(f"Ungueltiges JSON: {exc}") from exc
+        except json.JSONDecodeError as exc:
+            raise ParseError(f"Ungueltiges JSON (Zeile {exc.lineno}, Spalte {exc.colno})") from None
+        except ValueError:
+            raise ParseError("Ungueltiges JSON") from None
         if not isinstance(data, dict) or "organisations" not in data:
-            raise ValueError("JSON enthaelt kein 'organisations'-Array (kein Organigramm-Export?)")
+            raise ParseError("JSON enthaelt kein 'organisations'-Array (kein Organigramm-Export?)")
         return _parse_json(data, source_format="json")
     return _parse_ttl(text, source_format="ttl")
 
@@ -147,7 +162,7 @@ def _parse_json(data: dict[str, Any], source_format: str) -> OrgDocument:
         _json_unit(o, i, is_main=True) for i, o in enumerate(data.get("organisations") or []) if isinstance(o, dict)
     ]
     if not roots:
-        raise ValueError("JSON enthaelt keine Organisationseinheiten")
+        raise ParseError("JSON enthaelt keine Organisationseinheiten")
     return OrgDocument(
         title=_str(doc.get("title")),
         version=_str(doc.get("version")),
@@ -272,7 +287,7 @@ def _assemble_tree(g: Graph, unit_subjects: list[Any], organogram: Any, nodes: d
         else:
             roots.append(nodes[key])  # fehlende/unbekannte Elternangabe -> eigene Wurzel
     if not roots:
-        raise ValueError("TTL enthaelt keine Wurzel-Einheit (bundorgs:contains fehlt?)")
+        raise ParseError("TTL enthaelt keine Wurzel-Einheit (bundorgs:contains fehlt?)")
     return roots
 
 
@@ -280,15 +295,15 @@ def _parse_ttl(text: str, source_format: str) -> OrgDocument:
     g = Graph()
     try:
         g.parse(data=text, format="turtle")
-    except Exception as exc:  # rdflib wirft verschiedene Parser-Exceptions
-        raise ValueError(f"Ungueltiges TTL/RDF: {exc}") from exc
+    except Exception:  # noqa: BLE001 - rdflib wirft verschiedene Parser-Exceptions; Details nur ins Log (api.py)
+        raise ParseError("Ungueltiges TTL/RDF (Syntaxfehler)") from None
 
     subjects = _all_subjects(g)
     organograms = [s for s in subjects if any(_local(t) == "Organogram" for t in g.objects(s, RDF.type))]
     organogram = organograms[0] if organograms else None
     unit_subjects = [s for s in subjects if any(_local(t) in _UNIT_CLASSES for t in g.objects(s, RDF.type))]
     if not unit_subjects and organogram is None:
-        raise ValueError("TTL enthaelt weder bundorgs:Organogram noch org:OrganizationalUnit/org:Organization")
+        raise ParseError("TTL enthaelt weder bundorgs:Organogram noch org:OrganizationalUnit/org:Organization")
 
     nodes = {str(s): _ttl_unit(g, s) for s in unit_subjects}
     roots = _assemble_tree(g, unit_subjects, organogram, nodes)

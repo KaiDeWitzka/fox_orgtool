@@ -35,6 +35,8 @@
 
   // --- API ---------------------------------------------------------------------
   async function apiJson(url, opts) {
+    // Nur relative same-origin-URLs (CodeQL js/client-side-request-forgery)
+    if (!/^\/[^/]/.test(url) || url.includes("://")) throw new Error("nur relative API-URLs erlaubt");
     const resp = await window.fetch(url, opts);
     if (!resp.ok) {
       let detail = resp.statusText;
@@ -87,7 +89,7 @@
 
   async function deleteDoc(uuid) {
     if (!window.confirm(t("confirm_delete"))) return;
-    await apiJson(`/api/documents/${uuid}`, { method: "DELETE" });
+    await apiJson(`/api/documents/${encodeURIComponent(uuid)}`, { method: "DELETE" });
     if (state.current === uuid) hideViewer();
     await loadDocs();
   }
@@ -173,7 +175,7 @@
 
   async function viewDoc(uuid) {
     state.current = uuid;
-    const doc = await apiJson(`/api/documents/${uuid}`);
+    const doc = await apiJson(`/api/documents/${encodeURIComponent(uuid)}`);
     state.doc = doc;
     $("#viewer").hidden = false;
     $("#viewer-title").textContent = `${doc.title || "—"} · ${doc.version || "—"}`;
@@ -186,14 +188,14 @@
     const params = new URLSearchParams({ layout: state.layout });
     if (state.selected) params.set("selected", state.selected);
     if (state.matches.size) params.set("match", Array.from(state.matches).join(","));
-    const resp = await window.fetch(`/api/documents/${state.current}/svg?${params.toString()}`);
+    const resp = await window.fetch(`/api/documents/${encodeURIComponent(state.current)}/svg?${params.toString()}`);
     if (!resp.ok) throw new Error(resp.statusText);
     const svgText = await resp.text();
     const wrap = $("#svg-zoom");
     wrap.replaceChildren();
-    const tpl = document.createElement("template");
-    tpl.innerHTML = svgText.trim();
-    const svg = tpl.content.firstElementChild;
+    // DOMParser statt innerHTML (CodeQL js/xss-through-dom): SVG wird inert geparst, Skripte laufen nicht
+    const parsed = new DOMParser().parseFromString(svgText.trim(), "image/svg+xml");
+    const svg = document.importNode(parsed.documentElement, true);
     wrap.appendChild(svg);
     applyZoom();
     wireSvg(svg);
@@ -419,12 +421,12 @@
       await renderSvg();
     });
     $("#export-svg").addEventListener("click", () => {
-      if (state.current) window.location.href = `/api/documents/${state.current}/svg?layout=${state.layout}`;
+      if (state.current) window.location.href = `/api/documents/${encodeURIComponent(state.current)}/svg?layout=${encodeURIComponent(state.layout)}`;
     });
     $("#export-pdf").addEventListener("click", () => {
       if (state.current) {
         const paper = $("#paper-select").value;
-        window.location.href = `/api/documents/${state.current}/pdf?paper=${paper}`;
+        window.location.href = `/api/documents/${encodeURIComponent(state.current)}/pdf?paper=${encodeURIComponent(paper)}`;
       }
     });
   }

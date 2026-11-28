@@ -13,10 +13,14 @@ from fastapi.responses import JSONResponse, Response
 from . import __version__, db, storage
 from .config import Settings
 from .layout import make_layout
+from .logsetup import get_logger
 from .models import OrgDocument
-from .parsers import parse_document, slugify
+from .parsers import ParseError, parse_document, slugify
 from .pdf import render_pdf
 from .svg import render_svg
+
+logger = get_logger("api")
+
 
 router = APIRouter(prefix="/api")
 
@@ -60,7 +64,11 @@ def _load_doc(request: Request, uuid: str) -> tuple[dict[str, Any], OrgDocument]
     try:
         doc = parse_document(row["filename"], raw)
     except ValueError as exc:
-        raise HTTPException(status_code=422, detail=f"Gespeicherte Datei nicht mehr parsebar: {exc}") from exc
+        # CodeQL py/stack-trace-exposure + py/log-injection: keine Exception-Texte oder User-Input ins Log
+        logger.warning("Dokument sha256=%s nicht mehr parsebar: %s", row["sha256"][:12], type(exc).__name__)
+        raise HTTPException(
+            status_code=422, detail="Gespeicherte Datei ist nicht mehr parsebar (Details im Server-Log)"
+        ) from exc
     return row, doc
 
 
@@ -101,7 +109,11 @@ async def upload_documents(
         try:
             doc = parse_document(name, raw)
         except ValueError as exc:
-            errors.append({"filename": name, "error": str(exc)})
+            # CodeQL py/log-injection: keine User-Werte (Dateiname) ins Log, nur Typ + Groesse
+            logger.warning("Upload nicht parsebar: %s, %d Bytes", type(exc).__name__, len(raw))
+            # nur die sanitizierte Meldung geht an den Client (kein Dateiinhalt/Stacktrace)
+            public = exc.public if isinstance(exc, ParseError) else "Parse-Fehler (Details im Server-Log)"
+            errors.append({"filename": name, "error": public})
             continue
         saved = storage.save_upload(settings.data_dir, name, raw)
         row = {

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### CI-Feedback W0/W1 (CodeQL + Trivy)
+
+- ruff format: `docs/produktionsreife/UEBERGABE.md` per `extend-exclude` ausgenommen (ruff >= 0.14 formatiert Python-Bloecke in Markdown; Vorgabe-Doku bleibt unangetastet)
+- Dockerfile: `libzstd1` mit Fix-Version installiert (CVE-2026-124851 HIGH, Trivy-Image-Gate)
+- CodeQL-Alerts im PR behoben: `py/stack-trace-exposure` (ParseError mit sanitizierter `public`-Meldung, keine Exception-Texte in API-Antworten), `js/xss-through-dom` (DOMParser statt `innerHTML`), `py/incomplete-url-substring-sanitization` (verankerte URI-Pruefung im Guard-Test), `js/client-side-request-forgery` (`encodeURIComponent` auf allen dynamischen URL-Segmenten), `py/log-injection` (keine User-Werte in Logs)
+
 ### Welle 0 – Fundament
 
 - Repo-Scaffolding nach fox_netmap-Konventionen: uv/pyproject + `uv.lock`, FastAPI + uvicorn, ruff, mypy, pytest+cov, jsdom-UI-DOM-Check, eslint, prettier, pip-audit; `scripts/gate.sh` als gemeinsames Gate lokal + CI

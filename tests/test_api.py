@@ -68,10 +68,14 @@ def test_upload_json_and_ttl(client) -> None:
     orig = client.get(f"/api/documents/{uuid}/file")
     assert orig.status_code == 200
 
-    assert client.get(f"/api/documents/{uuid}").status_code == 200
-    assert client.delete(f"/api/documents/{uuid}").json() == {"deleted": uuid}
-    assert client.get(f"/api/documents/{uuid}").status_code == 404
-    assert client.delete(f"/api/documents/{uuid}").status_code == 404
+    again = client.get(f"/api/documents/{uuid}")
+    assert again.status_code == 200
+    deleted = client.delete(f"/api/documents/{uuid}")
+    assert deleted.json() == {"deleted": uuid}
+    gone = client.get(f"/api/documents/{uuid}")
+    assert gone.status_code == 404
+    gone2 = client.delete(f"/api/documents/{uuid}")
+    assert gone2.status_code == 404
 
 
 def test_upload_error_cases(client) -> None:

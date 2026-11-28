@@ -50,8 +50,19 @@ def test_no_real_data_markers_in_repo() -> None:
 
 
 def test_examples_are_pseudonymized() -> None:
+    import json
+    import re
+
     for name in ("organigramm-beispiel.json", "organigramm-beispiel.ttl"):
         data = (REPO / "examples" / name).read_bytes()
-        assert b"example.org" in data, f"{name} muss example.org als Basis-URI nutzen"
+        # verankerte Pruefung auf die Basis-URI (kein Substring-Match, CodeQL py/incomplete-url-substring-sanitization)
+        uris = re.findall(rb"https://([A-Za-z0-9.-]+)/", data)
+        assert uris and all(u == b"example.org" for u in uris), (
+            f"{name} muss ausschliesslich example.org als Host nutzen"
+        )
+        if name.endswith(".json"):
+            doc = json.loads(data)
+            doc_uri = doc["document"]["uri"]["uri"]
+            assert doc_uri.startswith("https://example.org/")
         for marker in FORBIDDEN:
             assert marker not in data

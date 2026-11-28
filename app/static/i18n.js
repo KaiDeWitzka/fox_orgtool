@@ -124,6 +124,7 @@ function t(key) {
   return (I18N[lang] && I18N[lang][key]) || I18N.de[key] || key;
 }
 
+// codeql[js/unused-local-variable]: applyI18n wird von app.js als klassisches Script im globalen Scope aufgerufen
 function applyI18n() {
   const lang = currentLang();
   document.documentElement.lang = lang;

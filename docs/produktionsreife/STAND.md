@@ -2,6 +2,9 @@
 
 Stand: 2026-11-28, Branch `vibe/orgtool-164fb6`, Commit siehe Git-Log.
 
+CI-Monitoring: PR #1 wird laufend beobachtet (gitleaks, codeql, ci inkl. docker/Trivy+SBOM+Haertung, release-Probelauf).
+Bisher behoben: ruff-format-Ausnahme UEBERGABE.md, libzstd1-CVE im Image, 5 CodeQL-Alerts (siehe CHANGELOG [Unreleased]).
+
 ## Naechste Welle
 
 W2 — UC 2 Konsistenz-Reports (Referat ohne Leitung, doppelte Leitungsrollen,

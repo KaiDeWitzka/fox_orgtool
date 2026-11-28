@@ -135,7 +135,7 @@ def _draw_box(c: canvas.Canvas, unit: Unit, box: Box) -> None:
             c.roundRect(box.x, -box.bottom, box.w, box.h, 8, stroke=0, fill=1)
             c.setFillColor(INK)
         except ValueError:
-            pass
+            pass  # ungueltige bgColor-Angabe im Quelldokument ignorieren (Fallback: Standardfarbe)
     c.setFillColor(INK)
     c.setFont("Helvetica-Bold", 13)
     lines = wrap_text(unit.name or unit.alt_name or unit.type or unit.id)

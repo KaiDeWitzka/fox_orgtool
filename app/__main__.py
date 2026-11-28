@@ -50,7 +50,8 @@ def cmd_parse(argv: list[str]) -> int:
     p.add_argument("--pdf")
     p.add_argument("--layout", default="tree", choices=["tree", "indented"])
     args = p.parse_args(argv)
-    raw = open(args.datei, "rb").read()  # noqa: SIM115 - CLI, expliziter Pfad
+    with open(args.datei, "rb") as fh:  # CLI, expliziter Pfad
+        raw = fh.read()
     try:
         doc = parse_document(args.datei, raw)
     except ValueError as exc:
@@ -60,10 +61,12 @@ def cmd_parse(argv: list[str]) -> int:
         f"{doc.title} | Version {doc.version or '-'} | {doc.unit_count} Einheiten | {doc.position_count} Posten | Format {doc.source_format}"
     )
     if args.svg:
-        open(args.svg, "w", encoding="utf-8").write(render_svg(doc, make_layout(doc, args.layout)))  # noqa: SIM115
+        with open(args.svg, "w", encoding="utf-8") as fh:
+            fh.write(render_svg(doc, make_layout(doc, args.layout)))
         print(f"SVG geschrieben: {args.svg}")
     if args.pdf:
-        open(args.pdf, "wb").write(render_pdf(doc))  # noqa: SIM115
+        with open(args.pdf, "wb") as fh:
+            fh.write(render_pdf(doc))
         print(f"PDF geschrieben: {args.pdf}")
     return 0
 
