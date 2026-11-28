@@ -16,7 +16,7 @@ from reportlab.lib.colors import HexColor
 from reportlab.pdfgen import canvas
 
 from . import __version__
-from .colors import PALETTE_LIGHT, depth_map, root_index_map
+from .colors import PALETTE_LIGHT, depth_map, root_index_map, type_index
 from .layout import (
     Box,
     RadialLayout,
@@ -237,6 +237,8 @@ def _unit_fill(unit: Unit, doc: OrgDocument, scheme: str) -> "HexColor":
         return HexColor(PALETTE_LIGHT[depth_map(doc).get(unit.id, 0) % 10])
     if scheme == "zweige":
         return HexColor(PALETTE_LIGHT[root_index_map(doc).get(unit.id, 0) % 10])
+    if scheme == "typen":
+        return HexColor(PALETTE_LIGHT[type_index(unit) % 10])
     return CARD
 
 

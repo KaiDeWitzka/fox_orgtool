@@ -99,6 +99,33 @@ def test_scheme_fill_classes() -> None:
     assert 'fill="#ffcc00"' in svg_c and 'class="ot-node ot-fill-' not in svg_c
 
 
+def test_scheme_typen_distinct_per_type() -> None:
+    """Schema 'typen': Abteilung, Unterabteilung, Referatsgruppe und Referat bekommen je eine
+    eigene ot-fill-Klasse; unbekannte Typen deterministic (crc32), bgColor gewinnt weiterhin."""
+    from app.colors import scheme_fill_class, type_index
+
+    abt = Unit(id="a", name="Abteilung", type="Abteilung")
+    unt = Unit(id="u", name="Unterabteilung", type="Unterabteilung")
+    grp = Unit(id="g", name="Referatsgruppe", type="Referatsgruppe")
+    ref = Unit(id="r", name="Referat", type="Referat")
+    doc = OrgDocument(
+        title="t", organisations=[Unit(id="m", name="M", type="Bundesministerium", children=[abt, unt, grp, ref])]
+    )
+    classes = {u.id: scheme_fill_class("typen", u, doc) for u in (abt, unt, grp, ref)}
+    assert len({c for c in classes.values()}) == 4  # vier eigene Farben
+    assert all(c and c.startswith("ot-fill-") for c in classes.values())
+    # deterministisch bei unbekannten Typen (kein hash()-Zufall pro Prozess)
+    x = Unit(id="x", name="X", type="Ganz neuer Typ")
+    assert type_index(x) == type_index(Unit(id="y", name="Y", type="Ganz neuer Typ"))
+    assert 0 <= type_index(x) < 10
+    # bgColor schlaegt auch 'typen'
+    colored = Unit(id="c", name="C", type="Referat", bg_color="#ffcc00")
+    assert scheme_fill_class("typen", colored, doc) is None
+    # im SVG landen die Klassen
+    svg = render_svg(doc, tree_layout(doc), scheme="typen")
+    assert svg.count('class="ot-node ot-fill-') >= 4
+
+
 def _no_overlap(boxes: dict[str, object]) -> None:
     """Keine zwei Kaesten duerfen sich ueberlappen (egal welche Ebene/Ausrichtung)."""
     items = list(boxes.values())

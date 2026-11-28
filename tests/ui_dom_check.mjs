@@ -62,6 +62,13 @@ const w0 = (() => {
           { kind: "nn_markierung", severity: "hinweis", unit_id: "dep1", unit_name: "Abteilung A", detail: "Posten N.N." },
         ] });
     if (u === "/api/documents/abc123") return json(DOC);
+    if (u === "/api/documents/abc123/file") return { ok: true, status: 200, text: async () => '{"organisations":[]}' };
+    if (u === "/api/check" && opts.method === "POST") {
+      const body = JSON.parse(opts.body);
+      if (body.content.includes("kaputt")) return json({ format: "json", ok: false, errors: [{ line: 1, col: 5, message: "Ungueltiges JSON <script>alert(1)</script>" }] });
+      return json({ format: "json", ok: true, errors: [], unit_count: 2, position_count: 2, title: DOC.title, version: DOC.version });
+    }
+    if (u === "/api/format" && opts.method === "POST") return json({ format: "json", ok: true, errors: [], content: '{ "organisations": [] }\n' });
     return json({}, 404);
   };
   // jsdom hat kein matchMedia
@@ -96,7 +103,9 @@ await sleep(50);
 check("html lang=de", doc.documentElement.getAttribute("lang") === "de");
 check("skip-link vorhanden", !!doc.querySelector(".skip-link"));
 check("H/D-Toggle vorhanden mit aria-pressed", (() => { const b = doc.querySelector("#theme-toggle"); return b && b.getAttribute("aria-pressed") === "false"; })());
-check("5 Tabs, erster aktiv", doc.querySelectorAll(".tab").length === 5 && doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
+check("6 Tabs, erster aktiv", doc.querySelectorAll(".tab").length === 6 && doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
+check("Editor-Tab vorhanden und aktivierbar", (() => { const tb = doc.querySelector('.tab[data-tab="editor"]'); return tb && !tb.disabled && tb.textContent === "Editor"; })());
+check("Editor-Section mit Textarea + 3 Buttons", !!doc.querySelector("#tab-editor textarea#editor") && !!doc.querySelector("#editor-check") && !!doc.querySelector("#editor-format") && !!doc.querySelector("#editor-load"));
 check("Datei-Input multiple + accept ttl", (() => { const i = doc.querySelector("#file-input"); return i.multiple && i.accept.includes(".ttl") && i.accept.includes(".json"); })());
 check("History-Tabelle 8 Spalten (inkl. Löschung am)", doc.querySelectorAll("#history thead th").length === 8);
 check("Historie steht UNTER der Karte", !!(doc.querySelector("#viewer").compareDocumentPosition(doc.querySelector("#history")) & w.Node.DOCUMENT_POSITION_FOLLOWING));
@@ -108,7 +117,7 @@ check("History-Render: 1 Zeile", doc.querySelectorAll("#history-body tr").length
 check("Zeile enthaelt Titel", doc.querySelector("#history-body").textContent.includes("Beispielbehoerde"));
 check("Viewer initial versteckt", doc.querySelector("#viewer").hidden === true);
 check("Layout-Select mit Baum + Indented + Sunburst + Radial", [...doc.querySelectorAll("#layout-select option")].map((o) => o.value).join(",") === "tree,indented,sunburst,radial");
-check("Farbschema-Select mit aus/ebenen/zweige", [...doc.querySelectorAll("#scheme-select option")].map((o) => o.value).join(",") === "aus,ebenen,zweige");
+check("Farbschema-Select mit aus/ebenen/zweige/typen", [...doc.querySelectorAll("#scheme-select option")].map((o) => o.value).join(",") === "aus,ebenen,zweige,typen");
 check("Suche vorhanden", !!doc.querySelector("#search"));
 check("Zoom-Buttons vorhanden", !!doc.querySelector("#zoom-in") && !!doc.querySelector("#zoom-out") && !!doc.querySelector("#zoom-reset"));
 const expSvg = doc.querySelector("#export-svg");
@@ -211,6 +220,24 @@ check("Einheit in Karte selektiert", !!doc.querySelector("#svg-zoom .ot-node.ot-
 
 // H/D-Symbol (aus fox_netmap uebernommen)
 check("H/D-Button traegt das fox_netmap-Symbol", doc.querySelector("#theme-toggle").textContent.includes("🌗"));
+
+// --- Editor-Tab (UC 8) -----------------------------------------------------------
+const editorTab = doc.querySelector('.tab[data-tab="editor"]');
+editorTab.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+await sleep(60);
+check("Editor-Tab aktiv, Section sichtbar", doc.querySelector("#tab-editor").hidden === false && editorTab.classList.contains("active"));
+check("Editor laedt Datei aus History (/file)", calls.some((c) => c.url === "/api/documents/abc123/file"));
+check("Editor-Textarea gefuellt", doc.querySelector("#editor").value.includes("organisations"));
+check("History hat Bearbeiten-Button", [...doc.querySelectorAll("#history-body .btn")].some((b) => b.textContent === "Bearbeiten"));
+doc.querySelector("#editor").value = '{ "kaputt": ';
+doc.querySelector("#editor-check").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+await sleep(60);
+check("Syntax-Check postet /api/check", calls.some((c) => c.url === "/api/check" && c.method === "POST"));
+check("Editor-Fehler als Text (kein HTML/XSS)", doc.querySelectorAll("#editor-errors li").length === 1 && doc.querySelector("#editor-errors li script") === null && doc.querySelector("#editor-errors").textContent.includes("<script>"));
+check("Editor-Status zeigt Fehlerzahl", doc.querySelector("#editor-status").textContent.includes("1"));
+doc.querySelector("#editor-format").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+await sleep(60);
+check("Formatieren postet /api/format und setzt Inhalt", calls.some((c) => c.url === "/api/format" && c.method === "POST") && doc.querySelector("#editor").value.includes("organisations"));
 
 // Storage blockiert -> Theme-Wechsel muss trotzdem funktionieren (boot darf nicht sterben)
 let storageOk = true;

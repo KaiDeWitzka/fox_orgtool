@@ -1,12 +1,16 @@
-"""Farbschemata auf Wunsch (`?scheme=aus|ebenen|zweige`), z. B. wie im Referenz-Sunburst
-(blau -> gruen nach Ebene). Dokument-eigene bgColor gewinnt immer vor dem Schema.
+"""Farbschemata auf Wunsch (`?scheme=aus|ebenen|zweige|typen`), z. B. wie im Referenz-Sunburst
+(blau -> gruen nach Ebene). 'typen' faerbt nach Einheitentyp (Abteilung, Unterabteilung,
+Referatsgruppe, Referat bekommen je eine eigene Farbe). Dokument-eigene bgColor gewinnt immer
+vor dem Schema.
 
 Die Farben sind als CSS-Variablen in der SVG definiert (hell/dunkel automatisch), damit der
 Kontrast zum Text in beiden Themes stimmt (BITV/WCAG)."""
 
+import zlib
+
 from .models import OrgDocument, Unit
 
-SCHEMES = {"aus", "ebenen", "zweige"}
+SCHEMES = {"aus", "ebenen", "zweige", "typen"}
 
 # 10 Pastelltoene hell (dunkler Text) — als CSS-Variablen --sc0..--sc9 in app/svg.py
 PALETTE_LIGHT = [
@@ -58,6 +62,42 @@ def root_index_map(doc: OrgDocument) -> dict[str, int]:
     return out
 
 
+# Typ -> Palette-Index fuer Schema 'typen' (bekannte Organisationstypen fest verdrahtet,
+# damit Abteilung/Unterabteilung/Referatsgruppe/Referat garantiert eigene Farben bekommen)
+_TYPE_PALETTE = {
+    "ministerium": 0,
+    "bundesministerium": 0,
+    "behoerde": 0,
+    "organisation": 0,
+    "abteilung": 1,
+    "unterabteilung": 5,
+    "referatsgruppe": 2,
+    "referat": 4,
+    "stabsstelle": 6,
+    "stab": 6,
+    "projektgruppe": 8,
+    "arbeitsgruppe": 8,
+    "sonderaufgabe": 8,
+    "beauftragte": 7,
+    "beratungsgremium": 7,
+    "organisationseinheit": 7,
+    "sonstige organisationseinheit": 7,
+}
+
+
+def type_index(unit: Unit) -> int:
+    """Palette-Index nach Einheitentyp (Schema 'typen'); unbekannte Typen deterministisch
+    (crc32, nicht hash() - das waere pro Prozess randomisiert) auf die Restfarben 7..9."""
+    t = " ".join((unit.type or "").lower().split())
+    if not t:
+        return 0
+    if t in _TYPE_PALETTE:
+        return _TYPE_PALETTE[t]
+    if "sekret" in t:  # Personen/Posten als Typ (z. B. StaatssekretaerIn)
+        return 3
+    return 7 + zlib.crc32(t.encode("utf-8")) % 3
+
+
 def scheme_fill_class(scheme: str, unit: Unit, doc: OrgDocument) -> str | None:
     """CSS-Klasse ot-fill-N fuer das Schema, oder None ('aus' bzw. Dokument hat bgColor)."""
     if scheme == "aus" or unit.bg_color:
@@ -66,4 +106,6 @@ def scheme_fill_class(scheme: str, unit: Unit, doc: OrgDocument) -> str | None:
         return f"ot-fill-{depth_map(doc).get(unit.id, 0) % 10}"
     if scheme == "zweige":
         return f"ot-fill-{root_index_map(doc).get(unit.id, 0) % 10}"
+    if scheme == "typen":
+        return f"ot-fill-{type_index(unit) % 10}"
     return None
