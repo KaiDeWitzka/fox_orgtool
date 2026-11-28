@@ -87,8 +87,31 @@ def parse_document(filename: str, raw: bytes) -> OrgDocument:
             raise ParseError("Ungueltiges JSON") from None
         if not isinstance(data, dict) or "organisations" not in data:
             raise ParseError("JSON enthaelt kein 'organisations'-Array (kein Organigramm-Export?)")
-        return _parse_json(data, source_format="json")
-    return _parse_ttl(text, source_format="ttl")
+        return order_document(_parse_json(data, source_format="json"))
+    return order_document(_parse_ttl(text, source_format="ttl"))
+
+
+def _natural_key(s: str) -> tuple:
+    """Natuerliche Sortierung: Zahlen als Zahlen ('DS I 2' < 'DS I 10'), Text case-insensitive."""
+    return tuple((0, int(p)) if p.isdigit() else (1, p.lower()) for p in re.split(r"(\d+)", s or "") if p)
+
+
+def _order_unit(u: Unit) -> None:
+    u.children.sort(key=lambda c: _natural_key(c.alt_name or c.name or c.uri or c.id))
+    u.positions.sort(key=lambda p: _natural_key(f"{p.role} {p.person_name}".strip()))
+    for c in u.children:
+        _order_unit(c)
+
+
+def order_document(doc: OrgDocument) -> OrgDocument:
+    """Einheitliche Reihenfolge wie im Ziel-PDF: Untereinheiten natuerlich nach Kurzname/Code
+    (altName, z. B. 'DS I 1' < 'DS I 2' < 'DS I 10'), sonst Name/URI; Posten nach Rolle/Person;
+    Hauptorganisation bleibt erste Wurzel. Wirkt fuer JSON und TTL gleich (rdflib liefert
+    Subjects in beliebiger Reihenfolge — ohne Sortierung landet z. B. 'DS I 1' an 3. Stelle)."""
+    for root in doc.organisations:
+        _order_unit(root)
+    doc.organisations.sort(key=lambda u: (not u.is_main, _natural_key(u.name or u.uri or u.id)))
+    return doc
 
 
 # --- JSON -------------------------------------------------------------------------------------
@@ -159,7 +182,9 @@ def _parse_json(data: dict[str, Any], source_format: str) -> OrgDocument:
     doc = _as_dict(data.get("document"))
     uri = _as_dict(doc.get("uri"))
     roots = [
-        _json_unit(o, i, is_main=True) for i, o in enumerate(data.get("organisations") or []) if isinstance(o, dict)
+        _json_unit(o, i, is_main=bool(o.get("isMainOrganisation")))  # nur die Hauptorganisation ist main
+        for i, o in enumerate(data.get("organisations") or [])
+        if isinstance(o, dict)
     ]
     if not roots:
         raise ParseError("JSON enthaelt keine Organisationseinheiten")
@@ -260,6 +285,9 @@ def _ttl_unit(g: Graph, s: Any) -> Unit:
         alt_name=alt,
         type=_type_label(g, s),
         uri=key,
+        is_main=any(
+            _local(t) == "Organization" for t in g.objects(s, RDF.type)
+        ),  # org:Organization = Hauptorganisation
         purpose="; ".join(purposes),
         address=address,
         contact=contact,
@@ -309,14 +337,6 @@ def _parse_ttl(text: str, source_format: str) -> OrgDocument:
 
     nodes = {str(s): _ttl_unit(g, s) for s in unit_subjects}
     roots = _assemble_tree(g, unit_subjects, organogram, nodes)
-
-    def sort_rec(u: Unit) -> None:
-        u.children.sort(key=lambda c: (c.name.lower(), c.id))
-        for c in u.children:
-            sort_rec(c)
-
-    for r in roots:
-        sort_rec(r)
 
     version = ""
     if organogram is not None:

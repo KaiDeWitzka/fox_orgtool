@@ -50,7 +50,7 @@ W3 — UC 1b Versionsvergleich (Diff zweier Uploads: neue/entfernte Einheiten, V
 
 ## Getroffene Entscheidungen
 
-Siehe `docs/entscheidungen.md` (D-1 … D-17). Kurz: Stack = fox_netmap-Konventionen;
+Siehe `docs/entscheidungen.md` (D-1 … D-18). Kurz: Stack = fox_netmap-Konventionen;
 JSON+TTL → ein Modell; Originaldaten nie ins Repo (Guard-Test); Port 8477/ORGT_*/UID 10002;
 de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 
@@ -74,3 +74,8 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W6    | UC 5 PDF/A + Pseudonymisierung                                 | offen     | —                                             |
 | W7    | UC 6 REST-API /api/v1                                          | offen     | —                                             |
 | W8    | UC 7 Benutzer, Rollen, Freigabe                                | offen     | —                                             |
+
+Reihenfolge-Korrektur (2026-11-28): Untereinheiten werden natuerlich nach Code sortiert
+(altName: DS I 1 < DS I 2 < DS I 10), sonst Name — wie im Ziel-PDF. Bisher sortierte der
+TTL-Pfad alphabetisch nach Langname (rdflib-Subjectorder beliebig) -> DS I 1 landete an 3. Stelle. Jetzt in `order_document()` fuer JSON+TTL gleich; Hauptorganisation erste Wurzel
+(isMainOrganisation-Bugfix: bisher alle JSON-Wurzeln als main markiert). Siehe D-18.

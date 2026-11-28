@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Reihenfolge der Einheiten wie im Ziel-PDF: natuerliche Sortierung nach Code (2026-11-28)
+
+- Parser sortiert Untereinheiten natuerlich nach Kurzname/Code (`altName`, z. B. `DS I 1` < `DS I 2` < `DS I 10`), sonst Name/URI; Posten nach Rolle/Person; Hauptorganisation (`isMainOrganisation` bzw. `org:Organization`) bleibt erste Wurzel. Gilt fuer JSON und TTL gleich — bisher sortierte der TTL-Pfad alphabetisch nach Langname (rdflib liefert Subjects in beliebiger Reihenfolge), dadurch landete z. B. `DS I 1` an 3. Stelle
+- Bugfix: JSON markierte bisher ALLE Wurzeln als `is_main` (hartkodiert) — jetzt nur noch die mit `isMainOrganisation`; TTL setzt `is_main` jetzt an `org:Organization`
+- Tests: natuerliche Sortierung (R 1 < R 2 < R 10), vollstaendig sortierte Beispieldateien (JSON+TTL), Hauptwurzel zuerst; 53 Tests gesamt
+
 ### Layout wie im Ziel-PDF: Mittellinie bei Spalten, Posten inline im PDF (2026-11-28)
 
 - Vertikale Spalten (suborganizationOrientation=vertical bzw. nur Blatt-Kinder) werden jetzt **zentriert direkt unter dem Elternteil** gestapelt und mit einer **geraden Mittellinie durch die Luecken** verbunden (vorher: linker Saum + Spine mit Zubringern) — entspricht dem Ziel-PDF. Kein Saum mehr -> zusaetzlich schmaler (Beispiel: 2593px -> 2421px)
