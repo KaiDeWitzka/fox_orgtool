@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Layout wie im Ziel-PDF: Mittellinie bei Spalten, Posten inline im PDF (2026-11-28)
+
+- Vertikale Spalten (suborganizationOrientation=vertical bzw. nur Blatt-Kinder) werden jetzt **zentriert direkt unter dem Elternteil** gestapelt und mit einer **geraden Mittellinie durch die Luecken** verbunden (vorher: linker Saum + Spine mit Zubringern) — entspricht dem Ziel-PDF. Kein Saum mehr -> zusaetzlich schmaler (Beispiel: 2593px -> 2421px)
+- Blatt-Spalten rechts bei gemischten Eltern und der Indented Tree behalten die Spine-Verbinder (dort wuerde eine Mittellinie durch Kaesten laufen)
+- PDF-Export rendert **Posten inline im Kasten** (Person + Rolle, bis zu 2 Posten) wie das Ziel-PDF; Kastenhöhe wächst dynamisch (`box_lines`/`node_size(with_positions=True)`); SVG-Webansicht bleibt kompakt mit Klick-Details
+- Tests: Spalten-Segmente liegen nur in Luecken auf der Eltern-Mittelachse (geometrischer Nachweis), Kantenbilanz Knie+Spine+Spalte, box_lines/node_size mit Positionen, 51 Tests gesamt
+
 ### Datenschutz-Guard verschaerft: nur noch pseudonymisierte Belege im Repo (2026-11-28)
 
 - Alle Beispiele in Doku/Tests/Code-Kommentaren konsequent auf das pseudonymisierte Beispiel (example.org) umgestellt — keine Einheiten-Namen des Originals mehr in Dateien

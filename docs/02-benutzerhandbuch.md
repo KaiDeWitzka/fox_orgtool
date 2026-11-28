@@ -37,11 +37,13 @@ Die Karte nutzt die volle Bildschirmbreite.
   untereinander gestapelt statt nebeneinander — das spart zusätzlich Breite. Dasselbe
   gilt für **Top-Level-Einheiten ohne eigene Untereinheiten** (sie sind eigene Wurzeln
   in der Datei, z. B. Beauftragtenstelle B1, Organisationseinheit O3): Sie stapeln sich in
-  einer Spalte rechts neben der Hauptorganisation. Die
-  Verbinder werden als Spine-Linien gezeichnet (vertikale Linie neben den Kind-Kästchen
-  mit kurzen Zubringern), sodass sich Linien nicht überlappen und nicht durch Kästchen
-  laufen. Lange Namen oder IDs werden hart umgebrochen, damit der Text immer in das
-  Kästchen passt (abgeschnittener Text endet mit „…“).
+  einer Spalte rechts neben der Hauptorganisation. **Vertikal gestapelte Spalten** stehen
+  zentriert direkt unter dem Elternteil und werden mit einer **geraden Mittellinie durch
+  die Lücken** zwischen den Kästchen verbunden (wie im Ziel-PDF); Blatt-Spalten rechts
+  und der Indented Tree nutzen Spine-Linien (vertikale Linie neben den Kästchen mit kurzen
+  Zubringern) — so überlappen sich Linien nicht und laufen nie durch Kästchen. Lange Namen
+  oder IDs werden hart umgebrochen, damit der Text immer in das Kästchen passt
+  (abgeschnittener Text endet mit „…“).
 - **Suche:** Eingabe im Suchfeld hebt passende Einheiten hervor (Einheiten, Rollen,
   Zwecke) und dimmt den Rest.
 
@@ -51,7 +53,9 @@ Die Karte nutzt die volle Bildschirmbreite.
   über `prefers-color-scheme` bzw. `data-theme` am `<svg>`-Element).
 - **PDF:** DIN-Format wählen (DIN A4 bis DIN A0) und **PDF** klicken — vorbelegt ist das
   Papierformat des Dokuments (Default A0 landscape); die Skalierung passt den Baum auf die
-  gewählte Seite an (fit-to-page, bei sehr großen Bäumen mehrere Seiten).
+  gewählte Seite an (fit-to-page, bei sehr großen Bäumen mehrere Seiten; bis 160 Einheiten
+  eine Seite). Im PDF stehen **Posten inline im Kästchen** (Person + Rolle, bis zu 2 Posten)
+  wie im Ziel-PDF; in der interaktiven Karte genügt ein Klick für die Details.
 - Originaldatei: `GET /api/documents/{uuid}/file`.
 
 ## 5. Hell/Dunkel (H/D)

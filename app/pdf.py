@@ -12,7 +12,17 @@ from reportlab.lib.colors import HexColor
 from reportlab.pdfgen import canvas
 
 from . import __version__
-from .layout import MARGIN, Box, edges, spine_edge_set, spine_groups, tree_layout, wrap_text
+from .layout import (
+    MARGIN,
+    Box,
+    box_lines,
+    column_parents,
+    column_segments,
+    edges,
+    spine_edge_set,
+    spine_groups,
+    tree_layout,
+)
 from .models import OrgDocument, Unit
 
 _MM = 72.0 / 25.4
@@ -50,7 +60,7 @@ def render_pdf(doc: OrgDocument, paper: str = "", orientation: str = "") -> byte
     pages = _paginate(doc)
     for i, roots in enumerate(pages):
         sub = OrgDocument(title=doc.title, version=doc.version, organisations=roots)
-        layout = tree_layout(sub)
+        layout = tree_layout(sub, with_positions=True)  # Posten inline im Kasten wie im Ziel-PDF
         _draw_page(c, doc, sub, layout, pw, ph, page_no=i + 1, page_count=len(pages))
         c.showPage()
     c.save()
@@ -97,9 +107,10 @@ def _draw_page(
     c.translate(0, -50)
 
     spine = spine_edge_set(sub, layout)
+    cols = column_parents(sub, layout)
     for parent_id, child_id in edges(sub, layout):
-        if (parent_id, child_id) in spine:
-            continue  # diese Kanten werden als Spine gezeichnet
+        if (parent_id, child_id) in spine or parent_id in cols:
+            continue  # Spine- bzw. Spalten-Kanten werden separat gezeichnet
         p, ch = layout.boxes[parent_id], layout.boxes[child_id]
         mid_y = -(p.bottom + ch.y) / 2
         c.setStrokeColor(EDGE)
@@ -107,6 +118,11 @@ def _draw_page(
         c.line(p.cx, -p.bottom, p.cx, mid_y)
         c.line(p.cx, mid_y, ch.cx, mid_y)
         c.line(ch.cx, mid_y, ch.cx, -ch.y)
+    for _parent_id, segs in column_segments(sub, layout):
+        c.setStrokeColor(EDGE)
+        c.setLineWidth(1.5 / scale * 0.8)
+        for x, y0, y1 in segs:  # gerade Mittellinie durch die Luecken der Spalte
+            c.line(x, -y0, x, -y1)
     for parent_id, kids, spine_x, side in spine_groups(sub, layout):
         pb = layout.boxes[parent_id]
         p_cy = -(pb.y + pb.h / 2)
@@ -159,14 +175,14 @@ def _draw_box(c: canvas.Canvas, unit: Unit, box: Box) -> None:
             c.setFillColor(INK)
         except ValueError:
             pass  # ungueltige bgColor-Angabe im Quelldokument ignorieren (Fallback: Standardfarbe)
-    c.setFillColor(INK)
-    c.setFont("Helvetica-Bold", 13)
-    lines = wrap_text(unit.name or unit.alt_name or unit.type or unit.id)
-    ty = -box.y - 22
-    for line in lines:
+    lines = box_lines(unit, with_positions=True)  # Name, Typ, Posten (Person, Rolle) inline
+    ty = -box.y - 20
+    for i, line in enumerate(lines):
+        if i == 0:
+            c.setFillColor(INK)
+            c.setFont("Helvetica-Bold", 13)
+        else:
+            c.setFillColor(MUT)
+            c.setFont("Helvetica", 10)
         c.drawCentredString(box.cx, ty, _clip(line, 40))
-        ty -= 17
-    if unit.type:
-        c.setFillColor(MUT)
-        c.setFont("Helvetica", 11)
-        c.drawCentredString(box.cx, ty - 2, _clip(unit.type, 44))
+        ty -= 16

@@ -116,6 +116,18 @@ Abteilungen in einer Zeile, Referate darunter vertikal gestapelt (dafür sorgt b
 JSON `suborganizationOrientation=vertical`, bei TTL ohne Orientation die
 Blatt-Spalten-Regel aus D-15). PDF-Paginierung: bis 160 Einheiten eine Seite.
 
+## D-17: Spalten-Verbinder als Mittellinie, Posten inline im PDF (2026-11-28)
+
+Abgleich mit dem Ziel-PDF des Original-Tools: Bei vertikal gestapelten Spalten
+(`suborganizationOrientation=vertical` oder nur Blatt-Kinder) stehen die Kinder **zentriert
+direkt unter dem Elternteil** und werden mit einer **geraden Mittellinie durch die Luecken**
+zwischen den Kaesten verbunden (`ot-column`, Segmente nur in den Luecken — geometrisch
+per Test abgesichert). Der linke Saum + Spine entfällt dort (war breiter und sah anders aus).
+Spine-Verbinder bleiben dort, wo eine Mittellinie durch Kaesten laufen wuerde: Blatt-Spalten
+rechts bei gemischten Eltern und im Indented Tree. Im **PDF** werden Posten (Person + Rolle,
+bis zu 2) inline im Kasten gerendert wie im Ziel-PDF (`with_positions=True`); die
+interaktive SVG-Karte bleibt kompakt mit Klick-Details (UC 1a).
+
 ## D-12: Runtipi-Verteilung und Sichtbarkeit
 
 Runtipi-Apps entstehen bis zur Freigabe in `fox_tmp`, produktiv in `foxhole`

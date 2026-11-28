@@ -8,6 +8,9 @@ from conftest import EXAMPLE_JSON, MINI_JSON
 from app.layout import (
     CHAR_W,
     NODE_MAX_W,
+    box_lines,
+    column_parents,
+    column_segments,
     edges,
     indented_layout,
     make_layout,
@@ -208,11 +211,13 @@ def test_svg_structure_and_a11y() -> None:
     svg = render_svg(doc, tree_layout(doc))
     assert svg.startswith("<svg")
     assert svg.count('class="ot-node"') == doc.unit_count
-    # Kanten gesamt = Knie + Kinder der Spine-Gruppen (vertikale Eltern + Blatt-Kinder per Spine)
+    # Kanten gesamt = Knie + Spine-Kinder + Spalten-Segmente (vertikale Eltern: Mittellinie)
     lay = tree_layout(doc)
     spine_edges = sum(len(kids) for _p, kids, _sx, _side in spine_groups(doc, lay))
-    assert svg.count('class="ot-edge"') + spine_edges == doc.unit_count - len(doc.organisations)
+    col_edges = sum(len(segs) for _p, segs in column_segments(doc, lay))
+    assert svg.count('class="ot-edge"') + spine_edges + col_edges == doc.unit_count - len(doc.organisations)
     assert svg.count('class="ot-edge ot-spine"') == len(spine_groups(doc, lay))
+    assert svg.count("ot-column") == len(column_segments(doc, lay))
     assert 'role="button"' in svg
     assert 'tabindex="0"' in svg
     assert "aria-label=" in svg
@@ -237,6 +242,56 @@ def test_svg_selection_and_matches() -> None:
     assert 'data-id="dep1"' in svg
     assert svg.count("ot-sel") >= 1
     assert svg.count("ot-match") >= 1
+
+
+def test_column_segments_center_line_in_gaps() -> None:
+    """Vertikale Spalten (wie im Ziel-PDF): gerade Mittellinie auf der Eltern-Mittelachse,
+    Segmente liegen nur in den Luecken zwischen den Kaesten (nie durch ein Kasten-Inneres)."""
+    doc = _doc(EXAMPLE_JSON)
+    lay = tree_layout(doc)
+    cols = column_parents(doc, lay)
+    assert cols  # Beispieldokument hat vertikale Einheiten
+    kids_of = {}
+    for c, p in doc.parent_map().items():
+        kids_of.setdefault(p, []).append(c)
+    for parent, segs in column_segments(doc, lay):
+        pb = lay.boxes[parent]
+        kids = sorted(kids_of[parent], key=lambda k: lay.boxes[k].y)
+        assert len(segs) == len(kids)
+        for (x, y0, y1), k in zip(segs, kids, strict=True):
+            assert x == pb.cx  # Mittelachse des Elternteils
+            assert abs(lay.boxes[k].cx - pb.cx) < 0.01  # Kind zentriert unter dem Elternteil
+            assert y1 == lay.boxes[k].y  # Segment endet an der Kind-Oberkante
+            for box in lay.boxes.values():
+                assert not (
+                    x > box.x + 0.01 and x < box.x + box.w - 0.01 and y0 < box.y + box.h - 0.01 and y1 > box.y + 0.01
+                )
+    # vertikale Eltern landen in column_parents, nicht mehr in den Spines
+    by_id = {u.id: u for u in doc.iter_units()}
+    for parent in cols:
+        assert by_id[parent].orientation == "vertical" or all(not by_id[c].children for c in kids_of.get(parent, []))
+
+
+def test_box_lines_with_positions() -> None:
+    """PDF-Druck rendert Posten inline: box_lines liefert 'Person (Rolle)'-Zeilen,
+    Kastenhöhe wächst entsprechend (mit_positions=True)."""
+    from app.models import Position
+
+    u = Unit(
+        id="u",
+        name="Referat R1",
+        type="Referat",
+        positions=[Position(role="Referatsleitung", person_name="Max Beispiel")],
+    )
+    lines = box_lines(u, with_positions=True)
+    assert any("Max Beispiel" in line for line in lines)  # Posten inline (ggf. gekuerzt auf 24 Zeichen)
+    assert all(len(line) <= 24 for line in lines)
+    _w_plain, h_plain = node_size(u, with_positions=False)
+    _w_pos, h_pos = node_size(u, with_positions=True)
+    assert h_pos > h_plain
+    assert box_lines(u, with_positions=False) == box_lines(
+        Unit(id="u", name="Referat R1", type="Referat"), with_positions=False
+    )
 
 
 def test_indented_svg_uses_spines_only() -> None:
