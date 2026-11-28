@@ -13,11 +13,15 @@ MINI_JSON = REPO / "tests" / "fixtures" / "mini.json"
 MINI_TTL = REPO / "tests" / "fixtures" / "mini.ttl"
 
 
+def make_client(tmp_path: Path, **overrides: object) -> TestClient:
+    settings = effective_settings(data_dir=str(tmp_path / "data"), auth_enabled=False, **overrides)
+    app = create_app(settings)
+    return TestClient(app)
+
+
 @pytest.fixture()
 def client(tmp_path: Path) -> TestClient:
-    settings = effective_settings(data_dir=str(tmp_path / "data"), auth_enabled=False)
-    app = create_app(settings)
-    with TestClient(app) as c:
+    with make_client(tmp_path) as c:
         yield c
 
 

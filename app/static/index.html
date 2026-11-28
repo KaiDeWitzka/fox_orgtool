@@ -44,24 +44,6 @@
         </p>
         <p id="upload-status" class="status" role="status" aria-live="polite"></p>
 
-        <h2 data-i18n="h_history">Hochgeladene Organigramme</h2>
-        <div class="table-wrap">
-          <table id="history">
-            <thead>
-              <tr>
-                <th data-i18n="col_titel">Titel</th>
-                <th data-i18n="col_version">Version</th>
-                <th data-i18n="col_format">Format</th>
-                <th class="num" data-i18n="col_einheiten">Einheiten</th>
-                <th class="num" data-i18n="col_posten">Posten</th>
-                <th data-i18n="col_hochgeladen">Hochgeladen</th>
-                <th data-i18n="col_aktionen">Aktionen</th>
-              </tr>
-            </thead>
-            <tbody id="history-body"></tbody>
-          </table>
-        </div>
-        <p id="history-empty" class="hint" data-i18n="history_empty" hidden>Noch keine Organigramme hochgeladen.</p>
 
         <div id="viewer" hidden>
           <h2 id="viewer-title"></h2>
@@ -86,12 +68,12 @@
               <button type="button" id="export-svg" class="btn" data-i18n="export_svg">SVG</button>
               <label class="inline">
                 <span class="visually-hidden">PDF-Papierformat</span>
-                <select id="paper-select" aria-label="PDF-Papierformat">
-                  <option>A0</option>
-                  <option>A1</option>
-                  <option>A2</option>
-                  <option selected>A3</option>
-                  <option>A4</option>
+                <select id="paper-select" aria-label="PDF-Papierformat (DIN A4 bis DIN A0)">
+                  <option value="A4">DIN A4</option>
+                  <option value="A3" selected>DIN A3</option>
+                  <option value="A2">DIN A2</option>
+                  <option value="A1">DIN A1</option>
+                  <option value="A0">DIN A0</option>
                 </select>
               </label>
               <button type="button" id="export-pdf" class="btn" data-i18n="export_pdf">PDF</button>
@@ -108,6 +90,27 @@
             </aside>
           </div>
         </div>
+
+        <h2 data-i18n="h_history">Hochgeladene Organigramme</h2>
+        <p class="hint" id="history-note" data-i18n="history_note">Die letzten 5 Einträge werden angezeigt, der Rest per Scroll. Älteste Einträge werden automatisch gelöscht.</p>
+        <div class="table-wrap history-scroll">
+          <table id="history">
+            <thead>
+              <tr>
+                <th data-i18n="col_titel">Titel</th>
+                <th data-i18n="col_version">Version</th>
+                <th data-i18n="col_format">Format</th>
+                <th class="num" data-i18n="col_einheiten">Einheiten</th>
+                <th class="num" data-i18n="col_posten">Posten</th>
+                <th data-i18n="col_hochgeladen">Hochgeladen</th>
+                <th data-i18n="col_expiry">Löschung am</th>
+                <th data-i18n="col_aktionen">Aktionen</th>
+              </tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+        <p id="history-empty" class="hint" data-i18n="history_empty" hidden>Noch keine Organigramme hochgeladen.</p>
       </section>
       <section id="tab-bericht" hidden aria-labelledby="h-bericht">
         <h1 id="h-bericht" data-i18n="h_bericht">Bericht (Konsistenz-Report)</h1>

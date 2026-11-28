@@ -11,9 +11,11 @@ with an error message; valid ones are still stored.
 
 ## 2. History
 
-The **Uploaded org charts** table lists all uploads with title, version, format, units,
-positions and timestamp. Actions per row: **View** (loads the map), **Delete** (removes
-document and original file).
+The **Uploaded org charts** table sits below the map and lists uploads with title, version,
+format, units, positions, timestamp and **auto-delete on** (auto-deletion after
+`ORGT_RETENTION_DAYS`, default 90 days). The last 5 entries are shown, the rest via scroll;
+at most `ORGT_MAX_DOCUMENTS` (default 20) org charts are kept — the oldest are deleted
+automatically (including the file) on upload/startup. Actions per row: **View**, **Delete**.
 
 ## 3. Karte (Ansicht)
 
@@ -24,8 +26,8 @@ The map uses the full screen width.
 - **Details:** click a unit or focus it with `Tab` and press `Enter` — the detail panel
   shows name, type, short name, purpose, parent/subordinate units, positions (role,
   person, status badge: N.N./vacant = orange, deputy = green) plus address and contact.
-- **Layout:** "Tree" (classic org chart) or "Indented tree" (indented list, also
-  well suited for screen readers).
+- **Layout:** "Tree" (classic org chart, compact boxes — less scrolling) or "Indented tree"
+  (indented list with generous row spacing, well suited for screen readers).
 - **Search:** typing in the search field highlights matching units (units, roles,
   purposes) and dims the rest.
 
@@ -33,8 +35,9 @@ The map uses the full screen width.
 
 - **SVG:** downloads the current view as a standalone SVG file (own light/dark via
   `prefers-color-scheme` or `data-theme` on the `<svg>` element).
-- **PDF:** choose the paper size (A0–A4, default A3) and click **PDF** — the document
-  carries its own format (default A0 landscape), the request can override it.
+- **PDF:** choose the DIN size (DIN A4 to DIN A0) and click **PDF** — pre-filled with the
+  document's paper size (default A0 landscape); the tree is scaled to fit the chosen page
+  (fit-to-page, multiple pages for very large trees).
 - Original file: `GET /api/documents/{uuid}/file`.
 
 ## 5. Hell/Dunkel (H/D)

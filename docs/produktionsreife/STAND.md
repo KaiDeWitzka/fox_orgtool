@@ -5,6 +5,12 @@ Stand: 2026-11-28, Branch `vibe/orgtool-164fb6`, Commit siehe Git-Log.
 CI-Monitoring: PR #1 wird laufend beobachtet (gitleaks, codeql, ci inkl. docker/Trivy+SBOM+Haertung, release-Probelauf).
 Bisher behoben: ruff-format-Ausnahme UEBERGABE.md, libzstd1-CVE im Image, 5 CodeQL-Alerts (siehe CHANGELOG [Unreleased]).
 
+## Korrekturen vor W3 (erledigt 2026-11-28)
+
+Historie unter der Karte + Löschdatum-Spalte + Cap 20 (UI: letzte 5 + Scroll) + Auto-Löschung
+(`ORGT_RETENTION_DAYS`/`ORGT_MAX_DOCUMENTS`); PDF DIN A4–A0 skalierbar; Baum kompakter; Indented
+Tree luftiger. Details siehe CHANGELOG [Unreleased].
+
 ## Naechste Welle
 
 W3 — UC 1b Versionsvergleich (Diff zweier Uploads: neue/entfernte Einheiten, Verschiebungen, Rollenwechsel als Änderungsbericht + farblich markiertes Organigramm).

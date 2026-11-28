@@ -5,6 +5,7 @@ Alle Antworten sind JSON; Fehler als {"detail": ...} mit passendem Statuscode.
 """
 
 import sqlite3
+from datetime import UTC, datetime, timedelta
 from typing import Any, cast
 
 from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
@@ -37,8 +38,8 @@ def get_conn(request: Request) -> sqlite3.Connection:
     return cast(sqlite3.Connection, request.app.state.conn)
 
 
-def _summary(row: dict[str, Any]) -> dict[str, Any]:
-    return {
+def _summary(row: dict[str, Any], settings: Settings | None = None) -> dict[str, Any]:
+    out = {
         k: row[k]
         for k in (
             "uuid",
@@ -54,6 +55,39 @@ def _summary(row: dict[str, Any]) -> dict[str, Any]:
             "status",
         )
     }
+    retention = settings.retention_days if settings else 90
+    uploaded = datetime.fromisoformat(row["uploaded_at"])
+    out["expires_at"] = (uploaded + timedelta(days=retention)).isoformat(timespec="seconds")
+    out["retention_days"] = retention
+    out["max_documents"] = settings.max_documents if settings else 20
+    return out
+
+
+def cleanup_storage(request: Request) -> list[str]:
+    """Retention + Cap durchsetzen: abgelaufene und ueberzaehlige Eintraege inkl. Datei loeschen."""
+    settings: Settings = get_settings(request)
+    conn = get_conn(request)
+    doomed: list[dict[str, Any]] = []
+    if settings.retention_days >= 0:
+        cutoff = (datetime.now(UTC) - timedelta(days=settings.retention_days)).isoformat(
+            timespec="microseconds"
+        )  # Mikrosekunden: Sekunden-Timestamps sind sonst nie < cutoff
+        doomed += [r for r in db.oldest_documents(conn, 10_000) if r["uploaded_at"] < cutoff]
+    count = db.count_documents(conn)
+    if count > settings.max_documents:
+        already = {r["uuid"] for r in doomed}
+        doomed += [r for r in db.oldest_documents(conn, count - settings.max_documents) if r["uuid"] not in already]
+    for row in doomed:
+        db.delete_document(conn, row["uuid"])
+        storage.delete_raw(settings.data_dir, row["storage_path"])
+    if doomed:
+        logger.info(
+            "Auto-Loeschung: %d Dokument(e) entfernt (Retention %d Tage, Cap %d)",
+            len(doomed),
+            settings.retention_days,
+            settings.max_documents,
+        )
+    return [r["uuid"] for r in doomed]
 
 
 def _load_doc(request: Request, uuid: str) -> tuple[dict[str, Any], OrgDocument]:
@@ -85,7 +119,9 @@ def meta() -> dict[str, str]:
 
 @router.get("/documents")
 def list_documents(request: Request) -> dict[str, Any]:
-    return {"documents": [_summary(r) for r in db.list_documents(get_conn(request))]}
+    settings = get_settings(request)
+    cleanup_storage(request)
+    return {"documents": [_summary(r, settings) for r in db.list_documents(get_conn(request))]}
 
 
 @router.post("/documents", status_code=201)
@@ -132,7 +168,8 @@ async def upload_documents(
             "storage_path": saved.storage_path,
         }
         db.insert_document(get_conn(request), row)
-        created.append(_summary(row))
+        created.append(_summary(row, settings))
+    cleanup_storage(request)  # Cap 20: aelteste Uploads (inkl. Datei) fallen automatisch raus
     return JSONResponse(status_code=201, content={"created": created, "errors": errors})
 
 

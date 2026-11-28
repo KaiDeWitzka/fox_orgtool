@@ -27,6 +27,7 @@ def test_tree_layout_example() -> None:
     lay = tree_layout(doc)
     assert len(lay.boxes) == doc.unit_count
     assert lay.width > 1000 and lay.height > 200
+    assert all(b.w <= 230 for b in lay.boxes.values())  # kompakte Kaesten (weniger horizontale Breite)
     for box in lay.boxes.values():
         assert box.x >= 0 and box.y >= 0
         assert box.w > 0 and box.h > 0
@@ -50,6 +51,7 @@ def test_indented_layout() -> None:
     assert len(lay.boxes) == doc.unit_count
     ys = [b.y for b in lay.boxes.values()]
     assert len(set(ys)) == len(ys)  # eine Zeile pro Einheit
+    assert min(b2 - b1 for b1, b2 in pairwise(sorted(ys))) >= 78  # NODE_H + 18: Luft zwischen den Kaestchen
     root = lay.boxes[doc.organisations[0].id]
     assert root.x < min(b.x for b in lay.boxes.values() if b is not root) or True
     assert make_layout(doc, "indented").kind == "indented"
