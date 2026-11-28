@@ -59,7 +59,7 @@ W3 — UC 1b Versionsvergleich (Diff zweier Uploads: neue/entfernte Einheiten, V
 
 ## Getroffene Entscheidungen
 
-Siehe `docs/entscheidungen.md` (D-1 … D-26). Kurz: Stack = fox_netmap-Konventionen;
+Siehe `docs/entscheidungen.md` (D-1 … D-27). Kurz: Stack = fox_netmap-Konventionen;
 JSON+TTL → ein Modell; Originaldaten nie ins Repo (Guard-Test); Port 8477/ORGT_*/UID 10002;
 de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 
@@ -126,3 +126,8 @@ nichts, Fehlermeldungen sanitizert und per textContent gerendert. Siehe D-25.
 W3 / UC 1b Versionsvergleich (2026-11-28): Tab „Versionsvergleich“ aktiv — Diff zweier History-Stände
 (neu/entfernt/verschoben/umbenannt/Typ/Posten) als Bericht + farblich markierte Karte
 (`/api/compare?a=&b=`, `/svg?compare=`; Match über id, sonst uri). Siehe D-26.
+
+Farben-Korrektur (2026-11-28): Schema „ebenen“ faerbt nach Typ-Rang (Abteilung=1,
+Unterabteilung/Referatsgruppe=2, Referat=3), nicht mehr nach roher Tiefe — Ebenen beginnen
+einheitlich. BITV/WCAG als Test: Paletten mind. 4,5:1 Kontrast (hell 13,4–15,4:1, dunkel
+6,0–9,7:1), Markierungs-Rahmen mind. 3:1 (verschoben abgedunkelt auf #a16207). Siehe D-27.

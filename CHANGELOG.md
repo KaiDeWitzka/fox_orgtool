@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Schema „Ebenen“ färbt nach Typ-Rang; BITV-Kontrast als Test verankert (2026-11-28)
+
+- Schema `ebenen` faerbt nicht mehr nach roher Tiefe, sondern nach **Typ-Rang**: Wurzel/Ministerium = Rang 0, Abteilung = 1, Unterabteilung/Referatsgruppe = 2, Referat = 3 — Abteilungen beginnen damit immer auf derselben Farbe, egal auf welcher Tiefe sie sitzen; unbekannte Typen ohne Typangabe fallen auf die echte Tiefe zurueck. Wirkt in SVG (UI + Export) und PDF gleich (`level_index` in `app/colors.py`). Schema „typen“ (Farbe pro exaktem Typ) bleibt davon unberuehrt
+- **BITV 2.0 / WCAG 2.1 geprueft und als Regressionstest verankert**: alle 10 hellen Palette-Farben gegen Text #1b1f24 mit 13,4–15,4:1, alle 10 dunklen gegen #e6edf3 mit 6,0–9,7:1 (AA verlangt 4,5:1); Markierungs-Rahmen (non-text, WCAG 1.4.11) mind. 3:1 — „verschoben“ wurde von #d97706 (2,99:1) auf #a16207 (4,6:1) abgedunkelt
+- Tests: 91 gesamt (+`test_colors.py`: Typ-Rang statt Tiefe, WCAG-Kontrast hell/dunkel + Strokes); Doku: Handbuch de/en §3, CHANGELOG, STAND, D-27
+
 ### W3 / UC 1b: Versionsvergleich als Bericht + farblich markierte Karte (2026-11-28)
 
 - Tab **Versionsvergleich** ist aktiv (eigener Button in der Menüleiste): zwei Stände aus der History wählen (Default: die zwei neuesten), **Vergleichen** zeigt den Änderungsbericht — neue/entfernte Einheiten, Verschiebungen, Umbenennungen, Typ- und Postenwechsel (Rolle/Person/Status) mit Chips pro Kategorie; **In Karte markieren** zeigt den neuen Stand mit farbigen Rahmen (grün=neu, amber gestrichelt=verschoben, blau=geändert)

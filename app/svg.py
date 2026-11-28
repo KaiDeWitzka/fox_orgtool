@@ -48,7 +48,7 @@ _CSS = """
 .ot .ot-node.ot-sel rect,.ot .ot-node.ot-sel path,.ot .ot-node.ot-sel circle{stroke:var(--ot-sel);stroke-width:2.5}
 .ot .ot-node.ot-match rect,.ot .ot-node.ot-match path,.ot .ot-node.ot-match circle{stroke:var(--ot-match);stroke-width:2.5;stroke-dasharray:5 3}
 .ot .ot-node.ot-mark-neu rect,.ot .ot-node.ot-mark-neu path,.ot .ot-node.ot-mark-neu circle{stroke:#16a34a;stroke-width:3}
-.ot .ot-node.ot-mark-verschoben rect,.ot .ot-node.ot-mark-verschoben path,.ot .ot-node.ot-mark-verschoben circle{stroke:#d97706;stroke-width:3;stroke-dasharray:6 3}
+.ot .ot-node.ot-mark-verschoben rect,.ot .ot-node.ot-mark-verschoben path,.ot .ot-node.ot-mark-verschoben circle{stroke:#a16207;stroke-width:3;stroke-dasharray:6 3}
 .ot .ot-node.ot-mark-geaendert rect,.ot .ot-node.ot-mark-geaendert path,.ot .ot-node.ot-mark-geaendert circle{stroke:#2563eb;stroke-width:3}
 .ot .ot-sun-label{fill:var(--ot-fg);font-size:11px;font-weight:600;pointer-events:none}
 .ot .ot-rad-label{fill:var(--ot-fg);font-size:11px;pointer-events:none}

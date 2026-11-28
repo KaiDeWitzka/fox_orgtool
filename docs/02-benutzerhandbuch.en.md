@@ -41,7 +41,7 @@ The map uses the full screen width.
   connected by a **straight center line through the gaps** between boxes (like the target PDF); leaf columns on the right and
   the indented tree use spine lines (a vertical line next to the boxes with short feeders) — so lines never overlap and never
   run through boxes. Long names or IDs are hard-wrapped so the text always fits inside the box (truncated text ends with "…"). In the **Sunburst**, labels (short name/code, otherwise the name) are always readable **inside the segment along its long side**: wide segments carry the text curved along the arc, narrow segments straight along the radius (right half read from the inside out, left half from the outside in — never upside down). The font shrinks to the segment's thickness and the text is truncated to its length ("…"); the ring height adapts to the longest code. Only segments too thin even for the minimum font (7 px) stay unlabeled — details via click or keyboard, and every segment carries its full name for screen readers.
-- **Color scheme:** "Off" (document colors), "By level" (color per hierarchy level), "By branch"
+- **Color scheme:** "Off" (document colors), "By level" (color per type rank: root, department, sub-department/section group, section — always starts uniformly, regardless of depth), "By branch"
   (color per top-level branch) or "By type" (own color per unit type — department, sub-department,
   section group, section, etc.) — contrast-checked palettes, light/dark automatic.
   Applies to the map, SVG export and PDF.

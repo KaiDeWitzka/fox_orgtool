@@ -54,7 +54,7 @@ Die Karte nutzt die volle Bildschirmbreite.
   Länge gekürzt („…“); die Ringhöhe passt sich dem längsten Code an. Nur Segmente, in die
   selbst die Mindestschrift (7 px) nicht passt, bleiben unbeschriftet — Details per Klick oder
   Tastatur, für Screenreader trägt jedes Segment den vollen Namen.
-- **Farbschema:** „Aus“ (Dokumentfarben), „Ebenen“ (Farbe pro Hierarchieebene), „Zweige“
+- **Farbschema:** „Aus“ (Dokumentfarben), „Ebenen“ (Farbe pro Typ-Rang: Wurzel, Abteilung, Unterabteilung/Referatsgruppe, Referat — beginnt immer einheitlich, egal auf welcher Tiefe), „Zweige“
   (Farbe pro Top-Level-Zweig) oder „Typen“ (eigene Farbe pro Einheitentyp — Abteilung,
   Unterabteilung, Referatsgruppe, Referat usw.) — kontrastgeprüfte Paletten, hell/dunkel
   automatisch. Gilt für die Karte, den SVG-Export und das PDF.
