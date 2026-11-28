@@ -48,7 +48,7 @@ def cmd_parse(argv: list[str]) -> int:
     p.add_argument("datei")
     p.add_argument("--svg")
     p.add_argument("--pdf")
-    p.add_argument("--layout", default="tree", choices=["tree", "indented"])
+    p.add_argument("--layout", default="tree", choices=["tree", "indented", "sunburst", "radial"])
     args = p.parse_args(argv)
     with open(args.datei, "rb") as fh:  # CLI, expliziter Pfad
         raw = fh.read()

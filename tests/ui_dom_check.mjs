@@ -107,7 +107,7 @@ check("Version im Header", doc.querySelector("#brand-ver").textContent === "v0.1
 check("History-Render: 1 Zeile", doc.querySelectorAll("#history-body tr").length === 1);
 check("Zeile enthaelt Titel", doc.querySelector("#history-body").textContent.includes("Beispielbehoerde"));
 check("Viewer initial versteckt", doc.querySelector("#viewer").hidden === true);
-check("Layout-Select mit Baum + Indented", [...doc.querySelectorAll("#layout-select option")].map((o) => o.value).join(",") === "tree,indented");
+check("Layout-Select mit Baum + Indented + Sunburst + Radial", [...doc.querySelectorAll("#layout-select option")].map((o) => o.value).join(",") === "tree,indented,sunburst,radial");
 check("Suche vorhanden", !!doc.querySelector("#search"));
 check("Zoom-Buttons vorhanden", !!doc.querySelector("#zoom-in") && !!doc.querySelector("#zoom-out") && !!doc.querySelector("#zoom-reset"));
 check("Export-Buttons vorhanden", !!doc.querySelector("#export-svg") && !!doc.querySelector("#export-pdf"));
