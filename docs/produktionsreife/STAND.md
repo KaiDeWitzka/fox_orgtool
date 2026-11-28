@@ -75,6 +75,10 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W7    | UC 6 REST-API /api/v1                                          | offen     | —                                             |
 | W8    | UC 7 Benutzer, Rollen, Freigabe                                | offen     | —                                             |
 
+Fix (2026-11-28, Screenshots): Titel im Sunburst wird per fit_text() mit Ellipsis auf die
+viewBox-Breite gekuerzt (nicht mehr abgeschnitten); Typ-Zeile im Baum wird gekuerzt (Ellipsis)
+und in den Font-Shrink einbezogen — Text ragt nicht mehr aus dem Kasten.
+
 Feedback-Runde (2026-11-28): Text-Fit im Kasten (est_text_width + Font-Shrink bei Cap,
 keine Ueberlappung mehr), Orientation-Inferenz fuer TTL (>=75 % Blatt-Kinder -> Spalte wie
 im Ziel-PDF), Sunburst-Labels in den Segmenten (Code bevorzugt), Farbschemata

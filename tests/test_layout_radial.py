@@ -74,6 +74,28 @@ def test_sunburst_labels_use_short_code() -> None:
     assert any(escape_code in svg for escape_code in [c.alt_name for c in coded[:5]])
 
 
+def test_sunburst_header_title_fits() -> None:
+    """Langer Titel wird im Sunburst (schmaler viewBox) mit Ellipsis gekuerzt und passt in die Breite."""
+    import re
+
+    from app.models import OrgDocument, Unit
+
+    doc = OrgDocument(
+        title="Organisationsplan Bundesministerium fuer Digitales und Staatsmodernisierung mit sehr langem Zusatz",
+        organisations=[
+            Unit(id="r", name="Root", children=[Unit(id="a", name="A", children=[Unit(id="r1", name="R1")])])
+        ],
+    )
+    lay = sunburst_layout(doc)
+    svg = render_svg(doc, lay)
+    w = float(re.search(r'viewBox="0 0 ([\d.]+)', svg).group(1))
+    title = re.search(r'<text class="ot-head"[^>]*>([^<]+)</text>', svg).group(1)
+    assert title.endswith("…")
+    from app.layout import est_text_width
+
+    assert est_text_width(title, 20.0) <= w - 48 + 0.01
+
+
 def test_radial_svg_a11y_and_escape() -> None:
     doc = _doc(MINI_JSON)
     for kind, fn in (("sunburst", sunburst_layout), ("radial", radial_layout)):

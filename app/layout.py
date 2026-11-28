@@ -117,6 +117,16 @@ def est_text_width(s: str, font_px: float = 13.0) -> float:
     return w * font_px * 1.05
 
 
+def fit_text(text: str, font_px: float, max_w: float) -> str:
+    """Text mit Ellipsis so kuerzen, dass er in max_w passt (z. B. Header-Titel im Sunburst)."""
+    if est_text_width(text, font_px) <= max_w:
+        return text
+    out = text
+    while out and est_text_width(out + "…", font_px) > max_w:
+        out = out[:-1]
+    return out + "…"
+
+
 def node_size(unit: Unit, with_positions: bool = False) -> tuple[float, float]:
     lines = box_lines(unit, with_positions)
     w = max(140.0, min(float(NODE_MAX_W), max(est_text_width(line) for line in lines) + 24.0))
