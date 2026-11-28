@@ -12,6 +12,7 @@ from app.layout import (
     column_parents,
     column_segments,
     edges,
+    est_text_width,
     indented_layout,
     make_layout,
     node_size,
@@ -44,14 +45,38 @@ def test_wrap_text() -> None:
 
 
 def test_text_fits_in_box() -> None:
-    """Jede Textzeile muss ins Kastenmass passen (Breite), auch bei langen IDs/Namen."""
-    for name in ("Kurz", "Beispielministerium", "a" * 60, "n1994fe12-952e-40c2-9ac7-9ae19f22efd2"):
-        u = Unit(id="u", name=name)
+    """Jede Textzeile muss ins Kastenmass passen (geschaetzte reale Breite), auch bei langen
+    IDs/Namen; bei Kasten-Cap (NODE_MAX_W) wird die Schrift im SVG automatisch verkleinert."""
+    for name in ("Kurz", "Beispielministerium", "Parlamentarischer Staatssekretaer - Abteilungen DS, DI, DW", "a" * 60):
+        u = Unit(id="u", name=name, type="Parlamentarischer Staatssekretaer")
         w, _h = node_size(u)
-        lines = wrap_text(name)
+        lines = box_lines(u)
         assert all(len(line) <= 24 for line in lines)
         assert w <= NODE_MAX_W
-        assert max(len(line) for line in lines) * CHAR_W + 24 <= w + 0.01  # Text + Padding <= Kastenbreite
+        est = max(est_text_width(line) for line in lines)
+        assert est + 24 <= w + 0.01 or w == NODE_MAX_W  # sonst Cap -> Font-Shrink im SVG
+    # Font-Shrink: sehr langer Name landet im Cap und das SVG setzt kleinere Schrift
+    doc = OrgDocument(title="t", organisations=[Unit(id="u", name="W" * 60)])  # breite Grossbuchstaben -> Cap
+    svg = render_svg(doc, tree_layout(doc))
+    assert 'style="font-size:' in svg  # Text wird passend skaliert, ragt nicht aus dem Kasten
+
+
+def test_scheme_fill_classes() -> None:
+    """Farbschema: 'ebenen'/'zweige' vergeben ot-fill-N (ausser bei Dokument-bgColor), 'aus' nicht."""
+    doc = _doc(EXAMPLE_JSON)
+    lay = tree_layout(doc)
+    svg_e = render_svg(doc, lay, scheme="ebenen")
+    svg_z = render_svg(doc, lay, scheme="zweige")
+    svg_a = render_svg(doc, lay, scheme="aus")
+    assert svg_e.count('class="ot-node ot-fill-') > 0
+    assert svg_z.count('class="ot-node ot-fill-') > 0
+    assert svg_a.count('class="ot-node ot-fill-') == 0
+    assert "--sc0" in svg_e and "prefers-color-scheme" in svg_e  # hell/dunkel-Paletten eingebettet
+    # Dokument-bgColor gewinnt vor dem Schema
+    u = Unit(id="c", name="Mit Farbe", bg_color="#ffcc00")
+    doc2 = OrgDocument(title="t", organisations=[u])
+    svg_c = render_svg(doc2, tree_layout(doc2), scheme="ebenen")
+    assert 'fill="#ffcc00"' in svg_c and 'class="ot-node ot-fill-' not in svg_c
 
 
 def _no_overlap(boxes: dict[str, object]) -> None:

@@ -149,6 +149,20 @@ Baum (`ot-node`, `data-id`, `tabindex`, `aria-label`, ot-sel/ot-match, bg_color,
 Knotenradius und Wurzelring werden adaptiv so gewaehlt, dass keine Knoten ueberlappen
 (per Test abgesichert). PDF-Export bleibt Baum (Poster). Treemap folgt spaeter.
 
+## D-20: Text-Fit, Orientation-Inferenz, Sunburst-Labels, Farbschemata (2026-11-28)
+
+- **Text-Fit**: Kastenbreite aus geschaetzter realer Textbreite (`est_text_width`: Grossbuchstaben/
+  Ziffern 0.70em, Kleinbuchstaben 0.54em, fett), Cap 230px; bei Cap wird die Schrift des Knotens
+  per `font-size` auf bis zu 9px verkleinert — Text ragt nie aus dem Kasten.
+- **Orientation-Inferenz** (TTL enthaelt keine Orientation): >=75 % Blatt-Kinder -> `vertical`
+  (eine Spalte wie im Ziel-PDF), sonst `horizontal`. JSON mit expliziter Orientation bleibt unberuehrt.
+- **Sunburst-Labels** sitzen IN den Segmenten: Kurzname/Code (`altName`) bevorzugt, tangential bei
+  ausreichender Bogenlaenge, sonst radial.
+- **Farbschemata** auf Wunsch (`?scheme=aus|ebenen|zweige`): „ebenen“ faerbt pro Tiefe, „zweige“
+  pro Top-Level-Wurzel; 10 Pastelltoene als CSS-Variablen mit Hell/Dunkel-Umschaltung (Kontrast
+  zum Text in beiden Themes). Dokument-eigene `bgColor` gewinnt immer. Wirkt auf SVG (UI+Export)
+  und PDF.
+
 ## D-12: Runtipi-Verteilung und Sichtbarkeit
 
 Runtipi-Apps entstehen bis zur Freigabe in `fox_tmp`, produktiv in `foxhole`

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Feedback-Runde: Text-Fit, Orientation-Inferenz, Sunburst-Labels, Farbschemata (2026-11-28)
+
+- Text im Kasten: Kastenbreite jetzt aus geschaetzter realer Textbreite (`est_text_width`, Grossbuchstaben/Ziffern breit) statt Zeichenzahl; bei Kasten-Cap (230px) wird die Schrift des Knotens per `font-size` automatisch verkleinert — Text ragt nicht mehr aus dem Kasten (z. B. langer Staatssekretärs-Name). Typ-Zeile wird mit Ellipsis statt mitten im Wort abgeschnitten
+- Orientation-Inferenz (TTL hat keine Orientation): >=75 % Blatt-Kinder -> `vertical` (alle Kinder in eine Spalte wie im Ziel-PDF, z. B. Abteilung mit 7 Referaten + 1 Unterabteilung), sonst `horizontal`; JSON mit expliziter Orientation unveraendert
+- Sunburst: Beschriftung IN den Segmenten — bevorzugt Kurzname/Code (`altName`, z. B. „DI 4“), tangential wenn die Bogenlaenge reicht, sonst radial; Grossteil der Segmente traegt damit ein Label
+- Farbschemata auf Wunsch (`?scheme=aus|ebenen|zweige`, UI-Select + i18n de/en, SVG- und PDF-Export): „Ebenen“ faerbt pro Hierarchieebene, „Zweige“ pro Top-Level-Zweig; 10 kontrastgepruefte Pastelltoene als CSS-Variablen (hell/dunkel automatisch, BITV). Dokument-eigene `bgColor` gewinnt immer vor dem Schema
+- Tests: Text-Fit + Font-Shrink, Orientation-Inferenz (75-%-Schwelle), Schema-Klassen + bgColor-Vorrang, Sunburst-Labels mit Codes, API scheme 200/400, UI-DOM; 59 Tests gesamt
+
 ### W1-Ergaenzung: neue Layouts Sunburst + Radial (2026-11-28)
 
 - **Sunburst**: Einheit = Ringsegment, eine Ebene pro Ring, Winkelanteil nach Blattzahl des Teilbaums (`sunburst_layout`); Segmente pro Ring disjunkt, Labels tangential gedreht (linke Seite gespiegelt lesbar)

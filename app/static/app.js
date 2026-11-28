@@ -25,6 +25,7 @@
     current: null,
     doc: null,
     layout: "tree",
+    scheme: "aus",
     scale: 1,
     panX: 0,
     panY: 0,
@@ -216,7 +217,7 @@
 
   async function renderSvg() {
     if (!state.current) return;
-    const params = new URLSearchParams({ layout: state.layout });
+    const params = new URLSearchParams({ layout: state.layout, scheme: state.scheme });
     if (state.selected) params.set("selected", state.selected);
     if (state.matches.size) params.set("match", Array.from(state.matches).join(","));
     const resp = await window.fetch(`/api/documents/${encodeURIComponent(state.current)}/svg?${params.toString()}`);
@@ -451,13 +452,17 @@
       state.layout = ev.target.value;
       await renderSvg();
     });
+    $("#scheme-select").addEventListener("change", async (ev) => {
+      state.scheme = ev.target.value;
+      await renderSvg();
+    });
     $("#export-svg").addEventListener("click", () => {
-      if (state.current) window.location.href = `/api/documents/${encodeURIComponent(state.current)}/svg?layout=${encodeURIComponent(state.layout)}`;
+      if (state.current) window.location.href = `/api/documents/${encodeURIComponent(state.current)}/svg?layout=${encodeURIComponent(state.layout)}&scheme=${encodeURIComponent(state.scheme)}`;
     });
     $("#export-pdf").addEventListener("click", () => {
       if (state.current) {
         const paper = $("#paper-select").value;
-        window.location.href = `/api/documents/${encodeURIComponent(state.current)}/pdf?paper=${encodeURIComponent(paper)}`;
+        window.location.href = `/api/documents/${encodeURIComponent(state.current)}/pdf?paper=${encodeURIComponent(paper)}&scheme=${encodeURIComponent(state.scheme)}`;
       }
     });
   }

@@ -5,6 +5,7 @@ pro Request (A0/A1/A2/A3/A4). Die Baum-Ansicht wird auf die Seite skaliert; sehr
 Baume werden auf mehrere Seiten (je Wurzel-Subbaum) verteilt. PDF/A folgt in Welle 6.
 """
 
+import contextlib
 from datetime import UTC, datetime
 from io import BytesIO
 
@@ -46,7 +47,7 @@ def paper_size(paper: str, orientation: str) -> tuple[float, float]:
     return w * _MM, h * _MM
 
 
-def render_pdf(doc: OrgDocument, paper: str = "", orientation: str = "") -> bytes:
+def render_pdf(doc: OrgDocument, paper: str = "", orientation: str = "", scheme: str = "aus") -> bytes:
     paper = paper or doc.paper_size
     orientation = orientation or doc.paper_orientation
     pw, ph = paper_size(paper, orientation)
@@ -61,7 +62,7 @@ def render_pdf(doc: OrgDocument, paper: str = "", orientation: str = "") -> byte
     for i, roots in enumerate(pages):
         sub = OrgDocument(title=doc.title, version=doc.version, organisations=roots)
         layout = tree_layout(sub, with_positions=True)  # Posten inline im Kasten wie im Ziel-PDF
-        _draw_page(c, doc, sub, layout, pw, ph, page_no=i + 1, page_count=len(pages))
+        _draw_page(c, doc, sub, layout, pw, ph, page_no=i + 1, page_count=len(pages), scheme=scheme)
         c.showPage()
     c.save()
     return buf.getvalue()
@@ -81,7 +82,15 @@ def _paginate(doc: OrgDocument) -> list[list[Unit]]:
 
 
 def _draw_page(
-    c: canvas.Canvas, doc: OrgDocument, sub: OrgDocument, layout, pw: float, ph: float, page_no: int, page_count: int
+    c: canvas.Canvas,
+    doc: OrgDocument,
+    sub: OrgDocument,
+    layout,
+    pw: float,
+    ph: float,
+    page_no: int,
+    page_count: int,
+    scheme: str = "aus",
 ) -> None:
     header_h = 46
     footer_h = 30
@@ -142,7 +151,7 @@ def _draw_page(
         box = layout.boxes.get(unit.id)
         if box is None:
             continue
-        _draw_box(c, unit, box)
+        _draw_box(c, unit, box, sub, scheme)
     c.restoreState()
     c.setFillColor(MUT)
     c.setFont("Helvetica", 8)
@@ -163,18 +172,21 @@ def _clip(s: str, n: int) -> str:
     return s if len(s) <= n else s[: n - 1] + "…"
 
 
-def _draw_box(c: canvas.Canvas, unit: Unit, box: Box) -> None:
-    c.setFillColor(CARD)
+def _draw_box(c: canvas.Canvas, unit: Unit, box: Box, doc: OrgDocument, scheme: str = "aus") -> None:
+    from .colors import PALETTE_LIGHT, depth_map, root_index_map
+
+    fill = CARD
+    if unit.bg_color:
+        with contextlib.suppress(ValueError):  # ungueltige bgColor-Angabe -> Standardfarbe
+            fill = HexColor(unit.bg_color)  # Dokumentfarbe gewinnt
+    elif scheme == "ebenen":
+        fill = HexColor(PALETTE_LIGHT[depth_map(doc).get(unit.id, 0) % 10])
+    elif scheme == "zweige":
+        fill = HexColor(PALETTE_LIGHT[root_index_map(doc).get(unit.id, 0) % 10])
+    c.setFillColor(fill)
     c.setStrokeColor(LINE)
     c.setLineWidth(1.2)
     c.roundRect(box.x, -box.bottom, box.w, box.h, 8, stroke=1, fill=1)
-    if unit.bg_color:
-        try:
-            c.setFillColor(HexColor(unit.bg_color))
-            c.roundRect(box.x, -box.bottom, box.w, box.h, 8, stroke=0, fill=1)
-            c.setFillColor(INK)
-        except ValueError:
-            pass  # ungueltige bgColor-Angabe im Quelldokument ignorieren (Fallback: Standardfarbe)
     lines = box_lines(unit, with_positions=True)  # Name, Typ, Posten (Person, Rolle) inline
     ty = -box.y - 20
     for i, line in enumerate(lines):

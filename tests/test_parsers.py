@@ -48,6 +48,29 @@ def test_example_docs_fully_sorted() -> None:
             check(r)
 
 
+def test_orientation_inferred_when_missing() -> None:
+    """Ohne Orientation im Quellformat (TTL): >=75 % Blatt-Kinder -> 'vertical' (Spalte wie
+    im Ziel-PDF), sonst 'horizontal'."""
+    import json as _json
+
+    def mk(kid_leaves: int, kid_nonleaf: int) -> bytes:
+        kids = [{"id": f"l{i}", "name": f"Referat {i}"} for i in range(kid_leaves)]
+        kids += [
+            {"id": f"n{i}", "name": f"Abteilung {i}", "departments": [{"id": f"n{i}x", "name": "R"}]}
+            for i in range(kid_nonleaf)
+        ]
+        return _json.dumps(
+            {"document": {"title": "t"}, "organisations": [{"id": "r", "name": "Root", "departments": kids}]}
+        ).encode()
+
+    doc_v = parse_document("t.json", mk(3, 1))  # 75 % Blaetter -> vertical
+    assert doc_v.organisations[0].orientation == "vertical"
+    doc_h = parse_document("t.json", mk(1, 2))  # 33 % -> horizontal
+    assert doc_h.organisations[0].orientation == "horizontal"
+    doc_one = parse_document("t.json", mk(1, 0))  # einzelnes Kind -> bleibt leer
+    assert doc_one.organisations[0].orientation == ""
+
+
 def test_detect_format() -> None:
     assert detect_format("a.json", b'{"x": 1}') == "json"
     assert detect_format("a.ttl", b"@prefix org: <http://www.w3.org/ns/org#> .") == "ttl"

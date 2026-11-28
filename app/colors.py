@@ -1,0 +1,69 @@
+"""Farbschemata auf Wunsch (`?scheme=aus|ebenen|zweige`), z. B. wie im Referenz-Sunburst
+(blau -> gruen nach Ebene). Dokument-eigene bgColor gewinnt immer vor dem Schema.
+
+Die Farben sind als CSS-Variablen in der SVG definiert (hell/dunkel automatisch), damit der
+Kontrast zum Text in beiden Themes stimmt (BITV/WCAG)."""
+
+from .models import OrgDocument, Unit
+
+SCHEMES = {"aus", "ebenen", "zweige"}
+
+# 10 Pastelltoene hell (dunkler Text) — als CSS-Variablen --sc0..--sc9 in app/svg.py
+PALETTE_LIGHT = [
+    "#dbeafe",  # blau
+    "#d1fae5",  # gruen
+    "#fef9c3",  # gelb
+    "#fee2e2",  # rot
+    "#ede9fe",  # violett
+    "#cffafe",  # cyan
+    "#ffe4e6",  # rosa
+    "#e2e8f0",  # grau-blau
+    "#dcfce7",  # hellgruen
+    "#fae8ff",  # magenta
+]
+# dunkle Variante fuers Dark-Theme (heller Text) — ebenfalls als CSS-Variablen
+PALETTE_DARK = [
+    "#1e3a5f",
+    "#14532d",
+    "#713f12",
+    "#7f1d1d",
+    "#4c1d95",
+    "#155e75",
+    "#831843",
+    "#374151",
+    "#166534",
+    "#701a75",
+]
+
+
+def depth_map(doc: OrgDocument) -> dict[str, int]:
+    out: dict[str, int] = {}
+
+    def walk(u: Unit, d: int) -> None:
+        out[u.id] = d
+        for c in u.children:
+            walk(c, d + 1)
+
+    for r in doc.organisations:
+        walk(r, 0)
+    return out
+
+
+def root_index_map(doc: OrgDocument) -> dict[str, int]:
+    """unit.id -> Index der Top-Level-Wurzel (Zweig)."""
+    out: dict[str, int] = {}
+    for i, r in enumerate(doc.organisations):
+        for u in r.iter_units():
+            out[u.id] = i
+    return out
+
+
+def scheme_fill_class(scheme: str, unit: Unit, doc: OrgDocument) -> str | None:
+    """CSS-Klasse ot-fill-N fuer das Schema, oder None ('aus' bzw. Dokument hat bgColor)."""
+    if scheme == "aus" or unit.bg_color:
+        return None
+    if scheme == "ebenen":
+        return f"ot-fill-{depth_map(doc).get(unit.id, 0) % 10}"
+    if scheme == "zweige":
+        return f"ot-fill-{root_index_map(doc).get(unit.id, 0) % 10}"
+    return None

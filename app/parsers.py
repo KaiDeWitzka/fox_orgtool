@@ -107,7 +107,16 @@ def order_document(doc: OrgDocument) -> OrgDocument:
     """Einheitliche Reihenfolge wie im Ziel-PDF: Untereinheiten natuerlich nach Kurzname/Code
     (altName, z. B. 'DS I 1' < 'DS I 2' < 'DS I 10'), sonst Name/URI; Posten nach Rolle/Person;
     Hauptorganisation bleibt erste Wurzel. Wirkt fuer JSON und TTL gleich (rdflib liefert
-    Subjects in beliebiger Reihenfolge — ohne Sortierung landet z. B. 'DS I 1' an 3. Stelle)."""
+    Subjects in beliebiger Reihenfolge — ohne Sortierung landet z. B. 'DS I 1' an 3. Stelle).
+
+    Ausserdem: Orientierung inferieren, wenn das Quellformat keine liefert (TTL): Sind
+    mindestens 75 % der Kinder Blatt-Einheiten (keine eigenen Untereinheiten), stellen wir
+    'vertical' ein — dann stapeln sich alle Kinder in einer Spalte wie im Ziel-PDF (sonst
+    wuerden z. B. 7 Referate + 1 Unterabteilung als Zeile + Blatt-Spalte dargestellt)."""
+    for u in doc.iter_units():
+        if not u.orientation and len(u.children) >= 2:
+            leaves = sum(1 for c in u.children if not c.children)
+            u.orientation = "vertical" if leaves / len(u.children) >= 0.75 else "horizontal"
     for root in doc.organisations:
         _order_unit(root)
     doc.organisations.sort(key=lambda u: (not u.is_main, _natural_key(u.name or u.uri or u.id)))
