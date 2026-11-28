@@ -1,10 +1,51 @@
 """Parser-Tests: JSON + TTL des Organigramm-Tools, Paritaet der Beispiele, Fehlerfaelle."""
 
+import json
+
 import pytest
 from conftest import EXAMPLE_JSON, EXAMPLE_TTL, MINI_JSON, MINI_TTL
 
 from app.models import OrgDocument
-from app.parsers import detect_format, parse_document
+from app.parsers import _natural_key, detect_format, parse_document
+
+
+def test_children_sorted_by_code_naturally() -> None:
+    """Reihenfolge der Untereinheiten: natuerlich nach Code (altName), z. B. R 1 < R 2 < R 10."""
+    payload = {
+        "document": {"title": "t", "version": "1"},
+        "organisations": [
+            {
+                "id": "root",
+                "name": "Root",
+                "departments": [
+                    {"id": "r10", "name": "Referat Zehn", "altName": "R 10"},
+                    {"id": "r2", "name": "Referat Zwei", "altName": "R 2"},
+                    {"id": "r1", "name": "Referat Eins", "altName": "R 1"},
+                    {"id": "nocode", "name": "Stabsstelle"},
+                ],
+            }
+        ],
+    }
+    doc = parse_document("t.json", json.dumps(payload).encode())
+    root = doc.organisations[0]
+    assert [c.id for c in root.children] == ["r1", "r2", "r10", "nocode"]
+    assert _natural_key("DS I 2") < _natural_key("DS I 10") < _natural_key("DS II 1")
+
+
+def test_example_docs_fully_sorted() -> None:
+    """JSON und TTL: Kinder jeder Einheit sind nach Code natuerlich sortiert; Hauptwurzel zuerst."""
+    for path in (EXAMPLE_JSON, EXAMPLE_TTL):
+        doc = parse_document(path.name, path.read_bytes())
+        assert doc.organisations[0].is_main
+
+        def check(u: object) -> None:
+            keys = [_natural_key(c.alt_name or c.name or c.uri or c.id) for c in u.children]
+            assert keys == sorted(keys), f"Kinder von {u.id} nicht sortiert: {keys}"
+            for c in u.children:
+                check(c)
+
+        for r in doc.organisations:
+            check(r)
 
 
 def test_detect_format() -> None:

@@ -128,6 +128,16 @@ rechts bei gemischten Eltern und im Indented Tree. Im **PDF** werden Posten (Per
 bis zu 2) inline im Kasten gerendert wie im Ziel-PDF (`with_positions=True`); die
 interaktive SVG-Karte bleibt kompakt mit Klick-Details (UC 1a).
 
+## D-18: Einheiten-Reihenfolge = natuerliche Sortierung nach Code (2026-11-28)
+
+Untereinheiten werden nach dem Kurzname/Code (`altName`, z. B. `DS I 1`) **natuerlich** sortiert
+(Zahlen als Zahlen: `DS I 2` < `DS I 10`), sonst nach Name/URI; Posten nach Rolle/Person. Das
+matcht das Ziel-PDF (dort stehen die Referate nach Geschaeftszeichen in Spaltenreihenfolge) und
+ist fuer JSON und TTL identisch — rdflib liefert Subjects naemlich in beliebiger Reihenfolge,
+wodurch ohne Sortierung z. B. `DS I 1` an 3. Stelle landen konnte. Hauptorganisation
+(`isMainOrganisation` / `org:Organization`) bleibt erste Wurzel. `order_document()` im Parser,
+wirkt auf alle Ausgaben (SVG, PDF, Indented, Berichte).
+
 ## D-12: Runtipi-Verteilung und Sichtbarkeit
 
 Runtipi-Apps entstehen bis zur Freigabe in `fox_tmp`, produktiv in `foxhole`

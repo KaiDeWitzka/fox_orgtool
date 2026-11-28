@@ -44,6 +44,9 @@ Die Karte nutzt die volle Bildschirmbreite.
   Zubringern) — so überlappen sich Linien nicht und laufen nie durch Kästchen. Lange Namen
   oder IDs werden hart umgebrochen, damit der Text immer in das Kästchen passt
   (abgeschnittener Text endet mit „…“).
+- **Reihenfolge:** Untereinheiten werden natürlich nach ihrem Kurzname/Code sortiert
+  (z. B. „DS I 1“ vor „DS I 2“ vor „DS I 10“, dann nach Name) — wie im Ziel-PDF. Die
+  Hauptorganisation steht immer oben bzw. links.
 - **Suche:** Eingabe im Suchfeld hebt passende Einheiten hervor (Einheiten, Rollen,
   Zwecke) und dimmt den Rest.
 
