@@ -120,3 +120,13 @@ text field:
   rdflib (prefixes sorted; note: comments in the TTL are lost).
 - **Load as org chart**: sends the edited content as a new upload (`POST /api/documents`) —
   a **new version appears in the history** and the map switches to it automatically.
+
+## 11. Versionsvergleich
+
+In the **Version compare** tab, choose two snapshots from the history (default: the two newest;
+"Old (base)" vs. "New (compare)") and click **Compare**: the change report lists **new/removed
+units, moves, renames, type and position changes** (role/person/status) with details.
+**Mark in map** shows the new snapshot in the map with colored frames: green = new,
+amber dashed = moved, blue = changed; removed units appear in the report only. API:
+`GET /api/compare?a=<uuid>&b=<uuid>`, `GET /api/documents/{uuid}/svg?compare=<old-uuid>`.
+Units are matched by their stable `id`, otherwise by `uri`.

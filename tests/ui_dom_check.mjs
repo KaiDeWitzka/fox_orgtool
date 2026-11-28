@@ -61,6 +61,18 @@ const w0 = (() => {
           { kind: "referat_ohne_leitung", severity: "warnung", unit_id: "dep1", unit_name: "Abteilung A", detail: "Typ Referat, aber kein Posten mit Leitungsrolle" },
           { kind: "nn_markierung", severity: "hinweis", unit_id: "dep1", unit_name: "Abteilung A", detail: "Posten N.N." },
         ] });
+    if (u.startsWith("/api/compare"))
+      return json({
+        a: { title: DOC.title, version: "2026-08-15", unit_count: 2 },
+        b: { title: DOC.title, version: "2026-08-16", unit_count: 3 },
+        change_count: 2,
+        by_kind: { neu: 1, verschoben: 1 },
+        changes: [
+          { kind: "neu", unit_id: "neu1", name: "Neu <b>x</b>", detail: "neu in 2026-08-16" },
+          { kind: "verschoben", unit_id: "dep1", name: "Abteilung A", detail: "root -> root2" },
+        ],
+        marks: { neu: ["neu1"], verschoben: ["dep1"], geaendert: [] },
+      });
     if (u === "/api/documents/abc123") return json(DOC);
     if (u === "/api/documents/abc123/file") return { ok: true, status: 200, text: async () => '{"organisations":[]}' };
     if (u === "/api/check" && opts.method === "POST") {
@@ -238,6 +250,23 @@ check("Editor-Status zeigt Fehlerzahl", doc.querySelector("#editor-status").text
 doc.querySelector("#editor-format").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
 await sleep(60);
 check("Formatieren postet /api/format und setzt Inhalt", calls.some((c) => c.url === "/api/format" && c.method === "POST") && doc.querySelector("#editor").value.includes("organisations"));
+
+// --- Versionsvergleich (UC 1b / W3) ------------------------------------------------
+const cmpTab = doc.querySelector('.tab[data-tab="vergleich"]');
+check("Vergleich-Tab aktiv (nicht disabled)", cmpTab && !cmpTab.disabled);
+cmpTab.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+await sleep(30);
+check("Vergleich-Section sichtbar mit 2 Selects", doc.querySelector("#tab-vergleich").hidden === false && !!doc.querySelector("#cmp-a") && !!doc.querySelector("#cmp-b"));
+doc.querySelector("#cmp-run").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+await sleep(60);
+check("Vergleich ruft /api/compare", calls.some((c) => c.url.startsWith("/api/compare?a=") && c.url.includes("b=")));
+check("Vergleich rendert 2 Zeilen + 2 Chips", doc.querySelectorAll("#cmp-body tr").length === 2 && doc.querySelectorAll("#cmp-summary .chip").length === 2);
+check("Vergleich: Name per textContent (kein HTML/XSS)", doc.querySelector("#cmp-body td:nth-child(2)").textContent.includes("<b>") && doc.querySelector("#cmp-body b") === null);
+check("In-Karte-Button nach Vergleich aktiv", doc.querySelector("#cmp-show").disabled === false);
+doc.querySelector("#cmp-show").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+await sleep(80);
+check("In Karte markieren fetcht SVG mit compare=", calls.some((c) => c.url.includes("/svg?") && c.url.includes("compare=abc123")));
+check("Zurueck im Organigramm-Tab", doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
 
 // Storage blockiert -> Theme-Wechsel muss trotzdem funktionieren (boot darf nicht sterben)
 let storageOk = true;

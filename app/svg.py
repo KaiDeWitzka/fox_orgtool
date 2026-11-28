@@ -47,6 +47,9 @@ _CSS = """
 .ot .ot-node:focus-visible{outline:3px solid var(--ot-accent);outline-offset:2px}
 .ot .ot-node.ot-sel rect,.ot .ot-node.ot-sel path,.ot .ot-node.ot-sel circle{stroke:var(--ot-sel);stroke-width:2.5}
 .ot .ot-node.ot-match rect,.ot .ot-node.ot-match path,.ot .ot-node.ot-match circle{stroke:var(--ot-match);stroke-width:2.5;stroke-dasharray:5 3}
+.ot .ot-node.ot-mark-neu rect,.ot .ot-node.ot-mark-neu path,.ot .ot-node.ot-mark-neu circle{stroke:#16a34a;stroke-width:3}
+.ot .ot-node.ot-mark-verschoben rect,.ot .ot-node.ot-mark-verschoben path,.ot .ot-node.ot-mark-verschoben circle{stroke:#d97706;stroke-width:3;stroke-dasharray:6 3}
+.ot .ot-node.ot-mark-geaendert rect,.ot .ot-node.ot-mark-geaendert path,.ot .ot-node.ot-mark-geaendert circle{stroke:#2563eb;stroke-width:3}
 .ot .ot-sun-label{fill:var(--ot-fg);font-size:11px;font-weight:600;pointer-events:none}
 .ot .ot-rad-label{fill:var(--ot-fg);font-size:11px;pointer-events:none}
 .ot .ot-name{fill:var(--ot-fg);font-weight:600;font-size:13px}
@@ -84,10 +87,12 @@ def render_svg(
     selected: str | None = None,
     matches: set[str] | None = None,
     scheme: str = "aus",
+    marks: dict[str, str] | None = None,
 ) -> str:
     matches = matches or set()
+    marks = marks or {}
     if isinstance(layout, RadialLayout):
-        return _render_radial(doc, layout, selected, matches, scheme)
+        return _render_radial(doc, layout, selected, matches, scheme, marks)
     parts: list[str] = []
     w = max(layout.width, 320)
     h = max(layout.height + 88, 220)
@@ -150,7 +155,7 @@ def render_svg(
         name_lines = _text_lines(unit.name, unit.alt_name)
         role_summary = f"{len(unit.positions)} Posten"
         label = f"{unit.name}, {unit.type or 'Einheit'}, {role_summary}"
-        cls = _node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc))
+        cls = _node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc), marks)
         fill = f' fill="{escape(unit.bg_color)}"' if unit.bg_color and re_valid_color(unit.bg_color) else ""
         parts.append(
             f'<g class="{cls}" data-id="{escape(unit.id)}" tabindex="0" role="button" '
@@ -224,7 +229,13 @@ def _guide_path(cx: float, cy: float, r: float, a0: float, a1: float, flip: bool
     return f'<path id="{pid}" d="{d}" fill="none" stroke="none"/>'
 
 
-def _node_cls(unit: Unit, selected: str | None, matches: set[str], fill_cls: str | None = None) -> str:
+def _node_cls(
+    unit: Unit,
+    selected: str | None,
+    matches: set[str],
+    fill_cls: str | None = None,
+    marks: dict[str, str] | None = None,
+) -> str:
     cls = "ot-node"
     if unit.id == selected:
         cls += " ot-sel"
@@ -232,6 +243,9 @@ def _node_cls(unit: Unit, selected: str | None, matches: set[str], fill_cls: str
         cls += " ot-match"
     if fill_cls:
         cls += f" {fill_cls}"
+    mk = (marks or {}).get(unit.id)
+    if mk:
+        cls += f" ot-mark-{mk}"  # Versionsvergleich: neu/verschoben/geaendert
     return cls
 
 
@@ -244,8 +258,14 @@ def _a11y_label(unit: Unit) -> str:
 
 
 def _render_radial(
-    doc: OrgDocument, layout: RadialLayout, selected: str | None, matches: set[str], scheme: str = "aus"
+    doc: OrgDocument,
+    layout: RadialLayout,
+    selected: str | None,
+    matches: set[str],
+    scheme: str = "aus",
+    marks: dict[str, str] | None = None,
 ) -> str:
+    marks = marks or {}
     parts: list[str] = []
     w = max(layout.width, 320)
     h = max(layout.height, 220)
@@ -276,7 +296,7 @@ def _render_radial(
             unit = by_id[arc.unit_id]
             d = _arc_path(layout.cx, layout.cy, arc)
             parts.append(
-                f'<g class="{_node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc))}" data-id="{escape(unit.id)}" tabindex="0" '
+                f'<g class="{_node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc), marks)}" data-id="{escape(unit.id)}" tabindex="0" '
                 f'role="button" aria-label="{escape(_a11y_label(unit))}">'
                 f'<path d="{d}"{_node_fill(unit)}/></g>'
             )
@@ -313,7 +333,7 @@ def _render_radial(
             lx, ly = polar(layout.cx, layout.cy, math.hypot(n.x - layout.cx, n.y - layout.cy) + n.r + 6, n.am)
             anchor = "start" if math.sin(n.am) >= 0 else "end"
             parts.append(
-                f'<g class="{_node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc))}" data-id="{escape(unit.id)}" tabindex="0" '
+                f'<g class="{_node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc), marks)}" data-id="{escape(unit.id)}" tabindex="0" '
                 f'role="button" aria-label="{escape(_a11y_label(unit))}">'
                 f'<circle cx="{n.x:.1f}" cy="{n.y:.1f}" r="{n.r:.1f}"{_node_fill(unit)}/>'
                 f'<text class="ot-rad-label" x="{lx:.1f}" y="{ly + 4:.1f}" text-anchor="{anchor}">{escape(label[:20])}</text></g>'

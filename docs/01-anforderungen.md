@@ -25,10 +25,12 @@ Konsistenz-Report pro Dokument: Referat ohne Leitung, doppelte Leitungsrollen,
 Einheiten mit „N.N.“-Markierungen, fehlende Elterndaten (TTL: `org:unitOf` auf
 unbekannte Einheit) — als Bericht in der UI und per API.
 
-## Welle 3 (W3) — UC 1b: Version-Vergleich
+## Welle 3 (W3) — UC 1b: Version-Vergleich ✅ (erledigt 2026-11-28)
 
-Das JSON/TTL trägt einen `version`-Stand. Diff zweier Stände (neue/entfernte Einheiten,
-Verschiebungen, Rollenwechsel) als Änderungsbericht + farblich markiertes Organigramm.
+Diff zweier Stände (neue/entfernte Einheiten, Verschiebungen, Umbenennungen, Typ-/Postenwechsel)
+als Änderungsbericht (Tab „Versionsvergleich“ + `GET /api/compare?a=&b=`) und farblich markierte
+Karte (`/svg?compare=<alt-uuid>`: neu=grün, verschoben=amber, geändert=blau). Einheiten-Match über
+stabile `id`, sonst `uri`.
 
 ## Welle 4 (W4) — UC 3: Suche & Finden
 

@@ -31,6 +31,8 @@
     panY: 0,
     selected: null,
     matches: new Set(),
+    compare: null, // {base: uuid-alt, target: uuid-neu} fuer farbige Diff-Markierung
+    lastCompare: null,
   };
 
   // --- Theme (H/D) -------------------------------------------------------------
@@ -208,6 +210,7 @@
 
   async function viewDoc(uuid) {
     state.current = uuid;
+    if (!state.compare || state.compare.target !== uuid) state.compare = null;
     const doc = await apiJson(`/api/documents/${encodeURIComponent(uuid)}`);
     state.doc = doc;
     $("#viewer").hidden = false;
@@ -224,6 +227,7 @@
     if (!state.current) return;
     const params = new URLSearchParams({ layout: state.layout, scheme: state.scheme });
     if (state.selected) params.set("selected", state.selected);
+    if (state.compare && state.current === state.compare.target) params.set("compare", state.compare.base);
     if (state.matches.size) params.set("match", Array.from(state.matches).join(","));
     const resp = await window.fetch(`/api/documents/${encodeURIComponent(state.current)}/svg?${params.toString()}`);
     if (!resp.ok) throw new Error(resp.statusText);
@@ -482,6 +486,78 @@
     }
   }
 
+  // --- Versionsvergleich (UC 1b / W3) ---------------------------------------------
+  function wireVergleich() {
+    $("#cmp-run").addEventListener("click", () => {
+      runCompare().catch((e) => {
+        $("#cmp-status").className = "status err";
+        $("#cmp-status").textContent = String((e && e.message) || e);
+      });
+    });
+    $("#cmp-show").addEventListener("click", async () => {
+      const c = state.lastCompare;
+      if (!c) return;
+      state.compare = { base: c.a, target: c.b };
+      await viewDoc(c.b);
+      activateTab("organigramm");
+    });
+  }
+
+  function _fillCmpSelect(sel, preferUuid) {
+    sel.replaceChildren();
+    for (const d of state.docs) {
+      const o = document.createElement("option");
+      o.value = d.uuid;
+      o.textContent = `${d.title || d.filename} · ${d.version || "—"}`;
+      sel.appendChild(o);
+    }
+    if (preferUuid && state.docs.some((d) => d.uuid === preferUuid)) sel.value = preferUuid;
+  }
+
+  function loadVergleich() {
+    _fillCmpSelect($("#cmp-a"), state.docs[1] ? state.docs[1].uuid : ""); // Default: zwei neueste Staende
+    _fillCmpSelect($("#cmp-b"), state.docs[0] ? state.docs[0].uuid : "");
+  }
+
+  async function runCompare() {
+    const a = $("#cmp-a").value;
+    const b = $("#cmp-b").value;
+    const status = $("#cmp-status");
+    if (!a || !b) return;
+    status.className = "status";
+    status.textContent = "…";
+    const res = await apiJson(`/api/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`);
+    state.lastCompare = { a, b };
+    const chips = $("#cmp-summary");
+    chips.replaceChildren();
+    const list = Object.entries(res.by_kind || {}).map(([k, n]) => `${t("kind_" + k) || k} ${n}`);
+    status.textContent = t("cmp_status").replace("{count}", String(res.change_count)).replace("{list}", list.join(", ") || "—");
+    for (const [k, n] of Object.entries(res.by_kind || {})) {
+      const chip = document.createElement("span");
+      chip.className = `chip mark-${k}`;
+      chip.textContent = `${t("kind_" + k) || k}: ${n}`;
+      chips.appendChild(chip);
+    }
+    const body = $("#cmp-body");
+    body.replaceChildren();
+    $("#cmp-empty").hidden = res.change_count > 0;
+    for (const c of res.changes || []) {
+      const tr = document.createElement("tr");
+      const tdKind = document.createElement("td");
+      const chip = document.createElement("span");
+      chip.className = `chip mark-${c.kind}`;
+      chip.textContent = t("kind_" + c.kind) || c.kind;
+      tdKind.appendChild(chip);
+      const tdName = document.createElement("td");
+      tdName.textContent = c.name; // textContent: nie HTML aus Daten
+      const tdDetail = document.createElement("td");
+      tdDetail.textContent = c.detail;
+      tr.append(tdKind, tdName, tdDetail);
+      body.appendChild(tr);
+    }
+    $("#cmp-show").disabled = res.change_count === 0;
+  }
+
   // --- Tabs ----------------------------------------------------------------------
   function wireTabs() {
     document.querySelectorAll(".tab").forEach((tab) => {
@@ -503,6 +579,7 @@
     });
     if (name === "bericht") loadBericht();
     if (name === "editor") loadEditor();
+    if (name === "vergleich") loadVergleich();
   }
 
   // --- Bericht (UC2) ---------------------------------------------------------------
@@ -741,6 +818,7 @@
     wireTabs();
     wireBericht();
     wireEditor();
+    wireVergleich();
     try {
       const meta = await apiJson("/api/meta");
       $("#brand-ver").textContent = `v${meta.version}`;
