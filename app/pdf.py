@@ -6,6 +6,7 @@ Baume werden auf mehrere Seiten (je Wurzel-Subbaum) verteilt. PDF/A folgt in Wel
 """
 
 import contextlib
+import math
 from datetime import UTC, datetime
 from io import BytesIO
 
@@ -13,16 +14,20 @@ from reportlab.lib.colors import HexColor
 from reportlab.pdfgen import canvas
 
 from . import __version__
+from .colors import PALETTE_LIGHT, depth_map, root_index_map
 from .layout import (
     MARGIN,
     Box,
+    RadialLayout,
     box_lines,
     column_parents,
     column_segments,
     edges,
+    fit_text,
+    make_layout,
+    polar,
     spine_edge_set,
     spine_groups,
-    tree_layout,
 )
 from .models import OrgDocument, Unit
 
@@ -47,7 +52,9 @@ def paper_size(paper: str, orientation: str) -> tuple[float, float]:
     return w * _MM, h * _MM
 
 
-def render_pdf(doc: OrgDocument, paper: str = "", orientation: str = "", scheme: str = "aus") -> bytes:
+def render_pdf(
+    doc: OrgDocument, paper: str = "", orientation: str = "", scheme: str = "aus", layout: str = "tree"
+) -> bytes:
     paper = paper or doc.paper_size
     orientation = orientation or doc.paper_orientation
     pw, ph = paper_size(paper, orientation)
@@ -61,8 +68,8 @@ def render_pdf(doc: OrgDocument, paper: str = "", orientation: str = "", scheme:
     pages = _paginate(doc)
     for i, roots in enumerate(pages):
         sub = OrgDocument(title=doc.title, version=doc.version, organisations=roots)
-        layout = tree_layout(sub, with_positions=True)  # Posten inline im Kasten wie im Ziel-PDF
-        _draw_page(c, doc, sub, layout, pw, ph, page_no=i + 1, page_count=len(pages), scheme=scheme)
+        lay = make_layout(sub, layout, with_positions=True)  # gewaehltes Layout; Posten inline wie im Ziel-PDF
+        _draw_page(c, doc, sub, lay, pw, ph, page_no=i + 1, page_count=len(pages), scheme=scheme)
         c.showPage()
     c.save()
     return buf.getvalue()
@@ -101,6 +108,9 @@ def _draw_page(
     base_font = 13.0
     if scale * base_font < min_font:
         scale = min_font / base_font
+    if isinstance(layout, RadialLayout):
+        _draw_radial_page(c, doc, sub, layout, pw, ph, page_no, page_count, scheme, scale, header_h)
+        return
     c.saveState()
     c.translate(MARGIN * _MM, ph - header_h - MARGIN * _MM)
     c.scale(scale, scale)
@@ -173,9 +183,7 @@ def _clip(s: str, n: int) -> str:
 
 
 def _draw_box(c: canvas.Canvas, unit: Unit, box: Box, doc: OrgDocument, scheme: str = "aus") -> None:
-    from .colors import PALETTE_LIGHT, depth_map, root_index_map
-
-    fill = CARD
+    fill = _unit_fill(unit, doc, scheme)
     if unit.bg_color:
         with contextlib.suppress(ValueError):  # ungueltige bgColor-Angabe -> Standardfarbe
             fill = HexColor(unit.bg_color)  # Dokumentfarbe gewinnt
@@ -198,3 +206,97 @@ def _draw_box(c: canvas.Canvas, unit: Unit, box: Box, doc: OrgDocument, scheme: 
             c.setFont("Helvetica", 10)
         c.drawCentredString(box.cx, ty, _clip(line, 40))
         ty -= 16
+
+
+def _unit_fill(unit: Unit, doc: OrgDocument, scheme: str) -> "HexColor":
+    """Dokument-bgColor gewinnt; sonst Schema-Palette (hell, Druck)."""
+    if unit.bg_color:
+        try:
+            return HexColor(unit.bg_color)
+        except ValueError:
+            pass  # ungueltige bgColor-Angabe im Quelldokument ignorieren
+    if scheme == "ebenen":
+        return HexColor(PALETTE_LIGHT[depth_map(doc).get(unit.id, 0) % 10])
+    if scheme == "zweige":
+        return HexColor(PALETTE_LIGHT[root_index_map(doc).get(unit.id, 0) % 10])
+    return CARD
+
+
+def _draw_radial_page(
+    c: canvas.Canvas,
+    doc: OrgDocument,
+    sub: OrgDocument,
+    layout: RadialLayout,
+    pw: float,
+    ph: float,
+    page_no: int,
+    page_count: int,
+    scheme: str,
+    scale: float,
+    header_h: float,
+) -> None:
+    """Sunburst (Ringsegmente) und Radial (Knoten/Linien) als Vektor-PDF auf die Seite skaliert."""
+    c.saveState()
+    c.translate(MARGIN * _MM, ph - header_h - MARGIN * _MM)
+    c.scale(scale, scale)
+    c.setFillColor(INK)
+    c.setFont("Helvetica-Bold", 20)
+    c.drawString(0, -18, _clip(fit_text(doc.title or "Organigramm", 20.0, (pw - 2 * MARGIN * _MM) / scale), 90))
+    c.setFillColor(MUT)
+    c.setFont("Helvetica", 10)
+    sub_label = f"Version {doc.version or '-'} · {sub.unit_count} Einheiten · {sub.position_count} Posten"
+    if page_count > 1:
+        sub_label += f" · Seite {page_no}/{page_count}"
+    c.drawString(0, -32, sub_label)
+    c.translate(0, -50)
+    by_id = {u.id: u for u in sub.iter_units()}
+    cx, cy = layout.cx, layout.cy
+    if layout.kind == "sunburst":
+        for arc in layout.arcs:
+            unit = by_id[arc.unit_id]
+            a0d, a1d = math.degrees(arc.a0), math.degrees(arc.a1)
+            # reportlab arc(): Winkel gegen den Uhrzeigersinn ab +x (y nach oben); unsere
+            # Winkel: 0 = oben, Uhrzeigersinn, y nach unten -> start = 90 - a0, extent = -(a1-a0)
+            p = c.beginPath()
+            p.arc(cx - arc.r0, -(cy + arc.r0), cx + arc.r0, -(cy - arc.r0), 90 - a0d, -(a1d - a0d))
+            xo, yo = polar(cx, cy, arc.r1, arc.a1)
+            p.lineTo(xo, -yo)
+            p.arc(cx - arc.r1, -(cy + arc.r1), cx + arc.r1, -(cy - arc.r1), 90 - a1d, a1d - a0d)
+            p.close()
+            c.setFillColor(_unit_fill(unit, sub, scheme))
+            c.setStrokeColor(LINE)
+            c.setLineWidth(1.2)
+            c.drawPath(p, stroke=1, fill=1)
+            am = (arc.a0 + arc.a1) / 2
+            rm = (arc.r0 + arc.r1) / 2
+            chord = 2 * rm * math.sin((arc.a1 - arc.a0) / 2)
+            if chord >= 24:
+                lab = fit_text(unit.alt_name or unit.name or unit.id, 11.0, chord - 8)
+                lx, ly = polar(cx, cy, rm, am)
+                c.setFillColor(INK)
+                c.setFont("Helvetica-Bold", 11)
+                c.drawCentredString(lx, -ly, _clip(lab, 40))
+    else:  # radial: Kanten, dann Knoten, Label darunter
+        pos = {n.unit_id: n for n in layout.nodes}
+        c.setStrokeColor(EDGE)
+        c.setLineWidth(1.5 / scale * 0.8)
+        for pa, ch in layout.edges:
+            if pa in pos and ch in pos:
+                a, b = pos[pa], pos[ch]
+                c.line(a.x, -a.y, b.x, -b.y)
+        for n in layout.nodes:
+            unit = by_id[n.unit_id]
+            c.setFillColor(_unit_fill(unit, sub, scheme))
+            c.setStrokeColor(LINE)
+            c.setLineWidth(1.2)
+            c.circle(n.x, -n.y, n.r, stroke=1, fill=1)
+            lab = fit_text(unit.alt_name or unit.name or unit.id, 10.0, 140.0)
+            c.setFillColor(INK)
+            c.setFont("Helvetica", 10)
+            c.drawCentredString(n.x, -n.y - n.r - 10, _clip(lab, 30))
+    c.restoreState()
+    c.setFillColor(MUT)
+    c.setFont("Helvetica", 8)
+    stamp = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
+    c.drawString(MARGIN * _MM, 12, f"Erzeugt mit fox_orgtool v{__version__} am {stamp} · Papier {paper_of(pw, ph)}")
+    c.drawRightString(pw - MARGIN * _MM, 12, f"Seite {page_no}/{page_count}")

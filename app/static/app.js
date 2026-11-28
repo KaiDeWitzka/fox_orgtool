@@ -232,6 +232,7 @@
     applyZoom();
     wireSvg(svg);
     if (state.selected) renderDetail(state.selected);
+    updateExportLinks();
   }
 
   function wireSvg(svg) {
@@ -456,15 +457,24 @@
       state.scheme = ev.target.value;
       await renderSvg();
     });
-    $("#export-svg").addEventListener("click", () => {
-      if (state.current) window.location.href = `/api/documents/${encodeURIComponent(state.current)}/svg?layout=${encodeURIComponent(state.layout)}&scheme=${encodeURIComponent(state.scheme)}`;
-    });
-    $("#export-pdf").addEventListener("click", () => {
-      if (state.current) {
-        const paper = $("#paper-select").value;
-        window.location.href = `/api/documents/${encodeURIComponent(state.current)}/pdf?paper=${encodeURIComponent(paper)}&scheme=${encodeURIComponent(state.scheme)}`;
-      }
-    });
+    $("#paper-select").addEventListener("change", updateExportLinks);
+  }
+
+  // Export-Links sind echte <a href> (statt Button+location): immer mit dem gewaehlten
+  // Layout/Schema/Papier, per Rechtsklick kopierbar, screenreader-tauglich als Link.
+  function updateExportLinks() {
+    const base = state.current ? `/api/documents/${encodeURIComponent(state.current)}` : "";
+    const svg = $("#export-svg");
+    const pdf = $("#export-pdf");
+    if (svg) {
+      if (base) svg.setAttribute("href", `${base}/svg?layout=${encodeURIComponent(state.layout)}&scheme=${encodeURIComponent(state.scheme)}`);
+      else svg.removeAttribute("href");
+    }
+    if (pdf) {
+      const paper = $("#paper-select") ? $("#paper-select").value : "";
+      if (base) pdf.setAttribute("href", `${base}/pdf?paper=${encodeURIComponent(paper)}&scheme=${encodeURIComponent(state.scheme)}&layout=${encodeURIComponent(state.layout)}`);
+      else pdf.removeAttribute("href");
+    }
   }
 
   // --- Tabs ----------------------------------------------------------------------

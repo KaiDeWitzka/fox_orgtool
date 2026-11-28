@@ -66,7 +66,7 @@ def cmd_parse(argv: list[str]) -> int:
         print(f"SVG geschrieben: {args.svg}")
     if args.pdf:
         with open(args.pdf, "wb") as fh:
-            fh.write(render_pdf(doc))
+            fh.write(render_pdf(doc, layout=args.layout))
         print(f"PDF geschrieben: {args.pdf}")
     return 0
 

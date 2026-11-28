@@ -111,7 +111,9 @@ check("Layout-Select mit Baum + Indented + Sunburst + Radial", [...doc.querySele
 check("Farbschema-Select mit aus/ebenen/zweige", [...doc.querySelectorAll("#scheme-select option")].map((o) => o.value).join(",") === "aus,ebenen,zweige");
 check("Suche vorhanden", !!doc.querySelector("#search"));
 check("Zoom-Buttons vorhanden", !!doc.querySelector("#zoom-in") && !!doc.querySelector("#zoom-out") && !!doc.querySelector("#zoom-reset"));
-check("Export-Buttons vorhanden", !!doc.querySelector("#export-svg") && !!doc.querySelector("#export-pdf"));
+const expSvg = doc.querySelector("#export-svg");
+const expPdf = doc.querySelector("#export-pdf");
+check("Export-Links vorhanden (a.btn mit download)", expSvg && expPdf && expSvg.tagName === "A" && expPdf.tagName === "A" && expSvg.hasAttribute("download") && expPdf.hasAttribute("download"));
 
 // H/D Toggle: hell -> dunkel, persistiert
 w.localStorage.clear();
@@ -149,6 +151,9 @@ doc.querySelector("#layout-select").value = "indented";
 doc.querySelector("#layout-select").dispatchEvent(new w.Event("change", { bubbles: true }));
 await sleep(30);
 check("Layout-Wechsel fetcht indented", calls.some((c) => c.url.includes("layout=indented")));
+check("Export-PDF-Link traegt gewaehltes Layout", (expPdf.getAttribute("href") || "").includes("layout=indented"));
+check("Export-SVG-Link traegt gewaehltes Layout", (expSvg.getAttribute("href") || "").includes("layout=indented"));
+check("Export-PDF-Link enthaelt Papier+Schema", (expPdf.getAttribute("href") || "").includes("paper=A0") && (expPdf.getAttribute("href") || "").includes("scheme=aus"));
 
 // Suche dimmt nicht passende Knoten
 const search = doc.querySelector("#search");

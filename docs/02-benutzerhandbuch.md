@@ -46,7 +46,9 @@ Die Karte nutzt die volle Bildschirmbreite.
   und der Indented Tree nutzen Spine-Linien (vertikale Linie neben den Kästchen mit kurzen
   Zubringern) — so überlappen sich Linien nicht und laufen nie durch Kästchen. Lange Namen
   oder IDs werden hart umgebrochen, damit der Text immer in das Kästchen passt
-  (abgeschnittener Text endet mit „…“).
+  (abgeschnittener Text endet mit „…“). Beim **Sunburst** steht die Bezeichnung (Kurzname/Code,
+  z. B. „DS I 1“) direkt im Segment: tangential entlang des Bogens oder waagerecht zentriert,
+  auf die Segmentbreite gekürzt und nie kopfüber gedreht.
 - **Farbschema:** „Aus“ (Dokumentfarben) oder „Ebenen“ (Farbe pro Hierarchieebene) bzw.
   „Zweige“ (Farbe pro Top-Level-Zweig) — kontrastgeprüfte Paletten, hell/dunkel automatisch.
   Gilt für die Karte, den SVG-Export und das PDF.
@@ -58,9 +60,9 @@ Die Karte nutzt die volle Bildschirmbreite.
 
 ## 4. Export
 
-- **SVG:** Download der aktuellen Ansicht als standalone SVG-Datei (eigenes Hell/Dunkel
+- **SVG:** Download der aktuellen Ansicht als standalone SVG-Datei — immer mit dem aktuell gewählten Layout und Farbschema (eigenes Hell/Dunkel
   über `prefers-color-scheme` bzw. `data-theme` am `<svg>`-Element).
-- **PDF:** DIN-Format wählen (DIN A4 bis DIN A0) und **PDF** klicken — vorbelegt ist das
+- **PDF:** DIN-Format wählen (DIN A4 bis DIN A0) und **PDF** klicken — das PDF nutzt immer das aktuell gewählte Layout (Baum, Indented Tree, Sunburst, Radial); — vorbelegt ist das
   Papierformat des Dokuments (Default A0 landscape); die Skalierung passt den Baum auf die
   gewählte Seite an (fit-to-page, bei sehr großen Bäumen mehrere Seiten; bis 160 Einheiten
   eine Seite). Im PDF stehen **Posten inline im Kästchen** (Person + Rolle, bis zu 2 Posten)
@@ -76,17 +78,17 @@ AA (Kontrast ≥ 4,5:1).
 
 ## 6. REST-API
 
-| Methode | Pfad                                | Beschreibung                 |
-| ------- | ----------------------------------- | ---------------------------- |
-| GET     | `/api/health`                       | Healthcheck                  |
-| GET     | `/api/meta`                         | Name + Version               |
-| GET     | `/api/documents`                    | History (Liste)              |
-| POST    | `/api/documents`                    | Upload (multipart `files[]`) |
-| GET     | `/api/documents/{uuid}`             | geparstes Modell (JSON)      |
-| GET     | `/api/documents/{uuid}/svg?layout=` | SVG (`tree`/`indented`)      |
-| GET     | `/api/documents/{uuid}/pdf?paper=`  | PDF (A0–A4)                  |
-| GET     | `/api/documents/{uuid}/file`        | Originaldatei                |
-| DELETE  | `/api/documents/{uuid}`             | löschen                      |
+| Methode | Pfad                                | Beschreibung                  |
+| ------- | ----------------------------------- | ----------------------------- |
+| GET     | `/api/health`                       | Healthcheck                   |
+| GET     | `/api/meta`                         | Name + Version                |
+| GET     | `/api/documents`                    | History (Liste)               |
+| POST    | `/api/documents`                    | Upload (multipart `files[]`)  |
+| GET     | `/api/documents/{uuid}`             | geparstes Modell (JSON)       |
+| GET     | `/api/documents/{uuid}/svg?layout=` | SVG (alle Layouts)            |
+| GET     | `/api/documents/{uuid}/pdf?paper=`  | PDF (A0–A4, ?layout=&scheme=) |
+| GET     | `/api/documents/{uuid}/file`        | Originaldatei                 |
+| DELETE  | `/api/documents/{uuid}`             | löschen                       |
 
 OpenAPI-Schema: `/api/openapi.json`. Versionierter Vertrag `/api/v1/...` folgt in Welle 7.
 

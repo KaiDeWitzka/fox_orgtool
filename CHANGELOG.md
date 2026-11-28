@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Export immer mit dem gewaehlten Layout; Sunburst-Labels lesbar (2026-11-28)
+
+- SVG- und PDF-Export verwenden immer das in der UI gewaehlte Layout (Baum / Indented Tree / Sunburst / Radial) statt PDF-hart Baum: API `GET /pdf?paper=&orientation=&scheme=&layout=` (400 bei unbekanntem Layout), CLI `--layout` gilt fuer SVG und PDF; UI-Export sind jetzt echte Links (`<a class="btn" download>`), deren `href` bei jedem Layout-/Schema-/Papier-Wechsel neu gesetzt wird und das gewaehlte Layout mitfuehrt; SVG-Export mit `Content-Disposition` (Dateiname aus Titel+Version)
+- PDF rendert Sunburst (Ringsegmente als Vektor-Pfade) und Radial (Knoten + Kanten + Label) seitenweise skaliert auf das gewaehlte Papier; Farbschema (`aus`/`ebenen`/`zweige`) wirkt dort ebenfalls, Dokument-`bgColor` gewinnt immer; Posten-inline-im-Kasten gilt fuer die Kasten-Layouts
+- Sunburst-Labels sitzen im Segment und sind immer lesbar: bevorzugt Kurzname/Code (`altName`), tangential entlang des Bogens wenn die Bogenlaenge reicht, sonst waagerecht zentriert; per `fit_text()` mit Ellipsis auf die Segmentlaenge gekuerzt (nie breiter als das Segment); linke Seite (90° < Winkel < 270°) wird um 180° gedreht — nie kopfueber
+- Tests: 64 gesamt (Sunburst-Rotation mod 360 in [0,90] ∪ [270,360) und Label-Breite <= Segmentlaenge, PDF `?layout=` 200/%PDF fuer alle 4 Layouts + 400 bei `bogus`, render_pdf mit allen Layouts, UI-DOM: Export-Href enthaelt gewaehltes Layout + Papier + Schema)
+
 ### Fix: Titel im Sunburst abgeschnitten, Typ-Zeile im Baum zu breit (2026-11-28)
 
 - Header-Titel/-Unterzeile werden per `fit_text()` mit Ellipsis auf die viewBox-Breite gekuerzt — im Sunburst (schmaler Kreis) wird der Titel nicht mehr abgeschnitten
