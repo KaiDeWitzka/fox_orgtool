@@ -3,6 +3,23 @@
   "use strict";
 
   const $ = (sel) => document.querySelector(sel);
+  // Storage/MatchMedia duerfen boot() nicht toeten (z. B. Cookies blockiert, aeltere Browser)
+  const storage = {
+    get(k) {
+      try {
+        return window.localStorage.getItem(k);
+      } catch (e) {
+        return null;
+      }
+    },
+    set(k, v) {
+      try {
+        window.localStorage.setItem(k, v);
+      } catch (e) {
+        /* ignoriert - Theme/Lang dann nur fuer die Sitzung */
+      }
+    },
+  };
   const state = {
     docs: [],
     current: null,
@@ -17,8 +34,8 @@
 
   // --- Theme (H/D) -------------------------------------------------------------
   function initTheme() {
-    const stored = window.localStorage.getItem("orgtool-theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const stored = storage.get("orgtool-theme");
+    const prefersDark = typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches;
     const theme = stored || (prefersDark ? "dunkel" : "hell");
     setTheme(theme);
   }
@@ -26,7 +43,7 @@
     document.documentElement.setAttribute("data-theme", theme);
     const btn = $("#theme-toggle");
     btn.setAttribute("aria-pressed", theme === "dunkel" ? "true" : "false");
-    window.localStorage.setItem("orgtool-theme", theme);
+    storage.set("orgtool-theme", theme);
   }
   function toggleTheme() {
     const cur = document.documentElement.getAttribute("data-theme");
@@ -121,7 +138,7 @@
       for (const e of data.errors || []) {
         status.textContent += " · " + t("upload_err").replace("{file}", e.filename).replace("{err}", e.error);
       }
-      $("#file-input").value = "";
+      $("#file-input").value = ""; // change feuert sonst beim erneuten Auswählen derselben Datei nicht
       await loadDocs();
       if (data.created && data.created.length) viewDoc(data.created[0].uuid);
     } catch (err) {
@@ -139,6 +156,7 @@
         $("#file-input").click();
       }
     });
+    $("#file-input").addEventListener("click", (ev) => ev.stopPropagation());
     $("#file-input").addEventListener("change", upload);
     $("#upload-btn").addEventListener("click", (ev) => {
       ev.stopPropagation();
@@ -432,7 +450,23 @@
   }
 
   // --- Boot ----------------------------------------------------------------------
+  let booted = false;
+
   async function boot() {
+    if (booted) return; // idempotent: doppeltes DOMContentLoaded darf Listener nicht doppelt anhaengen
+    booted = true;
+    try {
+      await bootInner();
+    } catch (err) {
+      const status = $("#upload-status");
+      if (status) {
+        status.className = "status err";
+        status.textContent = "Fehler beim Laden: " + (err && err.message ? err.message : String(err));
+      }
+    }
+  }
+
+  async function bootInner() {
     initTheme();
     applyI18n();
     $("#theme-toggle").addEventListener("click", toggleTheme);

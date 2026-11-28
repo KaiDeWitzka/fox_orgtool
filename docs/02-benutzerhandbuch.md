@@ -18,6 +18,8 @@ Einheiten, Posten und Zeitpunkt. Aktionen pro Zeile: **Anzeigen** (lädt die Kar
 
 ## 3. Karte (Ansicht)
 
+Die Karte nutzt die volle Bildschirmbreite.
+
 - **Zoom:** Mausrad über der Karte, Plus/Minus-Tasten (Fokus auf der Karte) oder die
   Zoom-Buttons; „100 %“ setzt zurück. **Pan:** Ziehen mit der Maus.
 - **Details:** Einheit anklicken oder mit `Tab` fokussieren und `Eingabe` drücken — das
@@ -39,7 +41,7 @@ Einheiten, Posten und Zeitpunkt. Aktionen pro Zeile: **Anzeigen** (lädt die Kar
 
 ## 5. Hell/Dunkel (H/D)
 
-Der **H/D**-Schalter oben rechts wechselt zwischen hellem und dunklem Modus, oben
+Der **H/D**-Schalter oben rechts (Symbol 🌗, wie in fox_netmap) wechselt zwischen hellem und dunklem Modus, oben
 `aria-pressed` für Screenreader. Die Wahl wird in `localStorage` gespeichert; ohne Wahl
 folgt die App dem Betriebssystem (`prefers-color-scheme`). Beide Modi erfüllen WCAG 2.1
 AA (Kontrast ≥ 4,5:1).

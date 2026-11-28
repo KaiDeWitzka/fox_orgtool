@@ -114,7 +114,12 @@ const I18N = {
 
 function currentLang() {
   const q = new URLSearchParams(window.location.search).get("lang");
-  const stored = window.localStorage.getItem("orgtool-lang");
+  let stored = null;
+  try {
+    stored = window.localStorage.getItem("orgtool-lang");
+  } catch (e) {
+    /* Storage blockiert - nur Query-Parameter zaehlt */
+  }
   const lang = q || stored || "de";
   return LANGS.includes(lang) ? lang : "de";
 }
