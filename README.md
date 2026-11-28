@@ -43,6 +43,7 @@ an jedem GitHub-Release). Alle Einstellungen als `ORGT_*`-Umgebungsvariablen, si
 - Interaktive SVG-Karte: Zoom (Mausrad/Tasten/Buttons), Pan, Klick/Tastatur-Details pro
   Einheit (Rollen, Stellvertretung, Zweck, Kontakt), Layouts „Baum“ und „Indented Tree“
 - Suche in Einheiten/Rollen/Zwecken (clientseitig; serverseitige Volltextsuche folgt)
+- Konsistenz-Report (Tab „Bericht“ + `GET /api/documents/{uuid}/report`): Referat ohne Leitung, doppelte Leitungsrollen, N.N.-Markierungen, fehlende Elterndaten
 - Export: SVG (Datei), PDF (A0–A4 wählbar), Originaldatei-Download
 - REST-API: `POST/GET/DELETE /api/documents`, `GET /api/documents/{uuid}`,
   `/svg`, `/pdf`, `/file`, `/api/health`, `/api/meta` (OpenAPI: `/api/openapi.json`)

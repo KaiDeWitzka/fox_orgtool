@@ -17,6 +17,7 @@ from .logsetup import get_logger
 from .models import OrgDocument
 from .parsers import ParseError, parse_document, slugify
 from .pdf import render_pdf
+from .report import build_report
 from .svg import render_svg
 
 logger = get_logger("api")
@@ -169,6 +170,13 @@ def get_pdf(request: Request, uuid: str, paper: str = Query(""), orientation: st
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="{fname}"', "Cache-Control": "no-cache"},
     )
+
+
+@router.get("/documents/{uuid}/report")
+def get_report(request: Request, uuid: str) -> dict[str, object]:
+    """Konsistenz-Report (UC2): Referat ohne Leitung, doppelte Leitung, N.N., fehlende Eltern."""
+    _row, doc = _load_doc(request, uuid)
+    return build_report(doc).as_dict()
 
 
 @router.get("/documents/{uuid}/file")

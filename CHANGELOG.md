@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Welle 2 – UC2 Konsistenz-Reports (2026-11-28)
+
+- `app/report.py`: Befunde referat_ohne_leitung / doppelte_leitung / nn_markierung / fehlende_eltern / einheit_ohne_posten mit Schwere (Warnung/Hinweis)
+- Parser: `Unit.orphan_parent` merkt TTL-Eltern-URIs, die im Dokument fehlen (fehlende Elterndaten)
+- API: `GET /api/documents/{uuid}/report`; UI: Tab „Bericht“ mit Doku-Auswahl, Chips, Befund-Tabelle, „Im Organigramm anzeigen“ (springt zur Einheit in der Karte)
+- Tests: `tests/test_report.py` (Fixtures bericht.json + mini.ttl), API-Test, UI-DOM-Checks (44 Checks grün)
+
 ### UI-Fixes & Layout (2026-11-28)
 
 - Upload-Bug behoben ("Auswahl -> nichts passiert"): boot() ist jetzt idempotent und stirbt nicht mehr an blockiertem localStorage/fehlendem matchMedia (try/catch-Guards); Klick direkt auf das Datei-Input bubbelt nicht mehr zur Dropzone (kein Doppel-Picker); Boot-Fehler werden im Status sichtbar; Regressionstests im UI-DOM-Check (Upload-POST, Picker-Anzahl, Storage blockiert)

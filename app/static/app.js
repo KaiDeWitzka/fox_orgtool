@@ -449,6 +449,109 @@
     });
   }
 
+  // --- Tabs ----------------------------------------------------------------------
+  function wireTabs() {
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        if (!tab.disabled) activateTab(tab.getAttribute("data-tab"));
+      });
+    });
+  }
+
+  function activateTab(name) {
+    document.querySelectorAll(".tab").forEach((t) => {
+      const on = t.getAttribute("data-tab") === name;
+      t.classList.toggle("active", on);
+      if (on) t.setAttribute("aria-current", "page");
+      else t.removeAttribute("aria-current");
+    });
+    document.querySelectorAll("main > section").forEach((sec) => {
+      sec.hidden = sec.id !== "tab-" + name;
+    });
+    if (name === "bericht") loadBericht();
+  }
+
+  // --- Bericht (UC2) ---------------------------------------------------------------
+  function wireBericht() {
+    $("#bericht-doc").addEventListener("change", renderBericht);
+  }
+
+  function loadBericht() {
+    const sel = $("#bericht-doc");
+    sel.replaceChildren();
+    for (const d of state.docs) {
+      const o = document.createElement("option");
+      o.value = d.uuid;
+      o.textContent = `${d.title || d.filename} · ${d.version || "—"}`;
+      sel.appendChild(o);
+    }
+    if (state.current && state.docs.some((d) => d.uuid === state.current)) sel.value = state.current;
+    renderBericht().catch(() => {});
+  }
+
+  async function renderBericht() {
+    const uuid = $("#bericht-doc").value || state.current;
+    const status = $("#bericht-status");
+    if (!uuid) {
+      status.textContent = "";
+      return;
+    }
+    status.className = "status";
+    status.textContent = "…";
+    try {
+      const rep = await apiJson(`/api/documents/${encodeURIComponent(uuid)}/report`);
+      renderBerichtData(uuid, rep);
+      status.textContent = "";
+    } catch (err) {
+      status.className = "status err";
+      status.textContent = String(err.message || err);
+    }
+  }
+
+  function renderBerichtData(uuid, rep) {
+    const chips = $("#bericht-summary");
+    chips.replaceChildren();
+    const chip = (label, cls) => {
+      const el = document.createElement("span");
+      el.className = "chip " + cls;
+      el.textContent = label;
+      chips.appendChild(el);
+    };
+    chip(`${rep.finding_count} ${t("bericht_findings")}`, rep.finding_count ? "warn" : "ok");
+    for (const [k, n] of Object.entries(rep.by_kind || {})) chip(`${t("kind_" + k) || k}: ${n}`, "mut");
+    const body = $("#bericht-body");
+    body.replaceChildren();
+    $("#bericht-empty").hidden = rep.finding_count > 0;
+    for (const f of rep.findings || []) {
+      const tr = document.createElement("tr");
+      const sev = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = "badge " + (f.severity === "warnung" ? "warn" : "ok");
+      badge.textContent = t("sev_" + f.severity) || f.severity;
+      sev.appendChild(badge);
+      const kind = document.createElement("td");
+      kind.textContent = t("kind_" + f.kind) || f.kind;
+      const unit = document.createElement("td");
+      unit.textContent = f.unit_name;
+      const detail = document.createElement("td");
+      detail.textContent = f.detail;
+      const actions = document.createElement("td");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn";
+      btn.textContent = t("action_show_map");
+      btn.addEventListener("click", () => {
+        activateTab("organigramm");
+        viewDoc(uuid)
+          .then(() => selectUnit(f.unit_id))
+          .catch(() => {});
+      });
+      actions.appendChild(btn);
+      tr.append(sev, kind, unit, detail, actions);
+      body.appendChild(tr);
+    }
+  }
+
   // --- Boot ----------------------------------------------------------------------
   let booted = false;
 
@@ -474,6 +577,8 @@
     wireZoom();
     wireSearch();
     wireToolbar();
+    wireTabs();
+    wireBericht();
     try {
       const meta = await apiJson("/api/meta");
       $("#brand-ver").textContent = `v${meta.version}`;

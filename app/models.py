@@ -49,6 +49,7 @@ class Unit(BaseModel):
     contact: dict[str, object] = Field(default_factory=dict)
     positions: list[Position] = Field(default_factory=list)
     children: list["Unit"] = Field(default_factory=list)
+    orphan_parent: str = ""  # TTL: org:unitOf auf unbekannte Einheit (fehlende Elterndaten)
 
     def iter_units(self) -> Iterator["Unit"]:
         yield self

@@ -71,3 +71,12 @@ without breaking layout.
 Uploaded files stay local in the container's data volume (`./data`). No original data ends
 up in the repo or in logs; the samples in `examples/` are pseudonymized. See
 [docs/04-datenschutz.md](docs/04-datenschutz.md).
+
+## 9. Bericht (Konsistenz-Report)
+
+In the **Report** tab, choose an uploaded org chart; the report lists findings with
+severity (warning/note), check, unit and detail: **unit of type Referat without a
+leadership role**, **duplicate leadership role**, **N.N. marker**, **missing parent data**
+(TTL: `org:unitOf` pointing to an unknown unit), **unit without positions**. "Show in org
+chart" jumps straight to the highlighted unit in the map. API:
+`GET /api/documents/{uuid}/report`.

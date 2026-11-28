@@ -20,7 +20,7 @@ Schritt), alles dokumentiert, CI mit Sicherheitsscans + SBOM, gehärtetes Docker
 - Export: SVG-Datei + PDF (Papierformat aus dem Dokument bzw. wählbar A0–A4)
 - H/D-Umschalter für Hell/Dunkel (persistiert, `prefers-color-scheme`-Default)
 
-## Welle 2 (W2) — UC 2: Datenqualität & Prüfung
+## Welle 2 (W2) — UC 2: Datenqualität & Prüfung ✅ (erledigt 2026-11-28)
 
 Konsistenz-Report pro Dokument: Referat ohne Leitung, doppelte Leitungsrollen,
 Einheiten mit „N.N.“-Markierungen, fehlende Elterndaten (TTL: `org:unitOf` auf
