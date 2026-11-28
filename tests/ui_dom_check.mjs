@@ -53,6 +53,12 @@ const w0 = (() => {
     if (u === "/api/documents" && (!opts.method || opts.method === "GET"))
       return json({ documents: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", unit_count: 2, position_count: 2, status: "entwurf" }] });
     if (u.startsWith("/api/documents/abc123/svg")) return { ok: true, status: 200, text: async () => SVG };
+    if (u === "/api/documents/abc123/report")
+      return json({ unit_count: 2, position_count: 2, finding_count: 2, by_kind: { referat_ohne_leitung: 1, nn_markierung: 1 }, by_severity: { warnung: 1, hinweis: 1 },
+        findings: [
+          { kind: "referat_ohne_leitung", severity: "warnung", unit_id: "dep1", unit_name: "Abteilung A", detail: "Typ Referat, aber kein Posten mit Leitungsrolle" },
+          { kind: "nn_markierung", severity: "hinweis", unit_id: "dep1", unit_name: "Abteilung A", detail: "Posten N.N." },
+        ] });
     if (u === "/api/documents/abc123") return json(DOC);
     return json({}, 404);
   };
@@ -171,6 +177,21 @@ doc.querySelector("#dropzone").dispatchEvent(new w.MouseEvent("click", { bubbles
 check("Dropzone-Klick oeffnet Picker genau 1x", clicks === 1);
 input.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
 check("Direkter Input-Klick feuert nicht erneut", clicks === 1);
+
+// --- Bericht-Tab (UC2) -----------------------------------------------------------
+const berichtTab = doc.querySelector('.tab[data-tab="bericht"]');
+check("Bericht-Tab aktiviert (nicht disabled)", !berichtTab.disabled);
+berichtTab.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+await sleep(60);
+check("Bericht-Section sichtbar, Organigramm versteckt", doc.querySelector("#tab-bericht").hidden === false && doc.querySelector("#tab-organigramm").hidden === true);
+check("Bericht fetchte /report", calls.some((c) => c.url.includes("/api/documents/abc123/report")));
+check("Bericht rendert 2 Befund-Zeilen", doc.querySelectorAll("#bericht-body tr").length === 2);
+check("Bericht zeigt Chips", doc.querySelectorAll("#bericht-summary .chip").length >= 2);
+const showBtn = doc.querySelector("#bericht-body .btn");
+showBtn.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+await sleep(80);
+check("Befund-Aktion wechselt zurueck zur Karte", doc.querySelector("#tab-organigramm").hidden === false && doc.querySelector("#tab-bericht").hidden === true);
+check("Einheit in Karte selektiert", !!doc.querySelector("#svg-zoom .ot-node.ot-sel"));
 
 // H/D-Symbol (aus fox_netmap uebernommen)
 check("H/D-Button traegt das fox_netmap-Symbol", doc.querySelector("#theme-toggle").textContent.includes("🌗"));

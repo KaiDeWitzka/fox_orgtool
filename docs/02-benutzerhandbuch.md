@@ -74,3 +74,12 @@ Texte skalieren bis 200 % ohne Umbruch-Probleme.
 Hochgeladene Dateien bleiben lokal im Daten-Volume des Containers (`./data`). Im Repo
 und in Logs landen keine Originaldaten; die Beispieldateien in `examples/` sind
 pseudonymisiert. Siehe [docs/04-datenschutz.md](docs/04-datenschutz.md).
+
+## 9. Bericht (Konsistenz-Report)
+
+Im Tab **Bericht** wählst du ein hochgeladenes Organigramm; der Report listet Befunde mit
+Schwere (Warnung/Hinweis), Prüfung, Einheit und Detail: **Referat ohne Leitung**,
+**doppelte Leitungsrolle**, **N.N.-Markierung**, **fehlende Elterndaten** (TTL:
+`org:unitOf` auf unbekannte Einheit), **Einheit ohne Posten**. Über „Im Organigramm
+anzeigen“ springst du direkt zur markierten Einheit in der Karte. API:
+`GET /api/documents/{uuid}/report`.

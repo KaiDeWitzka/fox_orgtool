@@ -43,6 +43,7 @@ attached to every GitHub release). All settings via `ORGT_*` environment variabl
 - Interactive SVG map: zoom (mouse wheel/keys/buttons), pan, click/keyboard details per
   unit (roles, deputies, purpose, contact), layouts "tree" and "indented tree"
 - Search across units/roles/purposes (client-side; server-side full text follows)
+- Consistency report ("Report" tab + `GET /api/documents/{uuid}/report`): Referat without leadership, duplicate leadership roles, N.N. markers, missing parent data
 - Export: SVG (file), PDF (A0–A4 selectable), original file download
 - REST API: `POST/GET/DELETE /api/documents`, `GET /api/documents/{uuid}`,
   `/svg`, `/pdf`, `/file`, `/api/health`, `/api/meta` (OpenAPI: `/api/openapi.json`)

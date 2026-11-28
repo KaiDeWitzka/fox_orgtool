@@ -1,8 +1,11 @@
 """API-Tests: Upload (JSON+TTL, mehrere Dateien, Fehlerfaelle), History, SVG/PDF/File, Delete, Header, Auth, CSRF."""
 
 import base64
+from pathlib import Path
 
 from conftest import EXAMPLE_JSON, EXAMPLE_TTL, MINI_JSON
+
+BERICHT_JSON = Path(__file__).parent / "fixtures" / "bericht.json"
 
 from app import __version__
 
@@ -76,6 +79,19 @@ def test_upload_json_and_ttl(client) -> None:
     assert gone.status_code == 404
     gone2 = client.delete(f"/api/documents/{uuid}")
     assert gone2.status_code == 404
+
+
+def test_report_endpoint(client) -> None:
+    files = [("files", (BERICHT_JSON.name, BERICHT_JSON.read_bytes(), "application/json"))]
+    resp = client.post("/api/documents", files=files)
+    uuid = resp.json()["created"][0]["uuid"]
+    rep = client.get(f"/api/documents/{uuid}/report")
+    assert rep.status_code == 200
+    data = rep.json()
+    assert data["unit_count"] == 5
+    kinds = {f["kind"] for f in data["findings"]}
+    assert {"referat_ohne_leitung", "doppelte_leitung", "nn_markierung", "einheit_ohne_posten"} <= kinds
+    assert client.get("/api/documents/nein/report").status_code == 404
 
 
 def test_upload_error_cases(client) -> None:

@@ -405,6 +405,30 @@ input[type="search"] {
 .mut {
   color: var(--mut);
 }
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.chip {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 2px 10px;
+  font-size: 0.85rem;
+  background: var(--card);
+}
+.chip.ok {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+.chip.warn {
+  color: var(--sel);
+  border-color: var(--sel);
+}
+.chip.mut {
+  color: var(--mut);
+}
 
 /* SVG-Karte (Farben kommen aus der eingebetteten SVG-CSS, hier nur Interaktion) */
 #svg-zoom .ot-node {

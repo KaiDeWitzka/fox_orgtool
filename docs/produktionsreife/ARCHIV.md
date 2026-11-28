@@ -25,3 +25,9 @@
 - Optionale Basic-Auth + Drosselung, CSRF-Origin-Check, Security-Header
 - Tests: Parser (JSON/TTL-Parität), Layout/SVG (A11y, XSS-Escaping), PDF, API (inkl.
   Auth/CSRF/Fehlerfälle), Guard, Doku-Konsistenz
+
+## W2 — UC2 Konsistenz-Reports (2026-11-28)
+
+- `app/report.py` mit 5 Prüfungen + Schwere; `Unit.orphan_parent` für fehlende TTL-Eltern
+- API `GET /api/documents/{uuid}/report`; UI-Tab „Bericht“ (Chips, Tabelle, Sprung zur Einheit in der Karte)
+- Tests: test_report.py, API-Endpunkt, UI-DOM; Doku: Handbuch Abschnitt 9 (de/en), README, CHANGELOG, STAND

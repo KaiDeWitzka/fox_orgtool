@@ -285,6 +285,8 @@ def _assemble_tree(g: Graph, unit_subjects: list[Any], organogram: Any, nodes: d
             nodes[parent].children.append(nodes[key])
             seen_children.add(key)
         else:
+            if parent is not None:
+                nodes[key].orphan_parent = parent  # fehlende Elterndaten -> Report (UC2)
             roots.append(nodes[key])  # fehlende/unbekannte Elternangabe -> eigene Wurzel
     if not roots:
         raise ParseError("TTL enthaelt keine Wurzel-Einheit (bundorgs:contains fehlt?)")

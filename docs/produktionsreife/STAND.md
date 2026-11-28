@@ -7,8 +7,7 @@ Bisher behoben: ruff-format-Ausnahme UEBERGABE.md, libzstd1-CVE im Image, 5 Code
 
 ## Naechste Welle
 
-W2 — UC 2 Konsistenz-Reports (Referat ohne Leitung, doppelte Leitungsrollen,
-N.N.-Markierungen, fehlende Elterndaten) als `app/report.py` + UI-Tab "Bericht" + API.
+W3 — UC 1b Versionsvergleich (Diff zweier Uploads: neue/entfernte Einheiten, Verschiebungen, Rollenwechsel als Änderungsbericht + farblich markiertes Organigramm).
 
 ## Offene Fragen
 

@@ -1,0 +1,87 @@
+{
+  "export": { "saveExport": "export", "includeLogo": false, "exportType": "json", "excludePersonalData": true, "rdfType": "json-ld", "baseUri": "", "pdfType": "print", "filename": "bericht" },
+  "document": {
+    "paperSize": "A3",
+    "paperOrientation": "landscape",
+    "uri": { "sameAsUris": [], "uri": "https://example.org/datensatz/organigram-bericht" },
+    "title": "Bericht-Testbehoerde",
+    "version": "2026-02-01",
+    "creator": "",
+    "logo": "",
+    "note": ""
+  },
+  "organisations": [
+    {
+      "id": "root",
+      "isMainOrganisation": true,
+      "type": "Bundesministerium",
+      "name": "Testministerium",
+      "altName": "",
+      "uri": { "sameAsUris": [], "uri": "https://example.org/datensatz/organisation-root" },
+      "positions": [
+        { "uri": { "uri": "https://example.org/datensatz/position-root" }, "person": {}, "positionType": "Leitung" }
+      ],
+      "departments": [
+        {
+          "id": "abt",
+          "type": "Abteilung",
+          "name": "Abteilung A",
+          "altName": "A",
+          "uri": { "sameAsUris": [], "uri": "https://example.org/datensatz/organisation-abt" },
+          "positions": [
+            { "uri": { "uri": "https://example.org/datensatz/position-abt1" }, "person": {}, "positionType": "Abteilungsleitung" },
+            { "uri": { "uri": "https://example.org/datensatz/position-abt2" }, "person": {}, "positionType": "Abteilungsleitung", "positionStatus": "N.N." }
+          ],
+          "departments": [],
+          "organisations": [
+            {
+              "id": "ref1",
+              "type": "Referat",
+              "name": "Referat mit Leitung",
+              "altName": "R1",
+              "uri": { "sameAsUris": [], "uri": "https://example.org/datensatz/organisation-ref1" },
+              "positions": [
+                { "uri": { "uri": "https://example.org/datensatz/position-ref1" }, "person": {}, "positionType": "Referatsleitung" }
+              ],
+              "departments": [],
+              "organisations": []
+            },
+            {
+              "id": "ref2",
+              "type": "Referat",
+              "name": "Referat ohne Leitung",
+              "altName": "R2",
+              "uri": { "sameAsUris": [], "uri": "https://example.org/datensatz/organisation-ref2" },
+              "positions": [],
+              "departments": [],
+              "organisations": []
+            },
+            {
+              "id": "ref3",
+              "type": "Referat",
+              "name": "Referat mit Doppel-Leitung",
+              "altName": "R3",
+              "uri": { "sameAsUris": [], "uri": "https://example.org/datensatz/organisation-ref3" },
+              "positions": [
+                { "uri": { "uri": "https://example.org/datensatz/position-ref3a" }, "person": {}, "positionType": "Referatsleitung" },
+                { "uri": { "uri": "https://example.org/datensatz/position-ref3b" }, "person": {}, "positionType": "Referatsleitung (Stellvertretung)", "positionStatus": "Stellvertretung" }
+              ],
+              "departments": [],
+              "organisations": []
+            }
+          ],
+          "layout": { "style": "default", "bgColor": "", "bgStyle": "default", "grid": "none" },
+          "address": {},
+          "contact": {},
+          "suborganizationOrientation": "horizontal"
+        }
+      ],
+      "organisations": [],
+      "layout": { "style": "default", "bgColor": "", "bgStyle": "default", "grid": "none" },
+      "address": {},
+      "contact": {},
+      "suborganizationOrientation": "horizontal"
+    }
+  ],
+  "meta": { "about": "bericht fixture", "url": "https://example.org/organigramm-tool" }
+}
