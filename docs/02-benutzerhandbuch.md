@@ -54,9 +54,10 @@ Die Karte nutzt die volle Bildschirmbreite.
   Länge gekürzt („…“); die Ringhöhe passt sich dem längsten Code an. Nur Segmente, in die
   selbst die Mindestschrift (7 px) nicht passt, bleiben unbeschriftet — Details per Klick oder
   Tastatur, für Screenreader trägt jedes Segment den vollen Namen.
-- **Farbschema:** „Aus“ (Dokumentfarben) oder „Ebenen“ (Farbe pro Hierarchieebene) bzw.
-  „Zweige“ (Farbe pro Top-Level-Zweig) — kontrastgeprüfte Paletten, hell/dunkel automatisch.
-  Gilt für die Karte, den SVG-Export und das PDF.
+- **Farbschema:** „Aus“ (Dokumentfarben), „Ebenen“ (Farbe pro Hierarchieebene), „Zweige“
+  (Farbe pro Top-Level-Zweig) oder „Typen“ (eigene Farbe pro Einheitentyp — Abteilung,
+  Unterabteilung, Referatsgruppe, Referat usw.) — kontrastgeprüfte Paletten, hell/dunkel
+  automatisch. Gilt für die Karte, den SVG-Export und das PDF.
 - **Reihenfolge:** Untereinheiten werden natürlich nach ihrem Kurzname/Code sortiert
   (z. B. „DS I 1“ vor „DS I 2“ vor „DS I 10“, dann nach Name) — wie im Ziel-PDF. Die
   Hauptorganisation steht immer oben bzw. links.
@@ -118,3 +119,18 @@ Schwere (Warnung/Hinweis), Prüfung, Einheit und Detail: **Referat ohne Leitung*
 `org:unitOf` auf unbekannte Einheit), **Einheit ohne Posten**. Über „Im Organigramm
 anzeigen“ springst du direkt zur markierten Einheit in der Karte. API:
 `GET /api/documents/{uuid}/report`.
+
+## 10. Editor (Syntax-Check & Formatieren)
+
+Im Tab **Editor** (eigener Button in der Menüleiste) lädst du ein Dokument aus der History
+(„Bearbeiten“ in der History oder Auswahl oben) oder editierst den Inhalt direkt im Textfeld:
+
+- **Syntax prüfen**: `POST /api/check` mit `{filename, content}` — prüft JSON (mit
+  Zeile/Spalte) bzw. TTL (rdflib) und danach das Organigramm-Modell; Fehler werden als
+  Text (nie als HTML) mit Zeile/Spalte angezeigt, erfolgreich geprüfte Dateien melden
+  Einheiten/Posten. Beim Prüfen wird **nichts gespeichert**.
+- **Formatieren**: `POST /api/format` — JSON sauber eingerückt (2 Leerzeichen), TTL kanonisch
+  per rdflib (Prefixe geordnet; Achtung: Kommentare im TTL gehen dabei verloren).
+- **Als Organigramm laden**: schickt den bearbeiteten Inhalt als neuen Upload
+  (`POST /api/documents`) — es entsteht eine **neue Version in der History**, die Karte
+  wechselt automatisch darauf.

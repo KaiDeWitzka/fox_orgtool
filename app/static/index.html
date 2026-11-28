@@ -19,6 +19,7 @@
       <nav class="tabs" aria-label="Hauptnavigation">
         <button type="button" class="tab active" data-tab="organigramm" aria-current="page" data-i18n="tab_organigramm">Organigramm</button>
         <button type="button" class="tab" data-tab="bericht" data-i18n="tab_bericht">Bericht</button>
+        <button type="button" class="tab" data-tab="editor" data-i18n="tab_editor">Editor</button>
         <button type="button" class="tab" data-tab="vergleich" disabled data-i18n="tab_vergleich" data-i18n-title="tip_w3">Versionsvergleich</button>
         <button type="button" class="tab" data-tab="pseudonym" disabled data-i18n="tab_pseudo" data-i18n-title="tip_w6">Pseudonymisieren</button>
         <button type="button" class="tab" data-tab="einstellungen" disabled data-i18n="tab_einstellungen" data-i18n-title="tip_w8">Einstellungen</button>
@@ -63,6 +64,7 @@
                 <option value="aus" data-i18n="scheme_aus">Aus (Dokumentfarben)</option>
                 <option value="ebenen" data-i18n="scheme_ebenen">Ebenen</option>
                 <option value="zweige" data-i18n="scheme_zweige">Zweige</option>
+                <option value="typen" data-i18n="scheme_typen">Typen</option>
               </select>
             </label>
             <label class="inline grow">
@@ -146,6 +148,25 @@
           </table>
         </div>
         <p id="bericht-empty" class="hint" data-i18n="bericht_empty" hidden>Keine Befunde — das Organigramm ist konsistent.</p>
+      </section>
+      <section id="tab-editor" hidden aria-labelledby="h-editor">
+        <h1 id="h-editor" data-i18n="h_editor">Editor (Syntax-Check &amp; Formatieren)</h1>
+        <p class="hint" data-i18n="editor_hint">JSON- oder TTL-Datei prüfen, sauber formatieren und bearbeitet als neues Organigramm laden. Beim Speichern landet eine neue Version in der History; Originaldaten bleiben lokal.</p>
+        <label class="inline">
+          <span data-i18n="editor_doc">Dokument aus der History laden</span>
+          <select id="editor-doc"></select>
+        </label>
+        <label class="block">
+          <span data-i18n="editor_label">Inhalt (JSON oder TTL)</span>
+          <textarea id="editor" rows="18" spellcheck="false" autocomplete="off" aria-describedby="editor-status"></textarea>
+        </label>
+        <div class="btn-row">
+          <button type="button" id="editor-check" class="btn" data-i18n="editor_check">Syntax prüfen</button>
+          <button type="button" id="editor-format" class="btn" data-i18n="editor_format">Formatieren</button>
+          <button type="button" id="editor-load" class="btn primary" data-i18n="editor_load">Als Organigramm laden</button>
+        </div>
+        <p id="editor-status" class="status" role="status" aria-live="polite"></p>
+        <ul id="editor-errors" class="errors"></ul>
       </section>
     </main>
     <footer class="footer">

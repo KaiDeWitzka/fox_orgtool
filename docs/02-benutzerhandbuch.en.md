@@ -41,8 +41,9 @@ The map uses the full screen width.
   connected by a **straight center line through the gaps** between boxes (like the target PDF); leaf columns on the right and
   the indented tree use spine lines (a vertical line next to the boxes with short feeders) — so lines never overlap and never
   run through boxes. Long names or IDs are hard-wrapped so the text always fits inside the box (truncated text ends with "…"). In the **Sunburst**, labels (short name/code, otherwise the name) are always readable **inside the segment along its long side**: wide segments carry the text curved along the arc, narrow segments straight along the radius (right half read from the inside out, left half from the outside in — never upside down). The font shrinks to the segment's thickness and the text is truncated to its length ("…"); the ring height adapts to the longest code. Only segments too thin even for the minimum font (7 px) stay unlabeled — details via click or keyboard, and every segment carries its full name for screen readers.
-- **Color scheme:** "Off" (document colors) or "By level" (color per hierarchy level) or
-  "By branch" (color per top-level branch) — contrast-checked palettes, light/dark automatic.
+- **Color scheme:** "Off" (document colors), "By level" (color per hierarchy level), "By branch"
+  (color per top-level branch) or "By type" (own color per unit type — department, sub-department,
+  section group, section, etc.) — contrast-checked palettes, light/dark automatic.
   Applies to the map, SVG export and PDF.
 - **Ordering:** sub-units are sorted naturally by their short name/code (e.g. "DS I 1" before
   "DS I 2" before "DS I 10", then by name) — as in the target PDF. The main organisation
@@ -104,3 +105,18 @@ leadership role**, **duplicate leadership role**, **N.N. marker**, **missing par
 (TTL: `org:unitOf` pointing to an unknown unit), **unit without positions**. "Show in org
 chart" jumps straight to the highlighted unit in the map. API:
 `GET /api/documents/{uuid}/report`.
+
+## 10. Editor (Syntax-Check & Formatieren)
+
+In the **Editor** tab (own button in the menu bar) you load a document from the history
+("Edit" in the history or the select at the top) or edit the content directly in the
+text field:
+
+- **Check syntax**: `POST /api/check` with `{filename, content}` — validates JSON (with
+  line/column) or TTL (rdflib) and then the org-chart model; errors are shown as text
+  (never as HTML) with line/column, valid files report units/positions. Checking **stores
+  nothing**.
+- **Format**: `POST /api/format` — JSON neatly indented (2 spaces), TTL canonical via
+  rdflib (prefixes sorted; note: comments in the TTL are lost).
+- **Load as org chart**: sends the edited content as a new upload (`POST /api/documents`) —
+  a **new version appears in the history** and the map switches to it automatically.

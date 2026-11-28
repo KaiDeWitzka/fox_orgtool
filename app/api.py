@@ -11,7 +11,7 @@ from typing import Any, cast
 from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse, Response
 
-from . import __version__, db, storage
+from . import __version__, db, editor, storage
 from .config import Settings
 from .layout import make_layout
 from .logsetup import get_logger
@@ -28,7 +28,7 @@ router = APIRouter(prefix="/api")
 
 LAYOUTS = {"tree", "indented", "sunburst", "radial"}
 PAPERS = {"A0", "A1", "A2", "A3", "A4"}
-SCHEMES = {"aus", "ebenen", "zweige"}  # app/colors.py
+SCHEMES = {"aus", "ebenen", "zweige", "typen"}  # app/colors.py
 
 
 def get_settings(request: Request) -> Settings:
@@ -172,6 +172,40 @@ async def upload_documents(
         created.append(_summary(row, settings))
     cleanup_storage(request)  # Cap 20: aelteste Uploads (inkl. Datei) fallen automatisch raus
     return JSONResponse(status_code=201, content={"created": created, "errors": errors})
+
+
+async def _editor_payload(request: Request) -> tuple[str, bytes]:
+    """Body {filename: str, content: str} pruefen; Groessenlimit wie beim Upload (Bytes nach UTF-8)."""
+    settings = get_settings(request)
+    try:
+        payload = await request.json()
+    except ValueError:
+        raise HTTPException(status_code=400, detail="ungueltiger JSON-Body (erwartet: {filename, content})") from None
+    if (
+        not isinstance(payload, dict)
+        or not isinstance(payload.get("filename"), str)
+        or not isinstance(payload.get("content"), str)
+    ):
+        raise HTTPException(status_code=400, detail="Body muss {filename: str, content: str} sein")
+    raw = payload["content"].encode("utf-8")
+    max_bytes = settings.max_upload_mb * 1024 * 1024
+    if len(raw) > max_bytes:
+        raise HTTPException(status_code=413, detail=f"Inhalt groesser als {settings.max_upload_mb} MB")
+    return payload["filename"], raw
+
+
+@router.post("/check")
+async def check_document(request: Request) -> dict[str, Any]:
+    """Syntax-Check (JSON/TTL) ohne Speichern - fuer den Editor-Tab (UC 8)."""
+    filename, raw = await _editor_payload(request)
+    return editor.check_content(filename, raw)
+
+
+@router.post("/format")
+async def format_document(request: Request) -> dict[str, Any]:
+    """Inhalt sauber formatieren (JSON: Einrueckung 2; TTL: kanonisch) - ohne Speichern."""
+    filename, raw = await _editor_payload(request)
+    return editor.format_content(filename, raw)
 
 
 @router.get("/documents/{uuid}")

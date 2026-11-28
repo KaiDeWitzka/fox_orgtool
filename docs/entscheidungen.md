@@ -218,3 +218,26 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   auf einem Guide-Pfad; linke Seite (90°<Winkel<270°) laeuft der Pfad rueckwaerts (nie kopfüber);
   Vollkreis wird in zwei Halbboegen zerlegt. Alle Labels per `fit_text` gekuerzt. PDF: Labels
   waagerecht innen/aussen (reportlab kann keinen Text auf Pfad legen).
+
+## D-24: Farbschema „typen“ — Farbe pro Einheitentyp (2026-11-28)
+
+- Schema `?scheme=typen` (UI-Select + SVG/PDF-Export + API, 400 bei unbekannt): Abteilung,
+  Unterabteilung, Referatsgruppe, Referat usw. bekommen je eine eigene Palette-Farbe
+  (bekannte Typen fest verdrahtet in `_TYPE_PALETTE`; unbekannte Typen deterministisch per
+  `zlib.crc32` auf die Restfarben — nicht `hash()`, das ist pro Prozess randomisiert).
+  Dokument-eigene `bgColor` gewinnt weiterhin vor jedem Schema. Bestehende Schemata
+  `aus`/`ebenen`/`zweige` bleiben.
+
+## D-25: UC 8 (W9) — Editor-Tab: Syntax-Check & Formatieren (2026-11-28)
+
+- Eigener aktiver Tab „Editor“ in der Menüleiste (de/en). Inhalt: Dokument aus der History
+  per „Bearbeiten“/Select laden (`GET /api/documents/{uuid}/file`) oder frei editieren.
+- `POST /api/check` `{filename, content}`: Syntax (JSON mit Zeile/Spalte via JSONDecodeError,
+  TTL via rdflib) + semantischer Modell-Check via `parse_document`; **speichert nichts**,
+  gleiches Größenlimit wie Upload. Fehlermeldungen sanitizert: nur feste Texte +
+  Zeile/Spalte (nie Dateiinhalt/Stacktrace — CodeQL stack-trace-exposure), im UI per
+  `textContent` (kein HTML/XSS), Status via `aria-live`.
+- `POST /api/format`: JSON indent 2 (UTF-8), TTL kanonisch per rdflib — dokumentiert, dass
+  TTL-Kommentare beim Formatieren verloren gehen.
+- „Als Organigramm laden“ = normaler Upload (`POST /api/documents`) → neue Version in der
+  History (Cap 20/Retention greifen), Karte wechselt automatisch. CSRF-Middleware gilt.

@@ -10,6 +10,17 @@
 - Bugfix PDF: Ringsegmente wurden zerrissen gefuellt (Aussenbogen begann per `arc()` einen zweiten Teilpfad -> Keile im Druck); jetzt ein geschlossener Teilpfad (`arcTo`). Sunburst/Radial stehen im PDF waagerecht mittig statt am linken Rand
 - Tests: Labels entlang der Laengsseite im Segment (Modus, Drehung, Radius, Schrift <= Dicke, Text <= Laenge, >= 90 % beschriftet), PDF nutzt denselben Baustein, PDF-Segment = ein Teilpfad, PDF zentriert; Doku: Handbuch de/en, D-23, STAND
 
+### Farbschema „typen": Abteilung/Unterabteilung/Referatsgruppe/Referat je eigene Farbe (2026-11-28)
+
+- Neues Schema `?scheme=typen` (UI-Select „Typen“ + i18n de/en, SVG- und PDF-Export, API mit 400 bei unbekanntem Schema): bekannte Einheitentypen fest verdrahtet (Abteilung, Unterabteilung, Referatsgruppe, Referat, Stabsstelle, Gruppen, Beauftragte/Gremien, …), unbekannte Typen deterministisch per `zlib.crc32` (nicht `hash()` — pro Prozess randomisiert); Dokument-`bgColor` gewinnt weiterhin vor jedem Schema
+- PDF nutzt dasselbe Mapping (`_unit_fill`); Tests: 84 gesamt (vier eigene Klassen für die vier Typen, deterministische unbekannte Typen, bgColor-Vorrang, API `?scheme=typen` 200, UI-DOM Select-Optionen); Doku: CHANGELOG, Handbuch de/en §3, STAND, D-24
+
+### Neuer Use Case UC 8 (W9): Editor-Tab mit Syntax-Check & Formatieren (2026-11-28)
+
+- Eigener **Editor**-Button in der Menüleiste: Dokument aus der History per „Bearbeiten“ laden, im Textarea bearbeiten; **Syntax prüfen** (`POST /api/check`: JSON mit Zeile/Spalte, TTL via rdflib + Modell-Check), **Formatieren** (`POST /api/format`: JSON indent 2, TTL kanonisch — TTL-Kommentare gehen dabei verloren), **Als Organigramm laden** (neuer Upload → neue Version in der History, Karte wechselt automatisch)
+- Prüfen/Formatieren speichern nichts und haben das gleiche Größenlimit wie der Upload; Fehlermeldungen sind sanitizert (nur feste Texte + Zeile/Spalte, nie Dateiinhalt/Stacktrace) und werden im UI per `textContent` gerendert (kein HTML/XSS); CSRF-Middleware gilt für die POSTs; Editor barrierefrei (Label, aria-live-Status, Tastatur)
+- Tests: 84 pytest gesamt (Check ok/kaputt/leer/nicht-UTF8, Format JSON/TTL, API 200/400/413, Check speichert nichts, bearbeiteter Upload landet als neue History-Version) + UI-DOM (6 Tabs, Editor-Workflow, XSS-Check Fehlerliste); Doku: Anforderungen W9/UC8, Handbuch de/en §10, README, STAND, D-25
+
 ### Druck fuellt die Seite voll; Sunburst: Aussenring waagerecht, Innenringe gebogen (2026-11-28)
 
 - PDF fit-to-page ohne 1.0-Cap und ohne Mindestschrift-Clamp: das Layout skaliert auf A0/A1 HOCH und auf A4 herunter und nutzt die verfuegbare Seitenflaeche voll (Seitenrand ~10mm statt 24mm, Kopf-/Fusszeile unskaliert mit fester Hoehe). Vorher: A0 wurde nicht hochskaliert, A4 lief Gefahr zu beschneiden. Papier/orientierung landen geprueft in der MediaBox (`?paper=&orientation=`, CLI `--paper/--orientation`); UI: Papier-Wechsel aktualisiert den Export-Link sofort
