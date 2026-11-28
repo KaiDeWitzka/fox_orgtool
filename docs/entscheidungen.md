@@ -93,6 +93,17 @@ vertikaler Ausrichtung als **Spine-Linie** gezeichnet (vertikale Linie links der
   (serverseitig, siehe D-13). Geometrie per Test abgesichert (keine Kasten-Überlappung,
   Spine schneidet kein Kasten-Inneres).
 
+## D-15: Blatt-Kaestchen stapeln sich, Text passt garantiert ins Kasten (2026-11-28)
+
+Einheiten **ohne eigene Untereinheiten** (keine Zuweisung — im Original z. B. CISO Bund,
+Normenkontrollrat) werden im Baum-Layout nicht nebeneinander in die Breite gezogen, sondern
+in einer **Spalte rechts** neben der Nicht-Blatt-Zeile untereinander gestapelt und per rechter
+Spine-Linie verbunden (Elternteil wird dabei ueber der Nicht-Blatt-Zeile zentriert, damit
+Knie-Verbinder die Spine nicht kreuzen). Ergebnis Beispieldokument: 3902px -> 3204px Breite.
+Text-Fit: `wrap_text` bricht Worte hart bei 24 Zeichen (lange IDs als Fallback-Name duerfen
+nicht ueberstehen), `CHAR_W` = 7.6 als Puffer fuer 13px-Schrift, abgeschnittener Text endet
+mit Ellipsis. Per Test abgesichert: Zeilen <= 24 Zeichen und Textbreite + Padding <= Kastenbreite.
+
 ## D-12: Runtipi-Verteilung und Sichtbarkeit
 
 Runtipi-Apps entstehen bis zur Freigabe in `fox_tmp`, produktiv in `foxhole`

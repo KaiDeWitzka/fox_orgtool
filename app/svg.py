@@ -10,7 +10,7 @@ bedienbar, aria-label beschreibt Einheit und Posten).
 from xml.sax.saxutils import escape
 
 from . import __version__
-from .layout import LINE_H, Layout, edges, spine_groups, spine_parents, wrap_text
+from .layout import LINE_H, Layout, edges, spine_edge_set, spine_groups, wrap_text
 from .models import OrgDocument
 
 _CSS = """
@@ -61,9 +61,9 @@ def render_svg(doc: OrgDocument, layout: Layout, selected: str | None = None, ma
         f"{doc.unit_count} Einheiten · {doc.position_count} Posten · fox_orgtool v{__version__}</text>"
     )
     offset_y = 64.0
-    spines = spine_parents(doc, layout)
+    spine = spine_edge_set(doc, layout)
     for parent_id, child_id in edges(doc, layout):
-        if parent_id in spines:
+        if (parent_id, child_id) in spine:
             continue  # diese Kanten werden als Spine gezeichnet (keine Ueberlappung)
         p = layout.boxes[parent_id]
         c = layout.boxes[child_id]
@@ -72,17 +72,18 @@ def render_svg(doc: OrgDocument, layout: Layout, selected: str | None = None, ma
             f'<path class="ot-edge" d="M {p.cx:.1f} {p.bottom + offset_y:.1f} V {mid_y:.1f} '
             f'H {c.cx:.1f} V {c.y + offset_y:.1f}"/>'
         )
-    for parent_id, kids, spine_x in spine_groups(doc, layout):
+    for parent_id, kids, spine_x, side in spine_groups(doc, layout):
         pb = layout.boxes[parent_id]
         p_cy = pb.y + offset_y + pb.h / 2
         last = layout.boxes[kids[-1]]
         last_cy = last.y + offset_y + last.h / 2
-        d = f"M {pb.x:.1f} {p_cy:.1f} H {spine_x:.1f} V {last_cy:.1f}"
+        start_x = pb.x if side == "links" else pb.x + pb.w  # Eltern-Kante links/rechts
+        d = f"M {start_x:.1f} {p_cy:.1f} H {spine_x:.1f} V {last_cy:.1f}"
         for k in kids:
             kb = layout.boxes[k]
             c_cy = kb.y + offset_y + kb.h / 2
             d += f" M {spine_x:.1f} {c_cy:.1f} H {kb.x:.1f}"
-        parts.append(f'<path class="ot-edge ot-spine" d="{d}"/>')
+        parts.append(f'<path class="ot-edge ot-spine" data-side="{side}" d="{d}"/>')
     for unit in doc.iter_units():
         box = layout.boxes.get(unit.id)
         if box is None:

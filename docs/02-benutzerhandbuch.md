@@ -32,9 +32,13 @@ Die Karte nutzt die volle Bildschirmbreite.
   „Indented Tree“ (eingerückte Liste mit großzügigem Zeilenabstand, auch für Screenreader
   gut geeignet). Einheiten mit `suborganizationOrientation: "vertical"` im Quelldokument
   stapeln ihre Untereinheiten im Baum **untereinander** statt nebeneinander — der Baum
-  bleibt dadurch schmal und wird tiefer. Die Verbinder werden als Spine-Linien gezeichnet
-  (eine vertikale Linie links der Kind-Kästchen mit kurzen Zubringern), sodass sich
-  Linien nicht überlappen und nicht durch Kästchen laufen.
+  bleibt dadurch schmal und wird tiefer. Einheiten **ohne eigene Untereinheiten**
+  (z. B. CISO Bund, Normenkontrollrat) werden im Baum in einer Spalte rechts daneben
+  untereinander gestapelt statt nebeneinander — das spart zusätzlich Breite. Die
+  Verbinder werden als Spine-Linien gezeichnet (vertikale Linie neben den Kind-Kästchen
+  mit kurzen Zubringern), sodass sich Linien nicht überlappen und nicht durch Kästchen
+  laufen. Lange Namen oder IDs werden hart umgebrochen, damit der Text immer in das
+  Kästchen passt (abgeschnittener Text endet mit „…“).
 - **Suche:** Eingabe im Suchfeld hebt passende Einheiten hervor (Einheiten, Rollen,
   Zwecke) und dimmt den Rest.
 

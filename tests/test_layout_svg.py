@@ -5,7 +5,18 @@ from itertools import pairwise
 
 from conftest import EXAMPLE_JSON, MINI_JSON
 
-from app.layout import edges, indented_layout, make_layout, spine_groups, spine_parents, tree_layout, wrap_text
+from app.layout import (
+    CHAR_W,
+    NODE_MAX_W,
+    edges,
+    indented_layout,
+    make_layout,
+    node_size,
+    spine_edge_set,
+    spine_groups,
+    tree_layout,
+    wrap_text,
+)
 from app.models import OrgDocument, Unit
 from app.parsers import parse_document
 from app.svg import render_svg
@@ -21,6 +32,23 @@ def test_wrap_text() -> None:
     assert len(lines) <= 2
     assert all(len(line) <= 26 for line in lines)
     assert wrap_text("") == [""]
+    # lange Worte (z. B. IDs) werden hart getrennt: keine Zeile ueber max_chars
+    hard = wrap_text("n1994fe12-952e-40c2-9ac7-9ae19f22efd2")
+    assert len(hard) == 2 and all(len(line) <= 24 for line in hard)
+    truncated = wrap_text("a" * 60)
+    assert len(truncated) == 2 and all(len(line) <= 24 for line in truncated)
+    assert truncated[-1].endswith("…")
+
+
+def test_text_fits_in_box() -> None:
+    """Jede Textzeile muss ins Kastenmass passen (Breite), auch bei langen IDs/Namen."""
+    for name in ("Kurz", "Beispielministerium", "a" * 60, "n1994fe12-952e-40c2-9ac7-9ae19f22efd2"):
+        u = Unit(id="u", name=name)
+        w, _h = node_size(u)
+        lines = wrap_text(name)
+        assert all(len(line) <= 24 for line in lines)
+        assert w <= NODE_MAX_W
+        assert max(len(line) for line in lines) * CHAR_W + 24 <= w + 0.01  # Text + Padding <= Kastenbreite
 
 
 def _no_overlap(boxes: dict[str, object]) -> None:
@@ -48,23 +76,64 @@ def test_tree_layout_example() -> None:
     assert len(e) == doc.unit_count - len(doc.organisations)
 
 
-def test_vertical_orientation_shrinks_width() -> None:
-    """suborganizationOrientation=vertical stapelt Kinder -> Baum wird schmaler und tiefer."""
+def test_vertical_orientation_stacks_children() -> None:
+    """suborganizationOrientation=vertical stapelt Kinder in einer Spalte (nie breiter als ohne)."""
     doc = _doc(EXAMPLE_JSON)
     lay = tree_layout(doc)
     horiz = doc.model_copy(deep=True)
     for u in horiz.iter_units():
         u.orientation = ""
     lay_h = tree_layout(horiz)
-    assert lay.width < lay_h.width * 0.6  # deutlich schmaler als reine Horizontal-Ausrichtung
-    assert lay.height > lay_h.height  # dafuer tiefer
-    by_id = {u.id: u for u in doc.iter_units()}
-    for parent_id in spine_parents(doc, lay):
+    assert lay.width <= lay_h.width  # vertikale Ausrichtung macht nie breiter
+    assert lay.height >= lay_h.height  # dafuer tiefer
+    vertical = [u.id for u in doc.iter_units() if u.orientation == "vertical"]
+    assert vertical  # Beispieldokument enthaelt vertikale Einheiten
+    for parent_id in vertical:
         kids = [c for c, p in doc.parent_map().items() if p == parent_id]
         ys = sorted(lay.boxes[k].y for k in kids)
         assert len(set(ys)) == len(ys)  # vertikal gestapelt: jede Zeile eigenes y
-        assert by_id[parent_id].orientation == "vertical"
-        _no_overlap(lay.boxes)
+    _no_overlap(lay.boxes)
+
+
+def test_leaf_children_stack_in_column() -> None:
+    """Blatt-Kaestchen (keine Zuweisung) horizontaler Eltern stapeln sich rechts in einer Spalte."""
+    dep1 = Unit(id="dep1", name="Abteilung Eins", children=[Unit(id="r1", name="Referat R1")])
+    dep2 = Unit(id="dep2", name="Abteilung Zwei", children=[Unit(id="r2", name="Referat R2")])
+    leaves = [Unit(id=f"l{i}", name=f"Stabsstelle S{i}") for i in range(3)]
+    root = Unit(id="root", name="Ministerium", children=[dep1, dep2, *leaves])
+    doc = OrgDocument(title="t", organisations=[root])
+    lay = tree_layout(doc)
+    # Nicht-Blatt-Kinder nebeneinander in einer Zeile
+    assert lay.boxes["dep1"].y == lay.boxes["dep2"].y
+    assert lay.boxes["dep1"].x + lay.boxes["dep1"].w <= lay.boxes["dep2"].x + 0.01
+    # Blatt-Kaestchen untereinander in derselben Spalte rechts daneben
+    lxs = [lay.boxes[f"l{i}"].x for i in range(3)]
+    lys = [lay.boxes[f"l{i}"].y for i in range(3)]
+    assert len(set(lys)) == 3 and lys == sorted(lys)
+    assert max(lxs) - min(lxs) < 1
+    assert min(lxs) > lay.boxes["dep2"].x + lay.boxes["dep2"].w  # Spalte rechts der Zeile
+    # platzsparender als alles nebeneinander (5 Kaesten a 140 + Abstaende waeren > 740px)
+    assert lay.width < 700
+    _no_overlap(lay.boxes)
+    # Blatt-Kanten des Root laufen per Spine (rechts), Nicht-Blatt-Kanten per Knie
+    se = spine_edge_set(doc, lay)
+    assert ("root", "l0") in se and ("root", "dep1") not in se
+    groups = dict((p, (kids, sx, side)) for p, kids, sx, side in spine_groups(doc, lay))
+    kids, sx, side = groups["root"]
+    assert side == "rechts" and sorted(kids) == ["l0", "l1", "l2"]
+    assert all(sx < lay.boxes[k].x for k in kids)
+
+
+def test_example_root_leaves_stacked() -> None:
+    """Beispieldokument: Blatt-Kaestchen der Wurzel (PStS, Beauftragte, Gremien) sind gestapelt."""
+    doc = _doc(EXAMPLE_JSON)
+    lay = tree_layout(doc)
+    for root in doc.organisations:
+        leaves = [c.id for c in root.children if not c.children]
+        if len(leaves) < 2:
+            continue
+        ys = [lay.boxes[leaf].y for leaf in leaves]
+        assert len(set(ys)) == len(ys)  # untereinander statt nebeneinander
 
 
 def test_vertical_unit_stacks_children() -> None:
@@ -99,9 +168,9 @@ def test_svg_structure_and_a11y() -> None:
     svg = render_svg(doc, tree_layout(doc))
     assert svg.startswith("<svg")
     assert svg.count('class="ot-node"') == doc.unit_count
-    # Kanten gesamt = Knie + Kinder der Spine-Gruppen (vertikale Eltern per Spine)
+    # Kanten gesamt = Knie + Kinder der Spine-Gruppen (vertikale Eltern + Blatt-Kinder per Spine)
     lay = tree_layout(doc)
-    spine_edges = sum(len(kids) for _p, kids, _sx in spine_groups(doc, lay))
+    spine_edges = sum(len(kids) for _p, kids, _sx, _side in spine_groups(doc, lay))
     assert svg.count('class="ot-edge"') + spine_edges == doc.unit_count - len(doc.organisations)
     assert svg.count('class="ot-edge ot-spine"') == len(spine_groups(doc, lay))
     assert 'role="button"' in svg
@@ -139,7 +208,8 @@ def test_indented_svg_uses_spines_only() -> None:
     groups = spine_groups(doc, lay)
     assert svg.count('class="ot-edge ot-spine"') == len(groups)
     assert len(groups) == len({p for _c, p in doc.parent_map().items()})
-    for _parent, kids, spine_x in groups:
+    for _parent, kids, spine_x, side in groups:
+        assert side == "links"
         assert all(spine_x < lay.boxes[k].x for k in kids)  # Spine links der Kinder-Kaesten
         # vertikale Spine und horizontale Zubringer duerfen kein Kaesten-Inneres treffen
         pb = lay.boxes[_parent]
@@ -173,17 +243,39 @@ def test_tree_svg_spines_do_not_cross_boxes() -> None:
     doc = _doc(EXAMPLE_JSON)
     lay = tree_layout(doc)
     svg = render_svg(doc, lay)
-    assert svg.count('class="ot-edge ot-spine"') == len(spine_parents(doc, lay))
-    for parent, kids, spine_x in spine_groups(doc, lay):
+    assert svg.count('class="ot-edge ot-spine"') == len(spine_groups(doc, lay))
+    for parent, kids, spine_x, side in spine_groups(doc, lay):
         pb = lay.boxes[parent]
         p_cy = pb.y + pb.h / 2
         last_cy = lay.boxes[kids[-1]].y + lay.boxes[kids[-1]].h / 2
+        start_x = pb.x if side == "links" else pb.x + pb.w
         for box in lay.boxes.values():
             if box is pb:
                 continue
+            # vertikale Spine darf kein Kaesten-Inneres treffen
             assert not (
                 spine_x > box.x + 0.01
                 and spine_x < box.x + box.w - 0.01
                 and p_cy < box.y + box.h - 0.01
                 and last_cy > box.y + 0.01
             )
+            # Zubringer vom Elternteil zur Spine darf kein Kaesten-Inneres treffen
+            assert not (
+                min(start_x, spine_x) < box.x + box.w - 0.01
+                and max(start_x, spine_x) > box.x + 0.01
+                and p_cy > box.y + 0.01
+                and p_cy < box.y + box.h - 0.01
+            )
+        for k in kids:
+            kb = lay.boxes[k]
+            c_cy = kb.y + kb.h / 2
+            for box in lay.boxes.values():
+                if box is kb:
+                    continue
+                # horizontale Zubringer zur Spine duerfen kein Kaesten-Inneres treffen
+                assert not (
+                    min(spine_x, kb.x) < box.x + box.w - 0.01
+                    and max(spine_x, kb.x) > box.x + 0.01
+                    and c_cy > box.y + 0.01
+                    and c_cy < box.y + box.h - 0.01
+                )

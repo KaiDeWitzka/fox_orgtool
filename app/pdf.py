@@ -12,7 +12,7 @@ from reportlab.lib.colors import HexColor
 from reportlab.pdfgen import canvas
 
 from . import __version__
-from .layout import MARGIN, Box, edges, spine_groups, spine_parents, tree_layout, wrap_text
+from .layout import MARGIN, Box, edges, spine_edge_set, spine_groups, tree_layout, wrap_text
 from .models import OrgDocument, Unit
 
 _MM = 72.0 / 25.4
@@ -90,9 +90,9 @@ def _draw_page(
     c.drawString(0, -32, sub_label)
     c.translate(0, -50)
 
-    spines = spine_parents(sub, layout)
+    spine = spine_edge_set(sub, layout)
     for parent_id, child_id in edges(sub, layout):
-        if parent_id in spines:
+        if (parent_id, child_id) in spine:
             continue  # diese Kanten werden als Spine gezeichnet
         p, ch = layout.boxes[parent_id], layout.boxes[child_id]
         mid_y = -(p.bottom + ch.y) / 2
@@ -101,14 +101,15 @@ def _draw_page(
         c.line(p.cx, -p.bottom, p.cx, mid_y)
         c.line(p.cx, mid_y, ch.cx, mid_y)
         c.line(ch.cx, mid_y, ch.cx, -ch.y)
-    for parent_id, kids, spine_x in spine_groups(sub, layout):
+    for parent_id, kids, spine_x, side in spine_groups(sub, layout):
         pb = layout.boxes[parent_id]
         p_cy = -(pb.y + pb.h / 2)
         last = layout.boxes[kids[-1]]
         last_cy = -(last.y + last.h / 2)
+        start_x = pb.x if side == "links" else pb.x + pb.w
         c.setStrokeColor(EDGE)
         c.setLineWidth(1.5 / scale * 0.8)
-        c.line(pb.x, p_cy, spine_x, p_cy)
+        c.line(start_x, p_cy, spine_x, p_cy)
         c.line(spine_x, p_cy, spine_x, last_cy)
         for k in kids:
             kb = layout.boxes[k]
