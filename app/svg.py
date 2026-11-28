@@ -11,6 +11,7 @@ import math
 from xml.sax.saxutils import escape
 
 from . import __version__
+from .colors import PALETTE_DARK, PALETTE_LIGHT, scheme_fill_class
 from .layout import (
     LINE_H,
     Arc,
@@ -19,6 +20,7 @@ from .layout import (
     column_parents,
     column_segments,
     edges,
+    est_text_width,
     polar,
     spine_edge_set,
     spine_groups,
@@ -49,6 +51,23 @@ _CSS = """
 .ot .ot-sub{font-size:12px;fill:var(--ot-mut)}
 """
 
+# Farbschemata (hell/dunkel als CSS-Variablen, damit der Kontrast zum Text in beiden Themes stimmt)
+_SCHEME_CSS = (
+    ".ot{"
+    + "".join(f"--sc{i}:{c};" for i, c in enumerate(PALETTE_LIGHT))
+    + "}"
+    + "@media (prefers-color-scheme: dark){.ot:not([data-theme=hell]){"
+    + "".join(f"--sc{i}:{c};" for i, c in enumerate(PALETTE_DARK))
+    + "}}"
+    + ".ot [data-theme=dunkel]{"
+    + "".join(f"--sc{i}:{c};" for i, c in enumerate(PALETTE_DARK))
+    + "}"
+    + "".join(
+        f".ot .ot-fill-{i} rect,.ot .ot-fill-{i} path,.ot .ot-fill-{i} circle{{fill:var(--sc{i})}}" for i in range(10)
+    )
+)
+_CSS = _CSS + _SCHEME_CSS
+
 
 def _text_lines(unit_name: str, alt: str) -> list[str]:
     lines = wrap_text(unit_name or alt)
@@ -56,11 +75,15 @@ def _text_lines(unit_name: str, alt: str) -> list[str]:
 
 
 def render_svg(
-    doc: OrgDocument, layout: "Layout | RadialLayout", selected: str | None = None, matches: set[str] | None = None
+    doc: OrgDocument,
+    layout: "Layout | RadialLayout",
+    selected: str | None = None,
+    matches: set[str] | None = None,
+    scheme: str = "aus",
 ) -> str:
     matches = matches or set()
     if isinstance(layout, RadialLayout):
-        return _render_radial(doc, layout, selected, matches)
+        return _render_radial(doc, layout, selected, matches, scheme)
     parts: list[str] = []
     w = max(layout.width, 320)
     h = max(layout.height + 88, 220)
@@ -118,21 +141,23 @@ def render_svg(
         name_lines = _text_lines(unit.name, unit.alt_name)
         role_summary = f"{len(unit.positions)} Posten"
         label = f"{unit.name}, {unit.type or 'Einheit'}, {role_summary}"
-        cls = "ot-node"
-        if unit.id == selected:
-            cls += " ot-sel"
-        if unit.id in matches:
-            cls += " ot-match"
+        cls = _node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc))
         fill = f' fill="{escape(unit.bg_color)}"' if unit.bg_color and re_valid_color(unit.bg_color) else ""
         parts.append(
             f'<g class="{cls}" data-id="{escape(unit.id)}" tabindex="0" role="button" '
             f'aria-label="{escape(label)}" transform="translate(0,0)">'
             f'<rect x="{x:.1f}" y="{y:.1f}" width="{box.w:.1f}" height="{box.h:.1f}" rx="8"{fill}/>'
         )
+        # Text passt in den Kasten: bei Ueberbreite Schriftgroesse des Knotens verkleinern
+        all_lines = name_lines + ([unit.type] if unit.type else [])
+        est = max((est_text_width(line) for line in all_lines), default=0.0)
+        avail = box.w - 20.0
+        fs = 13.0 if est <= avail else max(9.0, 13.0 * avail / est)
+        fs_style = "" if fs >= 12.99 else f' style="font-size:{fs:.1f}px"'
         ty = y + 22
         for line in name_lines:
             parts.append(
-                f'<text class="ot-name" x="{x + box.w / 2:.1f}" y="{ty:.1f}" text-anchor="middle">{escape(line)}</text>'
+                f'<text class="ot-name" x="{x + box.w / 2:.1f}" y="{ty:.1f}" text-anchor="middle"{fs_style}>{escape(line)}</text>'
             )
             ty += LINE_H
         if unit.type:
@@ -168,12 +193,14 @@ def _arc_path(cx: float, cy: float, arc: Arc) -> str:
     )
 
 
-def _node_cls(unit: Unit, selected: str | None, matches: set[str]) -> str:
+def _node_cls(unit: Unit, selected: str | None, matches: set[str], fill_cls: str | None = None) -> str:
     cls = "ot-node"
     if unit.id == selected:
         cls += " ot-sel"
     if unit.id in matches:
         cls += " ot-match"
+    if fill_cls:
+        cls += f" {fill_cls}"
     return cls
 
 
@@ -185,7 +212,9 @@ def _a11y_label(unit: Unit) -> str:
     return f"{unit.name}, {unit.type or 'Einheit'}, {len(unit.positions)} Posten"
 
 
-def _render_radial(doc: OrgDocument, layout: RadialLayout, selected: str | None, matches: set[str]) -> str:
+def _render_radial(
+    doc: OrgDocument, layout: RadialLayout, selected: str | None, matches: set[str], scheme: str = "aus"
+) -> str:
     parts: list[str] = []
     w = max(layout.width, 320)
     h = max(layout.height, 220)
@@ -210,22 +239,33 @@ def _render_radial(doc: OrgDocument, layout: RadialLayout, selected: str | None,
             unit = by_id[arc.unit_id]
             d = _arc_path(layout.cx, layout.cy, arc)
             parts.append(
-                f'<g class="{_node_cls(unit, selected, matches)}" data-id="{escape(unit.id)}" tabindex="0" '
+                f'<g class="{_node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc))}" data-id="{escape(unit.id)}" tabindex="0" '
                 f'role="button" aria-label="{escape(_a11y_label(unit))}">'
                 f'<path d="{d}"{_node_fill(unit)}/></g>'
             )
-            label = wrap_text(unit.name or unit.alt_name or unit.type or unit.id)[0]
+            # Beschriftung IN das Segment: Kurzname/Code (altName) bevorzugt — der ist kurz
+            # und passt meist; tangential, wenn die Bogenlaenge reicht, sonst radial
+            label = unit.alt_name or wrap_text(unit.name or unit.type or unit.id)[0]
             am = (arc.a0 + arc.a1) / 2
             rm = (arc.r0 + arc.r1) / 2
             arc_len = rm * (arc.a1 - arc.a0)
-            if arc_len > len(label) * 6.2 + 10 and (arc.r1 - arc.r0) > 16:
+            ring_h = arc.r1 - arc.r0
+            deg = math.degrees(am) % 360
+            flip = 90 < deg < 270  # linke Seite spiegeln -> lesbar
+            est11 = est_text_width(label, 11.0)
+            if arc_len >= est11 + 8 and ring_h > 14:
                 lx, ly = polar(layout.cx, layout.cy, rm, am)
-                deg = math.degrees(am) % 360
-                flip = 90 < deg < 270  # linke Seite auf den Kopf stellen -> lesbar
-                rot = deg + 90 + (180 if flip else 0)
+                rot = deg + (180 if flip else 0)  # tangential
                 parts.append(
                     f'<text class="ot-sun-label" x="{lx:.1f}" y="{ly:.1f}" text-anchor="middle" '
                     f'transform="rotate({rot:.1f} {lx:.1f} {ly:.1f})">{escape(label)}</text>'
+                )
+            elif ring_h >= est_text_width(label, 10.0) + 6 and arc_len > 18:
+                lx, ly = polar(layout.cx, layout.cy, arc.r0 + 5, am)
+                rot = deg - 90 + (180 if flip else 0)  # radial, von innen nach aussen
+                parts.append(
+                    f'<text class="ot-sun-label" x="{lx:.1f}" y="{ly:.1f}" text-anchor="start" '
+                    f'transform="rotate({rot:.1f} {lx:.1f} {ly:.1f})" style="font-size:10px">{escape(label)}</text>'
                 )
     else:  # radial: Kanten zuerst, dann Knoten
         pos = {n.unit_id: n for n in layout.nodes}
@@ -239,7 +279,7 @@ def _render_radial(doc: OrgDocument, layout: RadialLayout, selected: str | None,
             lx, ly = polar(layout.cx, layout.cy, math.hypot(n.x - layout.cx, n.y - layout.cy) + n.r + 6, n.am)
             anchor = "start" if math.sin(n.am) >= 0 else "end"
             parts.append(
-                f'<g class="{_node_cls(unit, selected, matches)}" data-id="{escape(unit.id)}" tabindex="0" '
+                f'<g class="{_node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc))}" data-id="{escape(unit.id)}" tabindex="0" '
                 f'role="button" aria-label="{escape(_a11y_label(unit))}">'
                 f'<circle cx="{n.x:.1f}" cy="{n.y:.1f}" r="{n.r:.1f}"{_node_fill(unit)}/>'
                 f'<text class="ot-rad-label" x="{lx:.1f}" y="{ly + 4:.1f}" text-anchor="{anchor}">{escape(label[:20])}</text></g>'

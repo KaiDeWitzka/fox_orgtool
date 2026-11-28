@@ -66,6 +66,12 @@ def test_upload_json_and_ttl(client) -> None:
         assert svg_r.text.count('class="ot-node') == doc["unit_count"]
 
     assert client.get(f"/api/documents/{uuid}/svg?layout=bogus").status_code == 400
+    svg_s = client.get(f"/api/documents/{uuid}/svg?scheme=ebenen")
+    assert svg_s.status_code == 200 and 'class="ot-node ot-fill-' in svg_s.text
+    assert client.get(f"/api/documents/{uuid}/svg?scheme=bogus").status_code == 400
+    pdf_s = client.get(f"/api/documents/{uuid}/pdf?scheme=zweige")
+    assert pdf_s.status_code == 200 and pdf_s.content.startswith(b"%PDF-")
+    assert client.get(f"/api/documents/{uuid}/pdf?scheme=bogus").status_code == 400
 
     pdf = client.get(f"/api/documents/{uuid}/pdf?paper=A3")
     assert pdf.status_code == 200

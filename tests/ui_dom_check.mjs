@@ -108,6 +108,7 @@ check("History-Render: 1 Zeile", doc.querySelectorAll("#history-body tr").length
 check("Zeile enthaelt Titel", doc.querySelector("#history-body").textContent.includes("Beispielbehoerde"));
 check("Viewer initial versteckt", doc.querySelector("#viewer").hidden === true);
 check("Layout-Select mit Baum + Indented + Sunburst + Radial", [...doc.querySelectorAll("#layout-select option")].map((o) => o.value).join(",") === "tree,indented,sunburst,radial");
+check("Farbschema-Select mit aus/ebenen/zweige", [...doc.querySelectorAll("#scheme-select option")].map((o) => o.value).join(",") === "aus,ebenen,zweige");
 check("Suche vorhanden", !!doc.querySelector("#search"));
 check("Zoom-Buttons vorhanden", !!doc.querySelector("#zoom-in") && !!doc.querySelector("#zoom-out") && !!doc.querySelector("#zoom-reset"));
 check("Export-Buttons vorhanden", !!doc.querySelector("#export-svg") && !!doc.querySelector("#export-pdf"));

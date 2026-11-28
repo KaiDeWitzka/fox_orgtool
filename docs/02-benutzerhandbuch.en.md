@@ -41,6 +41,9 @@ The map uses the full screen width.
   connected by a **straight center line through the gaps** between boxes (like the target PDF); leaf columns on the right and
   the indented tree use spine lines (a vertical line next to the boxes with short feeders) — so lines never overlap and never
   run through boxes. Long names or IDs are hard-wrapped so the text always fits inside the box (truncated text ends with "…").
+- **Color scheme:** "Off" (document colors) or "By level" (color per hierarchy level) or
+  "By branch" (color per top-level branch) — contrast-checked palettes, light/dark automatic.
+  Applies to the map, SVG export and PDF.
 - **Ordering:** sub-units are sorted naturally by their short name/code (e.g. "DS I 1" before
   "DS I 2" before "DS I 10", then by name) — as in the target PDF. The main organisation
   is always first.

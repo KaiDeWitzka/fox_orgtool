@@ -28,6 +28,7 @@ router = APIRouter(prefix="/api")
 
 LAYOUTS = {"tree", "indented", "sunburst", "radial"}
 PAPERS = {"A0", "A1", "A2", "A3", "A4"}
+SCHEMES = {"aus", "ebenen", "zweige"}  # app/colors.py
 
 
 def get_settings(request: Request) -> Settings:
@@ -184,23 +185,34 @@ def get_document(request: Request, uuid: str) -> dict[str, Any]:
 
 @router.get("/documents/{uuid}/svg")
 def get_svg(
-    request: Request, uuid: str, layout: str = Query("tree"), selected: str = Query(""), match: str = Query("")
+    request: Request,
+    uuid: str,
+    layout: str = Query("tree"),
+    selected: str = Query(""),
+    match: str = Query(""),
+    scheme: str = Query("aus"),
 ) -> Response:
     if layout not in LAYOUTS:
         raise HTTPException(status_code=400, detail=f"unbekanntes Layout '{layout}' (erlaubt: {sorted(LAYOUTS)})")
+    if scheme not in SCHEMES:
+        raise HTTPException(status_code=400, detail=f"unbekanntes Farbschema '{scheme}' (erlaubt: {sorted(SCHEMES)})")
     _row, doc = _load_doc(request, uuid)
     lay = make_layout(doc, layout)
     matches = {m for m in match.split(",") if m} if match else None
-    svg = render_svg(doc, lay, selected=selected or None, matches=matches)
+    svg = render_svg(doc, lay, selected=selected or None, matches=matches, scheme=scheme)
     return Response(content=svg, media_type="image/svg+xml", headers={"Cache-Control": "no-cache"})
 
 
 @router.get("/documents/{uuid}/pdf")
-def get_pdf(request: Request, uuid: str, paper: str = Query(""), orientation: str = Query("")) -> Response:
+def get_pdf(
+    request: Request, uuid: str, paper: str = Query(""), orientation: str = Query(""), scheme: str = Query("aus")
+) -> Response:
     if paper and paper.upper() not in PAPERS:
         raise HTTPException(status_code=400, detail=f"unbekanntes Papierformat '{paper}' (erlaubt: {sorted(PAPERS)})")
+    if scheme not in SCHEMES:
+        raise HTTPException(status_code=400, detail=f"unbekanntes Farbschema '{scheme}' (erlaubt: {sorted(SCHEMES)})")
     _row, doc = _load_doc(request, uuid)
-    pdf = render_pdf(doc, paper=paper.upper(), orientation=orientation)
+    pdf = render_pdf(doc, paper=paper.upper(), orientation=orientation, scheme=scheme)
     fname = f"{slugify(doc.title or 'organigramm')}-{doc.version or 'stand'}.pdf"
     return Response(
         content=pdf,

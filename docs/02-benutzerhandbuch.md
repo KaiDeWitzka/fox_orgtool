@@ -47,6 +47,9 @@ Die Karte nutzt die volle Bildschirmbreite.
   Zubringern) — so überlappen sich Linien nicht und laufen nie durch Kästchen. Lange Namen
   oder IDs werden hart umgebrochen, damit der Text immer in das Kästchen passt
   (abgeschnittener Text endet mit „…“).
+- **Farbschema:** „Aus“ (Dokumentfarben) oder „Ebenen“ (Farbe pro Hierarchieebene) bzw.
+  „Zweige“ (Farbe pro Top-Level-Zweig) — kontrastgeprüfte Paletten, hell/dunkel automatisch.
+  Gilt für die Karte, den SVG-Export und das PDF.
 - **Reihenfolge:** Untereinheiten werden natürlich nach ihrem Kurzname/Code sortiert
   (z. B. „DS I 1“ vor „DS I 2“ vor „DS I 10“, dann nach Name) — wie im Ziel-PDF. Die
   Hauptorganisation steht immer oben bzw. links.

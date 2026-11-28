@@ -90,7 +90,7 @@ def box_lines(unit: Unit, with_positions: bool = False) -> list[str]:
     label = unit.name or unit.alt_name or unit.type or unit.id
     lines = wrap_text(label)
     if unit.type and unit.type != label:
-        lines.append(unit.type[: MAX_NAME_CHARS + 2])
+        lines.append(wrap_text(unit.type, max_lines=1)[0])  # Typ als eigene Zeile (mit Ellipsis statt mitten im Wort)
     if with_positions:
         for pos in unit.positions[:2]:
             txt = pos.person_name or pos.role or ""
@@ -101,9 +101,25 @@ def box_lines(unit: Unit, with_positions: bool = False) -> list[str]:
     return lines
 
 
+def est_text_width(s: str, font_px: float = 13.0) -> float:
+    """Konservative Schaetzung der Textbreite in px (fette 13px-Schrift): Grossbuchstaben
+    und Ziffern sind breit, Kleinbuchstaben schmal — damit Text nie aus dem Kasten ragt."""
+    w = 0.0
+    for ch in s:
+        if ch.isupper() or ch.isdigit():
+            w += 0.70
+        elif ch == " ":
+            w += 0.30
+        elif ch in "…-.,:;()/\\":
+            w += 0.38
+        else:
+            w += 0.54
+    return w * font_px * 1.05
+
+
 def node_size(unit: Unit, with_positions: bool = False) -> tuple[float, float]:
     lines = box_lines(unit, with_positions)
-    w = max(140.0, min(float(NODE_MAX_W), max(len(line) for line in lines) * CHAR_W + 24))
+    w = max(140.0, min(float(NODE_MAX_W), max(est_text_width(line) for line in lines) + 24.0))
     h = max(float(NODE_H), 16.0 + LINE_H * len(lines) + 6.0)
     return w, h
 

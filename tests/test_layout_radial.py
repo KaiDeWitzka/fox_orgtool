@@ -59,6 +59,21 @@ def test_radial_geometry() -> None:
         assert r > 0
 
 
+def test_sunburst_labels_use_short_code() -> None:
+    """Sunburst: Beschriftung IN den Segmenten, bevorzugt der Kurzname/Code (altName)."""
+    doc = _doc(EXAMPLE_JSON)
+    lay = sunburst_layout(doc)
+    svg = render_svg(doc, lay)
+    labels = svg.count("ot-sun-label")
+    arcs = svg.count("<path")
+    assert labels > arcs // 2  # die meisten Segmente tragen ein Label
+    assert labels <= arcs
+    # Einheiten mit Code bekommen ihren Code als Label
+    coded = [u for u in doc.iter_units() if u.alt_name]
+    assert coded
+    assert any(escape_code in svg for escape_code in [c.alt_name for c in coded[:5]])
+
+
 def test_radial_svg_a11y_and_escape() -> None:
     doc = _doc(MINI_JSON)
     for kind, fn in (("sunburst", sunburst_layout), ("radial", radial_layout)):
