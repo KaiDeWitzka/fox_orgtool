@@ -17,6 +17,8 @@ document and original file).
 
 ## 3. Karte (Ansicht)
 
+The map uses the full screen width.
+
 - **Zoom:** mouse wheel over the map, plus/minus keys (with focus on the map) or the zoom
   buttons; "100 %" resets. **Pan:** drag with the mouse.
 - **Details:** click a unit or focus it with `Tab` and press `Enter` — the detail panel
@@ -37,7 +39,7 @@ document and original file).
 
 ## 5. Hell/Dunkel (H/D)
 
-The **H/D** switch at the top right toggles light and dark mode, with `aria-pressed` for
+The **H/D** switch at the top right (icon 🌗, as in fox_netmap) toggles light and dark mode, with `aria-pressed` for
 screen readers. The choice is stored in `localStorage`; without a choice the app follows
 the OS (`prefers-color-scheme`). Both modes meet WCAG 2.1 AA (contrast ≥ 4.5:1).
 

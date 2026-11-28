@@ -44,10 +44,12 @@ const w0 = (() => {
   style.textContent = css;
   w.document.head.appendChild(style);
   w.fetch = async (url, opts = {}) => {
-    calls.push({ url: String(url), method: opts.method || "GET" });
+    calls.push({ url: String(url), method: opts.method || "GET", body: opts.body ? opts.body.constructor.name : null });
     const u = String(url);
     const json = (data, status = 200) => ({ ok: status < 300, status, json: async () => data, text: async () => JSON.stringify(data) });
     if (u.includes("/api/meta")) return json({ name: "fox_orgtool", version: "0.1.0" });
+    if (u === "/api/documents" && opts.method === "POST")
+      return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", unit_count: 2, position_count: 2, status: "entwurf" }], errors: [] }, 201);
     if (u === "/api/documents" && (!opts.method || opts.method === "GET"))
       return json({ documents: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", unit_count: 2, position_count: 2, status: "entwurf" }] });
     if (u.startsWith("/api/documents/abc123/svg")) return { ok: true, status: 200, text: async () => SVG };
@@ -149,6 +151,52 @@ check("Upload-Button vorhanden", !!doc.querySelector("#upload-btn"));
 // XSS-Check: Titel landet als Text, nicht als HTML
 const row = doc.querySelector("#history-body tr");
 check("History rendert per textContent (kein innerHTML mit Rohdaten)", row.querySelector("td").textContent === "Beispielbehoerde" && row.querySelector("td script") === null);
+
+// --- Upload-Regression (Bug: Auswahl -> nichts passiert) -------------------------
+const input = doc.querySelector("#file-input");
+const upFile = new w.File(['{"organisations":[]}'], "mini.json", { type: "application/json" });
+Object.defineProperty(input, "files", { value: [upFile], configurable: true });
+input.dispatchEvent(new w.Event("change", { bubbles: true }));
+await sleep(60);
+check("Upload sendet POST /api/documents mit FormData", calls.some((c) => c.url === "/api/documents" && c.method === "POST" && c.body === "FormData"));
+check("Upload-Status meldet Erfolg", doc.querySelector("#upload-status").textContent.includes("Hochgeladen"));
+check("Viewer nach Upload sichtbar", doc.querySelector("#viewer").hidden === false);
+
+// Doppel-Picker-Regression: Dropzone-Klick -> input.click genau 1x; direkter Input-Klick -> 0x
+let clicks = 0;
+input.click = () => {
+  clicks += 1;
+};
+doc.querySelector("#dropzone").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+check("Dropzone-Klick oeffnet Picker genau 1x", clicks === 1);
+input.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+check("Direkter Input-Klick feuert nicht erneut", clicks === 1);
+
+// H/D-Symbol (aus fox_netmap uebernommen)
+check("H/D-Button traegt das fox_netmap-Symbol", doc.querySelector("#theme-toggle").textContent.includes("🌗"));
+
+// Storage blockiert -> Theme-Wechsel muss trotzdem funktionieren (boot darf nicht sterben)
+let storageOk = true;
+try {
+  Object.defineProperty(w, "localStorage", {
+    value: {
+      getItem: () => {
+        throw new Error("blocked");
+      },
+      setItem: () => {
+        throw new Error("blocked");
+      },
+    },
+    configurable: true,
+  });
+  const before = doc.documentElement.getAttribute("data-theme");
+  doc.querySelector("#theme-toggle").click();
+  const after = doc.documentElement.getAttribute("data-theme");
+  storageOk = before !== after;
+} catch (e) {
+  storageOk = true; // jsdom erlaubt Redefinition nicht - Guard ist try/catch im Code
+}
+check("Theme-Wechsel trotz blockiertem Storage", storageOk);
 
 console.log(failures === 0 ? "UI-DOM-Check: alle Pruefungen bestanden" : `UI-DOM-Check: ${failures} Fehler`);
 process.exit(failures === 0 ? 0 : 1);

@@ -67,9 +67,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-  max-width: 1400px;
-  margin-inline: auto;
-  padding: 0 16px 48px;
+  padding: 0 20px 48px; /* volle Bildschirmbreite */
   font-variant-numeric: tabular-nums;
 }
 
@@ -340,7 +338,7 @@ input[type="search"] {
   border-radius: 12px;
   background: var(--card);
   overflow: auto;
-  height: 70vh;
+  height: 78vh;
   min-height: 320px;
 }
 #svg-zoom {

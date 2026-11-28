@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### UI-Fixes & Layout (2026-11-28)
+
+- Upload-Bug behoben ("Auswahl -> nichts passiert"): boot() ist jetzt idempotent und stirbt nicht mehr an blockiertem localStorage/fehlendem matchMedia (try/catch-Guards); Klick direkt auf das Datei-Input bubbelt nicht mehr zur Dropzone (kein Doppel-Picker); Boot-Fehler werden im Status sichtbar; Regressionstests im UI-DOM-Check (Upload-POST, Picker-Anzahl, Storage blockiert)
+- UI nutzt die volle Bildschirmbreite (kein 1400px-Cap mehr), Karte 78vh
+- H/D-Schalter mit dem Theme-Symbol aus fox_netmap (🌗), aria-label bleibt "Hell/Dunkel umschalten"
+
 ### Beschlossene Vorgaben (2026-11-28)
 
 - PDF/A-**3b** als Archivformat (W6): Quelle (JSON/TTL/CSV) wird eingebettet, XMP + sRGB-ICC + TTF-Schriften
