@@ -22,6 +22,12 @@ Zusatz-Korrektur 2 (2026-11-28, nach Merge PR #5): Blatt-Kästchen ohne eigene U
 (3902px -> 3204px Breite) und werden per rechter Spine verbunden; Text wird hart umgebrochen,
 damit er immer ins Kästchen passt (CHAR_W 7.6, max. 24 Zeichen/Zeile + Ellipsis).
 
+Zusatz-Korrektur 3 (2026-11-28, nach Screenshot + Ziel-PDF): Im Original sind CISO Bund /
+Normenkontrollrat / Beauftragte / Personalrat **eigene Top-Level-Wurzeln** (organisations-Array),
+nicht Kinder — deshalb griff Korrektur 2 nicht. Blatt-Wurzeln stapeln sich jetzt ebenfalls in
+einer Spalte rechts der Hauptwurzel (reales TTL: 2826px breit statt +~1536px Zeilenbreite;
+Beispiel 3204px -> 2593px). PDF: <=160 Einheiten eine Seite (vorher je Wurzel eine Seite).
+
 ## Naechste Welle
 
 W3 — UC 1b Versionsvergleich (Diff zweier Uploads: neue/entfernte Einheiten, Verschiebungen, Rollenwechsel als Änderungsbericht + farblich markiertes Organigramm).
@@ -38,7 +44,7 @@ W3 — UC 1b Versionsvergleich (Diff zweier Uploads: neue/entfernte Einheiten, V
 
 ## Getroffene Entscheidungen
 
-Siehe `docs/entscheidungen.md` (D-1 … D-15). Kurz: Stack = fox_netmap-Konventionen;
+Siehe `docs/entscheidungen.md` (D-1 … D-16). Kurz: Stack = fox_netmap-Konventionen;
 JSON+TTL → ein Modell; Originaldaten nie ins Repo (Guard-Test); Port 8477/ORGT_*/UID 10002;
 de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 

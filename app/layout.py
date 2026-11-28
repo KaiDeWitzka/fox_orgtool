@@ -172,22 +172,35 @@ def _place(sub: _Sub, x: float, y: float) -> Box:
 
 
 def tree_layout(doc: OrgDocument) -> Layout:
-    """Klassischer Organigramm-Baum, Wurzeln nebeneinander.
+    """Klassischer Organigramm-Baum.
 
-    Einheiten mit suborganizationOrientation=vertical stapeln ihre Kinder in einer
-    Spalte; Blatt-Kaestchen (ohne eigene Untereinheiten) horizontaler Eltern werden in
-    einer Spalte rechts daneben gestapelt -> der Baum wird schmaler statt breiter.
+    Wurzeln mit Untereinheiten stehen nebeneinander; **Blatt-Wurzeln** (Top-Level-
+    Kaestchen ohne Zuweisung, im Original z. B. CISO Bund, Normenkontrollrat,
+    Personalrat) stapeln sich in einer Spalte rechts daneben statt in eine breite
+    Zeile gezogen zu werden. Einheiten mit suborganizationOrientation=vertical
+    stapeln ihre Kinder in einer Spalte; Blatt-Kinder horizontaler Eltern in einer
+    Spalte rechts daneben -> insgesamt schmaler statt breiter.
     """
     boxes: dict[str, Box] = {}
-    x = float(MARGIN)
-    max_bottom = 0.0
     subs = [_measure(r) for r in doc.organisations]
-    for sub in subs:
+    main = [s for s in subs if s.kids]
+    leaf_roots = [s for s in subs if not s.kids]
+    x = float(MARGIN)
+    for sub in main:
         _place(sub, x, float(MARGIN))
         _collect(sub, boxes)
         x += sub.width + HGAP * 2
-        max_bottom = max(max_bottom, float(MARGIN) + sub.height)
-    return Layout(boxes=boxes, width=x - HGAP + MARGIN, height=max_bottom + MARGIN, kind="tree")
+    if leaf_roots:
+        col_w = max(s.width for s in leaf_roots)
+        col_x = x + LGAP if main else float(MARGIN)
+        y = float(MARGIN)
+        for s in leaf_roots:
+            _place(s, col_x + (col_w - s.width) / 2, y)
+            _collect(s, boxes)
+            y += s.height + VGAP
+    width = max((b.x + b.w for b in boxes.values()), default=0.0) + MARGIN
+    height = max((b.bottom for b in boxes.values()), default=0.0) + MARGIN
+    return Layout(boxes=boxes, width=width, height=height, kind="tree")
 
 
 def _collect(sub: _Sub, out: dict[str, Box]) -> None:

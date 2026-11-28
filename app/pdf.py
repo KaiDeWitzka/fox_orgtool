@@ -58,10 +58,16 @@ def render_pdf(doc: OrgDocument, paper: str = "", orientation: str = "") -> byte
 
 
 def _paginate(doc: OrgDocument) -> list[list[Unit]]:
-    """Grosse Baeume auf mehrere Seiten verteilen (je Wurzel)."""
-    if len(doc.organisations) <= 1:
-        return [doc.organisations]
-    return [[r] for r in doc.organisations]
+    """Seiten aufteilen: bis 160 Einheiten eine Seite (Blatt-Wurzeln stapeln sich im
+    Layout platzsparend); bei grossen Baeumen je Haupt-Wurzel eine Seite, Blatt-Wurzeln
+    kommen auf die erste Seite."""
+    if len(doc.organisations) <= 1 or doc.unit_count <= 160:
+        return [list(doc.organisations)]
+    main = [r for r in doc.organisations if r.children]
+    leaves = [r for r in doc.organisations if not r.children]
+    if not main:
+        return [list(doc.organisations)]
+    return [[main[0], *leaves], *[[r] for r in main[1:]]]
 
 
 def _draw_page(

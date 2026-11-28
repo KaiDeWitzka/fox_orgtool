@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Layout-Korrekturen 3: Blatt-Wurzeln stapeln sich (2026-11-28)
+
+- Baum-Layout: Top-Level-Wurzeln **ohne eigene Untereinheiten** (im Original z. B. CISO Bund, Normenkontrollrat, Beauftragte, Personalrat — sie sind eigene `organisations`-Wurzeln im JSON/TTL) wurden bisher nebeneinander in eine breite Zeile gezogen; sie stapeln sich jetzt in einer Spalte rechts neben den Hauptwurzeln. Reales TTL (78 Einheiten): Baum 2826px breit statt ~1536px zusaetzlicher Zeilenbreite; Beispieldokument 3204px -> 2593px
+- PDF-Paginierung: Dokumente bis 160 Einheiten landen auf EINER Seite (vorher je Wurzel eine Seite — Blatt-Wurzeln bekamen halb leere Seiten); groessere Baeume je Haupt-Wurzel eine Seite, Blatt-Wurzeln auf Seite 1
+- Tests: Blatt-Wurzel-Spalte (Mittelachsen, eigene Zeile, rechts der Hauptwurzel, keine Ueberlappung), Beispiel-Dokument, PDF-Seitenzahl (1 Seite klein / 2 Seiten gross)
+
 ### Layout-Korrekturen 2: Blatt-Kaestchen stapeln sich, Text passt immer ins Kasten (2026-11-28)
 
 - Baum-Layout: Einheiten **ohne eigene Untereinheiten** (Blatt-Kaestchen, z. B. CISO Bund / Normenkontrollrat) werden nicht mehr nebeneinander in die Breite gezogen, sondern in einer Spalte rechts daneben **untereinander** gestapelt (per rechter Spine-Linie verbunden); Nicht-Blatt-Kinder bleiben nebeneinander mit Knie-Verbindern. Beispieldokument: 3902px -> 3204px Breite (vom urspruenglichen 10963px)
