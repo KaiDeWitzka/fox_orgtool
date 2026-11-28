@@ -17,10 +17,12 @@ from .layout import (
     Arc,
     Layout,
     RadialLayout,
+    box_lines,
     column_parents,
     column_segments,
     edges,
     est_text_width,
+    fit_text,
     polar,
     spine_edge_set,
     spine_groups,
@@ -98,10 +100,15 @@ def render_svg(
     )
     parts.append(f"<style>{_CSS}</style>")
     head_y = 0.0
+    head_title = fit_text(doc.title or "Organigramm", 20.0, w - 48)
+    head_sub = fit_text(
+        f"Version {doc.version or '-'} · {doc.unit_count} Einheiten · {doc.position_count} Posten · fox_orgtool v{__version__}",
+        12.0,
+        w - 48,
+    )
     parts.append(
-        f'<text class="ot-head" x="{24}" y="{head_y + 26}">{escape(doc.title or "Organigramm")}</text>'
-        f'<text class="ot-sub" x="24" y="{head_y + 46}">Version {escape(doc.version or "-")} · '
-        f"{doc.unit_count} Einheiten · {doc.position_count} Posten · fox_orgtool v{__version__}</text>"
+        f'<text class="ot-head" x="{24}" y="{head_y + 26}">{escape(head_title)}</text>'
+        f'<text class="ot-sub" x="24" y="{head_y + 46}">{escape(head_sub)}</text>'
     )
     offset_y = 64.0
     spine = spine_edge_set(doc, layout)
@@ -148,22 +155,26 @@ def render_svg(
             f'aria-label="{escape(label)}" transform="translate(0,0)">'
             f'<rect x="{x:.1f}" y="{y:.1f}" width="{box.w:.1f}" height="{box.h:.1f}" rx="8"{fill}/>'
         )
-        # Text passt in den Kasten: bei Ueberbreite Schriftgroesse des Knotens verkleinern
-        all_lines = name_lines + ([unit.type] if unit.type else [])
-        est = max((est_text_width(line) for line in all_lines), default=0.0)
+        # Text passt in den Kasten: bei Ueberbreite Schriftgroesse des Knotens verkleinern;
+        # Typ-Zeile wird wie im Layout-Model gekuerzt (Ellipsis), nie mitten im Wort abgeschnitten
+        lines = box_lines(unit, with_positions=False)
+        name_count = len(name_lines)
+        est = max((est_text_width(line) for line in lines), default=0.0)
         avail = box.w - 20.0
         fs = 13.0 if est <= avail else max(9.0, 13.0 * avail / est)
         fs_style = "" if fs >= 12.99 else f' style="font-size:{fs:.1f}px"'
+        fs_type_style = "" if fs >= 12.99 else f' style="font-size:{fs * 11 / 13:.1f}px"'
         ty = y + 22
-        for line in name_lines:
-            parts.append(
-                f'<text class="ot-name" x="{x + box.w / 2:.1f}" y="{ty:.1f}" text-anchor="middle"{fs_style}>{escape(line)}</text>'
-            )
+        for i, line in enumerate(lines):
+            if i < name_count:
+                parts.append(
+                    f'<text class="ot-name" x="{x + box.w / 2:.1f}" y="{ty:.1f}" text-anchor="middle"{fs_style}>{escape(line)}</text>'
+                )
+            else:
+                parts.append(
+                    f'<text class="ot-type" x="{x + box.w / 2:.1f}" y="{ty + 2:.1f}" text-anchor="middle"{fs_type_style}>{escape(line)}</text>'
+                )
             ty += LINE_H
-        if unit.type:
-            parts.append(
-                f'<text class="ot-type" x="{x + box.w / 2:.1f}" y="{ty + 2:.1f}" text-anchor="middle">{escape(unit.type)}</text>'
-            )
         parts.append("</g>")
     parts.append("</svg>")
     return "".join(parts)
@@ -228,10 +239,15 @@ def _render_radial(
         f", Version {escape(doc.version or '-')}, {doc.unit_count} Einheiten, {doc.position_count} Posten.</desc>"
     )
     parts.append(f"<style>{_CSS}</style>")
+    head_title = fit_text(doc.title or "Organigramm", 20.0, w - 48)
+    head_sub = fit_text(
+        f"Version {doc.version or '-'} · {doc.unit_count} Einheiten · {doc.position_count} Posten · fox_orgtool v{__version__}",
+        12.0,
+        w - 48,
+    )
     parts.append(
-        f'<text class="ot-head" x="{24}" y="{26}">{escape(doc.title or "Organigramm")}</text>'
-        f'<text class="ot-sub" x="24" y="{46}">Version {escape(doc.version or "-")} · '
-        f"{doc.unit_count} Einheiten · {doc.position_count} Posten · fox_orgtool v{__version__}</text>"
+        f'<text class="ot-head" x="{24}" y="{26}">{escape(head_title)}</text>'
+        f'<text class="ot-sub" x="24" y="{46}">{escape(head_sub)}</text>'
     )
     by_id = {u.id: u for u in doc.iter_units()}
     if layout.kind == "sunburst":

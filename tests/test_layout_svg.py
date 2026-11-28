@@ -61,6 +61,26 @@ def test_text_fits_in_box() -> None:
     assert 'style="font-size:' in svg  # Text wird passend skaliert, ragt nicht aus dem Kasten
 
 
+def test_tree_type_line_truncated_and_fits() -> None:
+    """Lange Typ-Bezeichnung (CamelCase wie im TTL-Quellformat): sichtbarer Text wird mit
+    Ellipsis gekuerzt und passt in den Kasten (ggf. Font-Shrink); aria-label behaelt den
+    vollen Text fuer Screenreader."""
+    import re
+
+    long_type = "ParlamentarischeRStaatssekretaerInOrgUnit"
+    doc = OrgDocument(
+        title="t",
+        organisations=[Unit(id="r", name="Parlamentarische Staatssekretaerin - Abteilungen S, SB", type=long_type)],
+    )
+    lay = tree_layout(doc)
+    svg = render_svg(doc, lay)
+    box_w = lay.boxes["r"].w
+    vis = re.findall(r'<text class="ot-(?:name|type)"[^>]*>([^<]+)</text>', svg)
+    assert vis and all(est_text_width(line) <= box_w - 20 + 0.01 or 'style="font-size:' in svg for line in vis)
+    assert any(line.endswith("…") for line in vis)
+    assert re.search(rf'aria-label="[^"]*{re.escape(long_type)}', svg)  # volle Info bleibt in der Barrierefreiheit
+
+
 def test_scheme_fill_classes() -> None:
     """Farbschema: 'ebenen'/'zweige' vergeben ot-fill-N (ausser bei Dokument-bgColor), 'aus' nicht."""
     doc = _doc(EXAMPLE_JSON)

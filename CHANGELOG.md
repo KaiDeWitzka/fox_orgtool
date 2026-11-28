@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fix: Titel im Sunburst abgeschnitten, Typ-Zeile im Baum zu breit (2026-11-28)
+
+- Header-Titel/-Unterzeile werden per `fit_text()` mit Ellipsis auf die viewBox-Breite gekuerzt — im Sunburst (schmaler Kreis) wird der Titel nicht mehr abgeschnitten
+- Baum: sichtbare Typ-Zeile wird wie das Layout-Model gekuerzt (Ellipsis statt mitten im Wort, z. B. lange CamelCase-Typen aus dem TTL) und in den Font-Shrink einbezogen; aria-label behaelt den vollen Text fuer Screenreader
+- Tests: 61 gesamt (Sunburst-Titel passt in viewBox, Typ-Zeile gekuerzt+passt/aria vollstaendig)
+
 ### Feedback-Runde: Text-Fit, Orientation-Inferenz, Sunburst-Labels, Farbschemata (2026-11-28)
 
 - Text im Kasten: Kastenbreite jetzt aus geschaetzter realer Textbreite (`est_text_width`, Grossbuchstaben/Ziffern breit) statt Zeichenzahl; bei Kasten-Cap (230px) wird die Schrift des Knotens per `font-size` automatisch verkleinert — Text ragt nicht mehr aus dem Kasten (z. B. langer Staatssekretärs-Name). Typ-Zeile wird mit Ellipsis statt mitten im Wort abgeschnitten
