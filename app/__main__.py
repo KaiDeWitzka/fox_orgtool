@@ -49,6 +49,18 @@ def cmd_parse(argv: list[str]) -> int:
     p.add_argument("--svg")
     p.add_argument("--pdf")
     p.add_argument("--layout", default="tree", choices=["tree", "indented", "sunburst", "radial"])
+    p.add_argument(
+        "--paper",
+        default="",
+        choices=["", "A0", "A1", "A2", "A3", "A4"],
+        help="PDF-Papierformat (Default: aus dem Dokument)",
+    )
+    p.add_argument(
+        "--orientation",
+        default="",
+        choices=["", "portrait", "landscape"],
+        help="PDF-Ausrichtung (Default: aus dem Dokument)",
+    )
     args = p.parse_args(argv)
     with open(args.datei, "rb") as fh:  # CLI, expliziter Pfad
         raw = fh.read()
@@ -66,7 +78,7 @@ def cmd_parse(argv: list[str]) -> int:
         print(f"SVG geschrieben: {args.svg}")
     if args.pdf:
         with open(args.pdf, "wb") as fh:
-            fh.write(render_pdf(doc, layout=args.layout))
+            fh.write(render_pdf(doc, paper=args.paper, orientation=args.orientation, layout=args.layout))
         print(f"PDF geschrieben: {args.pdf}")
     return 0
 

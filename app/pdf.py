@@ -1,8 +1,10 @@
 """PDF-Export des Organigramms mit reportlab.
 
 Papierformat kommt aus dem Dokument (Default A0 landscape fuer Poster-Druck), umschaltbar
-pro Request (A0/A1/A2/A3/A4). Die Baum-Ansicht wird auf die Seite skaliert; sehr grosse
-Baume werden auf mehrere Seiten (je Wurzel-Subbaum) verteilt. PDF/A folgt in Welle 6.
+pro Request/CLI (A0/A1/A2/A3/A4, portrait/landscape). Das gewaehlte Layout wird per fit-to-page
+auf die verfuegbare Seitenflaeche skaliert (auf A0 auch hoch, auf A4 herunter; nur ~10mm Rand,
+nicht skalierte Kopf-/Fusszeile) - moeglichst volle Nutzung der Druckflaeche. Sehr grosse Baeume
+werden auf mehrere Seiten (je Wurzel-Subbaum) verteilt. PDF/A folgt in Welle 6.
 """
 
 import contextlib
@@ -16,13 +18,13 @@ from reportlab.pdfgen import canvas
 from . import __version__
 from .colors import PALETTE_LIGHT, depth_map, root_index_map
 from .layout import (
-    MARGIN,
     Box,
     RadialLayout,
     box_lines,
     column_parents,
     column_segments,
     edges,
+    est_text_width,
     fit_text,
     make_layout,
     polar,
@@ -32,6 +34,15 @@ from .layout import (
 from .models import OrgDocument, Unit
 
 _MM = 72.0 / 25.4
+PDF_MARGIN = 10.0  # Seitenrand im PDF in Layout-Einheiten (~10mm) - moeglichst volle Flaeche nutzen
+
+
+def _fit_scale(width: float, height: float, avail_w: float, avail_h: float) -> float:
+    """Reines fit-to-page: fuellt die verfuegbare Seitenflaeche voll aus - skaliert auf A0/A1
+    auch HOCH (>1) und auf A4 entsprechend herunter (Vektor-PDF bleibt scharf)."""
+    return min(avail_w / max(width, 1.0), avail_h / max(height, 1.0))
+
+
 PAPER_MM = {"A0": (841, 1189), "A1": (594, 841), "A2": (420, 594), "A3": (297, 420), "A4": (210, 297)}
 
 INK = HexColor("#1b1f24")
@@ -99,31 +110,18 @@ def _draw_page(
     page_count: int,
     scheme: str = "aus",
 ) -> None:
-    header_h = 46
-    footer_h = 30
-    avail_w = pw - 2 * MARGIN * _MM
-    avail_h = ph - header_h - footer_h - 2 * MARGIN * _MM
-    scale = min(avail_w / max(layout.width, 1), avail_h / max(layout.height, 1), 1.0)
-    min_font = 4.2
-    base_font = 13.0
-    if scale * base_font < min_font:
-        scale = min_font / base_font
+    header_h = 40.0
+    footer_h = 24.0
+    avail_w = pw - 2 * PDF_MARGIN * _MM
+    avail_h = ph - header_h - footer_h - 2 * PDF_MARGIN * _MM
+    scale = _fit_scale(layout.width, layout.height, avail_w, avail_h)
     if isinstance(layout, RadialLayout):
         _draw_radial_page(c, doc, sub, layout, pw, ph, page_no, page_count, scheme, scale, header_h)
         return
     c.saveState()
-    c.translate(MARGIN * _MM, ph - header_h - MARGIN * _MM)
+    _draw_header(c, doc, sub, pw, ph, page_no, page_count)
+    c.translate(PDF_MARGIN * _MM, ph - header_h - PDF_MARGIN * _MM)
     c.scale(scale, scale)
-    c.setFillColor(INK)
-    c.setFont("Helvetica-Bold", 20)
-    c.drawString(0, -18, _clip(doc.title or "Organigramm", 90))
-    c.setFillColor(MUT)
-    c.setFont("Helvetica", 10)
-    sub_label = f"Version {doc.version or '-'} · {sub.unit_count} Einheiten · {sub.position_count} Posten"
-    if page_count > 1:
-        sub_label += f" · Seite {page_no}/{page_count}"
-    c.drawString(0, -32, sub_label)
-    c.translate(0, -50)
 
     spine = spine_edge_set(sub, layout)
     cols = column_parents(sub, layout)
@@ -163,11 +161,31 @@ def _draw_page(
             continue
         _draw_box(c, unit, box, sub, scheme)
     c.restoreState()
+    _draw_footer(c, pw, ph, page_no, page_count)
+
+
+def _draw_header(
+    c: canvas.Canvas, doc: OrgDocument, sub: OrgDocument, pw: float, ph: float, page_no: int, page_count: int
+) -> None:
+    """Titel/Unterzeile unskaliert mit fester Hoehe (sonst wuerde er bei kleinem Massstab schrumpfen)."""
+    c.setFillColor(INK)
+    c.setFont("Helvetica-Bold", 14)
+    title = fit_text(doc.title or "Organigramm", 14.0, pw - 2 * PDF_MARGIN * _MM)
+    c.drawString(PDF_MARGIN * _MM, ph - 18, _clip(title, 120))
+    c.setFillColor(MUT)
+    c.setFont("Helvetica", 9)
+    sub_label = f"Version {doc.version or '-'} · {sub.unit_count} Einheiten · {sub.position_count} Posten"
+    if page_count > 1:
+        sub_label += f" · Seite {page_no}/{page_count}"
+    c.drawString(PDF_MARGIN * _MM, ph - 31, sub_label)
+
+
+def _draw_footer(c: canvas.Canvas, pw: float, ph: float, page_no: int, page_count: int) -> None:
     c.setFillColor(MUT)
     c.setFont("Helvetica", 8)
     stamp = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
-    c.drawString(MARGIN * _MM, 12, f"Erzeugt mit fox_orgtool v{__version__} am {stamp} · Papier {paper_of(pw, ph)}")
-    c.drawRightString(pw - MARGIN * _MM, 12, f"Seite {page_no}/{page_count}")
+    c.drawString(PDF_MARGIN * _MM, 12, f"Erzeugt mit fox_orgtool v{__version__} am {stamp} · Papier {paper_of(pw, ph)}")
+    c.drawRightString(pw - PDF_MARGIN * _MM, 12, f"Seite {page_no}/{page_count}")
 
 
 def paper_of(pw: float, ph: float) -> str:
@@ -237,21 +255,14 @@ def _draw_radial_page(
 ) -> None:
     """Sunburst (Ringsegmente) und Radial (Knoten/Linien) als Vektor-PDF auf die Seite skaliert."""
     c.saveState()
-    c.translate(MARGIN * _MM, ph - header_h - MARGIN * _MM)
+    _draw_header(c, doc, sub, pw, ph, page_no, page_count)
+    c.translate(PDF_MARGIN * _MM, ph - header_h - PDF_MARGIN * _MM)
     c.scale(scale, scale)
-    c.setFillColor(INK)
-    c.setFont("Helvetica-Bold", 20)
-    c.drawString(0, -18, _clip(fit_text(doc.title or "Organigramm", 20.0, (pw - 2 * MARGIN * _MM) / scale), 90))
-    c.setFillColor(MUT)
-    c.setFont("Helvetica", 10)
-    sub_label = f"Version {doc.version or '-'} · {sub.unit_count} Einheiten · {sub.position_count} Posten"
-    if page_count > 1:
-        sub_label += f" · Seite {page_no}/{page_count}"
-    c.drawString(0, -32, sub_label)
-    c.translate(0, -50)
     by_id = {u.id: u for u in sub.iter_units()}
     cx, cy = layout.cx, layout.cy
     if layout.kind == "sunburst":
+        max_depth = max(a.depth for a in layout.arcs)
+        outer_n = 0
         for arc in layout.arcs:
             unit = by_id[arc.unit_id]
             a0d, a1d = math.degrees(arc.a0), math.degrees(arc.a1)
@@ -267,11 +278,23 @@ def _draw_radial_page(
             c.setStrokeColor(LINE)
             c.setLineWidth(1.2)
             c.drawPath(p, stroke=1, fill=1)
+            # Labels waagerecht (nie gedreht): innen wenn die Sehne reicht, sonst ausserhalb
+            # des Aussenrings (abwechselnd zwei Radien gegen Ueberlappung) - wie im SVG.
             am = (arc.a0 + arc.a1) / 2
             rm = (arc.r0 + arc.r1) / 2
             chord = 2 * rm * math.sin((arc.a1 - arc.a0) / 2)
-            if chord >= 24:
-                lab = fit_text(unit.alt_name or unit.name or unit.id, 11.0, chord - 8)
+            label = unit.alt_name or unit.name or unit.id
+            if arc.depth == max_depth and est_text_width(label, 11.0) > chord - 8:
+                rl = arc.r1 + 14.0 + (12.0 if outer_n % 2 else 0.0)
+                outer_n += 1
+                room = rl * (arc.a1 - arc.a0) - 6.0
+                if room >= 12:
+                    ox, oy = polar(cx, cy, rl, am)
+                    c.setFillColor(INK)
+                    c.setFont("Helvetica-Bold", 10)
+                    c.drawCentredString(ox, -oy, _clip(fit_text(label, 10.0, room), 40))
+            elif chord >= 24:
+                lab = fit_text(label, 11.0, chord - 8)
                 lx, ly = polar(cx, cy, rm, am)
                 c.setFillColor(INK)
                 c.setFont("Helvetica-Bold", 11)
@@ -295,8 +318,4 @@ def _draw_radial_page(
             c.setFont("Helvetica", 10)
             c.drawCentredString(n.x, -n.y - n.r - 10, _clip(lab, 30))
     c.restoreState()
-    c.setFillColor(MUT)
-    c.setFont("Helvetica", 8)
-    stamp = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
-    c.drawString(MARGIN * _MM, 12, f"Erzeugt mit fox_orgtool v{__version__} am {stamp} · Papier {paper_of(pw, ph)}")
-    c.drawRightString(pw - MARGIN * _MM, 12, f"Seite {page_no}/{page_count}")
+    _draw_footer(c, pw, ph, page_no, page_count)

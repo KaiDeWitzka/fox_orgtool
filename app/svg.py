@@ -46,6 +46,7 @@ _CSS = """
 .ot .ot-node.ot-sel rect,.ot .ot-node.ot-sel path,.ot .ot-node.ot-sel circle{stroke:var(--ot-sel);stroke-width:2.5}
 .ot .ot-node.ot-match rect,.ot .ot-node.ot-match path,.ot .ot-node.ot-match circle{stroke:var(--ot-match);stroke-width:2.5;stroke-dasharray:5 3}
 .ot .ot-sun-label{fill:var(--ot-fg);font-size:11px;font-weight:600;pointer-events:none}
+.ot .ot-sun-out{font-size:10px;font-weight:600}
 .ot .ot-rad-label{fill:var(--ot-fg);font-size:11px;pointer-events:none}
 .ot .ot-name{fill:var(--ot-fg);font-weight:600;font-size:13px}
 .ot .ot-type{fill:var(--ot-mut);font-size:11px}
@@ -204,6 +205,24 @@ def _arc_path(cx: float, cy: float, arc: Arc) -> str:
     )
 
 
+def _guide_path(cx: float, cy: float, r: float, a0: float, a1: float, flip: bool, pid: str) -> str:
+    """Hilfspfad entlang des Segmentbogens fuer textPath-Labels (gebogene Beschriftung).
+    Bei flip (linke Seite, 90<Winkel<270) laeuft der Pfad rueckwaerts, damit der Text nicht
+    kopfueber steht. Vollkreis wird in zwei Halbboegen zerlegt (Start==Ziel zeichnet nichts)."""
+    if flip:
+        a0, a1 = a1, a0
+    sweep = 0 if flip else 1
+    span = abs(a1 - a0)
+    large = 1 if span > math.pi else 0
+    x0, y0 = polar(cx, cy, r, a0)
+    x1, y1 = polar(cx, cy, r, a1)
+    d = f"M {x0:.1f} {y0:.1f} A {r:.1f} {r:.1f} 0 {large} {sweep} {x1:.1f} {y1:.1f}"
+    if span >= 2 * math.pi - 1e-9:
+        xm, ym = polar(cx, cy, r, a0 + math.pi)
+        d = f"M {x0:.1f} {y0:.1f} A {r:.1f} {r:.1f} 0 1 {sweep} {xm:.1f} {ym:.1f} A {r:.1f} {r:.1f} 0 1 {sweep} {x1:.1f} {y1:.1f}"
+    return f'<path id="{pid}" d="{d}" fill="none" stroke="none"/>'
+
+
 def _node_cls(unit: Unit, selected: str | None, matches: set[str], fill_cls: str | None = None) -> str:
     cls = "ot-node"
     if unit.id == selected:
@@ -251,7 +270,10 @@ def _render_radial(
     )
     by_id = {u.id: u for u in doc.iter_units()}
     if layout.kind == "sunburst":
-        for arc in layout.arcs:
+        max_depth = max(a.depth for a in layout.arcs)
+        guides: list[str] = []
+        outer_n = 0  # fuer abwechselnde Label-Radien am Aussenring
+        for i, arc in enumerate(layout.arcs):
             unit = by_id[arc.unit_id]
             d = _arc_path(layout.cx, layout.cy, arc)
             parts.append(
@@ -259,9 +281,10 @@ def _render_radial(
                 f'role="button" aria-label="{escape(_a11y_label(unit))}">'
                 f'<path d="{d}"{_node_fill(unit)}/></g>'
             )
-            # Beschriftung IN das Segment: Kurzname/Code (altName) bevorzugt. Tangential
-            # entlang des Bogens, auf Segmentlaenge gekuerzt (fit_text -> nie zu breit);
-            # breite/innere Segmente waagerecht zentriert. Nie auf dem Kopf (Flip-Regel).
+            # Beschriftung: Kurzname/Code (altName) bevorzugt, per fit_text auf die verfuegbare
+            # Breite gekuerzt (nie breiter als das Segment). Innenringe: gebogen entlang des Bogens
+            # per textPath (linke Seite rueckwaerts -> nie kopfueber). Aussenring: waagerecht, nie
+            # gedreht - innen wenn es passt, sonst direkt daneben ausserhalb des Rings.
             label = unit.alt_name or wrap_text(unit.name or unit.type or unit.id)[0]
             am = (arc.a0 + arc.a1) / 2
             rm = (arc.r0 + arc.r1) / 2
@@ -269,20 +292,38 @@ def _render_radial(
             ring_h = arc.r1 - arc.r0
             chord = 2 * rm * math.sin((arc.a1 - arc.a0) / 2)  # Segmentbreite auf Label-Hoehe
             deg = math.degrees(am) % 360
-            flip = 90 < deg < 270  # dort waere der Text kopfüber -> um 180 drehen
+            flip = 90 < deg < 270  # dort waere gebogener Text kopfüber -> Pfad umkehren
             lx, ly = polar(layout.cx, layout.cy, rm, am)
-            if arc_len >= 20 and ring_h >= 14:
+            if arc.depth == max_depth:
+                if est_text_width(label, 11.0) <= chord - 8:
+                    parts.append(
+                        f'<text class="ot-sun-label" x="{lx:.1f}" y="{ly:.1f}" text-anchor="middle" dominant-baseline="central">{escape(label)}</text>'
+                    )
+                else:  # passt nicht hinein: waagerecht ausserhalb, abwechselnd zwei Radien
+                    rl = arc.r1 + 14.0 + (12.0 if outer_n % 2 else 0.0)
+                    outer_n += 1
+                    room = rl * (arc.a1 - arc.a0) - 6.0
+                    if room >= 12:
+                        ox, oy = polar(layout.cx, layout.cy, rl, am)
+                        lab = fit_text(label, 10.0, room)
+                        parts.append(
+                            f'<text class="ot-sun-label ot-sun-out" x="{ox:.1f}" y="{oy:.1f}" text-anchor="middle" dominant-baseline="central">{escape(lab)}</text>'
+                        )
+            elif arc_len >= 20 and ring_h >= 14:
+                pid = f"ot-sp{i}"
+                guides.append(_guide_path(layout.cx, layout.cy, rm, arc.a0, arc.a1, flip, pid))
                 lab = fit_text(label, 11.0, arc_len - 8)
-                rot = deg + (180 if flip else 0)  # tangential, immer lesbar
                 parts.append(
-                    f'<text class="ot-sun-label" x="{lx:.1f}" y="{ly:.1f}" text-anchor="middle" '
-                    f'transform="rotate({rot:.1f} {lx:.1f} {ly:.1f})">{escape(lab)}</text>'
+                    f'<text class="ot-sun-label" dominant-baseline="central">'
+                    f'<textPath href="#{pid}" startOffset="50%" text-anchor="middle">{escape(lab)}</textPath></text>'
                 )
-            elif chord >= 20 and ring_h >= 14:
-                lab = fit_text(label, 11.0, chord - 8)  # waagerecht, nie kopfüber
+            elif chord >= 16:
+                lab = fit_text(label, 11.0, chord - 8)  # zu schmal fuer Bogen: waagerecht
                 parts.append(
-                    f'<text class="ot-sun-label" x="{lx:.1f}" y="{ly:.1f}" text-anchor="middle">{escape(lab)}</text>'
+                    f'<text class="ot-sun-label" x="{lx:.1f}" y="{ly:.1f}" text-anchor="middle" dominant-baseline="central">{escape(lab)}</text>'
                 )
+        if guides:
+            parts.append(f"<defs>{''.join(guides)}</defs>")
     else:  # radial: Kanten zuerst, dann Knoten
         pos = {n.unit_id: n for n in layout.nodes}
         for p, c in layout.edges:

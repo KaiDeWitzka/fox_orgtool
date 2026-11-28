@@ -186,3 +186,17 @@ eingecheckt werden. Interne Daten liegen nur im Daten-Volume der jeweiligen Inst
   Bogenlaenge >= 20px und die Ringhoehe >= 14px, sonst waagerecht zentriert; per `fit_text()` mit
   Ellipsis auf die verfuegbare Breite gekuerzt (nie breiter als das Segment); linke Seite
   (90° < Winkel < 270°) wird um 180° gedreht — nie kopfueber.
+
+## D-22: PDF fuellt die Seite voll; Sunburst: Aussenring waagerecht, innen gebogen (2026-11-28)
+
+- **PDF fit-to-page vollflächig**: `_fit_scale()` = `min(avail_w/w, avail_h/h)` ohne 1.0-Cap und
+  ohne Mindestschrift-Clamp — auf A0/A1 wird HOCHskaliert, auf A4 herunter; Seitenrand `PDF_MARGIN`
+  10 Einheiten (~10mm), Kopf-/Fusszeile unskaliert mit fester Hoehe. Papier/Ausrichtung per
+  `?paper=&orientation=` (API) bzw. `--paper/--orientation` (CLI) landen in der MediaBox
+  (getestet). UI: Papier-Wechsel aktualisiert den Export-Link sofort.
+- **Sunburst-Labels lesbar**: Aussenring (letzte Ebene) waagerecht, nie gedreht — innen im Segment
+  wenn die Sehne reicht, sonst daneben ausserhalb des Rings (abwechselnd Radius +14/+26 gegen
+  Ueberlappung; `label_room` 84 im viewBox). Innenringe gebogen entlang des Bogens via `textPath`
+  auf einem Guide-Pfad; linke Seite (90°<Winkel<270°) laeuft der Pfad rueckwaerts (nie kopfüber);
+  Vollkreis wird in zwei Halbboegen zerlegt. Alle Labels per `fit_text` gekuerzt. PDF: Labels
+  waagerecht innen/aussen (reportlab kann keinen Text auf Pfad legen).

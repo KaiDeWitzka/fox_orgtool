@@ -70,6 +70,30 @@ def test_pdf_all_layouts_render() -> None:
         assert len(re.findall(rb"/Type\s*/Page[^s]", pdf)) >= 1, kind
 
 
+def test_pdf_fit_scale_fills_page() -> None:
+    """fit-to-page nutzt die ganze verfuegbare Flaeche: auf A0 wird HOCHskaliert (>1),
+    auf A4 herunter; der Massstab ist die begrenzende Seite (Breite oder Hoehe)."""
+    from app.pdf import _fit_scale
+
+    a0 = _fit_scale(2421, 1200, 3370 - 57, 2384 - 64 - 57)  # A0 Quer, ~10mm Rand, Kopf/Fuss
+    assert a0 > 1.0  # Posterpapier: Layout waechst mit
+    a4w = _fit_scale(2421, 1200, 842 - 57, 595 - 64 - 57)  # A4 Quer: Breite begrenzt
+    assert a4w == pytest.approx((842 - 57) / 2421)
+    a4h = _fit_scale(800, 3000, 842 - 57, 595 - 64 - 57)  # A4 Quer, hochkantiges Layout: Hoehe begrenzt
+    assert a4h == pytest.approx((595 - 64 - 57) / 3000)
+    assert a4w < 1.0 and a4h < 1.0
+
+
+def test_pdf_paper_a0_vs_a4_mediabox() -> None:
+    """Papierformat landet wirklich in der PDF-Datei (MediaBox), Querformat getauscht."""
+    doc = parse_document(MINI_JSON.name, MINI_JSON.read_bytes())
+    for paper, wmm, hmm in (("A0", 1189, 841), ("A4", 297, 210)):
+        pdf = render_pdf(doc, paper=paper, orientation="landscape")
+        m = re.search(rb"MediaBox \[ ([^\]]+) \]", pdf)
+        w, h = (float(x) for x in m.group(1).split()[2:])
+        assert abs(w - wmm * 72 / 25.4) < 1 and abs(h - hmm * 72 / 25.4) < 1, paper
+
+
 def test_pdf_unknown_paper_falls_back() -> None:
     doc = parse_document(MINI_JSON.name, MINI_JSON.read_bytes())
     pdf = render_pdf(doc, paper="A99")

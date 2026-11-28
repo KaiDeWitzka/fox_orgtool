@@ -40,7 +40,7 @@ The map uses the full screen width.
   to the right of the main organisation. **Vertically stacked columns** sit centered directly below their parent and are
   connected by a **straight center line through the gaps** between boxes (like the target PDF); leaf columns on the right and
   the indented tree use spine lines (a vertical line next to the boxes with short feeders) — so lines never overlap and never
-  run through boxes. Long names or IDs are hard-wrapped so the text always fits inside the box (truncated text ends with "…"). In the **Sunburst**, the label (short name/code, e.g. "DS I 1") sits inside its segment: tangential along the arc or centered horizontally, truncated to the segment width and never upside down.
+  run through boxes. Long names or IDs are hard-wrapped so the text always fits inside the box (truncated text ends with "…"). In the **Sunburst**, labels are always readable: inner rings curved along the arc (left side mirrored, never upside down), the outer ring horizontal — inside the segment if it fits, otherwise right next to it outside the ring; everything truncated to the available width.
 - **Color scheme:** "Off" (document colors) or "By level" (color per hierarchy level) or
   "By branch" (color per top-level branch) — contrast-checked palettes, light/dark automatic.
   Applies to the map, SVG export and PDF.
@@ -56,7 +56,7 @@ The map uses the full screen width.
   `prefers-color-scheme` or `data-theme` on the `<svg>` element).
 - **PDF:** choose the DIN size (DIN A4 to DIN A0) and click **PDF** — the PDF always uses the currently selected layout (tree, indented tree, sunburst, radial); — pre-filled with the
   document's paper size (default A0 landscape); the tree is scaled to fit the chosen page
-  (fit-to-page, multiple pages for very large trees; up to 160 units on one page). In the
+  (fit-to-page, multiple pages for very large trees; up to 160 units on one page; the available page area is used fully — upscaled on A0, downscaled on A4, page margin ~10 mm). In the
   PDF, **positions are inline in the box** (person + role, up to 2 positions) like in the
   target PDF; in the interactive map a click is enough for details.
 - Original file: `GET /api/documents/{uuid}/file`.

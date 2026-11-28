@@ -384,7 +384,8 @@ def sunburst_layout(doc: OrgDocument, ring_h: float = 46.0, r0: float = 78.0, ga
     for r in roots:
         rec(r, 0)
     radius = r0 + (depth + 1) * ring_h
-    size = 2 * radius + 2 * MARGIN
+    label_room = 84.0  # Platz fuer waagerechte Aussenring-Labels neben den Segmenten
+    size = 2 * (radius + label_room) + 2 * MARGIN
     return RadialLayout(
         kind="sunburst",
         width=size,

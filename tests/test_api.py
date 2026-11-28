@@ -103,6 +103,21 @@ def test_pdf_layout_param(client) -> None:
     assert client.get(f"/api/documents/{uuid}/pdf?layout=bogus").status_code == 400
 
 
+def test_pdf_paper_param_via_api(client) -> None:
+    """?paper=&orientation= aendern die MediaBox wirklich (A0 vs A4 portrait)."""
+    import re
+
+    files = [("files", (MINI_JSON.name, MINI_JSON.read_bytes(), "application/json"))]
+    uuid = client.post("/api/documents", files=files).json()["created"][0]["uuid"]
+    r0 = client.get(f"/api/documents/{uuid}/pdf?paper=A0&orientation=landscape")
+    assert r0.status_code == 200 and r0.content.startswith(b"%PDF-")
+    w, h = (float(x) for x in re.search(rb"MediaBox \[ ([^\]]+) \]", r0.content).group(1).split()[2:])
+    assert abs(w - 1189 * 72 / 25.4) < 1 and abs(h - 841 * 72 / 25.4) < 1
+    r4 = client.get(f"/api/documents/{uuid}/pdf?paper=A4&orientation=portrait")
+    w4, h4 = (float(x) for x in re.search(rb"MediaBox \[ ([^\]]+) \]", r4.content).group(1).split()[2:])
+    assert abs(w4 - 210 * 72 / 25.4) < 1 and abs(h4 - 297 * 72 / 25.4) < 1
+
+
 def test_report_endpoint(client) -> None:
     files = [("files", (BERICHT_JSON.name, BERICHT_JSON.read_bytes(), "application/json"))]
     resp = client.post("/api/documents", files=files)
