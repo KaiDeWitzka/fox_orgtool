@@ -252,3 +252,16 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   gestrichelt=verschoben, blau=geändert (umbenannt/typ/posten); in allen 4 Layouts; entfernte
   Einheiten nur im Bericht (existieren auf B nicht mehr). 404 bei unbekanntem Vergleichsstand.
 - UI rendert Namen/Details per `textContent` (kein HTML/XSS), Status via `aria-live`.
+
+## D-27: „Ebenen“ nach Typ-Rang + BITV-Kontrast als Test (2026-11-28)
+
+- Schema `ebenen` nutzt `level_index()` (app/colors.py): Typ-Rang Wurzel/Ministerium=0,
+  Abteilung=1, Unterabteilung/Referatsgruppe=2, Referat=3; unbekannte Typen ohne Typangabe
+  fallen auf die echte Hierarchie-Tiefe zurueck. Damit beginnen Abteilungen immer auf einer
+  Farbe, Unterabteilungen/Referatsgruppen auf der naechsten, Referate auf der dritten —
+  unabhaengig von der absoluten Tiefe im Baum. SVG (UI+Export) und PDF nutzen dieselbe
+  Funktion. Schema „typen“ (exakter Typ) bleibt.
+- BITV 2.0 / WCAG 2.1 AA als Regressionstest (`tests/test_colors.py`): Text auf allen 10
+  hellen Palette-Farben >= 4,5:1 gegen #1b1f24 (gemessen 13,4–15,4:1), auf allen 10 dunklen
+  > = 4,5:1 gegen #e6edf3 (6,0–9,7:1); Non-Text-Rahmen (WCAG 1.4.11) >= 3:1 gegen Kartengrund
+  > hell/dunkel — „verschoben“ #d97706 (2,99:1) wurde auf #a16207 (4,62:1) abgedunkelt.

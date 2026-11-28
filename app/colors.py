@@ -98,12 +98,37 @@ def type_index(unit: Unit) -> int:
     return 7 + zlib.crc32(t.encode("utf-8")) % 3
 
 
+# Rang der Einheitentypen fuer Schema 'ebenen': gleicher Rang = gleiche Farbe, egal auf
+# welcher absoluten Tiefe die Einheit sitzt (Abteilungen beginnen immer auf Rang 1,
+# Unterabteilungen/Referatsgruppen auf Rang 2, Referate auf Rang 3).
+_TYPE_RANK = {
+    "ministerium": 0,
+    "bundesministerium": 0,
+    "behoerde": 0,
+    "organisation": 0,
+    "abteilung": 1,
+    "unterabteilung": 2,
+    "referatsgruppe": 2,
+    "referat": 3,
+}
+
+
+def level_index(unit: Unit, doc: OrgDocument) -> int:
+    """Palette-Index fuer Schema 'ebenen': nach Typ-Rang (Abteilung=1, Unterabteilung/
+    Referatsgruppe=2, Referat=3, Wurzel=0); Einheiten ohne bekannten Typ fallen auf die
+    echte Hierarchie-Tiefe zurueck."""
+    t = " ".join((unit.type or "").lower().split())
+    if t in _TYPE_RANK:
+        return _TYPE_RANK[t]
+    return depth_map(doc).get(unit.id, 0) % 10
+
+
 def scheme_fill_class(scheme: str, unit: Unit, doc: OrgDocument) -> str | None:
     """CSS-Klasse ot-fill-N fuer das Schema, oder None ('aus' bzw. Dokument hat bgColor)."""
     if scheme == "aus" or unit.bg_color:
         return None
     if scheme == "ebenen":
-        return f"ot-fill-{depth_map(doc).get(unit.id, 0) % 10}"
+        return f"ot-fill-{level_index(unit, doc)}"
     if scheme == "zweige":
         return f"ot-fill-{root_index_map(doc).get(unit.id, 0) % 10}"
     if scheme == "typen":

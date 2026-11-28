@@ -7,7 +7,6 @@ nicht skalierte Kopf-/Fusszeile) - moeglichst volle Nutzung der Druckflaeche. Se
 werden auf mehrere Seiten (je Wurzel-Subbaum) verteilt. PDF/A folgt in Welle 6.
 """
 
-import contextlib
 import math
 from datetime import UTC, datetime
 from io import BytesIO
@@ -17,7 +16,7 @@ from reportlab.pdfgen import canvas
 from reportlab.pdfgen.pathobject import PDFPathObject
 
 from . import __version__
-from .colors import PALETTE_LIGHT, depth_map, root_index_map, type_index
+from .colors import PALETTE_LIGHT, level_index, root_index_map, type_index
 from .layout import (
     Arc,
     Box,
@@ -204,15 +203,7 @@ def _clip(s: str, n: int) -> str:
 
 
 def _draw_box(c: canvas.Canvas, unit: Unit, box: Box, doc: OrgDocument, scheme: str = "aus") -> None:
-    fill = _unit_fill(unit, doc, scheme)
-    if unit.bg_color:
-        with contextlib.suppress(ValueError):  # ungueltige bgColor-Angabe -> Standardfarbe
-            fill = HexColor(unit.bg_color)  # Dokumentfarbe gewinnt
-    elif scheme == "ebenen":
-        fill = HexColor(PALETTE_LIGHT[depth_map(doc).get(unit.id, 0) % 10])
-    elif scheme == "zweige":
-        fill = HexColor(PALETTE_LIGHT[root_index_map(doc).get(unit.id, 0) % 10])
-    c.setFillColor(fill)
+    c.setFillColor(_unit_fill(unit, doc, scheme))  # bgColor des Dokuments gewinnt innen drin
     c.setStrokeColor(LINE)
     c.setLineWidth(1.2)
     c.roundRect(box.x, -box.bottom, box.w, box.h, 8, stroke=1, fill=1)
@@ -237,7 +228,7 @@ def _unit_fill(unit: Unit, doc: OrgDocument, scheme: str) -> "HexColor":
         except ValueError:
             pass  # ungueltige bgColor-Angabe im Quelldokument ignorieren
     if scheme == "ebenen":
-        return HexColor(PALETTE_LIGHT[depth_map(doc).get(unit.id, 0) % 10])
+        return HexColor(PALETTE_LIGHT[level_index(unit, doc) % 10])
     if scheme == "zweige":
         return HexColor(PALETTE_LIGHT[root_index_map(doc).get(unit.id, 0) % 10])
     if scheme == "typen":
