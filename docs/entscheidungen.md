@@ -187,6 +187,24 @@ eingecheckt werden. Interne Daten liegen nur im Daten-Volume der jeweiligen Inst
   Ellipsis auf die verfuegbare Breite gekuerzt (nie breiter als das Segment); linke Seite
   (90° < Winkel < 270°) wird um 180° gedreht — nie kopfueber.
 
+## D-23: Sunburst-Labels im Kaestchen entlang der Laengsseite (2026-11-28, ersetzt die Label-Regel aus D-21/D-22)
+
+Feedback Kai: Der Text soll lesbar IN den Kaestchen entlang der Laengsseite stehen. Die
+waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf „R4…“ gekuerzt.
+
+- **Laengsseite entscheidet**: Bogenlaenge auf Ringmitte >= Ringhoehe -> gebogen per
+  `textPath` (linke Seite Pfad rueckwaerts); sonst radial gedreht, `rotate` in [-90, 90]
+  (rechts von innen nach aussen, links von aussen nach innen gelesen) - nie kopfueber.
+- **Passt immer hinein**: Schrift = min(11, 0,7 x Dicke), Dicke bei radial = Sehne am inneren
+  Textende; Text per `fit_text` auf Laenge minus 2 x 4 Innenabstand. Unter 7 px kein Label
+  (aria-label + Klick-Details bleiben, WCAG 1.1.1/2.1.1).
+- **Ringhoehe adaptiv** (46-96) nach dem laengsten Code/Namen; kein Aussenplatz mehr.
+- **Ein Baustein** `sunburst_label()` fuer SVG und PDF; PDF setzt gebogenen Text zeichenweise.
+- **Breite sicher gemessen**: `sun_text_width()` = Maximum aus Schaetzung und echter
+  Helvetica-Bold-Metrik (PDF-Schrift) + 5 %; Schrift in 0,1er-Schritten abwaerts (nie
+  aufgerundet); passt der volle Text nicht, werden kuerzere Praefixe mit „…“ probiert,
+  bevor ein Segment unbeschriftet bleibt.
+
 ## D-22: PDF fuellt die Seite voll; Sunburst: Aussenring waagerecht, innen gebogen (2026-11-28)
 
 - **PDF fit-to-page vollflächig**: `_fit_scale()` = `min(avail_w/w, avail_h/h)` ohne 1.0-Cap und

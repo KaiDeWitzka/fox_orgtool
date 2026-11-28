@@ -34,6 +34,15 @@ Luecken verbunden (vorher linker Saum + Spine) — wie im Ziel-PDF; Beispiel 259
 PDF rendert Posten (Person + Rolle) inline im Kasten. SVG-Webansicht bleibt kompakt mit
 Klick-Details. Spine-Verbinder bleiben bei Blatt-Spalten rechts und im Indented Tree.
 
+Sunburst-Korrektur (2026-11-28, Kai-Feedback): Labels stehen IM Kaestchen entlang der
+Laengsseite (breit: gebogen, schmal: radial), Schrift auf Segmentdicke, keine Aussen-Labels
+mehr; PDF-Segmente nicht mehr zerrissen, Kreis zentriert. Siehe D-23. W2 bleibt in Arbeit.
+Advisor-Nacharbeit uebernommen: echte Schriftmetrik, kuerzere Praefixe statt kein Label,
+Schrift nie aufgerundet. Abgelehnt (Begruendung): gebogener Text mittig bei 90/270 Grad
+steht an den Enden bis ca. 10 Grad ueber der Senkrechten - das ist senkrecht laufender,
+lesbarer Text wie bei radialen Labels an 0/180 Grad, nicht kopfueber (erst ab 90 Grad
+Abweichung); eine Teilbogen-Verschiebung wuerde Labels aus der Segmentmitte ruecken.
+
 ## Naechste Welle
 
 W3 — UC 1b Versionsvergleich (Diff zweier Uploads: neue/entfernte Einheiten, Verschiebungen, Rollenwechsel als Änderungsbericht + farblich markiertes Organigramm).
