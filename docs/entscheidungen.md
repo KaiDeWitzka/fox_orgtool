@@ -80,8 +80,10 @@ Alle Layouts (Baum, Indented Tree, spaeter Sunburst/Treemap) werden serverseitig
 Begruendung: kein zusaetzliches JS-Bundle, UI und Export koennen nicht auseinanderlaufen,
 Barrierefreiheit (echtes SVG-DOM, tabindex/aria) ist serverseitig testbar. Kein vendored d3.
 
-## D-12: Runtipi-Verteilung
+## D-12: Runtipi-Verteilung und Sichtbarkeit
 
 Runtipi-Apps entstehen bis zur Freigabe in `fox_tmp`, produktiv in `foxhole`
-(Projektkonvention des Auftraggebers). Dieses Repo bleibt bis zur ausdrücklichen
-Freigabe privat.
+(Projektkonvention des Auftraggebers). **fox_orgtool ist bewusst public** (beschlossen
+2026-11-28, Kai): Das Repo enthaelt ausschliesslich pseudonymisierte Beispieldaten —
+der Guard `tests/test_no_real_data.py` + gitleaks stellen sicher, dass Originaldaten nie
+eingecheckt werden. Interne Daten liegen nur im Daten-Volume der jeweiligen Instanz.
