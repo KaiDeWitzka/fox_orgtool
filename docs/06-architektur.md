@@ -1,0 +1,66 @@
+# Architektur
+
+## Überblick
+
+```
+Browser (Vanilla-JS, i18n de/en, H/D-Theme)
+   │  HTTP + /api/* (FastAPI)
+   ▼
+app/web.py ── Security-Header, optionale Basic-Auth, CSRF-Origin-Check
+app/api.py ─── Upload/History/SVG/PDF/File/Health/Meta
+app/parsers.py ─ JSON-Export + TTL/RDF (rdflib) → OrgDocument   ← beide Formate, eine Modell
+app/models.py ─ Unit/Position/OrgDocument (pydantic)
+app/layout.py ─ tidy Tree + Indented Tree → Boxen
+app/svg.py ───── barrierefreies SVG (eigene Theme-CSS-Variablen)
+app/pdf.py ───── reportlab, Papier A0–A4, Metadaten
+app/db.py + app/storage.py ─ SQLite (Metadaten) + uploads/ (Originaldateien) im Daten-Volume
+```
+
+## Datenfluss
+
+1. Upload (multipart) → `parsers.parse_document` (Format per Endung/Inhalt) → `OrgDocument`
+2. Originaldatei → `data/uploads/{uuid}_{name}`, Metadaten (Titel, Version, sha256,
+   Counts, Status) → SQLite `documents`
+3. Ansicht → `GET /api/documents/{uuid}/svg?layout=...` rendert serverseitig; das Frontend
+   injiziert die SVG inline (damit Theme + Tastatur-Events greifen), Zoom/Pan/Detail
+   clientseitig
+4. Export → SVG (Datei) oder PDF (reportlab) aus derselben Layout-Logik
+
+## Formate
+
+- **JSON:** `export`/`document`/`organisations` (rekursiv über `departments` +
+  `organisations`), Posten unter `positions` (`positionType`, `positionStatus`,
+  `person`), Layout/Adresse/Kontakt pro Einheit, `document.version` = Stand
+- **TTL:** `bundorgs:Organogram` (Titel, `bundorgs:contains` Wurzel),
+  `org:OrganizationalUnit`/`org:Organization` mit `rdfs:label`/`skos:altLabel`,
+  `org:unitOf` (Eltern), `org:hasUnit` (Kinder), `org:hasPost` → `org:Post` mit
+  `rdfs:label` + `org:role`, `bundorgs:positionsstatus` (z. B. `Unbesetzt`,
+  `VertretenDurchAnsprechperson`), `org:purpose`. Namespace-URIs werden über lokale
+  Namen aufgelöst (Basis-URI egal, z. B. `example.org` in Tests)
+- **Normalisierung:** beide Formate landen in `OrgDocument`; URI-Sets der Beispiele sind
+  teilmengengleich (`tests/test_parsers.py::test_json_ttl_parity`). Bekannte Abweichung:
+  Unit-Typen aus TTL ohne Vokabular-Label werden als lokaler Name übernommen (JSON hat
+  Klartext-Labels)
+
+## Barrierefreiheit (WCAG 2.1 AA / BITV 2.0)
+
+- Skip-Link, sichtbarer Fokus, alle Aktionen per Tastatur; SVG-Knoten
+  `role="button" tabindex="0" aria-label`, `aria-live` für Status/Detail
+- Kontraste ≥ 4,5:1 in beiden Themes (hell/dunkel), H/D-Schalter persistiert die Wahl,
+  Default `prefers-color-scheme`; `prefers-reduced-motion` deaktiviert Animationen
+- Design-Details nach Design-Guide (emilkowalski/skills): `scale(0.97)` auf `:active`,
+  `ease-out`-Kurven ≤ 300 ms, keine `transition: all`, `tabular-nums`, Zeilenlänge ≤ 65ch
+- UI-Audit: `tests/ui_dom_check.mjs` (jsdom) prüft Struktur, aria-Attribute, Toggle,
+  Tastatur- und Suche-Verhalten
+
+## Sicherheit
+
+siehe [03-sicherheit.md](03-sicherheit.md) — Header, Auth, CSRF, Upload-Limits,
+Container-Härtung, Scans.
+
+## Erweiterungspunkte (nächste Wellen)
+
+- Layouts: Sunburst/Treemap (`app/layout.py` um weitere `*_layout`-Funktionen)
+- Berichte/Diff/Metriken: neue Module neben `parsers.py`, gleiche `OrgDocument`-Basis
+- PDF/A + Pseudonymisierung (W6), versionierte API `/api/v1` (W7), Benutzer/Rollen +
+  Freigabe-Status in `documents.status` (W8)

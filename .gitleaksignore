@@ -1,0 +1,2 @@
+# False-Positive-Fingerprints (gitleaks). Keine echten Secrets in diesem Repo.
+# Format ab gitleaks v8.24.x: <commit>:<file>:<ruleID>:<startLine>

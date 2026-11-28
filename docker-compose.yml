@@ -1,0 +1,39 @@
+x-orgt-env: &orgt-env
+  # Vollstaendige Liste aller ORGT_*-Variablen aus app/config.py
+  ORGT_DATA_DIR: /data
+  ORGT_HOST: ${ORGT_HOST:-0.0.0.0}
+  ORGT_PORT: ${ORGT_PORT:-8477}
+  ORGT_AUTH_ENABLED: ${ORGT_AUTH_ENABLED:-false}
+  ORGT_AUTH_USER: ${ORGT_AUTH_USER:-admin}
+  ORGT_AUTH_PASS: ${ORGT_AUTH_PASS:-}
+  ORGT_LANG: ${ORGT_LANG:-de}
+  ORGT_THEME: ${ORGT_THEME:-auto}
+  ORGT_MAX_UPLOAD_MB: ${ORGT_MAX_UPLOAD_MB:-25}
+  ORGT_MAX_FILES_PER_REQUEST: ${ORGT_MAX_FILES_PER_REQUEST:-20}
+  ORGT_FORWARDED_ALLOW_IPS: ${ORGT_FORWARDED_ALLOW_IPS:-}
+  TZ: ${TZ:-Europe/Berlin}
+
+services:
+  orgtool:
+    init: true  # SIGTERM sauber an den Prozess weiterreichen
+    build: .
+    container_name: fox-orgtool
+    restart: unless-stopped
+    ports:
+      - "${ORGTOOL_PORT:-8477}:8477"
+    environment: *orgt-env
+    volumes:
+      - ./data:/data
+    # Haertung: Prozess laeuft als UID 10002 ohne Capabilities (siehe docker/entrypoint.sh)
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m  # Deckel fuer grosse Organigramme (SVG/PDF-Rendering)
+    healthcheck:
+      test: ["CMD", "python", "-m", "app", "health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

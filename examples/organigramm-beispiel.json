@@ -1,0 +1,2850 @@
+{
+  "export": {
+    "saveExport": "export",
+    "includeLogo": false,
+    "exportType": "json",
+    "excludePersonalData": true,
+    "rdfType": "json-ld",
+    "baseUri": "",
+    "pdfType": "print",
+    "filename": "organigramm-beispiel"
+  },
+  "document": {
+    "paperSize": "A0",
+    "schemaVersion": "0.0.1",
+    "paperOrientation": "landscape",
+    "uri": {
+      "sameAsUris": [],
+      "uri": "https://example.org/datensatz/organigram-3d812a05db"
+    },
+    "title": "Organisationsplan der Beispielbehörde",
+    "version": "2026-08-15",
+    "creator": "",
+    "logo": "",
+    "note": ""
+  },
+  "organisations": [
+    {
+      "id": "org-1",
+      "isMainOrganisation": true,
+      "type": "Bundesministerium",
+      "name": "Beispielministerium",
+      "altName": "BM",
+      "positions": [
+        {
+          "uri": {
+            "uri": "https://example.org/datensatz/position-26ab5e5c1d"
+          },
+          "person": {},
+          "positionType": "Bundesminister:in"
+        },
+        {
+          "uri": {
+            "uri": "https://example.org/datensatz/position-317a44992d"
+          },
+          "person": {},
+          "positionType": "Persönliche:r Referent:in"
+        }
+      ],
+      "departments": [
+        {
+          "name": "Stabsstelle S3",
+          "uri": {
+            "uri": "https://example.org/datensatz/organisation-65906a5749",
+            "sameAsUris": [],
+            "uriSameAs": "",
+            "uriSameAsLabel": ""
+          },
+          "positions": [
+            {
+              "uri": {
+                "uri": "https://example.org/datensatz/position-56133814dd"
+              },
+              "person": {},
+              "positionType": "Leitung"
+            }
+          ],
+          "type": "Stabsstelle",
+          "altName": "S3"
+        },
+        {
+          "name": "Stabsstelle S4",
+          "uri": {
+            "uri": "https://example.org/datensatz/organisation-2eda796ed7",
+            "sameAsUris": [],
+            "uriSameAs": "",
+            "uriSameAsLabel": ""
+          },
+          "positions": [
+            {
+              "uri": {
+                "uri": "https://example.org/datensatz/position-dcb3031d53"
+              },
+              "person": {},
+              "positionType": "Leitung"
+            }
+          ],
+          "type": "Stabsstelle",
+          "altName": "S4"
+        }
+      ],
+      "organisations": [
+        {
+          "isMainOrganisation": false,
+          "layout": {
+            "style": "default",
+            "bgColor": "",
+            "bgStyle": "default",
+            "grid": "none"
+          },
+          "address": {},
+          "contact": {},
+          "uri": {
+            "uri": "https://example.org/datensatz/organisation-babc4a85cb",
+            "sameAsUris": [],
+            "uriSameAs": "",
+            "uriSameAsLabel": ""
+          },
+          "positions": [
+            {
+              "uri": {
+                "uri": "https://example.org/datensatz/position-2d6b38edca"
+              },
+              "person": {},
+              "positionType": "Parlamentarische:r Staatssekretär:in"
+            },
+            {
+              "uri": {
+                "uri": "https://example.org/datensatz/position-a70306f364"
+              },
+              "person": {},
+              "positionType": "Persönliche:r Referent:in"
+            }
+          ],
+          "departments": [],
+          "organisations": [],
+          "suborganizationOrientation": "horizontal",
+          "name": "Parlamentarisches Staatssekretariat PStS1",
+          "id": "n1994fe12-952e-40c2-9ac7-9ae19f22efd2",
+          "type": "Parlamentarische Staatssekretärin",
+          "altName": "PStS1"
+        },
+        {
+          "isMainOrganisation": false,
+          "layout": {
+            "style": "default",
+            "bgColor": "",
+            "bgStyle": "default",
+            "grid": "none"
+          },
+          "address": {},
+          "contact": {},
+          "uri": {
+            "uri": "https://example.org/datensatz/organisation-be1df63f38",
+            "sameAsUris": [],
+            "uriSameAs": "",
+            "uriSameAsLabel": ""
+          },
+          "positions": [
+            {
+              "uri": {
+                "uri": "https://example.org/datensatz/position-f9abc84270"
+              },
+              "person": {},
+              "positionType": "Staatssekretär:in"
+            },
+            {
+              "uri": {
+                "uri": "https://example.org/datensatz/position-bd0f058e80"
+              },
+              "person": {},
+              "positionType": "Persönliche:r Referent:in"
+            }
+          ],
+          "departments": [
+            {
+              "name": "Stabsstelle S2",
+              "uri": {
+                "uri": "https://example.org/datensatz/organisation-c6819775b0",
+                "sameAsUris": [],
+                "uriSameAs": "",
+                "uriSameAsLabel": ""
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/datensatz/position-22e2bdd55e"
+                  },
+                  "person": {},
+                  "positionType": "Leitung",
+                  "positionStatus": "Ist Ansprechperson bis auf Weiteres"
+                }
+              ],
+              "type": "Stabsstelle",
+              "altName": "S2"
+            }
+          ],
+          "organisations": [
+            {
+              "isMainOrganisation": false,
+              "layout": {
+                "style": "default",
+                "bgColor": "#E3E6F2",
+                "bgStyle": "default",
+                "grid": "none"
+              },
+              "address": {},
+              "contact": {},
+              "uri": {
+                "uri": "https://example.org/datensatz/organisation-3212dbe5a6",
+                "sameAsUris": [],
+                "uriSameAs": "",
+                "uriSameAsLabel": ""
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/datensatz/position-8d980e4464"
+                  },
+                  "person": {},
+                  "positionType": "Abteilungsleitung",
+                  "positionStatus": "Ist Ansprechperson"
+                },
+                {
+                  "uri": {
+                    "uri": "https://example.org/datensatz/position-6f87d71f12"
+                  },
+                  "person": {},
+                  "positionType": "Ständige:r Vertreter:in"
+                }
+              ],
+              "departments": [],
+              "organisations": [
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-d8dbb33946",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-b2d08c8f04"
+                      },
+                      "person": {},
+                      "positionType": "Referatsleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": [],
+                  "suborganizationOrientation": "horizontal",
+                  "id": "org-1-11-1",
+                  "type": "Referat",
+                  "name": "Referat R1",
+                  "altName": "R1"
+                },
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-38801b598a",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-d9c75be25f"
+                      },
+                      "person": {},
+                      "positionType": "Referatsleitung",
+                      "positionStatus": "Ist Ansprechperson bis auf Weiteres"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": [],
+                  "suborganizationOrientation": "horizontal",
+                  "id": "org-1-11-3",
+                  "type": "Referat",
+                  "name": "Referat R2",
+                  "altName": "R2"
+                },
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-59512ae4ee",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-b6b35f8b33"
+                      },
+                      "person": {},
+                      "positionType": "Referatsleitung",
+                      "positionStatus": "Ist Ansprechperson bis auf Weiteres"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": [],
+                  "suborganizationOrientation": "horizontal",
+                  "id": "org-1-11-4",
+                  "type": "Referat",
+                  "name": "Referat R3",
+                  "altName": "R3"
+                },
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-80b7cb2416",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-df5a65ad49"
+                      },
+                      "person": {},
+                      "positionType": "Referatsleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": [],
+                  "suborganizationOrientation": "horizontal",
+                  "id": "org-1-11-5",
+                  "type": "Referat",
+                  "name": "Referat R4",
+                  "altName": "R4"
+                },
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-adb72adc1c",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-5189ce9d81"
+                      },
+                      "person": {},
+                      "positionType": "Referatsleitung",
+                      "positionStatus": "Ist Ansprechperson bis auf Weiteres"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": [],
+                  "suborganizationOrientation": "horizontal",
+                  "id": "org-1-11-6",
+                  "type": "Referat",
+                  "name": "Referat R5",
+                  "altName": "R5"
+                },
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-a6dce8d71e",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-506914b020"
+                      },
+                      "person": {},
+                      "positionType": "Referatsleitung",
+                      "positionStatus": "Ist Ansprechperson bis auf Weiteres"
+                    },
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-bd621e1646"
+                      },
+                      "person": {},
+                      "positionType": "Referatsleitung",
+                      "positionStatus": "Ist Ansprechperson bis auf Weiteres"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": [],
+                  "suborganizationOrientation": "horizontal",
+                  "id": "org-1-11-7",
+                  "type": "Referat",
+                  "name": "Referat R6",
+                  "altName": "R6"
+                },
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-6606924f6d",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-565edc3893"
+                      },
+                      "person": {},
+                      "positionType": "Referatsleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": [],
+                  "suborganizationOrientation": "horizontal",
+                  "id": "org-1-11-8",
+                  "type": "Referat",
+                  "name": "Referat R7",
+                  "altName": "R7"
+                }
+              ],
+              "suborganizationOrientation": "vertical",
+              "id": "org-1-11",
+              "type": "Abteilung",
+              "name": "Abteilung A1",
+              "altName": "A1"
+            },
+            {
+              "isMainOrganisation": false,
+              "layout": {
+                "style": "default",
+                "bgColor": "#E3E6F2",
+                "bgStyle": "default",
+                "grid": "none"
+              },
+              "address": {},
+              "contact": {},
+              "uri": {
+                "uri": "https://example.org/datensatz/organisation-34f89534d3",
+                "sameAsUris": [],
+                "uriSameAs": "",
+                "uriSameAsLabel": ""
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/datensatz/position-ce55e49c45"
+                  },
+                  "person": {},
+                  "positionType": "Abteilungsleitung"
+                }
+              ],
+              "departments": [],
+              "organisations": [
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-8885f3db32",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-48835deb18"
+                      },
+                      "person": {},
+                      "positionType": "Unterabteilungsleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": [
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-478bd2a405",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-334601480c"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-12-1-1",
+                      "type": "Referat",
+                      "name": "Referat R8",
+                      "altName": "R8"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-f38eff87fe",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-34e771d1f6"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-12-1-2",
+                      "type": "Arbeitsgruppe",
+                      "name": "Arbeitsgruppe AG1",
+                      "altName": "AG1"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-ffe4942a5d",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-d10ae776c9"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-12-1-3",
+                      "type": "Referat",
+                      "name": "Referat R9",
+                      "altName": "R9"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-f047744883",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-f8c7ed5cda"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-12-1-4",
+                      "type": "Referat",
+                      "name": "Referat R10",
+                      "altName": "R10"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-35c726b97e",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-8c38b1261f"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-12-1-5",
+                      "type": "Referat",
+                      "name": "Referat R11",
+                      "altName": "R11"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-9b41ae646b",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-1f9e644f5c"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-12-1-6",
+                      "type": "Referat",
+                      "name": "Referat R12",
+                      "altName": "R12"
+                    }
+                  ],
+                  "suborganizationOrientation": "vertical",
+                  "id": "org-1-12-1",
+                  "type": "Unterabteilung",
+                  "name": "Unterabteilung U1",
+                  "altName": "U1"
+                },
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-37980d974a",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-daa2e552d9"
+                      },
+                      "person": {},
+                      "positionType": "Unterabteilungsleitung",
+                      "positionStatus": "Ist Ansprechperson bis auf Weiteres"
+                    }
+                  ],
+                  "departments": [
+                    {
+                      "name": "Sonderaufgabe SO1",
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-59b6ccc659",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-1264c78552"
+                          },
+                          "person": {},
+                          "positionType": "Leitung der Organisationseinheit"
+                        }
+                      ],
+                      "type": "Sonderaufgabe",
+                      "altName": "SO1"
+                    }
+                  ],
+                  "organisations": [
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-ddc1a73c69",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-8bd77184c5"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-12-2-1",
+                      "type": "Referat",
+                      "name": "Referat R13",
+                      "altName": "R13"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-0aea3f555b",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-e4faf63727"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung",
+                          "positionStatus": "Ist Ansprechperson bis auf Weiteres"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-12-2-2",
+                      "type": "Referat",
+                      "name": "Referat R14",
+                      "altName": "R14"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-a50a3b2d1c",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-39f1071082"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung",
+                          "positionStatus": "Ist Ansprechperson bis auf Weiteres"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-12-2-3",
+                      "type": "Referat",
+                      "name": "Referat R15",
+                      "altName": "R15"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-c36c394d71",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-c6c61c7684"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-12-2-4",
+                      "type": "Referat",
+                      "name": "Referat R16",
+                      "altName": "R16"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-b07dee61dc",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-c24db5b555"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        },
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-240ca33590"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-12-2-5",
+                      "name": "Referat R17",
+                      "altName": "R17",
+                      "type": "Referat"
+                    }
+                  ],
+                  "suborganizationOrientation": "vertical",
+                  "id": "org-1-12-2",
+                  "type": "Unterabteilung",
+                  "name": "Unterabteilung U2",
+                  "altName": "U2"
+                }
+              ],
+              "suborganizationOrientation": "horizontal",
+              "id": "org-1-12",
+              "type": "Abteilung",
+              "name": "Abteilung A2",
+              "altName": "A2"
+            },
+            {
+              "isMainOrganisation": false,
+              "layout": {
+                "style": "default",
+                "bgColor": "#E3E6F2",
+                "bgStyle": "default",
+                "grid": "none"
+              },
+              "address": {},
+              "contact": {},
+              "uri": {
+                "uri": "https://example.org/datensatz/organisation-b16499fd45",
+                "sameAsUris": [],
+                "uriSameAs": "",
+                "uriSameAsLabel": ""
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/datensatz/position-2b4b4889e0"
+                  },
+                  "person": {},
+                  "positionType": "Abteilungsleitung"
+                }
+              ],
+              "departments": [
+                {
+                  "name": "Stabsstelle S1",
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-ec155abce0",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-0482cb3b61"
+                      },
+                      "person": {},
+                      "positionType": "Leitung der Organisationseinheit"
+                    }
+                  ],
+                  "type": "Stabsstelle",
+                  "altName": "S1"
+                },
+                {
+                  "name": "Projektgruppe PG2",
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-32daf4ff3b",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-e789ec54ea"
+                      },
+                      "person": {},
+                      "positionType": "Leitung der Organisationseinheit"
+                    }
+                  ],
+                  "type": "Projektgruppe",
+                  "altName": "PG2"
+                }
+              ],
+              "organisations": [
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-8d94b25b26",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-168fff0285"
+                      },
+                      "person": {},
+                      "positionType": "Unterabteilungsleitung",
+                      "positionStatus": "Ist Ansprechperson bis auf Weiteres"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": [
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-71f6752747",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-7fa426c3a0"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        },
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-7a802fb68e"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-7-1-1",
+                      "name": "Referat R18",
+                      "altName": "R18",
+                      "type": "Referat"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-f43f8c3ee6",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-709fc3672f"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-7-1-2",
+                      "type": "Referat",
+                      "name": "Referat R19",
+                      "altName": "R19"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-1b3d50a82b",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-4aca60525f"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-7-1-3",
+                      "type": "Referat",
+                      "name": "Referat R20",
+                      "altName": "R20"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-5e37ba30d3",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-c9800a972f"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-7-1-4",
+                      "type": "Referat",
+                      "name": "Referat R21",
+                      "altName": "R21"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-0152d1a973",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-af257ee7f9"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-7-1-5",
+                      "type": "Referat",
+                      "name": "Referat R22",
+                      "altName": "R22"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-1694081a31",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-c3c936298f"
+                          },
+                          "person": {},
+                          "positionType": "Leitung der Organisationseinheit"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-7-1-6",
+                      "name": "Projektgruppe PG1",
+                      "altName": "PG1",
+                      "type": "Projektgruppe"
+                    }
+                  ],
+                  "suborganizationOrientation": "vertical",
+                  "id": "org-1-7-1",
+                  "type": "Unterabteilung",
+                  "name": "Unterabteilung U3",
+                  "altName": "U3"
+                },
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-bc6bd0d338",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-dc4096b5da"
+                      },
+                      "person": {},
+                      "positionType": "Unterabteilungsleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": [
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-09861c4dc0",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-e91e7cb214"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-7-2-1",
+                      "type": "Referat",
+                      "name": "Referat R23",
+                      "altName": "R23"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-3fdd6b4252",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-5c844d1240"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-7-2-2",
+                      "type": "Referat",
+                      "name": "Referat R24",
+                      "altName": "R24"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-a0b85a17e1",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-111c076cd7"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-7-2-3",
+                      "type": "Referat",
+                      "name": "Referat R25",
+                      "altName": "R25"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-cb4f8e0b85",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-a0872600ed"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung",
+                          "positionStatus": "N.N."
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-7-2-4",
+                      "type": "Referat",
+                      "name": "Referat R26",
+                      "altName": "R26"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-c2b60cf3c9",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-698b2b69b8"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-7-2-5",
+                      "type": "Referat",
+                      "name": "Referat R27",
+                      "altName": "R27"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-f5f6c40a2e",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-bcf79ee0ea"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-7-2-6",
+                      "type": "Referat",
+                      "name": "Referat R28",
+                      "altName": "R28"
+                    }
+                  ],
+                  "suborganizationOrientation": "vertical",
+                  "id": "org-1-7-2",
+                  "type": "Unterabteilung",
+                  "name": "Unterabteilung U4",
+                  "altName": "U4"
+                }
+              ],
+              "suborganizationOrientation": "horizontal",
+              "id": "org-1-7",
+              "type": "Abteilung",
+              "name": "Abteilung A3",
+              "altName": "A3"
+            },
+            {
+              "isMainOrganisation": false,
+              "layout": {
+                "style": "default",
+                "bgColor": "#E3E6F2",
+                "bgStyle": "default",
+                "grid": "none"
+              },
+              "address": {},
+              "contact": {},
+              "uri": {
+                "uri": "https://example.org/datensatz/organisation-e36f429053",
+                "sameAsUris": [],
+                "uriSameAs": "",
+                "uriSameAsLabel": ""
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/datensatz/position-d4476d46b1"
+                  },
+                  "person": {},
+                  "positionType": "Abteilungsleitung"
+                },
+                {
+                  "uri": {
+                    "uri": "https://example.org/datensatz/position-4b0a55035d"
+                  },
+                  "person": {},
+                  "positionType": "Ständige:r Vertreter:in"
+                }
+              ],
+              "departments": [],
+              "organisations": [
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-aa9c4a64d0",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-c9c9e9ab60"
+                      },
+                      "person": {},
+                      "positionType": "Referatsleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": [],
+                  "suborganizationOrientation": "horizontal",
+                  "id": "org-1-8-1",
+                  "type": "Referat",
+                  "name": "Referat R29",
+                  "altName": "R29"
+                },
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-f81ae3fef4",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-057b173c10"
+                      },
+                      "person": {},
+                      "positionType": "Referatsleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": [],
+                  "suborganizationOrientation": "horizontal",
+                  "id": "org-1-8-2",
+                  "type": "Referat",
+                  "name": "Referat R30",
+                  "altName": "R30"
+                },
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-a9fc1dd4be",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-22bd9739e3"
+                      },
+                      "person": {},
+                      "positionType": "Referatsleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": [],
+                  "suborganizationOrientation": "horizontal",
+                  "id": "org-1-8-3",
+                  "type": "Referat",
+                  "name": "Referat R31",
+                  "altName": "R31"
+                },
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-ef35d26055",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [],
+                  "departments": [
+                    {
+                      "name": "Organisationseinheit O1",
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-9facd8dcbd",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-6a7b21260b"
+                          },
+                          "person": {},
+                          "positionType": "Leitung der Organisationseinheit",
+                          "positionStatus": "Ist Ansprechperson bis auf Weiteres"
+                        }
+                      ],
+                      "type": "Sonstige Organisationseinheit",
+                      "purpose": "O1",
+                      "altName": "O1"
+                    },
+                    {
+                      "name": "Organisationseinheit O2",
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-79fc500a96",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-d57fa22a0a"
+                          },
+                          "person": {},
+                          "positionType": "Leitung der Organisationseinheit"
+                        }
+                      ],
+                      "type": "Sonstige Organisationseinheit",
+                      "purpose": "O2",
+                      "altName": "O2"
+                    }
+                  ],
+                  "organisations": [],
+                  "suborganizationOrientation": "horizontal",
+                  "id": "org-1-8-4",
+                  "type": "Referat",
+                  "name": "Referat R32",
+                  "altName": "R32"
+                },
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-d40ecaa736",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-223f5ab87d"
+                      },
+                      "person": {},
+                      "positionType": "Referatsleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": [],
+                  "suborganizationOrientation": "horizontal",
+                  "id": "org-1-8-5",
+                  "type": "Referat",
+                  "name": "Referat R33",
+                  "altName": "R33"
+                },
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-722406979c",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-84bff99744"
+                      },
+                      "person": {},
+                      "positionType": "Referatsleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": [],
+                  "suborganizationOrientation": "horizontal",
+                  "id": "org-1-8-6",
+                  "type": "Referat",
+                  "name": "Referat R34",
+                  "altName": "R34"
+                },
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-c2d08e03dd",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-087bed5965"
+                      },
+                      "person": {},
+                      "positionType": "Referatsleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": [],
+                  "suborganizationOrientation": "horizontal",
+                  "id": "org-1-8-7",
+                  "type": "Referat",
+                  "name": "Referat R35",
+                  "altName": "R35"
+                },
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-0aa8f41abc",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-cfa52c5549"
+                      },
+                      "person": {},
+                      "positionType": "Referatsleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": [],
+                  "suborganizationOrientation": "horizontal",
+                  "id": "org-1-8-8",
+                  "type": "Referat",
+                  "name": "Referat R36",
+                  "altName": "R36"
+                }
+              ],
+              "suborganizationOrientation": "vertical",
+              "id": "org-1-8",
+              "type": "Abteilung",
+              "name": "Abteilung A4",
+              "altName": "A4"
+            },
+            {
+              "isMainOrganisation": false,
+              "layout": {
+                "style": "default",
+                "bgColor": "#E3E6F2",
+                "bgStyle": "default",
+                "grid": "none"
+              },
+              "address": {},
+              "contact": {},
+              "uri": {
+                "uri": "https://example.org/datensatz/organisation-b0f0e90be1",
+                "sameAsUris": [],
+                "uriSameAs": "",
+                "uriSameAsLabel": ""
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/datensatz/position-811efde0a6"
+                  },
+                  "person": {},
+                  "positionType": "Abteilungsleitung"
+                }
+              ],
+              "departments": [],
+              "organisations": [
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-d4b5ca3f42",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-a641b3dfcf"
+                      },
+                      "person": {},
+                      "positionType": "Unterabteilungsleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": [
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-6eb57d3d08",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-3ecb7634fc"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-9-1-1",
+                      "type": "Referat",
+                      "name": "Referat R37",
+                      "altName": "R37"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-cbc1daea49",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-9b93629eff"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-9-1-2",
+                      "type": "Referat",
+                      "name": "Referat R38",
+                      "altName": "R38"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-fec8418d8f",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-8512e99036"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-9-1-3",
+                      "type": "Referat",
+                      "name": "Referat R39",
+                      "altName": "R39"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-d99d2b5d92",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-bff4152ec2"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-9-1-4",
+                      "type": "Referat",
+                      "name": "Referat R40",
+                      "altName": "R40"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-20f6bc4809",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-c4bfd3f576"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung",
+                          "positionStatus": "N.N."
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-9-1-5",
+                      "type": "Referat",
+                      "name": "Referat R41",
+                      "altName": "R41"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-981af1059e",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-84a036f8c5"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-9-1-7",
+                      "type": "Referat",
+                      "name": "Referat R42",
+                      "altName": "R42"
+                    }
+                  ],
+                  "suborganizationOrientation": "vertical",
+                  "id": "org-1-9-1",
+                  "type": "Unterabteilung",
+                  "name": "Unterabteilung U5",
+                  "altName": "U5"
+                },
+                {
+                  "isMainOrganisation": false,
+                  "layout": {
+                    "style": "default",
+                    "bgColor": "#E3E6F2",
+                    "bgStyle": "default",
+                    "grid": "none"
+                  },
+                  "address": {},
+                  "contact": {},
+                  "uri": {
+                    "uri": "https://example.org/datensatz/organisation-7cdd6b6d3e",
+                    "sameAsUris": [],
+                    "uriSameAs": "",
+                    "uriSameAsLabel": ""
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/datensatz/position-e63fa8408d"
+                      },
+                      "person": {},
+                      "positionType": "Unterabteilungsleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": [
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-8fae11f6da",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-abc3995030"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-9-2-1",
+                      "type": "Referat",
+                      "name": "Referat R43",
+                      "altName": "R43"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-f68bad9fcb",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-ae75c7a4a7"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-9-2-2",
+                      "type": "Referat",
+                      "name": "Referat R44",
+                      "altName": "R44"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-c912766bf5",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-e809158edb"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-9-2-3",
+                      "type": "Referat",
+                      "name": "Referat R45",
+                      "altName": "R45"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-f9727a61ee",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-713fbb49bf"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-9-2-4",
+                      "type": "Referat",
+                      "name": "Referat R46",
+                      "altName": "R46"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-c10cc9d306",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-a3955f1417"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-9-2-5",
+                      "type": "Referat",
+                      "name": "Referat R47",
+                      "altName": "R47"
+                    },
+                    {
+                      "isMainOrganisation": false,
+                      "layout": {
+                        "style": "default",
+                        "bgColor": "#E3E6F2",
+                        "bgStyle": "default",
+                        "grid": "none"
+                      },
+                      "address": {},
+                      "contact": {},
+                      "uri": {
+                        "uri": "https://example.org/datensatz/organisation-6a6a64fefd",
+                        "sameAsUris": [],
+                        "uriSameAs": "",
+                        "uriSameAsLabel": ""
+                      },
+                      "positions": [
+                        {
+                          "uri": {
+                            "uri": "https://example.org/datensatz/position-0db6074fde"
+                          },
+                          "person": {},
+                          "positionType": "Referatsleitung"
+                        }
+                      ],
+                      "departments": [],
+                      "organisations": [],
+                      "suborganizationOrientation": "horizontal",
+                      "id": "org-1-9-2-6",
+                      "type": "Referat",
+                      "name": "Referat R48",
+                      "altName": "R48"
+                    }
+                  ],
+                  "suborganizationOrientation": "vertical",
+                  "id": "org-1-9-2",
+                  "type": "Unterabteilung",
+                  "name": "Unterabteilung U6",
+                  "altName": "U6"
+                }
+              ],
+              "suborganizationOrientation": "horizontal",
+              "id": "org-1-9",
+              "type": "Abteilung",
+              "name": "Abteilung A5",
+              "altName": "A5"
+            }
+          ],
+          "suborganizationOrientation": "horizontal",
+          "name": "Staatssekretariat STS1",
+          "id": "n4aa9afa9-38bd-4dac-b825-e851114e361c",
+          "type": "Staatssekretär",
+          "altName": "STS1"
+        },
+        {
+          "isMainOrganisation": false,
+          "layout": {
+            "style": "default",
+            "bgColor": "#E3E6F2",
+            "bgStyle": "default",
+            "grid": "none"
+          },
+          "address": {},
+          "contact": {},
+          "uri": {
+            "uri": "https://example.org/datensatz/organisation-abd1982193",
+            "sameAsUris": [],
+            "uriSameAs": "",
+            "uriSameAsLabel": ""
+          },
+          "positions": [
+            {
+              "uri": {
+                "uri": "https://example.org/datensatz/position-edb19537e9"
+              },
+              "person": {},
+              "positionType": "Abteilungsleitung"
+            },
+            {
+              "uri": {
+                "uri": "https://example.org/datensatz/position-cb8cea12f4"
+              },
+              "person": {},
+              "positionType": "Sonstige:r Vertretunger:in",
+              "positionStatus": "Ist Ansprechperson bis auf Weiteres"
+            }
+          ],
+          "departments": [],
+          "organisations": [
+            {
+              "isMainOrganisation": false,
+              "layout": {
+                "style": "default",
+                "bgColor": "#E3E6F2",
+                "bgStyle": "default",
+                "grid": "none"
+              },
+              "address": {},
+              "contact": {},
+              "uri": {
+                "uri": "https://example.org/datensatz/organisation-d32cb6250c",
+                "sameAsUris": [],
+                "uriSameAs": "",
+                "uriSameAsLabel": ""
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/datensatz/position-2b8a5baf9c"
+                  },
+                  "person": {},
+                  "positionType": "Referatsleitung"
+                }
+              ],
+              "departments": [],
+              "organisations": [],
+              "suborganizationOrientation": "horizontal",
+              "id": "org-1-10-1",
+              "type": "Referat",
+              "name": "Referat R49",
+              "altName": "R49"
+            },
+            {
+              "isMainOrganisation": false,
+              "layout": {
+                "style": "default",
+                "bgColor": "#E3E6F2",
+                "bgStyle": "default",
+                "grid": "none"
+              },
+              "address": {},
+              "contact": {},
+              "uri": {
+                "uri": "https://example.org/datensatz/organisation-0e0a4a8ef6",
+                "sameAsUris": [],
+                "uriSameAs": "",
+                "uriSameAsLabel": ""
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/datensatz/position-4d8a5fcaa6"
+                  },
+                  "person": {},
+                  "positionType": "Referatsleitung",
+                  "positionStatus": "Ist Ansprechperson bis auf Weiteres"
+                }
+              ],
+              "departments": [],
+              "organisations": [],
+              "suborganizationOrientation": "horizontal",
+              "id": "org-1-10-2",
+              "type": "Referat",
+              "name": "Referat R50",
+              "altName": "R50"
+            },
+            {
+              "isMainOrganisation": false,
+              "layout": {
+                "style": "default",
+                "bgColor": "#E3E6F2",
+                "bgStyle": "default",
+                "grid": "none"
+              },
+              "address": {},
+              "contact": {},
+              "uri": {
+                "uri": "https://example.org/datensatz/organisation-668566c36e",
+                "sameAsUris": [],
+                "uriSameAs": "",
+                "uriSameAsLabel": ""
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/datensatz/position-cb417a3476"
+                  },
+                  "person": {},
+                  "positionType": "Referatsleitung",
+                  "positionStatus": "Ist Ansprechperson bis auf Weiteres"
+                }
+              ],
+              "departments": [],
+              "organisations": [],
+              "suborganizationOrientation": "horizontal",
+              "id": "org-1-10-3",
+              "type": "Referat",
+              "name": "Referat R51",
+              "altName": "R51"
+            },
+            {
+              "isMainOrganisation": false,
+              "layout": {
+                "style": "default",
+                "bgColor": "#E3E6F2",
+                "bgStyle": "default",
+                "grid": "none"
+              },
+              "address": {},
+              "contact": {},
+              "uri": {
+                "uri": "https://example.org/datensatz/organisation-394fcccf3a",
+                "sameAsUris": [],
+                "uriSameAs": "",
+                "uriSameAsLabel": ""
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/datensatz/position-ddba858085"
+                  },
+                  "person": {},
+                  "positionType": "Referatsleitung",
+                  "positionStatus": "Ist Ansprechperson bis auf Weiteres"
+                }
+              ],
+              "departments": [],
+              "organisations": [],
+              "suborganizationOrientation": "horizontal",
+              "id": "org-1-10-4",
+              "type": "Referat",
+              "name": "Referat R52",
+              "altName": "R52"
+            },
+            {
+              "isMainOrganisation": false,
+              "layout": {
+                "style": "default",
+                "bgColor": "#E3E6F2",
+                "bgStyle": "default",
+                "grid": "none"
+              },
+              "address": {},
+              "contact": {},
+              "uri": {
+                "uri": "https://example.org/datensatz/organisation-b88db410b3",
+                "sameAsUris": [],
+                "uriSameAs": "",
+                "uriSameAsLabel": ""
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/datensatz/position-e1e5238d8f"
+                  },
+                  "person": {},
+                  "positionType": "Referatsleitung"
+                }
+              ],
+              "departments": [],
+              "organisations": [],
+              "suborganizationOrientation": "horizontal",
+              "id": "org-1-10-5",
+              "type": "Referat",
+              "name": "Referat R53",
+              "altName": "R53"
+            },
+            {
+              "isMainOrganisation": false,
+              "layout": {
+                "style": "default",
+                "bgColor": "#E3E6F2",
+                "bgStyle": "default",
+                "grid": "none"
+              },
+              "address": {},
+              "contact": {},
+              "uri": {
+                "uri": "https://example.org/datensatz/organisation-726d4ffc28",
+                "sameAsUris": [],
+                "uriSameAs": "",
+                "uriSameAsLabel": ""
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/datensatz/position-6ae38f3073"
+                  },
+                  "person": {},
+                  "positionType": "Referatsleitung"
+                }
+              ],
+              "departments": [],
+              "organisations": [],
+              "suborganizationOrientation": "horizontal",
+              "id": "org-1-10-6",
+              "type": "Referat",
+              "name": "Referat R54",
+              "altName": "R54"
+            }
+          ],
+          "suborganizationOrientation": "vertical",
+          "id": "org-1-10",
+          "name": "Abteilung A6",
+          "altName": "A6",
+          "type": "Abteilung"
+        },
+        {
+          "isMainOrganisation": false,
+          "layout": {
+            "style": "default",
+            "bgColor": "",
+            "bgStyle": "default",
+            "grid": "none"
+          },
+          "address": {},
+          "contact": {},
+          "uri": {
+            "uri": "https://example.org/datensatz/organisation-291042a131",
+            "sameAsUris": [],
+            "uriSameAs": "",
+            "uriSameAsLabel": ""
+          },
+          "positions": [
+            {
+              "uri": {
+                "uri": "https://example.org/datensatz/position-bba1b0cd13"
+              },
+              "person": {},
+              "positionType": "Parlamentarische:r Staatssekretär:in"
+            },
+            {
+              "uri": {
+                "uri": "https://example.org/datensatz/position-cbb1320b96"
+              },
+              "person": {},
+              "positionType": "Persönliche:r Referent:in"
+            }
+          ],
+          "departments": [],
+          "organisations": [],
+          "suborganizationOrientation": "horizontal",
+          "name": "Parlamentarisches Staatssekretariat PStS2",
+          "id": "n3dc13e19-ec78-4f73-8ecf-cd4bd84e8fbf",
+          "type": "Parlamentarischer Staatssekretär",
+          "altName": "PStS2"
+        }
+      ],
+      "layout": {
+        "style": "default",
+        "bgColor": "",
+        "bgStyle": "default",
+        "grid": "none"
+      },
+      "uri": {
+        "sameAsUris": [],
+        "uri": "https://example.org/datensatz/organisation-685c884b0d",
+        "uriSameAs": "",
+        "uriSameAsLabel": ""
+      },
+      "address": {},
+      "contact": {},
+      "suborganizationOrientation": "horizontal"
+    },
+    {
+      "type": "Beauftragte",
+      "name": "Beauftragtenstelle B1",
+      "id": "n9a304466-f345-4203-b96b-988950c2a62d",
+      "uri": {
+        "uri": "https://example.org/datensatz/organisation-dae4985171",
+        "sameAsUris": [],
+        "uriSameAs": "",
+        "uriSameAsLabel": ""
+      },
+      "isMainOrganisation": false,
+      "layout": {
+        "style": "default",
+        "bgColor": "#E3E6F2",
+        "bgStyle": "default",
+        "grid": "none"
+      },
+      "address": {},
+      "contact": {},
+      "suborganizationOrientation": "horizontal",
+      "organisations": [],
+      "departments": [],
+      "positions": [
+        {
+          "uri": {
+            "uri": "https://example.org/datensatz/position-3069183966"
+          },
+          "person": {},
+          "positionType": "Datenschutzbeauftragte:r"
+        },
+        {
+          "uri": {
+            "uri": "https://example.org/datensatz/position-261801ba64"
+          },
+          "person": {},
+          "positionType": "Informationssicherheitsbeauftragte:r"
+        },
+        {
+          "uri": {
+            "uri": "https://example.org/datensatz/position-b037de663f"
+          },
+          "person": {},
+          "positionType": "Beauftragte:r für Sponsoring"
+        },
+        {
+          "uri": {
+            "uri": "https://example.org/datensatz/position-7a05b269f0"
+          },
+          "person": {},
+          "positionType": "Ansprechperson für Korruptionsprävention"
+        },
+        {
+          "uri": {
+            "uri": "https://example.org/datensatz/position-745a5f0bde"
+          },
+          "person": {},
+          "positionType": "Gleichstellungsbeauftragte:r"
+        },
+        {
+          "uri": {
+            "uri": "https://example.org/datensatz/position-821f441c67"
+          },
+          "person": {},
+          "positionType": "Gleichstellungsbeauftragte:r",
+          "positionStatus": "Stellvertretung"
+        }
+      ],
+      "altName": "B1"
+    },
+    {
+      "isMainOrganisation": false,
+      "layout": {
+        "style": "default",
+        "bgColor": "#E3E6F2",
+        "bgStyle": "default",
+        "grid": "none"
+      },
+      "address": {},
+      "contact": {},
+      "uri": {
+        "uri": "https://example.org/datensatz/organisation-eb71f7636c",
+        "sameAsUris": [],
+        "uriSameAs": "",
+        "uriSameAsLabel": ""
+      },
+      "positions": [
+        {
+          "uri": {
+            "uri": "https://example.org/datensatz/position-0eed2f1960"
+          },
+          "person": {},
+          "positionType": "Vorsitzender"
+        },
+        {
+          "uri": {
+            "uri": "https://example.org/datensatz/position-577e086924"
+          },
+          "person": {},
+          "positionStatus": "Ist Ansprechperson bis auf Weiteres",
+          "positionType": "Sekretär:in"
+        }
+      ],
+      "departments": [],
+      "organisations": [],
+      "suborganizationOrientation": "horizontal",
+      "id": "org-1-5",
+      "name": "Beratungsgremium G1",
+      "altName": "G1",
+      "type": "Beratungsgremium"
+    },
+    {
+      "name": "Organisationseinheit O3",
+      "id": "n8ecee5bb-2e6b-4053-8678-d415cc18ee01",
+      "uri": {
+        "uri": "https://example.org/datensatz/organisation-d0f048914a",
+        "sameAsUris": [],
+        "uriSameAs": "",
+        "uriSameAsLabel": ""
+      },
+      "isMainOrganisation": false,
+      "layout": {
+        "style": "default",
+        "bgColor": "#E3E6F2",
+        "bgStyle": "default",
+        "grid": "none"
+      },
+      "address": {},
+      "contact": {},
+      "suborganizationOrientation": "horizontal",
+      "type": "Sonstige Organisationseinheit",
+      "positions": [
+        {
+          "uri": {
+            "uri": "https://example.org/datensatz/position-e2a247ab1e"
+          },
+          "person": {},
+          "positionType": "BSI-Präsidentin"
+        }
+      ],
+      "altName": "O3"
+    },
+    {
+      "type": "Sonstige Organisationseinheit",
+      "name": "Organisationseinheit O4",
+      "id": "nbb65b6d6-6998-4ee3-863f-158be7caa56e",
+      "uri": {
+        "uri": "https://example.org/datensatz/organisation-6590266d62",
+        "sameAsUris": [],
+        "uriSameAs": "",
+        "uriSameAsLabel": ""
+      },
+      "isMainOrganisation": false,
+      "layout": {
+        "style": "default",
+        "bgColor": "#E3E6F2",
+        "bgStyle": "default",
+        "grid": "none"
+      },
+      "address": {},
+      "contact": {},
+      "suborganizationOrientation": "horizontal",
+      "positions": [
+        {
+          "uri": {
+            "uri": "https://example.org/datensatz/position-a30aa92fae"
+          },
+          "person": {},
+          "positionType": "Personalrat",
+          "positionStatus": "Vorsitzender"
+        },
+        {
+          "uri": {
+            "uri": "https://example.org/datensatz/position-cc4bbc127a"
+          },
+          "person": {},
+          "positionType": "Personalrat",
+          "positionStatus": "Stellvertretung"
+        }
+      ],
+      "altName": "O4"
+    }
+  ],
+  "meta": {
+    "about": "This file was created using the Organigramm-Tool: an online, open source tool for creating organizational charts in PDF format, machine-readable JSON format and Linked Open Data (LOD) formats.",
+    "url": "https://example.org/organigramm-tool"
+  }
+}

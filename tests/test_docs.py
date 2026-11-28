@@ -1,0 +1,39 @@
+"""Doku-Konsistenz: CHANGELOG [Unreleased], README-Version, Handbuch-Paritaet de/en."""
+
+import re
+from pathlib import Path
+
+from app import __version__
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+def test_changelog_has_unreleased() -> None:
+    text = (REPO / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert "## [Unreleased]" in text
+
+
+def test_readme_version_matches_app() -> None:
+    for name in ("README.md", "README.en.md"):
+        text = (REPO / name).read_text(encoding="utf-8")
+        assert __version__ in text, f"{name} nennt nicht die App-Version {__version__}"
+
+
+def test_handbooks_same_structure() -> None:
+    def headings(name: str) -> list[str]:
+        text = (REPO / "docs" / name).read_text(encoding="utf-8")
+        return [re.sub(r"^#+\s*", "", line) for line in text.splitlines() if line.startswith("## ")]
+
+    de = headings("02-benutzerhandbuch.md")
+    en = headings("02-benutzerhandbuch.en.md")
+    assert de == en, f"Handbuch-Paritaet verletzt:\nde={de}\nen={en}"
+    assert len(de) >= 5
+
+
+def test_env_example_covers_settings() -> None:
+    """Jede ORGT_*-Einstellung aus app/config.py ist in .env.example dokumentiert."""
+    import app.config as cfg
+
+    env = (REPO / ".env.example").read_text(encoding="utf-8")
+    for field in cfg.Settings.model_fields:
+        assert f"ORGT_{field.upper()}=" in env, f"ORGT_{field.upper()} fehlt in .env.example"

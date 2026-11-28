@@ -1,0 +1,74 @@
+{
+  "export": {
+    "saveExport": "export",
+    "includeLogo": false,
+    "exportType": "json",
+    "excludePersonalData": true,
+    "rdfType": "json-ld",
+    "baseUri": "",
+    "pdfType": "print",
+    "filename": "mini"
+  },
+  "document": {
+    "paperSize": "A3",
+    "paperOrientation": "landscape",
+    "uri": { "sameAsUris": [], "uri": "https://example.org/datensatz/organigram-mini" },
+    "title": "Mini-Behoerde <Test>",
+    "version": "2026-01-01",
+    "creator": "",
+    "logo": "",
+    "note": ""
+  },
+  "organisations": [
+    {
+      "id": "root",
+      "isMainOrganisation": true,
+      "type": "Bundesministerium",
+      "name": "Mini <Ministerium> & Co",
+      "altName": "",
+      "uri": { "sameAsUris": [], "uri": "https://example.org/datensatz/organisation-root", "uriSameAs": "", "uriSameAsLabel": "" },
+      "positions": [
+        { "uri": { "uri": "https://example.org/datensatz/position-1" }, "person": {}, "positionType": "Leitung" }
+      ],
+      "departments": [
+        {
+          "id": "dep1",
+          "type": "Abteilung",
+          "name": "Abteilung A",
+          "altName": "A",
+          "uri": { "sameAsUris": [], "uri": "https://example.org/datensatz/organisation-dep1", "uriSameAs": "", "uriSameAsLabel": "" },
+          "positions": [
+            { "uri": { "uri": "https://example.org/datensatz/position-2" }, "person": {}, "positionType": "Leitung" },
+            { "uri": { "uri": "https://example.org/datensatz/position-3" }, "person": {}, "positionType": "Leitung", "positionStatus": "N.N." }
+          ],
+          "departments": [],
+          "organisations": [
+            {
+              "id": "ref1",
+              "type": "Referat",
+              "name": "Referat & <X>",
+              "altName": "R1",
+              "purpose": "Z1",
+              "uri": { "sameAsUris": [], "uri": "https://example.org/datensatz/organisation-ref1", "uriSameAs": "", "uriSameAsLabel": "" },
+              "positions": [
+                { "uri": { "uri": "https://example.org/datensatz/position-4" }, "person": {}, "positionType": "Referatsleitung", "positionStatus": "Stellvertretung" }
+              ],
+              "departments": [],
+              "organisations": []
+            }
+          ],
+          "layout": { "style": "default", "bgColor": "", "bgStyle": "default", "grid": "none" },
+          "address": {},
+          "contact": {},
+          "suborganizationOrientation": "horizontal"
+        }
+      ],
+      "organisations": [],
+      "layout": { "style": "default", "bgColor": "", "bgStyle": "default", "grid": "none" },
+      "address": {},
+      "contact": {},
+      "suborganizationOrientation": "horizontal"
+    }
+  ],
+  "meta": { "about": "mini fixture", "url": "https://example.org/organigramm-tool" }
+}

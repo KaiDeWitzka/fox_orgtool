@@ -1,0 +1,9 @@
+# Bewusste Ausnahmen fuer Trivy. Jede Ausnahme braucht Begruendung und Pruefdatum.
+# Format: eine ID pro Zeile (CVE-…, AVD-…/DS…); Kommentarzeilen mit #.
+
+# AVD-DS-0002 "Image user should not be 'root'":
+# Das Image startet absichtlich als root, damit docker/entrypoint.sh Bestandsdaten im Volume an
+# UID 10002 uebergeben kann. Die Anwendung selbst laeuft per setpriv als UID 10002 ohne Capabilities;
+# die CI prueft das im laufenden Container (Job "docker"). Geprueft: 2026-11-28.
+AVD-DS-0002
+DS002

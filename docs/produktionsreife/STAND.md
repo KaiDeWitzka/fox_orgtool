@@ -1,0 +1,42 @@
+# Kampagnenstand fox_orgtool
+
+Stand: 2026-11-28, Branch `vibe/orgtool-164fb6`, Commit siehe Git-Log.
+
+## Naechste Welle
+
+W2 — UC 2 Konsistenz-Reports (Referat ohne Leitung, doppelte Leitungsrollen,
+N.N.-Markierungen, fehlende Elterndaten) als `app/report.py` + UI-Tab "Bericht" + API.
+
+## Offene Fragen
+
+- Freigabeprozess (UC 7): welche Rollen genau (admin/editor/view?) und welcher Status-Flow?
+  Default-Vorschlag in docs/01-anforderungen.md W8.
+- PDF/A-Profil: PDF/A-2b oder -3b bevorzugt?
+- Sunburst/Treemap: d3 clientseitig (vendored) oder serverseitiges SVG?
+
+## Getroffene Entscheidungen
+
+Siehe `docs/entscheidungen.md` (D-1 … D-12). Kurz: Stack = fox_netmap-Konventionen;
+JSON+TTL → ein Modell; Originaldaten nie ins Repo (Guard-Test); Port 8477/ORGT_*/UID 10002;
+de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
+
+## Fortsetzungsschritte
+
+1. W2 implementieren (report.py + Tests + Tab aktivieren), Gate, Commit
+2. W3 Versionsvergleich (Diff zweier Uploads), W4 serverseitige Suche + Erreichbarkeitsfinder
+3. W5 Kennzahlen + CSV/Excel, W6 PDF/A + Pseudonymisierung, W7 /api/v1, W8 Benutzer+Rollen
+4. Vor jedem Merge: Doku, CHANGELOG [Unreleased], SBOM/Scan in CI, gehärtetes Image aktualisieren
+
+## Wellen-Log (eine Zeile je Welle)
+
+| Welle | Thema                                                          | Status    | Nachweis                                      |
+| ----- | -------------------------------------------------------------- | --------- | --------------------------------------------- |
+| W0    | Fundament (Stack, CI, Docker, Doku, Parser, Guard)             | erledigt  | `bash scripts/gate.sh` grün, Commit siehe Log |
+| W1    | UC 1a Visualisierung (Upload, SVG-Karte, H/D, Exporte, API v0) | erledigt  | `tests/test_api.py`, `tests/ui_dom_check.mjs` |
+| W2    | UC 2 Konsistenz-Reports                                        | in_arbeit | —                                             |
+| W3    | UC 1b Versionsvergleich                                        | offen     | —                                             |
+| W4    | UC 3 Suche & Erreichbarkeit                                    | offen     | —                                             |
+| W5    | UC 4 Kennzahlen + CSV/Excel                                    | offen     | —                                             |
+| W6    | UC 5 PDF/A + Pseudonymisierung                                 | offen     | —                                             |
+| W7    | UC 6 REST-API /api/v1                                          | offen     | —                                             |
+| W8    | UC 7 Benutzer, Rollen, Freigabe                                | offen     | —                                             |

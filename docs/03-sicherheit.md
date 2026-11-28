@@ -1,0 +1,57 @@
+# Sicherheit
+
+Bezug IT-Grundschutz: APP.3.1 (Webanwendungen), APP.3.2 (Webserver), ORP.4
+(Identitäts- und Berechtigungsmanagement), OPS.1.1 (patch management via CI).
+
+## HTTP-Sicherheit
+
+- Security-Header auf jeder Antwort (`app/security.py`): CSP
+  `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
+  `X-Frame-Options: DENY`, `Permissions-Policy` (Kamera/Mikro/Geolocation aus),
+  `Cross-Origin-Opener-Policy: same-origin`
+  - `style-src 'unsafe-inline'` ist nötig für Inline-Styles der SVG-Boxen und
+    Zoom-Transforms; Skripte sind strikt auf `self` beschränkt (kein Inline-JS, kein eval)
+- CSRF: unsichere Methoden (POST/PUT/PATCH/DELETE) mit Credentials (Basic-Auth-Header
+  oder Cookie) verlangen passenden `Origin`/`Referer` (same-origin), sonst 403
+- Optionale HTTP-Basic-Auth (`ORGT_AUTH_ENABLED=true`, `ORGT_AUTH_USER`/`ORGT_AUTH_PASS`):
+  konstante Zeitvergleich (`hmac.compare_digest`), Login-Drosselung pro IP und
+  IP+Benutzer (5/20 Fehlversuche in 15 Min → 15 Min Sperre), `/api/health` und
+  `/static/` bleiben öffentlich. Rollen/Freigabeprozess: Welle 8
+- Uploads: Größenlimit (`ORGT_MAX_UPLOAD_MB`), Dateianzahl-Limit, Dateinamen werden
+  sanitisiert, Ablage unter `uploads/` mit UUID-Präfix; Pfad-Zugriff nur innerhalb von
+  `uploads/` (kein Directory Listing, kein Traversal)
+- Fehlerantworten leaken keine Stacktraces; Logs enthalten keine Personen- oder
+  Geheimnisdaten (nur Titel/Version/Counts/Fehlertexte der Parser)
+
+## Container-Härtung
+
+- Basis-Images per Digest gepinnt (`python:3.12-slim`, `ghcr.io/astral-sh/uv`), keine
+  `apt-get`-Pakete nötig (reine Python-App)
+- Prozess läuft als UID/GID 10002 ohne Capabilities (`setpriv --bounding-set=-all
+--no-new-privileges`), `read_only: true` + `tmpfs /tmp`, `mem_limit: 512m`,
+  `init: true`; Bestandsdaten im Volume werden einmalig übernommen (Upgrade-Pfad)
+- CI-Job `docker` prüft das im laufenden Container: UID 10002, CapEff=0, NoNewPrivs=1,
+  read-only Root-FS, Health, End-to-End-Smoke (Upload → History → SVG → PDF) nur gegen
+  127.0.0.1
+
+## Scans & Lieferkette
+
+- `gitleaks` (gepinnte Version + Checksumme) scannt die komplette Git-History bei jedem
+  Push/PR
+- CodeQL (python + javascript) bei Push/PR + wöchentlich
+- Trivy (Image per Digest gepinnt, siehe `scripts/trivy.sh`): vuln-Scan des Images als
+  Gate (CRITICAL/HIGH mit Fix, Ausnahmen begründet in `.trivyignore`), fs-Scan
+  (vuln+misconfig+secret) des Repos; SBOM (CycloneDX + SPDX) als CI-Artefakt und
+  Release-Anhang; wöchentlicher Nachscan der veröffentlichten Images (`image-scan.yml`)
+- `pip-audit` gegen `uv.lock` im Gate; Abhängigkeiten per `uv.lock` mit Hashes gepinnt
+  (`uv sync --frozen` im Dockerfile)
+- Keine ausgehenden Requests aus dem App-Code (keine externen APIs, Webhooks o. ä.);
+  Healthcheck nutzt nur 127.0.0.1
+
+## Bekannte Einschränkungen
+
+- Basic-Auth ohne TLS ist nur hinter einem TLS-terminierenden Reverse-Proxy sicher —
+  lokal/loopback ist der Default ohne Auth vorgesehen
+- Login-Drosselung ist pro Prozess im Speicher (Neustart setzt zurück) — für interne
+  Einzelinstanz akzeptabel; verteilte Instanzen hinter Proxy: Limit am Proxy setzen

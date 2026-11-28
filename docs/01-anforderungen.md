@@ -1,0 +1,63 @@
+# Anforderungen und Use Cases
+
+Ziel: internes Werkzeug, das aus JSON- oder TTL(RDF)-Dateien Publikationsformate eines
+Organigramms erzeugt (SVG für Webseiten-Einbettung, PDF für Druck/Dokumentation, später
+weitere Formate). Quelle ist der Export des Open-Source-Organigramm-Tools (JSON und
+TTL/RDF mit W3C-ORG-Vokabular). Die Use Cases werden in Wellen (W0–W8) abgearbeitet; der
+Stand steht in `docs/produktionsreife/STAND.md`.
+
+Übergeordnete Anforderungen: BITV 2.0 / WCAG 2.1 AA (Pflicht), IT-Grundschutz und
+Datenschutz (Originaldaten nie ins Repo, Pseudonymisierung als wiederverwendbarer
+Schritt), alles dokumentiert, CI mit Sicherheitsscans + SBOM, gehärtetes Docker-Image.
+
+## Welle 1 (W1) — UC 1a: Visualisierung & Darstellung (Kern)
+
+- Upload von JSON/TTL (auch mehrere Dateien, Drag & Drop), History aller Uploads
+- Interaktive Web-Version: zoombare SVG-Karte, Klick-Details pro Einheit (Rollen,
+  Stellvertretung, Zweck, Kontakt/Adresse), barrierefrei (Tastatur, aria, Kontrast)
+- Layouts: Baum (Klassik) + „Indented Tree“; Sunburst/Treemap + Poster-Druck (A0) in
+  Folge-Wellen
+- Export: SVG-Datei + PDF (Papierformat aus dem Dokument bzw. wählbar A0–A4)
+- H/D-Umschalter für Hell/Dunkel (persistiert, `prefers-color-scheme`-Default)
+
+## Welle 2 (W2) — UC 2: Datenqualität & Prüfung
+
+Konsistenz-Report pro Dokument: Referat ohne Leitung, doppelte Leitungsrollen,
+Einheiten mit „N.N.“-Markierungen, fehlende Elterndaten (TTL: `org:unitOf` auf
+unbekannte Einheit) — als Bericht in der UI und per API.
+
+## Welle 3 (W3) — UC 1b: Version-Vergleich
+
+Das JSON/TTL trägt einen `version`-Stand. Diff zweier Stände (neue/entfernte Einheiten,
+Verschiebungen, Rollenwechsel) als Änderungsbericht + farblich markiertes Organigramm.
+
+## Welle 4 (W4) — UC 3: Suche & Finden
+
+- „Wer ist zuständig für …?“ — serverseitige Volltextsuche über Einheiten + Rollen +
+  Zwecke (aktuell clientseitig in der Karte; Ausbau mit Trefferliste + API)
+- Kontakt-/Erreichbarkeitsfinder aus `contact`-/`address`-Feldern und
+  Stellvertretungs-Ketten (`positionsstatus` „Stellvertretung“/„Ansprechperson“)
+
+## Welle 5 (W5) — UC 4: Auswertungen / Controlling
+
+Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzquote
+(N.N./unbesetzt), Tiefe/Breite des Baums — als CSV/Excel-Export und im Report.
+
+## Welle 6 (W6) — UC 5: Archivierung & Compliance
+
+- PDF/A statt „nur“ PDF (Langzeitarchivierung für Behörden; Metadaten, eingebettetes
+  sRGB-ICC-Profil; OCR nur bei Scans nötig — digital erzeugte PDFs sind textbasiert)
+- Pseudonymisierung als wiederverwendbarer Schritt: Personen/Kontakte werden
+  deterministisch ersetzt (Mapping serverseitig im Daten-Volume, nie im Repo), Export
+  als pseudonymisierte JSON/TTL/SVG/PDF
+
+## Welle 7 (W7) — UC 6: Betrieb & Integration
+
+- Versionierte REST-API (`/api/v1/...`) mit stabilem Vertrag für Intranet/Ticketsystem
+  (OpenAPI-Schema, Health, Meta); Web-UI und Docker-Build existieren bereits ab W0/W1
+
+## Welle 8 (W8) — UC 7: Freigabeprozess
+
+- Einfache Benutzerverwaltung mit Rollen in den Einstellungen (z. B. admin/editor/view)
+  auf Basis der bestehenden Auth; Freigabeprozess pro Organigramm
+  (Status: Entwurf → in Prüfung → freigegeben), serverseitig erzwungen

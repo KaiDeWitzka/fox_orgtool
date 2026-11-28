@@ -1,0 +1,21 @@
+# Changelog
+
+## [Unreleased]
+
+### Welle 0 – Fundament
+
+- Repo-Scaffolding nach fox_netmap-Konventionen: uv/pyproject + `uv.lock`, FastAPI + uvicorn, ruff, mypy, pytest+cov, jsdom-UI-DOM-Check, eslint, prettier, pip-audit; `scripts/gate.sh` als gemeinsames Gate lokal + CI
+- Gehärtetes Docker-Image (zweistufig, Basis-Images per Digest gepinnt, non-root UID 10002, read-only Root-FS, keine Capabilities, `no-new-privileges`, Healthcheck), `docker-compose.yml`, `docker/entrypoint.sh`
+- CI: `ci.yml` (Gate auf Python 3.12/3.13 + docker-Job mit Trivy-Gate, SBOM-Artefakten, Härtungs- und Smoke-Tests auf 127.0.0.1), gitleaks (volle History), CodeQL (python+javascript), `main-scan.yml` (Image :main + SBOM), `image-scan.yml` (wöchentlicher Nachscan), `release.yml` (Tag vX.Y.Z = app.**version**, Multi-Arch-Push, GitHub-Release mit SBOM + Trivy-Bericht)
+- Parser für beide Quellformate: JSON-Export und TTL/RDF (W3C ORG + bundorgs) nach `app/models.py::OrgDocument`; Beispiele in `examples/` (pseudonymisiert, example.org)
+- Guard gegen Realdaten: `tests/test_no_real_data.py` verbietet Original-Marker im Repo
+- Doku: README (de/en), CONTRIBUTING, SECURITY, Handbuch (de/en), Sicherheit, Datenschutz, Betrieb, Architektur, Anforderungen, Entscheidungen, produktionsreife/STAND.md
+
+### Welle 1 – Use Case 1a (Visualisierung)
+
+- Upload einzelner/mehrerer JSON/TTL-Dateien (Drag & Drop), History in SQLite + Daten-Volume
+- Interaktive barrierefreie SVG-Karte: Zoom/Pan, Klick + Tastatur (Enter) für Details pro Einheit (Rollen, Stellvertretung/N.N., Zweck, Kontakt/Adresse), Layouts Baum + Indented Tree, clientseitige Suche mit Highlight
+- Export: SVG-Datei, PDF (A0–A4, Papier aus Dokument/Request), Originaldatei-Download
+- REST-API v0: `POST/GET/DELETE /api/documents`, `GET /api/documents/{uuid}[/svg|/pdf|/file]`, `/api/health`, `/api/meta`
+- Web-UI mit H/D-Umschalter (Hell/Dunkel, persistiert, prefers-color-scheme-Default), WCAG 2.1 AA (Skip-Link, Fokus, aria, Kontraste, reduced motion), i18n de/en
+- Optionale HTTP-Basic-Auth (`ORGT_AUTH_ENABLED`), Security-Header (CSP frame-ancestors 'none' etc.), CSRF-Origin-Check, Login-Drosselung
