@@ -1,0 +1,74 @@
+{
+  "export": {
+    "saveExport": "export",
+    "includeLogo": false,
+    "exportType": "json",
+    "excludePersonalData": true,
+    "rdfType": "json-ld",
+    "baseUri": "",
+    "pdfType": "print",
+    "filename": "suche"
+  },
+  "document": {
+    "paperSize": "A3",
+    "paperOrientation": "landscape",
+    "uri": { "sameAsUris": [], "uri": "https://example.org/datensatz/suche-mini" },
+    "title": "Suche-Behoerde",
+    "version": "2026-02-02",
+    "creator": "",
+    "logo": "",
+    "note": ""
+  },
+  "organisations": [
+    {
+      "id": "root",
+      "isMainOrganisation": true,
+      "type": "Bundesministerium",
+      "name": "Suchministerium",
+      "altName": "",
+      "uri": { "sameAsUris": [], "uri": "https://example.org/datensatz/org-root", "uriSameAs": "", "uriSameAsLabel": "" },
+      "positions": [
+        { "uri": { "uri": "https://example.org/datensatz/pos-1" }, "person": { "name": "Ministerperson" }, "positionType": "Leitung" }
+      ],
+      "departments": [
+        {
+          "id": "abt",
+          "type": "Abteilung",
+          "name": "Abteilung Kommunikation",
+          "altName": "K",
+          "uri": { "sameAsUris": [], "uri": "https://example.org/datensatz/org-abt", "uriSameAs": "", "uriSameAsLabel": "" },
+          "address": { "street": "Beispielweg 1", "city": "Beispielstadt" },
+          "contact": { "email": "poststelle@example.org", "phone": "+49 30 000-0" },
+          "positions": [
+            { "uri": { "uri": "https://example.org/datensatz/pos-2" }, "person": { "name": "" }, "positionType": "Abteilungsleitung", "positionStatus": "N.N." }
+          ],
+          "departments": [],
+          "organisations": [
+            {
+              "id": "ref1",
+              "type": "Referat",
+              "name": "Referat Presse",
+              "altName": "P1",
+              "purpose": "Oeffentlichkeitsarbeit",
+              "uri": { "sameAsUris": [], "uri": "https://example.org/datensatz/org-ref1", "uriSameAs": "", "uriSameAsLabel": "" },
+              "contact": { "email": "presse@example.org" },
+              "positions": [
+                { "uri": { "uri": "https://example.org/datensatz/pos-3" }, "person": { "name": "Vertretungsperson" }, "positionType": "Referatsleitung", "positionStatus": "Stellvertretung" }
+              ],
+              "departments": [],
+              "organisations": []
+            }
+          ],
+          "layout": { "style": "default", "bgColor": "", "bgStyle": "default", "grid": "none" },
+          "suborganizationOrientation": "horizontal"
+        }
+      ],
+      "organisations": [],
+      "layout": { "style": "default", "bgColor": "", "bgStyle": "default", "grid": "none" },
+      "address": {},
+      "contact": {},
+      "suborganizationOrientation": "horizontal"
+    }
+  ],
+  "meta": { "about": "search fixture", "url": "https://example.org/organigramm-tool" }
+}

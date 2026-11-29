@@ -62,8 +62,13 @@ The map uses the full screen width.
 - **Ordering:** sub-units are sorted naturally by their short name/code (e.g. "DS I 1" before
   "DS I 2" before "DS I 10", then by name) — as in the target PDF. The main organisation
   is always first.
-- **Search:** typing in the search field highlights matching units (units, roles,
-  purposes) and dims the rest.
+- **Search:** typing in the search field (server-side full-text search across units, short
+  name, type, purpose, URI, position roles/persons/status and contact/address fields)
+  highlights matching units in the map, dims the rest and shows a result list with count,
+  path and matched fields. Clicking a result selects the unit in the map and scrolls it into
+  view. The detail panel also shows reachability: the unit's contact/address and the deputy
+  chain up to the first actual office holder
+  (API: `GET /api/documents/{uuid}/search?q=…`, `GET /api/documents/{uuid}/reachability?unit=…`).
 
 ## 4. Export
 

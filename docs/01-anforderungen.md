@@ -32,7 +32,7 @@ als Änderungsbericht (Tab „Versionsvergleich“ + `GET /api/compare?a=&b=`) u
 Karte (`/svg?compare=<alt-uuid>`: neu=grün, verschoben=amber, geändert=blau). Einheiten-Match über
 stabile `id`, sonst `uri`.
 
-## Welle 4 (W4) — UC 3: Suche & Finden
+## Welle 4 (W4) — UC 3: Suche & Finden ✅ (erledigt 2026-11-29)
 
 - „Wer ist zuständig für …?“ — serverseitige Volltextsuche über Einheiten + Rollen +
   Zwecke (aktuell clientseitig in der Karte; Ausbau mit Trefferliste + API)

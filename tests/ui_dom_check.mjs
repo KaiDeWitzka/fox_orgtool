@@ -61,6 +61,19 @@ const w0 = (() => {
           { kind: "referat_ohne_leitung", severity: "warnung", unit_id: "dep1", unit_name: "Abteilung A", detail: "Typ Referat, aber kein Posten mit Leitungsrolle" },
           { kind: "nn_markierung", severity: "hinweis", unit_id: "dep1", unit_name: "Abteilung A", detail: "Posten N.N." },
         ] });
+    if (u.startsWith("/api/documents/abc123/search")) {
+      const q = (new URL(u, "http://localhost/").searchParams.get("q") || "").toLowerCase();
+      const hits = [];
+      if (q.includes("abteilung"))
+        hits.push({ unit_id: "dep1", unit_name: "Abteilung A", unit_type: "Abteilung", path: ["Ministerium", "Abteilung A"], matches: ["name", "type"] });
+      return json({ query: q, hit_count: hits.length, hits });
+    }
+    if (u.startsWith("/api/documents/abc123/reachability")) {
+      const unit = new URL(u, "http://localhost/").searchParams.get("unit") || "";
+      if (unit === "dep1")
+        return json({ unit_id: "dep1", unit_name: "Abteilung A", contact: { email: "a@example.org" }, address: {}, deputy_chain: [{ unit_id: "dep1", unit_name: "Abteilung A", deputies: [], vacant: ["Leitung"] }] });
+      return json({ unit_id: unit, unit_name: "Ministerium", contact: {}, address: {}, deputy_chain: [{ unit_id: unit, unit_name: "Ministerium", deputies: [], vacant: [] }] });
+    }
     if (u.startsWith("/api/compare"))
       return json({
         a: { title: DOC.title, version: "2026-08-15", unit_count: 2 },
@@ -254,6 +267,15 @@ search.dispatchEvent(new w.Event("input", { bubbles: true }));
 await sleep(250);
 check("Suche markiert Treffer", doc.querySelectorAll("#svg-zoom .ot-node.ot-match").length === 1);
 check("Suche dimmt Rest", doc.querySelectorAll("#svg-zoom .ot-node.ot-dim").length === 1);
+check("Trefferliste zeigt 1 Treffer + Anzahl", doc.querySelectorAll("#search-results .search-hit").length === 1 && doc.querySelector("#search-count").textContent.includes("1"));
+doc.querySelector("#search-results .search-hit").click();
+await sleep(30);
+check("Treffer-Klick selektiert Einheit in der Karte", !!doc.querySelector('#svg-zoom .ot-node[data-id="dep1"].ot-sel'));
+check("Detail zeigt Erreichbarkeits-Kette", doc.querySelector("#detail").textContent.includes("Erreichbarkeit"));
+search.value = "";
+search.dispatchEvent(new w.Event("input", { bubbles: true }));
+await sleep(250);
+check("Leere Suche raeumt Trefferliste", doc.querySelectorAll("#search-results .search-hit").length === 0 && doc.querySelector("#search-count").textContent === "");
 
 // Upload-Button existiert und Dropzone ist Tastatur-bedienbar
 check("Dropzone role=button", doc.querySelector("#dropzone").getAttribute("role") === "button");

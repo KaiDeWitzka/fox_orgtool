@@ -339,6 +339,34 @@
       }
       aside.appendChild(ul);
     }
+    renderReachability(id);
+  }
+
+  async function renderReachability(id) {
+    const aside = $("#detail");
+    if (!aside || !state.current) return;
+    let r;
+    try {
+      r = await apiJson(`/api/documents/${encodeURIComponent(state.current)}/reachability?unit=${encodeURIComponent(id)}`);
+    } catch (e) {
+      return; // Erreichbarkeit ist optional
+    }
+    if (state.selected !== id) return; // inzwischen andere Einheit ausgewaehlt
+    const h4 = document.createElement("h4");
+    h4.textContent = t("reach_title");
+    aside.appendChild(h4);
+    const ul = document.createElement("ul");
+    for (const c of r.deputy_chain || []) {
+      const li = document.createElement("li");
+      const bits = [c.unit_name || c.unit_id];
+      for (const d of c.deputies || []) {
+        bits.push(`${d.role}${d.person_name ? ` (${d.person_name})` : ""}${d.status ? ` [${d.status}]` : ""}`);
+      }
+      for (const v of c.vacant || []) bits.push(`${v} [${t("reach_vacant")}]`);
+      li.textContent = bits.join(" · ");
+      ul.appendChild(li);
+    }
+    aside.appendChild(ul);
   }
 
   function isVacant(status) {
@@ -468,36 +496,65 @@
     });
   }
 
-  // --- Suche (clientseitig, Volltext folgt serverseitig in Welle 4) --------------
+  // --- Suche (serverseitig, UC3 / Welle 4) -----------------------------------------
   function wireSearch() {
     const input = $("#search");
     let timer = null;
     input.addEventListener("input", () => {
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        const q = input.value.trim().toLowerCase();
-        state.matches = new Set();
-        if (q && state.doc) {
-          for (const u of iterUnits(state.doc)) {
-            const hay = [u.name, u.alt_name, u.type, u.purpose, ...(u.positions || []).map((p) => p.role + " " + p.person_name)]
-              .join(" ")
-              .toLowerCase();
-            if (hay.includes(q)) state.matches.add(u.id);
-          }
-        }
-        applySearchDim();
-      }, 150);
+      timer = window.setTimeout(runSearch, 150);
     });
   }
 
-  function iterUnits(doc) {
-    const out = [];
-    function walk(u) {
-      out.push(u);
-      for (const c of u.children || []) walk(c);
+  async function runSearch() {
+    const q = $("#search").value.trim();
+    state.matches = new Set();
+    renderSearchResults([], q);
+    if (q && state.current) {
+      try {
+        const r = await apiJson(`/api/documents/${encodeURIComponent(state.current)}/search?q=${encodeURIComponent(q)}`);
+        state.matches = new Set((r.hits || []).map((h) => h.unit_id));
+        renderSearchResults(r.hits || [], q);
+      } catch (e) {
+        renderSearchResults([], q);
+      }
     }
-    for (const r of doc.organisations || []) walk(r);
-    return out;
+    applySearchDim();
+  }
+
+  function renderSearchResults(hits, q) {
+    const ul = $("#search-results");
+    const count = $("#search-count");
+    if (!ul || !count) return;
+    ul.replaceChildren();
+    if (!q) {
+      count.textContent = "";
+      return;
+    }
+    count.textContent = hits.length ? t("search_hits").replace("{n}", String(hits.length)) : t("search_no_hits");
+    for (const h of hits) {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "search-hit";
+      btn.dataset.id = h.unit_id;
+      const main = document.createElement("span");
+      main.textContent = `${h.unit_name || h.unit_id}${h.unit_type ? " — " + h.unit_type : ""}`;
+      const sub = document.createElement("span");
+      sub.className = "search-fields";
+      const bits = [];
+      if (h.path && h.path.length > 1) bits.push(h.path.slice(0, -1).join(" › "));
+      bits.push(...(h.matches || []).map((m) => t("f_" + m)));
+      sub.textContent = bits.join(" · ");
+      btn.append(main, sub);
+      btn.addEventListener("click", () => {
+        selectUnit(h.unit_id);
+        const node = [...document.querySelectorAll("#svg-zoom .ot-node")].find((n) => n.getAttribute("data-id") === h.unit_id);
+        if (node && node.scrollIntoView) node.scrollIntoView({ block: "center", inline: "center" });
+      });
+      li.appendChild(btn);
+      ul.appendChild(li);
+    }
   }
 
   function applySearchDim() {

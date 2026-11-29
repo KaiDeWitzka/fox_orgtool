@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### W4 / UC 3: serverseitige Suche mit Trefferliste + Erreichbarkeitsfinder (2026-11-29)
+
+- **Serverseitige Volltextsuche** `GET /api/documents/{uuid}/search?q=…` (`app/search.py`): matcht über Einheiten (Name, Kurzname, Typ, Zweck, URI), Posten (Rolle, Person, Status) sowie Kontakt- und Adressfelder; Ergebnis pro Treffer mit `unit_id`, Name, Typ, Vorfahren-Pfad und gematchten Feldern (`matches`). Case-insensitive, leere Suche = 0 Treffer
+- **Erreichbarkeitsfinder** `GET /api/documents/{uuid}/reachability?unit=…`: liefert Kontakt/Adresse der Einheit und die Stellvertretungs-Kette nach oben (Eltern-Kette via `parent_map()`), bis zum ersten echten Amtsinhaber (Position weder `is_deputy` noch `is_vacant`); N.N./vakante Posten werden in der Kette ausgewiesen. 404 bei unbekannter Einheit/Dokument
+- **UI:** Trefferliste unter dem Suchfeld (`#search-results`, aria-live-Anzahl „{n} Treffer“, Felder via i18n), Klick selektiert die Einheit in der Karte und scrollt sie zentriert ins Sichtfenster; Suche dimmt weiterhin den Rest. Detail-Panel ergänzt um „Erreichbarkeit (Stellvertretungs-Kette)“. i18n de+en erweitert
+- Tests: `tests/test_search.py` (6 Tests: Name/Rolle/Zweck, Kontakt/Adresse/Person, Leer/Case, Pfad, Deputy-Kette, API inkl. 404 — vor dem Fix rot) + Fixture `tests/fixtures/suche.json`; UI-DOM: 4 neue Checks (Trefferliste, Klick→Selektion, Erreichbarkeits-Kette, Leeren räumt auf). Doku: Anforderungen W4, Handbuch de/en §3, D-32, STAND
+
 ### Karte folgt dem Hell/Dunkel-Schalter der App (2026-11-29, N-1)
 
 - Die Organigramm-Karte übernimmt jetzt das Theme der App (`data-theme` am `<svg>`, auch beim Umschalten), statt nur der Systemeinstellung zu folgen; der Sichtfenster-Hintergrund zieht mit. Vorher blieb die Karte z. B. hell, obwohl die App auf dunkel stand. `applyMapTheme()` in `app/static/app.js`. Siehe D-31
