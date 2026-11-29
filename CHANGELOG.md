@@ -10,6 +10,7 @@
 - Baum: Stäbe ohne eigene Untereinheiten stehen seitlich neben ihrer Einheit auf derselben Zeile (abwechselnd rechts/links) mit waagerechter Verbindung, statt darunter in der Blatt-Spalte. Hat die Einheit rechts einen Stab und eine Blatt-Spalte, startet deren Spine unter der Einheit (kreuzt den Stab nicht)
 - Geometrie gehärtet: keine Überlappung und kein Verbinder durch ein Kasten-Inneres, auch bei mehreren Stäben (verkettet), Stäben an Blatt-Einheiten (rechts), breiten Elternteilen (Zubringer an der Unterkante; behebt einen schon vorher möglichen Schnitt der Spine durch den Elternkasten) und Blatt-Spalten mit gemischten Ebenen (nach Ebene sortiert)
 - Tests: `tests/test_ebenen.py` (8 Tests, vor dem Fix rot; darunter Grenzfälle und 120 Zufallsdokumente) und ein geometrischer Test, dass kein Verbinder der SVG durch ein Kasten-Inneres läuft; bestehende Tests an die neue Regel angepasst (Stab-Farbe, Schema vor `bgColor`, Stäbe nicht mehr gestapelt)
+
 ### Rulesets für `main` und Tags (2026-11-29)
 
 - neu: `.github/rulesets/protect-main.json` und `protect-tags.json` (Import über Settings → Rules → Rulesets → Import a ruleset). `main`: kein Löschen/Force-Push, lineare Historie, nur per PR (Squash/Rebase), Pflicht-Checks `test (3.12)`, `test (3.13)`, `docker`, `scan`, `CodeQL python`, `CodeQL javascript` (strikt), Code-Scanning-Gate CodeQL. Tags: kein Löschen/Verschieben, nur `vX.Y.Z[-suffix]`. Doku in `docs/05-betrieb.md`, Begründung der Korrekturen am Entwurf in D-29
