@@ -67,16 +67,17 @@
                 <option value="typen" data-i18n="scheme_typen">Typen</option>
               </select>
             </label>
-            <label class="inline grow">
-              <span class="visually-hidden" data-i18n="search_label">Suche in Einheiten, Rollen, Zwecken</span>
-              <input type="search" id="search" data-i18n-ph="search_ph" placeholder="Suche in Einheiten, Rollen, Zwecken" autocomplete="off" />
-            </label>
+            <span class="tool-group grow" role="search">
+              <span class="tool-label" data-i18n="group_search">Suche</span>
+              <input type="search" id="search" data-i18n-ph="search_ph" data-i18n-aria="search_label" aria-label="Suche in Einheiten, Rollen, Zwecken" placeholder="Suche in Einheiten, Rollen, Zwecken" autocomplete="off" />
+            </span>
             <span class="zoom-group" role="group" aria-label="Zoom">
               <button type="button" id="zoom-out" class="btn icon" aria-label="Verkleinern">−</button>
               <button type="button" id="zoom-reset" class="btn" aria-label="Ansicht an das Fenster anpassen">100 %</button>
               <button type="button" id="zoom-in" class="btn icon" aria-label="Vergrößern">+</button>
             </span>
-            <span class="export-group" role="group" aria-label="Export">
+            <span class="export-group tool-group" role="group" aria-label="Export">
+              <span class="tool-label" data-i18n="group_export">Export</span>
               <a id="export-svg" class="btn" download data-i18n="export_svg">SVG</a>
               <label class="inline">
                 <span class="visually-hidden">PDF-Papierformat</span>

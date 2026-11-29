@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Suche und Export/Druck als gerahmte Gruppen mit Label (2026-11-29)
+
+- Suchfeld und Druck-/Export-Gruppe (SVG, PDF, DIN-Format-Auswahl) sitzen jetzt in sichtbaren Rahmen-Gruppen mit kleinem Label („Suche“ / „Export“) — Muster `.hdr-group` aus fox_netmap übernommen (`.tool-group` + `.tool-label` in `app/static/styles.css`); `applyI18n()` in `i18n.js` unterstuetzt jetzt auch `data-i18n-aria` (aria-label des Suchfelds, de+en)
+- Tests: 3 neue UI-DOM-Checks (Suche gruppiert+Label, aria-label, Export-Gruppe mit SVG/PDF/DIN); Doku: Handbuch de/en §3, STAND
+
 ### W4 / UC 3: serverseitige Suche mit Trefferliste + Erreichbarkeitsfinder (2026-11-29)
 
 - **Serverseitige Volltextsuche** `GET /api/documents/{uuid}/search?q=…` (`app/search.py`): matcht über Einheiten (Name, Kurzname, Typ, Zweck, URI), Posten (Rolle, Person, Status) sowie Kontakt- und Adressfelder; Ergebnis pro Treffer mit `unit_id`, Name, Typ, Vorfahren-Pfad und gematchten Feldern (`matches`). Case-insensitive, leere Suche = 0 Treffer

@@ -83,6 +83,8 @@ Die Karte nutzt die volle Bildschirmbreite.
   scrollt sie in die Mitte. Das Detail-Panel zeigt zusätzlich die Erreichbarkeit: Kontakt/Adresse
   der Einheit und die Stellvertretungs-Kette nach oben bis zum ersten echten Amtsinhaber
   (API: `GET /api/documents/{uuid}/search?q=…`, `GET /api/documents/{uuid}/reachability?unit=…`).
+  Das Suchfeld und die Druck-/Export-Steuerung (SVG, PDF, DIN-Format) sitzen zur besseren
+  Orientierung in gerahmten Gruppen mit Label („Suche“ bzw. „Export“).
 
 ## 4. Export
 
