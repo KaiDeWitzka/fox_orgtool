@@ -59,9 +59,19 @@ Die Karte nutzt die volle Bildschirmbreite.
   Länge gekürzt („…“); die Ringhöhe passt sich dem längsten Code an. Nur Segmente, in die
   selbst die Mindestschrift (7 px) nicht passt, bleiben unbeschriftet — Details per Klick oder
   Tastatur, für Screenreader trägt jedes Segment den vollen Namen.
-- **Farbschema:** „Aus“ (Dokumentfarben), „Ebenen“ (Farbe pro Typ-Rang: Wurzel, Abteilung, Unterabteilung/Referatsgruppe, Referat — beginnt immer einheitlich, egal auf welcher Tiefe), „Zweige“
+- **Ebenen im Baum:** Jede Ebene hat eine eigene Zeile — Leitung (Minister/in, Direktor/in,
+  Präsident/in), Staatssekretär/in und Parlamentarische/r Staatssekretär/in, Abteilung,
+  Unterabteilung/Referatsgruppe, Referat. Eine Abteilung direkt unter der Leitung steht damit
+  auf derselben Zeile wie die Abteilungen unter dem Staatssekretär (ihr Verbinder läuft durch
+  die freie Zeile darüber), Referate stehen nie auf der Zeile einer Abteilung oder
+  Unterabteilung. **Stäbe** (Stab, Stabsstelle) stehen auf der Ebene der Einheit, der sie
+  zugeordnet sind, **seitlich** daneben (abwechselnd rechts/links) und sind waagerecht
+  verbunden. Einheiten ohne Ebenen-Typ (Projektgruppe, Arbeitsgruppe, Sonstige …) stehen
+  eine Ebene unter ihrer übergeordneten Einheit.
+- **Farbschema:** „Aus“ (Dokumentfarben), „Ebenen“ (eine Farbe je Ebene wie oben; Stäbe in der Farbe ihrer Einheit), „Zweige“
   (Farbe pro Top-Level-Zweig) oder „Typen“ (eigene Farbe pro Einheitentyp — Abteilung,
-  Unterabteilung, Referatsgruppe, Referat usw.) — kontrastgeprüfte Paletten, hell/dunkel
+  Unterabteilung, Referatsgruppe, Referat usw.). Ein gewähltes Schema ersetzt die
+  Dokumentfarben; „Aus“ zeigt sie — kontrastgeprüfte Paletten, hell/dunkel
   automatisch. Gilt für die Karte, den SVG-Export und das PDF.
 - **Reihenfolge:** Untereinheiten werden natürlich nach ihrem Kurzname/Code sortiert
   (z. B. „DS I 1“ vor „DS I 2“ vor „DS I 10“, dann nach Name) — wie im Ziel-PDF. Die

@@ -19,14 +19,15 @@ from .layout import (
     Layout,
     RadialLayout,
     box_lines,
-    column_parents,
     column_segments,
-    edges,
     est_text_width,
     fit_text,
+    knee_bus_y,
+    knee_edges,
     polar,
-    spine_edge_set,
     spine_groups,
+    spine_start,
+    staff_edges,
     sunburst_label,
     wrap_text,
 )
@@ -120,29 +121,31 @@ def render_svg(
         f'<text class="ot-sub" x="24" y="{head_y + 46}">{escape(head_sub)}</text>'
     )
     offset_y = 64.0
-    spine = spine_edge_set(doc, layout)
-    cols = column_parents(doc, layout)
-    for parent_id, child_id in edges(doc, layout):
-        if (parent_id, child_id) in spine or parent_id in cols:
-            continue  # Spine- bzw. Spalten-Kanten werden separat gezeichnet
+    bus = knee_bus_y(doc, layout)
+    for parent_id, child_id in knee_edges(doc, layout):
+        # Spine-, Spalten- und Stab-Kanten werden separat gezeichnet
         p = layout.boxes[parent_id]
         c = layout.boxes[child_id]
-        mid_y = (p.bottom + offset_y + c.y + offset_y) / 2  # Knie auf halber Strecke
+        mid_y = bus[parent_id] + offset_y  # gemeinsame Sammelschiene unter dem Elternteil
         parts.append(
             f'<path class="ot-edge" d="M {p.cx:.1f} {p.bottom + offset_y:.1f} V {mid_y:.1f} '
             f'H {c.cx:.1f} V {c.y + offset_y:.1f}"/>'
         )
+    for _pid, _sid, x0, x1, sy in staff_edges(layout):
+        # Stab seitlich auf derselben Ebene (D-30)
+        parts.append(f'<path class="ot-edge ot-staff" d="M {x0:.1f} {sy + offset_y:.1f} H {x1:.1f}"/>')
     for _parent_id, segs in column_segments(doc, layout):
         # gerade Mittellinie durch die Luecken der Spalte (wie im Ziel-PDF)
         d = " ".join(f"M {x:.1f} {y0 + offset_y:.1f} V {y1 + offset_y:.1f}" for x, y0, y1 in segs)
         parts.append(f'<path class="ot-edge ot-column" d="{d}"/>')
     for parent_id, kids, spine_x, side in spine_groups(doc, layout):
-        pb = layout.boxes[parent_id]
-        p_cy = pb.y + offset_y + pb.h / 2
-        last = layout.boxes[kids[-1]]
+        first, last = layout.boxes[kids[0]], layout.boxes[kids[-1]]
+        first_cy = first.y + offset_y + first.h / 2
         last_cy = last.y + offset_y + last.h / 2
-        start_x = pb.x if side == "links" else pb.x + pb.w  # Eltern-Kante links/rechts
-        d = f"M {start_x:.1f} {p_cy:.1f} H {spine_x:.1f} V {last_cy:.1f}"
+        pts = spine_start(doc, layout, parent_id, spine_x, side)  # Eltern-Kante oder Sammelschiene
+        # Spine deckt alle Blaetter ab, auch solche ueber der Sammelschiene (hoehere Ebene)
+        d = "M " + " L ".join(f"{px:.1f} {py + offset_y:.1f}" for px, py in pts)
+        d += f" V {first_cy:.1f} V {last_cy:.1f}"
         for k in kids:
             kb = layout.boxes[k]
             c_cy = kb.y + offset_y + kb.h / 2
@@ -158,7 +161,7 @@ def render_svg(
         role_summary = f"{len(unit.positions)} Posten"
         label = f"{unit.name}, {unit.type or 'Einheit'}, {role_summary}"
         cls = _node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc), marks)
-        fill = f' fill="{escape(unit.bg_color)}"' if unit.bg_color and re_valid_color(unit.bg_color) else ""
+        fill = _node_fill(unit, scheme)
         parts.append(
             f'<g class="{cls}" data-id="{escape(unit.id)}" tabindex="0" role="button" '
             f'aria-label="{escape(label)}" transform="translate(0,0)">'
@@ -251,8 +254,11 @@ def _node_cls(
     return cls
 
 
-def _node_fill(unit: Unit) -> str:
-    return f' fill="{escape(unit.bg_color)}"' if unit.bg_color and re_valid_color(unit.bg_color) else ""
+def _node_fill(unit: Unit, scheme: str = "aus") -> str:
+    """Dokumentfarbe als fill-Attribut - nur ohne Farbschema (D-30: Schema gewinnt)."""
+    if scheme != "aus" or not unit.bg_color or not re_valid_color(unit.bg_color):
+        return ""
+    return f' fill="{escape(unit.bg_color)}"'
 
 
 def _a11y_label(unit: Unit) -> str:
@@ -300,7 +306,7 @@ def _render_radial(
             parts.append(
                 f'<g class="{_node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc), marks)}" data-id="{escape(unit.id)}" tabindex="0" '
                 f'role="button" aria-label="{escape(_a11y_label(unit))}">'
-                f'<path d="{d}"{_node_fill(unit)}/></g>'
+                f'<path d="{d}"{_node_fill(unit, scheme)}/></g>'
             )
             # Beschriftung IM Kaestchen entlang der Laengsseite (D-23): breite Segmente gebogen
             # per textPath (linke Seite rueckwaerts -> nie kopfueber), schmale radial gedreht.
@@ -337,7 +343,7 @@ def _render_radial(
             parts.append(
                 f'<g class="{_node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc), marks)}" data-id="{escape(unit.id)}" tabindex="0" '
                 f'role="button" aria-label="{escape(_a11y_label(unit))}">'
-                f'<circle cx="{n.x:.1f}" cy="{n.y:.1f}" r="{n.r:.1f}"{_node_fill(unit)}/>'
+                f'<circle cx="{n.x:.1f}" cy="{n.y:.1f}" r="{n.r:.1f}"{_node_fill(unit, scheme)}/>'
                 f'<text class="ot-rad-label" x="{lx:.1f}" y="{ly + 4:.1f}" text-anchor="{anchor}">{escape(label[:20])}</text></g>'
             )
     parts.append("</svg>")

@@ -136,6 +136,14 @@ Kartenhintergrund. Branch `vibe/orgtool-fill-view-01dnf9`, Draft-PR. Siehe D-28.
 N-1 (behoben 2026-11-29, Branch `vibe/orgtool-theme-01dnf9`, D-31): Karte folgt jetzt dem
 Hell/Dunkel-Schalter der App; Ursache war zusaetzlich ein Nachfahren-Selektor im SVG-CSS.
 
+Ebenen (2026-11-29, Kai-Auftrag): Schema „ebenen“ nach Leitung/StS+PStS/Abteilung/UAL+RG/Referat,
+Stab = Ebene seiner Einheit; Baum mit fester Zeile je Ebene (Referate nie mehr auf Abteilungs-Zeile),
+Staebe seitlich; Schema gewinnt vor Dokumentfarbe. Branch `vibe/orgtool-ebenen-01dnf9`. Siehe D-30.
+Rulesets (2026-11-29, Kai-Auftrag): `main` war ungeschuetzt. Korrigierte Rulesets unter
+`.github/rulesets/` (Pflicht-Check `CodeQL` mit falscher App-ID und ungueltiger Regeltyp
+`secret_scanning_push_protection` aus dem Entwurf behoben), Import durch Kai im UI, weil die
+Sandbox Repo-Einstellungen nicht schreiben darf. Siehe D-29.
+
 Farben-Korrektur (2026-11-28): Schema „ebenen“ faerbt nach Typ-Rang (Abteilung=1,
 Unterabteilung/Referatsgruppe=2, Referat=3), nicht mehr nach roher Tiefe — Ebenen beginnen
 einheitlich. BITV/WCAG als Test: Paletten mind. 4,5:1 Kontrast (hell 13,4–15,4:1, dunkel

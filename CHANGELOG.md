@@ -8,6 +8,19 @@
 - Ursache im SVG-CSS behoben: Die Overrides standen als Nachfahren-Selektor `.ot [data-theme=…]` und trafen das `<svg>`-Element nie; jetzt `.ot[data-theme=hell|dunkel]` (auch für die Farbschema-Paletten). Exportierte SVG-Dateien bleiben bei `data-theme="auto"` (Systemeinstellung des Betrachters)
 - Tests: 4 UI-DOM-Checks (Theme beim Rendern, Umschalten hin/zurück, Hintergrund) und `test_svg_theme_override_greift_am_svg_element`, vor dem Fix rot
 
+### Ebenen einheitlich: Farben, Zeilen im Baum, Stäbe seitlich (2026-11-29)
+
+- Schema „Ebenen“ nach den klassischen Kategorien: Leitung (Minister/in, Direktor/in, Präsident/in) · Staatssekretär/in und Parlamentarische/r Staatssekretär/in · Abteilung · Unterabteilung/Referatsgruppe · Referat. Stäbe (Typ beginnt mit „Stab“) tragen die Farbe der Einheit, der sie zugeordnet sind; Einheiten ohne Ebenen-Typ eine Ebene unter ihrer übergeordneten Einheit (`rank_map()` in `app/colors.py`). Wirkt in SVG (UI + Export) und PDF. Siehe D-30
+- Ein gewähltes Farbschema gewinnt jetzt vor der Dokumentfarbe (`bgColor`); „Aus (Dokumentfarben)“ zeigt sie wie bisher. Vorher färbte „Ebenen“ kaum etwas, weil in typischen Quelldaten fast alle Einheiten dieselbe Dokumentfarbe tragen (löst D-20 „bgColor gewinnt immer“ ab)
+- Baum: Jede Ebene hat eine feste Zeile — eine Abteilung direkt unter der Leitung steht auf der Abteilungs-Zeile (nicht mehr auf der Zeile des Staatssekretärs), Referate nie mehr auf der Zeile einer Abteilung oder Unterabteilung. Knie laufen über eine gemeinsame Sammelschiene unter dem Elternteil
+- Baum: Stäbe ohne eigene Untereinheiten stehen seitlich neben ihrer Einheit auf derselben Zeile (abwechselnd rechts/links) mit waagerechter Verbindung, statt darunter in der Blatt-Spalte. Hat die Einheit rechts einen Stab und eine Blatt-Spalte, startet deren Spine unter der Einheit (kreuzt den Stab nicht)
+- Geometrie gehärtet: keine Überlappung und kein Verbinder durch ein Kasten-Inneres, auch bei mehreren Stäben (verkettet), Stäben an Blatt-Einheiten (rechts), breiten Elternteilen (Zubringer an der Unterkante; behebt einen schon vorher möglichen Schnitt der Spine durch den Elternkasten) und Blatt-Spalten mit gemischten Ebenen (nach Ebene sortiert)
+- Tests: `tests/test_ebenen.py` (8 Tests, vor dem Fix rot; darunter Grenzfälle und 120 Zufallsdokumente) und ein geometrischer Test, dass kein Verbinder der SVG durch ein Kasten-Inneres läuft; bestehende Tests an die neue Regel angepasst (Stab-Farbe, Schema vor `bgColor`, Stäbe nicht mehr gestapelt)
+
+### Rulesets für `main` und Tags (2026-11-29)
+
+- neu: `.github/rulesets/protect-main.json` und `protect-tags.json` (Import über Settings → Rules → Rulesets → Import a ruleset). `main`: kein Löschen/Force-Push, lineare Historie, nur per PR (Squash/Rebase), Pflicht-Checks `test (3.12)`, `test (3.13)`, `docker`, `scan`, `CodeQL python`, `CodeQL javascript` (strikt), Code-Scanning-Gate CodeQL. Tags: kein Löschen/Verschieben, nur `vX.Y.Z[-suffix]`. Doku in `docs/05-betrieb.md`, Begründung der Korrekturen am Entwurf in D-29
+
 ### Karte füllt das Sichtfenster immer aus (2026-11-29)
 
 - Beim Laden, bei Layout-/Farbschema-Wechsel, Zoom-Reset (Prozent-Button bzw. Taste `0`) und Fenster-Resize (solange nicht manuell gezoomt/gepannt) füllt das Organigramm das Sichtfenster jetzt aus, statt komplett eingepasst zu werden: hohe Karte = volle Breite (vertikal scrollen), flache Karte = volle Höhe (horizontal scrollen). Vorher wurde ein hoher Baum auf z. B. 74 % verkleinert und links/rechts blieb eine leere Fläche (offene Frage aus Review-Runde 1 zu PR #25). Siehe D-28

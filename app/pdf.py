@@ -10,6 +10,7 @@ werden auf mehrere Seiten (je Wurzel-Subbaum) verteilt. PDF/A folgt in Welle 6.
 import math
 from datetime import UTC, datetime
 from io import BytesIO
+from itertools import pairwise
 
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen import canvas
@@ -23,14 +24,15 @@ from .layout import (
     RadialLayout,
     SunLabel,
     box_lines,
-    column_parents,
     column_segments,
-    edges,
     fit_text,
+    knee_bus_y,
+    knee_edges,
     make_layout,
     polar,
-    spine_edge_set,
     spine_groups,
+    spine_start,
+    staff_edges,
     sunburst_label,
 )
 from .models import OrgDocument, Unit
@@ -125,33 +127,36 @@ def _draw_page(
     c.translate(PDF_MARGIN * _MM, ph - header_h - PDF_MARGIN * _MM)
     c.scale(scale, scale)
 
-    spine = spine_edge_set(sub, layout)
-    cols = column_parents(sub, layout)
-    for parent_id, child_id in edges(sub, layout):
-        if (parent_id, child_id) in spine or parent_id in cols:
-            continue  # Spine- bzw. Spalten-Kanten werden separat gezeichnet
+    bus = knee_bus_y(sub, layout)
+    for parent_id, child_id in knee_edges(sub, layout):
+        # Spine-, Spalten- und Stab-Kanten werden separat gezeichnet
         p, ch = layout.boxes[parent_id], layout.boxes[child_id]
-        mid_y = -(p.bottom + ch.y) / 2
+        mid_y = -bus[parent_id]  # gemeinsame Sammelschiene unter dem Elternteil
         c.setStrokeColor(EDGE)
         c.setLineWidth(1.5 / scale * 0.8)
         c.line(p.cx, -p.bottom, p.cx, mid_y)
         c.line(p.cx, mid_y, ch.cx, mid_y)
         c.line(ch.cx, mid_y, ch.cx, -ch.y)
+    for _pid, _sid, x0, x1, sy in staff_edges(layout):
+        c.setStrokeColor(EDGE)
+        c.setLineWidth(1.5 / scale * 0.8)
+        c.line(x0, -sy, x1, -sy)  # Stab seitlich auf derselben Ebene (D-30)
     for _parent_id, segs in column_segments(sub, layout):
         c.setStrokeColor(EDGE)
         c.setLineWidth(1.5 / scale * 0.8)
         for x, y0, y1 in segs:  # gerade Mittellinie durch die Luecken der Spalte
             c.line(x, -y0, x, -y1)
     for parent_id, kids, spine_x, side in spine_groups(sub, layout):
-        pb = layout.boxes[parent_id]
-        p_cy = -(pb.y + pb.h / 2)
-        last = layout.boxes[kids[-1]]
+        first, last = layout.boxes[kids[0]], layout.boxes[kids[-1]]
+        first_cy = -(first.y + first.h / 2)
         last_cy = -(last.y + last.h / 2)
-        start_x = pb.x if side == "links" else pb.x + pb.w
+        pts = spine_start(sub, layout, parent_id, spine_x, side)  # Eltern-Kante oder Sammelschiene
         c.setStrokeColor(EDGE)
         c.setLineWidth(1.5 / scale * 0.8)
-        c.line(start_x, p_cy, spine_x, p_cy)
-        c.line(spine_x, p_cy, spine_x, last_cy)
+        for (ax, ay), (bx, by) in pairwise(pts):
+            c.line(ax, -ay, bx, -by)
+        top = max(-pts[-1][1], first_cy)  # PDF-y waechst nach oben
+        c.line(spine_x, top, spine_x, min(-pts[-1][1], last_cy))
         for k in kids:
             kb = layout.boxes[k]
             c_cy = -(kb.y + kb.h / 2)
@@ -221,8 +226,9 @@ def _draw_box(c: canvas.Canvas, unit: Unit, box: Box, doc: OrgDocument, scheme: 
 
 
 def _unit_fill(unit: Unit, doc: OrgDocument, scheme: str) -> "HexColor":
-    """Dokument-bgColor gewinnt; sonst Schema-Palette (hell, Druck)."""
-    if unit.bg_color:
+    """Gewaehltes Schema gewinnt (D-30, Palette hell fuer den Druck); bei 'aus' die
+    Dokument-bgColor, sonst Kartenfarbe."""
+    if scheme == "aus" and unit.bg_color:
         try:
             return HexColor(unit.bg_color)
         except ValueError:

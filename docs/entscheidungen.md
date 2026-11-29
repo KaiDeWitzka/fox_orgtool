@@ -279,6 +279,59 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   keine Leerfläche in anderer Farbe entsteht — auch dann, wenn das SVG hell/dunkel nach
   Systemeinstellung rendert.
 
+## D-29: Rulesets für `main` und Tags als Dateien im Repo (2026-11-29)
+
+- Ausgangslage: `main` war ungeschützt (kein Ruleset, keine Branch-Protection), obwohl die
+  Übergabe-Dokumente Human-Approval per Ruleset voraussetzen. Kai hat zwei Entwürfe geliefert;
+  sie liegen korrigiert unter `.github/rulesets/` und werden per UI-Import eingespielt.
+- Korrekturen an Kais Entwurf „Protect main“: Pflicht-Check `CodeQL` mit `integration_id`
+  15368 hätte nie gegriffen (dieser Check kommt von der App github-advanced-security, 57789)
+  und hätte ohne Bypass jeden Merge blockiert → ersetzt durch die Actions-Checks
+  `CodeQL python`/`CodeQL javascript` plus Regel `code_scanning` (CodeQL,
+  `high_or_higher`/`errors`). Regeltyp `secret_scanning_push_protection` gibt es nicht
+  (API lehnt ab) → entfernt; Push-Protection ist als Repo-Einstellung bereits aktiv.
+  `require_extra_approval_for_unattributed_changes` entfernt: bei 0 Pflicht-Approvals und PRs,
+  die unter Kais Konto laufen (eigene PRs kann man nicht freigeben), droht sonst ein
+  unauflösbarer Block. Leeres `required_reviewers` entfernt.
+- Beibehalten: 0 Approvals (Kai ist PR-Autor; die menschliche Freigabe ist sein Merge-Klick),
+  lineare Historie mit Squash/Rebase (statt Merge-Commits wie bisher), strikte Checks, keine
+  Bypass-Akteure.
+- „Protect tags“: zusätzlich `tag_name_pattern` (`^v[0-9]+\.[0-9]+\.[0-9]+(-…)?$`, passend zu
+  `release.yml` `v*.*.*`), Geltung `~ALL`. Kein `creation`-Verbot: Agenten laufen unter Kais
+  Konto, ein Admin-Bypass würde sie nicht ausschließen; die Regel „kein Tag durch Agenten“
+  bleibt Prozessregel.
+
+## D-30: Ebenen einheitlich – Farben, Baum-Zeilen, Stäbe seitlich (2026-11-29)
+
+- Auftrag Kai: gleiche Ebenen gleich einfärben; Kategorien Leitung (Minister/Direktor/
+  Präsident), StS/PStS, Abteilung, Unterabteilung/Referatsgruppe, Referat. Stäbe stehen immer
+  auf der Ebene der Einheit, der sie angehängt sind, und hängen seitlich, nicht darunter.
+  Im Baum standen Referate teils auf der Abteilungs-Zeile – behoben.
+- `rank_map()` (`app/colors.py`) ist die eine Quelle für Farbe und Zeile: bekannter Typ =
+  feste Ebene (Leitung 0, StS/PStS 1, Abteilung 2, UAL/RG 3, Referat 4); Typ beginnt mit
+  „Stab“ = Ebene der Eltern-Einheit; sonst Eltern-Ebene + 1; Wurzeln ohne Typ = Leitung.
+- Baum: Zeile = Ebene, nie auf/über der Zeile des Elternteils; Zeilenhöhe = höchster Kasten
+  der Ebene. Spalten (vertikal, Blatt-Spalten) stapeln ab der Zeile ihrer Ebene. Knie über eine
+  Sammelschiene halb über dem höchsten Kind; tiefere Kinder fallen senkrecht in ihrem eigenen
+  Teilbaum durch die freie Zeile (geometrischer Test: kein Verbinder durch ein Kasten-Inneres).
+- Stäbe ohne Untereinheiten stehen seitlich (erster rechts, dann abwechselnd), waagerecht
+  verbunden; mehrere Stäbe auf einer Seite werden verkettet (Einheit – Stab 1 – Stab 2).
+  Einheiten ohne eigene Untereinheiten hängen alle Stäbe rechts an, damit in einer
+  Blatt-Spalte die linke Seite für den Zubringer von der Spine frei bleibt. Stäbe mit
+  Untereinheiten bleiben normale Einheiten.
+- Nacharbeit nach Advisor-Prüfung (konstruierte Grenzfälle + Zufallsdokumente): Blatt-Spalte
+  rechnet linke/rechte Ausdehnung getrennt (Teilbäume mit Stäben sind asymmetrisch);
+  Elternteil steht immer mittig über den Achsen seiner Zeile (auch wenn er breiter ist – sonst
+  kreuzte sein Knie ein höher stehendes Blatt); Blatt-Spalte nach Ebene sortiert; liegt die
+  Spine nicht rechts des Elternkastens oder steht rechts ein Stab, startet der Zubringer an der
+  Unterkante (behebt auch einen schon vorher bestehenden Schnitt durch breite Elternkästen).
+  Regressionstests: Grenzfälle und 120 Zufallsdokumente ohne Überlappung und ohne Verbinder
+  durch ein Kasten-Inneres.
+- Farbschema gewinnt vor Dokument-`bgColor` (löst D-20 ab): in typischen Quelldaten tragen fast
+  alle Einheiten dieselbe Dokumentfarbe, sonst wäre „Ebenen“ wirkungslos; „Aus“ zeigt die
+  Dokumentfarben. Indented Tree, Sunburst und Radial behalten ihre Geometrie (nach Tiefe), nur die
+  Farben folgen dem Schema.
+
 ## D-31: Karte folgt dem App-Theme (2026-11-29, N-1)
 
 - Die App setzt `data-theme` (hell/dunkel) ihres Schalters auf das eingebettete `<svg>`, beim
