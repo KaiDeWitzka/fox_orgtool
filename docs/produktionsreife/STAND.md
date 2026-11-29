@@ -133,8 +133,8 @@ Fix (2026-11-29, Kai-Feedback, Variante b): Karte **fuellt** das Sichtfenster je
 komplett eingepasst zu werden (hoch = volle Breite, flach = volle Hoehe, Rest scrollen);
 Verkleinern bis Gesamtansicht bleibt, Karte dann mittig, Sichtfenster uebernimmt den
 Kartenhintergrund. Branch `vibe/orgtool-fill-view-01dnf9`, Draft-PR. Siehe D-28.
-N-1 (gemeldet, nicht behoben): Die Karte folgt dem Hell/Dunkel-Schalter der App nicht, sondern
-der Systemeinstellung (`prefers-color-scheme` im SVG, kein `data-theme` am `<svg>`).
+N-1 (behoben 2026-11-29, Branch `vibe/orgtool-theme-01dnf9`, D-31): Karte folgt jetzt dem
+Hell/Dunkel-Schalter der App; Ursache war zusaetzlich ein Nachfahren-Selektor im SVG-CSS.
 
 Farben-Korrektur (2026-11-28): Schema „ebenen“ faerbt nach Typ-Rang (Abteilung=1,
 Unterabteilung/Referatsgruppe=2, Referat=3), nicht mehr nach roher Tiefe — Ebenen beginnen

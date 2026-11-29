@@ -32,11 +32,13 @@ from .layout import (
 )
 from .models import OrgDocument, Unit
 
+# Theme: Systemeinstellung (prefers-color-scheme), uebersteuerbar per data-theme=hell|dunkel
+# direkt am <svg>-Element (zusammengesetzter Selektor .ot[...], kein Nachfahren-Selektor)
 _CSS = """
 .ot{--ot-bg:#ffffff;--ot-fg:#1b1f24;--ot-card:#f6f8fa;--ot-line:#c9d1d9;--ot-mut:#57606a;--ot-accent:#1d4ed8;--ot-edge:#8b949e;--ot-sel:#b45309;--ot-match:#1a7f37}
 @media (prefers-color-scheme: dark){.ot:not([data-theme=hell]){--ot-bg:#0d1117;--ot-fg:#e6edf3;--ot-card:#161b22;--ot-line:#30363d;--ot-mut:#9da7b3;--ot-accent:#8ab4ff;--ot-edge:#6e7681;--ot-sel:#f0b35c;--ot-match:#3fb950}}
-.ot [data-theme=hell]{--ot-bg:#ffffff;--ot-fg:#1b1f24;--ot-card:#f6f8fa;--ot-line:#c9d1d9;--ot-mut:#57606a;--ot-accent:#1d4ed8;--ot-edge:#8b949e;--ot-sel:#b45309;--ot-match:#1a7f37}
-.ot [data-theme=dunkel]{--ot-bg:#0d1117;--ot-fg:#e6edf3;--ot-card:#161b22;--ot-line:#30363d;--ot-mut:#9da7b3;--ot-accent:#8ab4ff;--ot-edge:#6e7681;--ot-sel:#f0b35c;--ot-match:#3fb950}
+.ot[data-theme=hell]{--ot-bg:#ffffff;--ot-fg:#1b1f24;--ot-card:#f6f8fa;--ot-line:#c9d1d9;--ot-mut:#57606a;--ot-accent:#1d4ed8;--ot-edge:#8b949e;--ot-sel:#b45309;--ot-match:#1a7f37}
+.ot[data-theme=dunkel]{--ot-bg:#0d1117;--ot-fg:#e6edf3;--ot-card:#161b22;--ot-line:#30363d;--ot-mut:#9da7b3;--ot-accent:#8ab4ff;--ot-edge:#6e7681;--ot-sel:#f0b35c;--ot-match:#3fb950}
 .ot{background:var(--ot-bg);color:var(--ot-fg);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
 .ot .ot-edge{stroke:var(--ot-edge);stroke-width:1.5;fill:none}
 .ot .ot-spine{stroke:var(--ot-edge);stroke-width:1.5;fill:none}
@@ -66,7 +68,7 @@ _SCHEME_CSS = (
     + "@media (prefers-color-scheme: dark){.ot:not([data-theme=hell]){"
     + "".join(f"--sc{i}:{c};" for i, c in enumerate(PALETTE_DARK))
     + "}}"
-    + ".ot [data-theme=dunkel]{"
+    + ".ot[data-theme=dunkel]{"
     + "".join(f"--sc{i}:{c};" for i, c in enumerate(PALETTE_DARK))
     + "}"
     + "".join(

@@ -71,7 +71,9 @@ The map uses the full screen width.
 
 The **H/D** switch at the top right (icon 🌗, as in fox_netmap) toggles light and dark mode, with `aria-pressed` for
 screen readers. The choice is stored in `localStorage`; without a choice the app follows
-the OS (`prefers-color-scheme`). Both modes meet WCAG 2.1 AA (contrast ≥ 4.5:1).
+the OS (`prefers-color-scheme`). The org chart map follows the switch (even when it differs
+from the OS); an exported SVG file keeps following the viewer's OS setting. Both modes meet
+WCAG 2.1 AA (contrast ≥ 4.5:1).
 
 ## 6. REST-API
 

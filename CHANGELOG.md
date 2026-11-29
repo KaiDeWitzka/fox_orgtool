@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Karte folgt dem Hell/Dunkel-Schalter der App (2026-11-29, N-1)
+
+- Die Organigramm-Karte übernimmt jetzt das Theme der App (`data-theme` am `<svg>`, auch beim Umschalten), statt nur der Systemeinstellung zu folgen; der Sichtfenster-Hintergrund zieht mit. Vorher blieb die Karte z. B. hell, obwohl die App auf dunkel stand. `applyMapTheme()` in `app/static/app.js`. Siehe D-31
+- Ursache im SVG-CSS behoben: Die Overrides standen als Nachfahren-Selektor `.ot [data-theme=…]` und trafen das `<svg>`-Element nie; jetzt `.ot[data-theme=hell|dunkel]` (auch für die Farbschema-Paletten). Exportierte SVG-Dateien bleiben bei `data-theme="auto"` (Systemeinstellung des Betrachters)
+- Tests: 4 UI-DOM-Checks (Theme beim Rendern, Umschalten hin/zurück, Hintergrund) und `test_svg_theme_override_greift_am_svg_element`, vor dem Fix rot
+
 ### Karte füllt das Sichtfenster immer aus (2026-11-29)
 
 - Beim Laden, bei Layout-/Farbschema-Wechsel, Zoom-Reset (Prozent-Button bzw. Taste `0`) und Fenster-Resize (solange nicht manuell gezoomt/gepannt) füllt das Organigramm das Sichtfenster jetzt aus, statt komplett eingepasst zu werden: hohe Karte = volle Breite (vertikal scrollen), flache Karte = volle Höhe (horizontal scrollen). Vorher wurde ein hoher Baum auf z. B. 74 % verkleinert und links/rechts blieb eine leere Fläche (offene Frage aus Review-Runde 1 zu PR #25). Siehe D-28
