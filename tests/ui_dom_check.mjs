@@ -156,6 +156,23 @@ check("Knoten fokussierbar (tabindex)", svg && svg.querySelector(".ot-node").get
 check("Viewer-Titel gesetzt", doc.querySelector("#viewer-title").textContent.includes("Beispielbehoerde"));
 check("Papier-Select auf Dokument-Format (A0) vorbelegt", doc.querySelector("#paper-select").value === "A0");
 
+// Fit-to-View: Sichtfenster-Groesse vorgeben (jsdom hat kein Layout) und neu rendern
+const wrapEl = doc.querySelector("#svg-wrap");
+Object.defineProperty(wrapEl, "clientWidth", { value: 800, configurable: true });
+Object.defineProperty(wrapEl, "clientHeight", { value: 600, configurable: true });
+doc.querySelector("#layout-select").dispatchEvent(new w.Event("change", { bubbles: true }));
+await sleep(30);
+const fitTr = doc.querySelector("#svg-zoom").style.transform;
+const fitScale = parseFloat((fitTr.match(/scale\(([\d.]+)\)/) || [])[1]);
+const fitPanX = parseFloat((fitTr.match(/translate\(([-\d.]+)px/) || [])[1]);
+check("Fit: Inhalt wird ins Sichtfenster eingepasst (scale < 1)", fitScale > 0 && fitScale < 1);
+check("Fit: Inhalt horizontal zentriert (panX > 0, kein freier Rand rechts)", fitPanX > 0);
+doc.querySelector("#zoom-in").click();
+const zoomTr = doc.querySelector("#svg-zoom").style.transform;
+check("Zoom-in erhoeht scale gegenueber Fit", parseFloat(zoomTr.match(/scale\(([\d.]+)\)/)[1]) > fitScale);
+doc.querySelector("#zoom-reset").click();
+check("Zoom-Reset passt wieder ins Fenster ein", doc.querySelector("#svg-zoom").style.transform === fitTr);
+
 // Klick auf Knoten -> Detail-Panel
 svg.querySelector('.ot-node[data-id="dep1"]').dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
 await sleep(10);

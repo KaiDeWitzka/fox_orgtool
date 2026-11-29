@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Karte wird automatisch ins Sichtfenster eingepasst und zentriert (2026-11-29)
+
+- Beim Laden und bei Layout-/Farbschema-Wechsel wird das Organigramm jetzt so skaliert, dass es komplett im festen Sichtfenster sichtbar ist, und zentriert — vorher lief die Karte bei `width:100%` oben links, beim Verkleinern blieb rechts/unten eine freie Fläche. Zoom-Reset (Prozent-Button bzw. Taste `0`) und Fenster-Resize (solange nicht manuell gezoomt/gepannt) passen ebenfalls ein. `fitToView()` in `app/static/app.js`, aria-label des Reset-Buttons angepasst
+- Tests: 4 neue UI-DOM-Checks (Fit scale<1, Zentrierung panX>0, Zoom-in relativ zum Fit, Reset=Fit); Doku: Handbuch de/en §3, STAND
+
 ### Branch-Regel in `UEBERGABE.md` §9.1 präzisiert (2026-11-29)
 
 - aus `coding_vorlage` übernommen: Der Agent löscht keine Branches und überschreibt keinen bestehenden Branch (kein Force-Push); normale Pushes auf den eigenen Arbeits-Branch bleiben erlaubt. Behebt den Widerspruch zwischen „Push nur auf den Arbeits-Branch“ und „pusht nie Branches“
