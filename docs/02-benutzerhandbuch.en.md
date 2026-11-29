@@ -46,9 +46,18 @@ The map uses the full screen width.
   connected by a **straight center line through the gaps** between boxes (like the target PDF); leaf columns on the right and
   the indented tree use spine lines (a vertical line next to the boxes with short feeders) — so lines never overlap and never
   run through boxes. Long names or IDs are hard-wrapped so the text always fits inside the box (truncated text ends with "…"). In the **Sunburst**, labels (short name/code, otherwise the name) are always readable **inside the segment along its long side**: wide segments carry the text curved along the arc, narrow segments straight along the radius (right half read from the inside out, left half from the outside in — never upside down). The font shrinks to the segment's thickness and the text is truncated to its length ("…"); the ring height adapts to the longest code. Only segments too thin even for the minimum font (7 px) stay unlabeled — details via click or keyboard, and every segment carries its full name for screen readers.
-- **Color scheme:** "Off" (document colors), "By level" (color per type rank: root, department, sub-department/section group, section — always starts uniformly, regardless of depth), "By branch"
+- **Levels in the tree:** each level has its own row — head (minister, director, president),
+  state secretary and parliamentary state secretary, department, sub-department/section group,
+  section. A department directly below the head therefore sits on the same row as the
+  departments below the state secretary (its connector runs through the empty row above),
+  sections never sit on a department or sub-department row. **Staff units** (Stab,
+  Stabsstelle) sit on the level of the unit they are attached to, **beside** it (alternating
+  right/left), connected horizontally. Units without a level type (project group, working
+  group, other …) sit one level below their parent.
+- **Color scheme:** "Off" (document colors), "By level" (one color per level as above; staff units in the color of their unit), "By branch"
   (color per top-level branch) or "By type" (own color per unit type — department, sub-department,
-  section group, section, etc.) — contrast-checked palettes, light/dark automatic.
+  section group, section, etc.). A selected scheme replaces the document colors; "Off" shows
+  them — contrast-checked palettes, light/dark automatic.
   Applies to the map, SVG export and PDF.
 - **Ordering:** sub-units are sorted naturally by their short name/code (e.g. "DS I 1" before
   "DS I 2" before "DS I 10", then by name) — as in the target PDF. The main organisation

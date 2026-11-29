@@ -300,3 +300,34 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   `release.yml` `v*.*.*`), Geltung `~ALL`. Kein `creation`-Verbot: Agenten laufen unter Kais
   Konto, ein Admin-Bypass würde sie nicht ausschließen; die Regel „kein Tag durch Agenten“
   bleibt Prozessregel.
+
+## D-30: Ebenen einheitlich – Farben, Baum-Zeilen, Stäbe seitlich (2026-11-29)
+
+- Auftrag Kai: gleiche Ebenen gleich einfärben; Kategorien Leitung (Minister/Direktor/
+  Präsident), StS/PStS, Abteilung, Unterabteilung/Referatsgruppe, Referat. Stäbe stehen immer
+  auf der Ebene der Einheit, der sie angehängt sind, und hängen seitlich, nicht darunter.
+  Im Baum standen Referate teils auf der Abteilungs-Zeile – behoben.
+- `rank_map()` (`app/colors.py`) ist die eine Quelle für Farbe und Zeile: bekannter Typ =
+  feste Ebene (Leitung 0, StS/PStS 1, Abteilung 2, UAL/RG 3, Referat 4); Typ beginnt mit
+  „Stab“ = Ebene der Eltern-Einheit; sonst Eltern-Ebene + 1; Wurzeln ohne Typ = Leitung.
+- Baum: Zeile = Ebene, nie auf/über der Zeile des Elternteils; Zeilenhöhe = höchster Kasten
+  der Ebene. Spalten (vertikal, Blatt-Spalten) stapeln ab der Zeile ihrer Ebene. Knie über eine
+  Sammelschiene halb über dem höchsten Kind; tiefere Kinder fallen senkrecht in ihrem eigenen
+  Teilbaum durch die freie Zeile (geometrischer Test: kein Verbinder durch ein Kasten-Inneres).
+- Stäbe ohne Untereinheiten stehen seitlich (erster rechts, dann abwechselnd), waagerecht
+  verbunden; mehrere Stäbe auf einer Seite werden verkettet (Einheit – Stab 1 – Stab 2).
+  Einheiten ohne eigene Untereinheiten hängen alle Stäbe rechts an, damit in einer
+  Blatt-Spalte die linke Seite für den Zubringer von der Spine frei bleibt. Stäbe mit
+  Untereinheiten bleiben normale Einheiten.
+- Nacharbeit nach Advisor-Prüfung (konstruierte Grenzfälle + Zufallsdokumente): Blatt-Spalte
+  rechnet linke/rechte Ausdehnung getrennt (Teilbäume mit Stäben sind asymmetrisch);
+  Elternteil steht immer mittig über den Achsen seiner Zeile (auch wenn er breiter ist – sonst
+  kreuzte sein Knie ein höher stehendes Blatt); Blatt-Spalte nach Ebene sortiert; liegt die
+  Spine nicht rechts des Elternkastens oder steht rechts ein Stab, startet der Zubringer an der
+  Unterkante (behebt auch einen schon vorher bestehenden Schnitt durch breite Elternkästen).
+  Regressionstests: Grenzfälle und 120 Zufallsdokumente ohne Überlappung und ohne Verbinder
+  durch ein Kasten-Inneres.
+- Farbschema gewinnt vor Dokument-`bgColor` (löst D-20 ab): in typischen Quelldaten tragen fast
+  alle Einheiten dieselbe Dokumentfarbe, sonst wäre „Ebenen“ wirkungslos; „Aus“ zeigt die
+  Dokumentfarben. Indented Tree, Sunburst und Radial behalten ihre Geometrie (nach Tiefe), nur die
+  Farben folgen dem Schema.

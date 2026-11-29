@@ -1,7 +1,7 @@
 """Farbschemata auf Wunsch (`?scheme=aus|ebenen|zweige|typen`), z. B. wie im Referenz-Sunburst
 (blau -> gruen nach Ebene). 'typen' faerbt nach Einheitentyp (Abteilung, Unterabteilung,
-Referatsgruppe, Referat bekommen je eine eigene Farbe). Dokument-eigene bgColor gewinnt immer
-vor dem Schema.
+Referatsgruppe, Referat bekommen je eine eigene Farbe). Ein gewaehltes Schema gewinnt vor der
+Dokument-eigenen bgColor (D-30); 'aus' zeigt die Dokumentfarben.
 
 Die Farben sind als CSS-Variablen in der SVG definiert (hell/dunkel automatisch), damit der
 Kontrast zum Text in beiden Themes stimmt (BITV/WCAG)."""
@@ -98,34 +98,94 @@ def type_index(unit: Unit) -> int:
     return 7 + zlib.crc32(t.encode("utf-8")) % 3
 
 
-# Rang der Einheitentypen fuer Schema 'ebenen': gleicher Rang = gleiche Farbe, egal auf
-# welcher absoluten Tiefe die Einheit sitzt (Abteilungen beginnen immer auf Rang 1,
-# Unterabteilungen/Referatsgruppen auf Rang 2, Referate auf Rang 3).
+# Ebenen (D-30): die klassischen Hierarchie-Kategorien einer Behoerde. Gleiche Ebene =
+# gleiche Farbe (Schema 'ebenen') und im Baum dieselbe Zeile, egal auf welcher Tiefe die
+# Einheit im Quellbaum haengt (z. B. Abteilung direkt unter der Leitung).
+RANK_LEITUNG = 0  # Minister/in, Direktor/in, Praesident/in (bzw. die Behoerde als Wurzel)
+RANK_STS = 1  # Staatssekretaer/in, Parlamentarische/r Staatssekretaer/in
+RANK_ABTEILUNG = 2
+RANK_UNTERABTEILUNG = 3  # Unterabteilung, Referatsgruppe
+RANK_REFERAT = 4
+
 _TYPE_RANK = {
-    "ministerium": 0,
-    "bundesministerium": 0,
-    "behoerde": 0,
-    "organisation": 0,
-    "abteilung": 1,
-    "unterabteilung": 2,
-    "referatsgruppe": 2,
-    "referat": 3,
+    "ministerium": RANK_LEITUNG,
+    "bundesministerium": RANK_LEITUNG,
+    "behoerde": RANK_LEITUNG,
+    "organisation": RANK_LEITUNG,
+    "abteilung": RANK_ABTEILUNG,
+    "unterabteilung": RANK_UNTERABTEILUNG,
+    "referatsgruppe": RANK_UNTERABTEILUNG,
+    "referat": RANK_REFERAT,
 }
+_RANK_PREFIX = (
+    ("minister", RANK_LEITUNG),  # Minister, Ministerin (nicht: Ministerbuero, s. u.)
+    ("direktor", RANK_LEITUNG),
+    ("praesident", RANK_LEITUNG),
+)
+
+
+def _norm_type(unit: Unit) -> str:
+    t = " ".join((unit.type or "").lower().split())
+    return t.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
+
+
+def is_staff(unit: Unit) -> bool:
+    """Stab/Stabsstelle/Stabsreferat: haengt seitlich an der Einheit, der er zugeordnet ist,
+    und steht auf deren Ebene (D-30)."""
+    return _norm_type(unit).startswith("stab")
+
+
+def type_rank(unit: Unit) -> int | None:
+    """Ebene allein aus dem Typ, None wenn der Typ keine Ebene festlegt (Stab, Projektgruppe,
+    Beauftragte, ...)."""
+    t = _norm_type(unit)
+    if t in _TYPE_RANK:
+        return _TYPE_RANK[t]
+    if "staatssekret" in t or "staatsminister" in t:
+        return RANK_STS
+    for prefix, rank in _RANK_PREFIX:
+        if t.startswith(prefix) and t not in ("ministerbuero",):
+            return rank
+    return None
+
+
+def rank_map(doc: OrgDocument) -> dict[str, int]:
+    """unit.id -> Ebene. Bekannter Typ: feste Ebene. Stab: Ebene der Einheit, der er
+    zugeordnet ist. Sonst (Projektgruppe, Arbeitsgruppe, Sonstige, ...): eine Ebene unter
+    der uebergeordneten Einheit; Wurzeln ohne bekannten Typ: Leitungsebene."""
+    out: dict[str, int] = {}
+
+    def walk(u: Unit, parent_rank: int | None) -> None:
+        r = type_rank(u)
+        if r is None:
+            if parent_rank is None:
+                r = RANK_LEITUNG
+            elif is_staff(u):
+                r = parent_rank
+            else:
+                r = parent_rank + 1
+        out[u.id] = r
+        for c in u.children:
+            walk(c, r)
+
+    for root in doc.organisations:
+        walk(root, None)
+    return out
 
 
 def level_index(unit: Unit, doc: OrgDocument) -> int:
-    """Palette-Index fuer Schema 'ebenen': nach Typ-Rang (Abteilung=1, Unterabteilung/
-    Referatsgruppe=2, Referat=3, Wurzel=0); Einheiten ohne bekannten Typ fallen auf die
-    echte Hierarchie-Tiefe zurueck."""
-    t = " ".join((unit.type or "").lower().split())
-    if t in _TYPE_RANK:
-        return _TYPE_RANK[t]
-    return depth_map(doc).get(unit.id, 0) % 10
+    """Palette-Index fuer Schema 'ebenen' = Ebene (Leitung=0, StS/PStS=1, Abteilung=2,
+    Unterabteilung/Referatsgruppe=3, Referat=4; Stab = Ebene seiner Einheit)."""
+    rank = rank_map(doc).get(unit.id)
+    if rank is None:  # Einheit nicht im Dokument: nur der Typ zaehlt
+        rank = type_rank(unit) or RANK_LEITUNG
+    return rank % 10
 
 
 def scheme_fill_class(scheme: str, unit: Unit, doc: OrgDocument) -> str | None:
-    """CSS-Klasse ot-fill-N fuer das Schema, oder None ('aus' bzw. Dokument hat bgColor)."""
-    if scheme == "aus" or unit.bg_color:
+    """CSS-Klasse ot-fill-N fuer das Schema, oder None bei 'aus'. Ein gewaehltes Schema
+    gewinnt vor der Dokumentfarbe (D-30); 'aus' zeigt die Dokumentfarben."""
+    if scheme == "aus":
         return None
     if scheme == "ebenen":
         return f"ot-fill-{level_index(unit, doc)}"
