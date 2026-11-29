@@ -57,6 +57,8 @@ const I18N = {
     scheme_typen: "Typen",
     search_label: "Suche in Einheiten, Rollen, Zwecken",
     search_ph: "Suche in Einheiten, Rollen, Zwecken",
+    group_search: "Suche",
+    group_export: "Export",
     viewer_hint: "Einheit in der Karte anklicken oder mit Tab fokussieren und Eingabe drücken.",
     export_svg: "SVG",
     export_pdf: "PDF",
@@ -182,6 +184,8 @@ const I18N = {
     scheme_typen: "By type",
     search_label: "Search units, roles, purposes",
     search_ph: "Search units, roles, purposes",
+    group_search: "Search",
+    group_export: "Export",
     viewer_hint: "Click a unit in the map or focus it with Tab and press Enter.",
     export_svg: "SVG",
     export_pdf: "PDF",
@@ -283,5 +287,8 @@ function applyI18n() {
   });
   document.querySelectorAll("[data-i18n-title]").forEach((el) => {
     el.setAttribute("title", t(el.getAttribute("data-i18n-title")));
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
   });
 }

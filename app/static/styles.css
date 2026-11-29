@@ -355,11 +355,29 @@ td .btn {
   align-items: center;
   gap: 6px;
 }
-.inline.grow {
+.tool-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 4px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.tool-group.grow {
   flex: 1 1 220px;
 }
-.inline.grow input {
+.tool-group.grow input {
   width: 100%;
+}
+.tool-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mut);
+  padding: 0 4px 0 6px;
+  white-space: nowrap;
 }
 .zoom-group,
 .export-group {

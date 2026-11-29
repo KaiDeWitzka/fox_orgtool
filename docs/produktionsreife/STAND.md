@@ -125,6 +125,10 @@ W3 / UC 1b Versionsvergleich (2026-11-28): Tab „Versionsvergleich“ aktiv —
 (neu/entfernt/verschoben/umbenannt/Typ/Posten) als Bericht + farblich markierte Karte
 (`/api/compare?a=&b=`, `/svg?compare=`; Match über id, sonst uri). Siehe D-26.
 
+UI-Gruppen (2026-11-29, Kai-Feedback Screenshot): Suchfeld und Export/Druck (SVG, PDF, DIN A)
+sitzen in gerahmten Gruppen mit Label (Muster `.hdr-group` aus fox_netmap -> `.tool-group`);
+aria-label des Suchfelds via `data-i18n-aria`. UI-DOM +3 Checks. Siehe CHANGELOG [Unreleased].
+
 W4 / UC 3 Suche & Erreichbarkeit (2026-11-29, Go von Kai): serverseitige Volltextsuche
 (`GET /api/documents/{uuid}/search?q=`, Einheiten + Posten + Kontakt/Adresse) mit Trefferliste
 in der UI (Klick selektiert + scrollt in die Karte) sowie Erreichbarkeitsfinder
