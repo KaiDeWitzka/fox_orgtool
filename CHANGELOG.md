@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Rulesets für `main` und Tags (2026-11-29)
+
+- neu: `.github/rulesets/protect-main.json` und `protect-tags.json` (Import über Settings → Rules → Rulesets → Import a ruleset). `main`: kein Löschen/Force-Push, lineare Historie, nur per PR (Squash/Rebase), Pflicht-Checks `test (3.12)`, `test (3.13)`, `docker`, `scan`, `CodeQL python`, `CodeQL javascript` (strikt), Code-Scanning-Gate CodeQL. Tags: kein Löschen/Verschieben, nur `vX.Y.Z[-suffix]`. Doku in `docs/05-betrieb.md`, Begründung der Korrekturen am Entwurf in D-29
+
 ### Karte füllt das Sichtfenster immer aus (2026-11-29)
 
 - Beim Laden, bei Layout-/Farbschema-Wechsel, Zoom-Reset (Prozent-Button bzw. Taste `0`) und Fenster-Resize (solange nicht manuell gezoomt/gepannt) füllt das Organigramm das Sichtfenster jetzt aus, statt komplett eingepasst zu werden: hohe Karte = volle Breite (vertikal scrollen), flache Karte = volle Höhe (horizontal scrollen). Vorher wurde ein hoher Baum auf z. B. 74 % verkleinert und links/rechts blieb eine leere Fläche (offene Frage aus Review-Runde 1 zu PR #25). Siehe D-28
