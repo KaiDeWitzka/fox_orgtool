@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### `CLAUDE.md` für Coding-Agenten (2026-11-29)
+
+- neu: `CLAUDE.md` im Repo-Root — wird von Claude Code automatisch geladen, bindet `KONTEXT.md` und `HANDOVER.md` ein und fasst die stehenden Regeln aus `docs/produktionsreife/` zusammen (Präzedenz, harte Grenzen, Gate, Doku-Pflicht). Keine Änderung an App, Tests oder Abhängigkeiten
+
 ### Vorlagen-Sync `docs/produktionsreife/` aus `coding_vorlage` (2026-11-29)
 
 - `UEBERGABE.md` ersetzt durch die generalisierte Vorlage aus `coding_vorlage` (`9f2acec`, PR #1) — die bisherige Datei enthielt noch fox_netmap-spezifische Reste (`a63750f`, „Abschnitt 7/8“, „101 Punkte“, `ZK-13`, Titel „fox_netmap“ in der HTML-Vorlage); neu mit Header (Dokument-Rollen, Präzedenz), §9.1 Push nur auf Arbeits-Branch + Draft-PR (Kai merged im UI), §9.2 Wellen erst nach explizitem Go von Kai, §9.5 Artefakte/Scans, §9.6 Review über `review.md`, §11 Rahmenbedingungen (BSI/DSGVO, BITV 2.0/WCAG 2.1 AA, Doku-Pflicht pro Merge)
