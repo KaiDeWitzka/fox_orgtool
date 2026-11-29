@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Branch-Regel in `UEBERGABE.md` §9.1 präzisiert (2026-11-29)
+
+- aus `coding_vorlage` übernommen: Der Agent löscht keine Branches und überschreibt keinen bestehenden Branch (kein Force-Push); normale Pushes auf den eigenen Arbeits-Branch bleiben erlaubt. Behebt den Widerspruch zwischen „Push nur auf den Arbeits-Branch“ und „pusht nie Branches“
+
 ### Regel „Branch nach Merge löschen“ in den produktionsreife-Vorlagen (2026-11-29)
 
 - `UEBERGABE.md` §9.1/§9.7 und `AGENT-UEBERGABE.md` §2 aus `coding_vorlage` übernommen: Der Agent löscht nie Branches (auch nicht den eigenen Arbeits-Branch); nach dem Merge löscht Kai den Arbeits-Branch im UI (oder „Branch nach Merge löschen“ ist im Repo aktiviert)

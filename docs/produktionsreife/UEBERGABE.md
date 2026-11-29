@@ -37,9 +37,11 @@ Begriffe, die unten vorkommen:
 >   auf den Arbeits-Branch (`vibe/<slug>-<session>`, siehe 9.7) mit Draft-PR; Kai merged im UI
 >   (Ruleset verlangt Human-Approval). „Volle Kontrolle über CI-Pipeline und Merge-Prozess" heißt:
 >   Der Agent definiert und pflegt Pipeline und Prozess, merged aber nicht selbst auf `main`.
-> - **Kein Löschen von Branches durch den Agenten.** Nach dem Merge löscht Kai den Arbeits-Branch im
->   UI (oder „Branch nach Merge löschen“ ist im Repo aktiviert); der Agent löscht, pusht oder verändert
->   nie Branches selbst — auch nicht seinen eigenen Arbeits-Branch.
+> - **Kein Löschen oder Überschreiben von Branches durch den Agenten.** Nach dem Merge löscht Kai
+>   den Arbeits-Branch im UI (oder „Branch nach Merge löschen“ ist im Repo aktiviert). Der Agent
+>   löscht keine Branches, auch nicht seinen eigenen Arbeits-Branch, und überschreibt keinen
+>   bestehenden Branch (kein Force-Push, kein Rebase eines bereits gepushten Branches). Normale
+>   Pushes auf den eigenen Arbeits-Branch bleiben erlaubt (siehe vorheriger Punkt).
 > - **Kein Scan eines echten Netzes.** Nie `<scanner-startbefehl>` ohne `<TEST_SUBNETZ>` (z. B.
 >   `NETZ_SUBNETS=127.0.0.0/30`), nie `docker compose up` mit Standard-Subnetzen, keine Sonden gegen
 >   echte Geräte.
