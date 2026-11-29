@@ -136,6 +136,11 @@ Kartenhintergrund. Branch `vibe/orgtool-fill-view-01dnf9`, Draft-PR. Siehe D-28.
 N-1 (gemeldet, nicht behoben): Die Karte folgt dem Hell/Dunkel-Schalter der App nicht, sondern
 der Systemeinstellung (`prefers-color-scheme` im SVG, kein `data-theme` am `<svg>`).
 
+Rulesets (2026-11-29, Kai-Auftrag): `main` war ungeschuetzt. Korrigierte Rulesets unter
+`.github/rulesets/` (Pflicht-Check `CodeQL` mit falscher App-ID und ungueltiger Regeltyp
+`secret_scanning_push_protection` aus dem Entwurf behoben), Import durch Kai im UI, weil die
+Sandbox Repo-Einstellungen nicht schreiben darf. Siehe D-29.
+
 Farben-Korrektur (2026-11-28): Schema „ebenen“ faerbt nach Typ-Rang (Abteilung=1,
 Unterabteilung/Referatsgruppe=2, Referat=3), nicht mehr nach roher Tiefe — Ebenen beginnen
 einheitlich. BITV/WCAG als Test: Paletten mind. 4,5:1 Kontrast (hell 13,4–15,4:1, dunkel

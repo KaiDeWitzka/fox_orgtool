@@ -42,6 +42,24 @@ Healthcheck: `GET /api/health` bzw. `python -m app health` (nur 127.0.0.1).
   baut Multi-Arch-Images, hängt SBOM + Trivy-Bericht an das Release
 - Nachscan der Images wöchentlich (`image-scan.yml`)
 
+## Repository-Schutz (Rulesets)
+
+Die Rulesets liegen als Quelle unter `.github/rulesets/` und werden in GitHub unter
+Settings → Rules → Rulesets → New ruleset → **Import a ruleset** eingespielt (die
+Agenten-Sandbox darf Repo-Einstellungen nicht schreiben). Änderungen immer zuerst in der
+Datei, per PR, dann neu importieren. Siehe D-29.
+
+- `protect-main.json` (Standard-Branch): kein Löschen, kein Force-Push, lineare Historie,
+  Änderungen nur per Pull Request (Merge per Squash oder Rebase), Pflicht-Checks
+  `test (3.12)`, `test (3.13)`, `docker`, `scan`, `CodeQL python`, `CodeQL javascript`
+  (GitHub Actions, Branch muss aktuell sein) und Code-Scanning-Gate (CodeQL: keine neuen
+  Sicherheitsfunde ab „high“, keine Fehler). Keine Bypass-Akteure; im Notfall kann ein
+  Admin das Ruleset vorübergehend deaktivieren.
+- `protect-tags.json` (alle Tags): kein Löschen, kein Verschieben, neue Tags nur im Format
+  `vMAJOR.MINOR.PATCH` mit optionalem Suffix (`v1.2.3-rc.1`), passend zu `release.yml`.
+- Secret-Scanning-Push-Protection ist eine Repo-Einstellung (Settings → Code security) und
+  kein Ruleset-Regeltyp; sie ist aktiv.
+
 ## CLI
 
 ```bash

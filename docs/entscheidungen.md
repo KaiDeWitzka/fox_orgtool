@@ -278,3 +278,25 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   mittig, das Sichtfenster übernimmt per `getComputedStyle` den Hintergrund des SVG, damit
   keine Leerfläche in anderer Farbe entsteht — auch dann, wenn das SVG hell/dunkel nach
   Systemeinstellung rendert.
+
+## D-29: Rulesets für `main` und Tags als Dateien im Repo (2026-11-29)
+
+- Ausgangslage: `main` war ungeschützt (kein Ruleset, keine Branch-Protection), obwohl die
+  Übergabe-Dokumente Human-Approval per Ruleset voraussetzen. Kai hat zwei Entwürfe geliefert;
+  sie liegen korrigiert unter `.github/rulesets/` und werden per UI-Import eingespielt.
+- Korrekturen an Kais Entwurf „Protect main“: Pflicht-Check `CodeQL` mit `integration_id`
+  15368 hätte nie gegriffen (dieser Check kommt von der App github-advanced-security, 57789)
+  und hätte ohne Bypass jeden Merge blockiert → ersetzt durch die Actions-Checks
+  `CodeQL python`/`CodeQL javascript` plus Regel `code_scanning` (CodeQL,
+  `high_or_higher`/`errors`). Regeltyp `secret_scanning_push_protection` gibt es nicht
+  (API lehnt ab) → entfernt; Push-Protection ist als Repo-Einstellung bereits aktiv.
+  `require_extra_approval_for_unattributed_changes` entfernt: bei 0 Pflicht-Approvals und PRs,
+  die unter Kais Konto laufen (eigene PRs kann man nicht freigeben), droht sonst ein
+  unauflösbarer Block. Leeres `required_reviewers` entfernt.
+- Beibehalten: 0 Approvals (Kai ist PR-Autor; die menschliche Freigabe ist sein Merge-Klick),
+  lineare Historie mit Squash/Rebase (statt Merge-Commits wie bisher), strikte Checks, keine
+  Bypass-Akteure.
+- „Protect tags“: zusätzlich `tag_name_pattern` (`^v[0-9]+\.[0-9]+\.[0-9]+(-…)?$`, passend zu
+  `release.yml` `v*.*.*`), Geltung `~ALL`. Kein `creation`-Verbot: Agenten laufen unter Kais
+  Konto, ein Admin-Bypass würde sie nicht ausschließen; die Regel „kein Tag durch Agenten“
+  bleibt Prozessregel.
