@@ -13,8 +13,9 @@
 ## 2. Grundregeln (stehend, von Kai)
 
 - Präzedenz: Chat-Anweisung von Kai > `UEBERGABE.md` > dieser Brief.
-- Agent merged/taggt nie auf `main`; Push nur auf den Arbeits-Branch + Draft-PR, Kai merged im UI
-  (Ruleset verlangt Human-Approval). Release nur auf explizite Anweisung.
+- Agent merged/taggt nie auf `main` und löscht nie Branches; Push nur auf den Arbeits-Branch +
+  Draft-PR, Kai merged im UI und löscht den Arbeits-Branch danach (Ruleset verlangt
+  Human-Approval). Release nur auf explizite Anweisung.
 - Deutsch, Conventional Commits (Umlaute im Betreff `ae/oe/ue/ss`), `Co-authored-by`-Trailer.
 - Keine echten Daten oder echten Netze committen/scannen — nur Platzhalter und `<TEST_SUBNETZ>`.
 - BSI-Grundschutz + DSGVO + BITV 2.0 / WCAG 2.1 AA; Design-Guides (emilkowalski/skills) nur für
