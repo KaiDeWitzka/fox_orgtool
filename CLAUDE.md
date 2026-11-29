@@ -24,6 +24,8 @@ Session-Brief (`AGENT-UEBERGABE.md`).
 
 - Kein Merge, kein Tag, kein Release auf `main`. Push nur auf `vibe/<kurz-slug>` mit Draft-PR
   (`gh pr create --draft`, Titel und Body aus Dateien), Kai merged im UI.
+- Branches löscht der Agent nie, auch nicht den eigenen Arbeits-Branch. Kai löscht ihn nach dem
+  Merge im UI. Bestehende Branches werden nicht umgeschrieben (kein Force-Push).
 - **Originaldaten gehören nie ins Repo**, auch nicht in Commit-Messages. Beispiele nur mit
   `example.org`. Guard-Test `tests/test_no_real_data.py` und gitleaks laufen in der CI.
 - Keine Anfragen an Dritte aus dem App-Code heraus, Tests mocken solche Ziele.
