@@ -23,7 +23,9 @@ gelöscht. Aktionen pro Zeile: **Anzeigen** (lädt die Karte), **Löschen**.
 Die Karte nutzt die volle Bildschirmbreite.
 
 - **Zoom:** Mausrad über der Karte, Plus/Minus-Tasten (Fokus auf der Karte) oder die
-  Zoom-Buttons; „100 %“ setzt zurück. **Pan:** Ziehen mit der Maus.
+  Zoom-Buttons; die Prozent-Anzeige setzt auf „ins Fenster einpassen“ zurück. **Pan:** Ziehen
+  mit der Maus. Beim Laden und bei Layout-/Farbschema-Wechsel wird die Karte automatisch so
+  ins Sichtfenster eingepasst, dass sie komplett sichtbar ist, und zentriert.
 - **Details:** Einheit anklicken oder mit `Tab` fokussieren und `Eingabe` drücken — das
   Detail-Panel zeigt Name, Typ, Kurzname, Zweck, übergeordnete/untergeordnete Einheiten,
   Posten (Rolle, Person, Status-Badge: N.N./unbesetzt = orange, Stellvertretung = grün)
