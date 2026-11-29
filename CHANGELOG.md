@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Vorlagen-Sync `docs/produktionsreife/` aus `coding_vorlage` (2026-11-29)
+
+- `UEBERGABE.md` ersetzt durch die generalisierte Vorlage aus `coding_vorlage` (`9f2acec`, PR #1) — die bisherige Datei enthielt noch fox_netmap-spezifische Reste (`a63750f`, „Abschnitt 7/8“, „101 Punkte“, `ZK-13`, Titel „fox_netmap“ in der HTML-Vorlage); neu mit Header (Dokument-Rollen, Präzedenz), §9.1 Push nur auf Arbeits-Branch + Draft-PR (Kai merged im UI), §9.2 Wellen erst nach explizitem Go von Kai, §9.5 Artefakte/Scans, §9.6 Review über `review.md`, §11 Rahmenbedingungen (BSI/DSGVO, BITV 2.0/WCAG 2.1 AA, Doku-Pflicht pro Merge)
+- neu: `KONTEXT.md` (Standard-Kontextfenster für alle KIs), `AGENT-UEBERGABE.md` (Session-Brief-Vorlage), `review.md` (Review-Runde Vibe → Claude → Vibe)
+- `HANDOVER.md`, `STAND.md`, `ARCHIV.md` bleiben bestehen
+
 ### Schema „Ebenen“ färbt nach Typ-Rang; BITV-Kontrast als Test verankert (2026-11-28)
 
 - Schema `ebenen` faerbt nicht mehr nach roher Tiefe, sondern nach **Typ-Rang**: Wurzel/Ministerium = Rang 0, Abteilung = 1, Unterabteilung/Referatsgruppe = 2, Referat = 3 — Abteilungen beginnen damit immer auf derselben Farbe, egal auf welcher Tiefe sie sitzen; unbekannte Typen ohne Typangabe fallen auf die echte Tiefe zurueck. Wirkt in SVG (UI + Export) und PDF gleich (`level_index` in `app/colors.py`). Schema „typen“ (Farbe pro exaktem Typ) bleibt davon unberuehrt
