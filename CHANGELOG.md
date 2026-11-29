@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Karte füllt das Sichtfenster immer aus (2026-11-29)
+
+- Beim Laden, bei Layout-/Farbschema-Wechsel, Zoom-Reset (Prozent-Button bzw. Taste `0`) und Fenster-Resize (solange nicht manuell gezoomt/gepannt) füllt das Organigramm das Sichtfenster jetzt aus, statt komplett eingepasst zu werden: hohe Karte = volle Breite (vertikal scrollen), flache Karte = volle Höhe (horizontal scrollen). Vorher wurde ein hoher Baum auf z. B. 74 % verkleinert und links/rechts blieb eine leere Fläche (offene Frage aus Review-Runde 1 zu PR #25). Siehe D-28
+- Verkleinern mit „−“/Mausrad bleibt bis zur Gesamtansicht möglich: Die kleinere Karte steht mittig, das Sichtfenster übernimmt den Hintergrund der Karte (hell/dunkel), sodass keine graue bzw. dunkle Leerfläche entsteht; beim Hineinzoomen entsteht kein Leerrand vor der Karte. `fitToView()`, `zoomBy()`, `syncViewBackground()` in `app/static/app.js`
+- Tests: UI-DOM-Checks für hohe und flache Karte (scale, kein Rand), Hintergrund-Übernahme, Zentrierung beim Verkleinern und kein Leerrand beim Hineinzoomen ersetzen die beiden Einpass-Checks aus PR #25 (vor dem Fix 7 Fehler); Doku: Handbuch de/en §3, D-28, STAND
+
 ### Karte wird automatisch ins Sichtfenster eingepasst und zentriert (2026-11-29)
 
 - Beim Laden und bei Layout-/Farbschema-Wechsel wird das Organigramm jetzt so skaliert, dass es komplett im festen Sichtfenster sichtbar ist, und zentriert — vorher lief die Karte bei `width:100%` oben links, beim Verkleinern blieb rechts/unten eine freie Fläche. Zoom-Reset (Prozent-Button bzw. Taste `0`) und Fenster-Resize (solange nicht manuell gezoomt/gepannt) passen ebenfalls ein. `fitToView()` in `app/static/app.js`, aria-label des Reset-Buttons angepasst

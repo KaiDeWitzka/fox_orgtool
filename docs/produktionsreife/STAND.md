@@ -129,6 +129,13 @@ W3 / UC 1b Versionsvergleich (2026-11-28): Tab „Versionsvergleich“ aktiv —
 
 Fix (2026-11-29, Kai-Feedback Screenshot): Karte wird beim Laden ins feste Sichtfenster eingepasst (komplett sichtbar) und zentriert — kein freier Rand mehr rechts/unten beim Verkleinern; Zoom-Reset und Resize (ohne manuelles Zoomen) passen automatisch ein. UI-DOM: 4 neue Fit-Checks. Siehe CHANGELOG [Unreleased].
 
+Fix (2026-11-29, Kai-Feedback, Variante b): Karte **fuellt** das Sichtfenster jetzt aus statt
+komplett eingepasst zu werden (hoch = volle Breite, flach = volle Hoehe, Rest scrollen);
+Verkleinern bis Gesamtansicht bleibt, Karte dann mittig, Sichtfenster uebernimmt den
+Kartenhintergrund. Branch `vibe/orgtool-fill-view-01dnf9`, Draft-PR. Siehe D-28.
+N-1 (gemeldet, nicht behoben): Die Karte folgt dem Hell/Dunkel-Schalter der App nicht, sondern
+der Systemeinstellung (`prefers-color-scheme` im SVG, kein `data-theme` am `<svg>`).
+
 Farben-Korrektur (2026-11-28): Schema „ebenen“ faerbt nach Typ-Rang (Abteilung=1,
 Unterabteilung/Referatsgruppe=2, Referat=3), nicht mehr nach roher Tiefe — Ebenen beginnen
 einheitlich. BITV/WCAG als Test: Paletten mind. 4,5:1 Kontrast (hell 13,4–15,4:1, dunkel

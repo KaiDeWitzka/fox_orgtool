@@ -22,9 +22,12 @@ automatically (including the file) on upload/startup. Actions per row: **View**,
 The map uses the full screen width.
 
 - **Zoom:** mouse wheel over the map, plus/minus keys (with focus on the map) or the zoom
-  buttons; the percentage button resets to "fit to window". **Pan:** drag with the mouse.
-  On load and on layout/scheme change the map is automatically fitted into the viewport
-  (fully visible) and centered.
+  buttons; the percentage button resets to "fill window". **Pan:** drag with the mouse or
+  scroll. On load, on layout/scheme change and when the window is resized the map always
+  fills the viewport: a tall org chart uses the full width (scroll vertically), a flat one
+  the full height (scroll horizontally). Zooming out down to the overall view stays
+  possible; the map is then centered and the viewport carries the map background, so no
+  empty area appears.
 - **Details:** click a unit or focus it with `Tab` and press `Enter` — the detail panel
   shows name, type, short name, purpose, parent/subordinate units, positions (role,
   person, status badge: N.N./vacant = orange, deputy = green) plus address and contact.

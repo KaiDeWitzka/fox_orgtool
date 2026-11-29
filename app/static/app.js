@@ -364,27 +364,48 @@
   }
 
   // --- Zoom / Pan ----------------------------------------------------------------
-  // Passt die Karte so ins feste Sichtfenster ein, dass sie komplett sichtbar ist,
-  // und zentriert sie (statt oben links mit freiem Rand rechts/unten).
-  function fitToView() {
+  // Sichtfenster ausfuellen (D-28): Die Karte fuellt das feste Sichtfenster immer aus
+  // (hohe Karte: volle Breite, vertikal scrollen; flache Karte: volle Hoehe, horizontal
+  // scrollen). Verkleinern bleibt bis zur Gesamtansicht moeglich; dann steht die Karte
+  // mittig und das Sichtfenster traegt den Karten-Hintergrund, es entsteht keine Leerflaeche.
+  function viewGeometry() {
     const svg = $("#svg-zoom svg");
     const wrap = $("#svg-wrap");
     const m = svg ? (svg.getAttribute("viewBox") || "").trim().split(/\s+/).map(Number) : null;
-    if (!wrap || !m || m.length !== 4 || !m[2] || !m[3] || !wrap.clientWidth || !wrap.clientHeight) {
-      // kein Layout (z. B. jsdom) oder kein viewBox: wie bisher volle Breite
+    if (!wrap || !m || m.length !== 4 || !m[2] || !m[3] || !wrap.clientWidth || !wrap.clientHeight) return null;
+    const cw = wrap.clientWidth;
+    // gerenderte Hoehe bei scale=1 (CSS width:100%)
+    return { wrap, cw, ch: wrap.clientHeight, baseH: (cw * m[3]) / m[2] };
+  }
+  function syncViewBackground() {
+    const svg = $("#svg-zoom svg");
+    const wrap = $("#svg-wrap");
+    if (!svg || !wrap) return;
+    const bg = window.getComputedStyle(svg).backgroundColor;
+    // transparent/leer: CSS-Standard (var(--card)) behalten
+    if (bg && bg !== "transparent" && !/^rgba\(.*,\s*0\)$/.test(bg)) wrap.style.backgroundColor = bg;
+  }
+  // Kleiner als das Fenster: in dieser Richtung mittig. Groesser: Versatz so begrenzen,
+  // dass kein Leerrand vor der Karte entsteht (z. B. Hineinzoomen nach dem Verkleinern).
+  function centerSmaller(g) {
+    const w = g.cw * state.scale;
+    const h = g.baseH * state.scale;
+    state.panX = w <= g.cw ? (g.cw - w) / 2 : Math.min(0, Math.max(g.cw - w, state.panX));
+    state.panY = h <= g.ch ? (g.ch - h) / 2 : Math.min(0, Math.max(g.ch - h, state.panY));
+  }
+  function fitToView() {
+    const g = viewGeometry();
+    state.panX = 0;
+    state.panY = 0;
+    if (!g) {
+      // kein Layout (z. B. jsdom ohne Groesse) oder kein viewBox: volle Breite
       state.scale = 1;
-      state.panX = 0;
-      state.panY = 0;
     } else {
-      const cw = wrap.clientWidth;
-      const ch = wrap.clientHeight;
-      const baseH = (cw * m[3]) / m[2]; // gerenderte Hoehe bei scale=1 (CSS width:100%)
-      const pad = 12;
-      const s = Math.min((cw - pad) / cw, (ch - pad) / baseH);
-      state.scale = Math.min(8, Math.max(0.1, s));
-      state.panX = Math.max(0, (cw - cw * state.scale) / 2);
-      state.panY = Math.max(0, (ch - baseH * state.scale) / 2);
+      state.scale = Math.min(8, Math.max(1, g.ch / g.baseH));
+      g.wrap.scrollLeft = 0;
+      g.wrap.scrollTop = 0;
     }
+    syncViewBackground();
     applyZoom();
   }
   function applyZoom() {
@@ -395,6 +416,8 @@
   function zoomBy(factor) {
     state.userAdjusted = true;
     state.scale = Math.min(8, Math.max(0.1, state.scale * factor));
+    const g = viewGeometry();
+    if (g) centerSmaller(g);
     applyZoom();
   }
   function resetZoom() {
