@@ -59,8 +59,8 @@ def test_ebenen_scheme_uses_type_rank_not_depth() -> None:
     assert cls["a1"] == cls["a2"]  # beide Abteilungen gleiche Farbe trotz unterschiedlicher Tiefe
     assert cls["r1"] != cls["a1"]  # Referat eigene Farbe
     assert cls["root"] != cls["a1"]  # Wurzel eigene Farbe
-    # Fallback: unbekannter Typ (Stabsstelle) faerbt nach echter Tiefe (hier Tiefe 1)
-    assert cls["s1"] == "ot-fill-1"
+    # Stab (D-30): Ebene der Einheit, der er zugeordnet ist (hier die Leitung)
+    assert cls["s1"] == cls["root"] == "ot-fill-0"
     svg = render_svg(doc, tree_layout(doc), scheme="ebenen")
     assert svg.count('class="ot-node ot-fill-') >= 4
 

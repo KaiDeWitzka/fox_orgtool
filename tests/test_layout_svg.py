@@ -8,6 +8,7 @@ from conftest import EXAMPLE_JSON, MINI_JSON
 from app.layout import (
     CHAR_W,
     NODE_MAX_W,
+    Box,
     box_lines,
     column_parents,
     column_segments,
@@ -18,6 +19,7 @@ from app.layout import (
     node_size,
     spine_edge_set,
     spine_groups,
+    spine_start,
     tree_layout,
     wrap_text,
 )
@@ -92,16 +94,18 @@ def test_scheme_fill_classes() -> None:
     assert svg_z.count('class="ot-node ot-fill-') > 0
     assert svg_a.count('class="ot-node ot-fill-') == 0
     assert "--sc0" in svg_e and "prefers-color-scheme" in svg_e  # hell/dunkel-Paletten eingebettet
-    # Dokument-bgColor gewinnt vor dem Schema
+    # D-30: ein gewaehltes Schema gewinnt vor der Dokument-bgColor, 'aus' zeigt sie
     u = Unit(id="c", name="Mit Farbe", bg_color="#ffcc00")
     doc2 = OrgDocument(title="t", organisations=[u])
     svg_c = render_svg(doc2, tree_layout(doc2), scheme="ebenen")
-    assert 'fill="#ffcc00"' in svg_c and 'class="ot-node ot-fill-' not in svg_c
+    assert 'fill="#ffcc00"' not in svg_c and 'class="ot-node ot-fill-' in svg_c
+    svg_d = render_svg(doc2, tree_layout(doc2), scheme="aus")
+    assert 'fill="#ffcc00"' in svg_d and 'class="ot-node ot-fill-' not in svg_d
 
 
 def test_scheme_typen_distinct_per_type() -> None:
     """Schema 'typen': Abteilung, Unterabteilung, Referatsgruppe und Referat bekommen je eine
-    eigene ot-fill-Klasse; unbekannte Typen deterministic (crc32), bgColor gewinnt weiterhin."""
+    eigene ot-fill-Klasse; unbekannte Typen deterministic (crc32), Schema gewinnt vor bgColor."""
     from app.colors import scheme_fill_class, type_index
 
     abt = Unit(id="a", name="Abteilung", type="Abteilung")
@@ -118,9 +122,9 @@ def test_scheme_typen_distinct_per_type() -> None:
     x = Unit(id="x", name="X", type="Ganz neuer Typ")
     assert type_index(x) == type_index(Unit(id="y", name="Y", type="Ganz neuer Typ"))
     assert 0 <= type_index(x) < 10
-    # bgColor schlaegt auch 'typen'
+    # D-30: 'typen' gewinnt vor der Dokument-bgColor
     colored = Unit(id="c", name="C", type="Referat", bg_color="#ffcc00")
-    assert scheme_fill_class("typen", colored, doc) is None
+    assert scheme_fill_class("typen", colored, doc) == classes["r"]
     # im SVG landen die Klassen
     svg = render_svg(doc, tree_layout(doc), scheme="typen")
     assert svg.count('class="ot-node ot-fill-') >= 4
@@ -204,7 +208,8 @@ def test_example_root_leaves_stacked() -> None:
     doc = _doc(EXAMPLE_JSON)
     lay = tree_layout(doc)
     for root in doc.organisations:
-        leaves = [c.id for c in root.children if not c.children]
+        # seitliche Staebe stehen bewusst auf einer Zeile neben der Einheit (D-30)
+        leaves = [c.id for c in root.children if not c.children and c.id not in lay.staff]
         if len(leaves) < 2:
             continue
         ys = [lay.boxes[leaf].y for leaf in leaves]
@@ -287,7 +292,11 @@ def test_svg_structure_and_a11y() -> None:
     lay = tree_layout(doc)
     spine_edges = sum(len(kids) for _p, kids, _sx, _side in spine_groups(doc, lay))
     col_edges = sum(len(segs) for _p, segs in column_segments(doc, lay))
-    assert svg.count('class="ot-edge"') + spine_edges + col_edges == doc.unit_count - len(doc.organisations)
+    staff_lines = svg.count('class="ot-edge ot-staff"')
+    assert staff_lines == len(lay.staff) > 0
+    assert svg.count('class="ot-edge"') + spine_edges + col_edges + staff_lines == doc.unit_count - len(
+        doc.organisations
+    )
     assert svg.count('class="ot-edge ot-spine"') == len(spine_groups(doc, lay))
     assert svg.count("ot-column") == len(column_segments(doc, lay))
     assert 'role="button"' in svg
@@ -413,9 +422,9 @@ def test_tree_svg_spines_do_not_cross_boxes() -> None:
     assert svg.count('class="ot-edge ot-spine"') == len(spine_groups(doc, lay))
     for parent, kids, spine_x, side in spine_groups(doc, lay):
         pb = lay.boxes[parent]
-        p_cy = pb.y + pb.h / 2
+        pts = spine_start(doc, lay, parent, spine_x, side)
+        p_cy = pts[-1][1]
         last_cy = lay.boxes[kids[-1]].y + lay.boxes[kids[-1]].h / 2
-        start_x = pb.x if side == "links" else pb.x + pb.w
         for box in lay.boxes.values():
             if box is pb:
                 continue
@@ -427,12 +436,8 @@ def test_tree_svg_spines_do_not_cross_boxes() -> None:
                 and last_cy > box.y + 0.01
             )
             # Zubringer vom Elternteil zur Spine darf kein Kaesten-Inneres treffen
-            assert not (
-                min(start_x, spine_x) < box.x + box.w - 0.01
-                and max(start_x, spine_x) > box.x + 0.01
-                and p_cy > box.y + 0.01
-                and p_cy < box.y + box.h - 0.01
-            )
+            for (ax, ay), (bx, by) in pairwise(pts):
+                assert not _seg_hits_box(ax, ay, bx, by, box)
         for k in kids:
             kb = lay.boxes[k]
             c_cy = kb.y + kb.h / 2
@@ -446,3 +451,55 @@ def test_tree_svg_spines_do_not_cross_boxes() -> None:
                     and c_cy > box.y + 0.01
                     and c_cy < box.y + box.h - 0.01
                 )
+
+
+def _seg_hits_box(ax: float, ay: float, bx: float, by: float, box) -> bool:
+    """Achsenparalleles Segment schneidet das Kasten-Innere (Kanten zaehlen nicht;
+    Toleranz 0,1 wegen der auf eine Nachkommastelle gerundeten SVG-Koordinaten)."""
+    e = 0.1
+    if abs(ay - by) < e:  # waagerecht
+        return box.y + e < ay < box.y + box.h - e and min(ax, bx) < box.x + box.w - e and max(ax, bx) > box.x + e
+    return box.x + e < ax < box.x + box.w - e and min(ay, by) < box.y + box.h - e and max(ay, by) > box.y + e
+
+
+def _svg_segments(svg: str) -> list[tuple[float, float, float, float]]:
+    """Alle Verbinder der SVG (M/L/H/V-Pfade der Klasse ot-edge) als Segmente."""
+    segs = []
+    for d in re.findall(r'<path class="ot-edge[^"]*"(?: data-side="[^"]*")? d="([^"]+)"', svg):
+        x = y = 0.0
+        toks = re.findall(r"[MLHV]|-?[\d.]+", d)
+        i = 0
+        while i < len(toks):
+            cmd = toks[i]
+            if cmd in ("M", "L"):
+                nx, ny = float(toks[i + 1]), float(toks[i + 2])
+                if cmd == "L":
+                    segs.append((x, y, nx, ny))
+                x, y = nx, ny
+                i += 3
+            elif cmd == "H":
+                nx = float(toks[i + 1])
+                segs.append((x, y, nx, y))
+                x = nx
+                i += 2
+            else:  # V
+                ny = float(toks[i + 1])
+                segs.append((x, y, x, ny))
+                y = ny
+                i += 2
+    return segs
+
+
+def test_tree_no_connector_crosses_a_box() -> None:
+    """D-30: Kein Verbinder (Knie, Sammelschiene, Spalte, Spine, Stab-Linie) laeuft durch das
+    Innere eines Kastens - auch nicht, wenn eine Einheit eine Ebene ueberspringt."""
+    doc = _doc(EXAMPLE_JSON)
+    lay = tree_layout(doc)
+    svg = render_svg(doc, lay)
+    segs = _svg_segments(svg)
+    assert len(segs) > 50
+    off = 64.0  # Kopfzeile der SVG
+    for ax, ay, bx, by in segs:
+        for uid, b in lay.boxes.items():
+            box = Box(b.x, b.y + off, b.w, b.h)
+            assert not _seg_hits_box(ax, ay, bx, by, box), (uid, (ax, ay, bx, by))

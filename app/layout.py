@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 
 from reportlab.pdfbase import pdfmetrics
 
+from .colors import is_staff, rank_map
 from .models import OrgDocument, Unit
 
 NODE_H = 60
@@ -45,6 +46,8 @@ class Layout:
     width: float = 0.0
     height: float = 0.0
     kind: str = "tree"
+    # Baum: Stab-ID -> Eltern-ID fuer Staebe, die seitlich neben ihrer Einheit stehen (D-30)
+    staff: dict[str, str] = field(default_factory=dict)
 
 
 def wrap_text(text: str, max_chars: int = MAX_NAME_CHARS, max_lines: int = MAX_LINES) -> list[str]:
@@ -142,119 +145,213 @@ def _is_vertical(unit: Unit) -> bool:
 
 
 def _split_subs(kids: list["_Sub"]) -> tuple[list["_Sub"], list["_Sub"]]:
-    """Kinder mit eigenen Untereinheiten vs. Blatt-Kaestchen (keine Zuweisung, z. B. Stabsstelle/Beauftragtenstelle ohne Untereinheiten).
+    """Kinder mit eigenen Untereinheiten vs. Blatt-Kaestchen (keine Zuweisung, z. B. Beauftragtenstelle ohne Untereinheiten).
 
     Blatt-Kaestchen werden platzsparender in einer Spalte untereinander gestapelt statt
-    nebeneinander in die Breite zu ziehen.
+    nebeneinander in die Breite zu ziehen. Seitliche Staebe zaehlen nicht als Kinder.
     """
     return [k for k in kids if k.kids], [k for k in kids if not k.kids]
+
+
+SGAP = 24  # Abstand zwischen Einheit und seitlichem Stab
+
+
+def staff_beside(doc: OrgDocument) -> dict[str, str]:
+    """Stab-ID -> Eltern-ID: Staebe ohne eigene Untereinheiten stehen im Baum seitlich neben
+    ihrer Einheit auf derselben Zeile (D-30). Staebe mit Untereinheiten und Staebe als
+    Wurzel bleiben normale Einheiten."""
+    out: dict[str, str] = {}
+    for u in doc.iter_units():
+        for c in u.children:
+            if is_staff(c) and not c.children:
+                out[c.id] = u.id
+    return out
 
 
 @dataclass
 class _Sub:
     unit: Unit
     width: float
-    height: float
+    cx_off: float  # Abstand linker Rand des Teilbaums -> Mittelachse des Eltern-Kastens
     kids: list["_Sub"]
+    right_staff: list[Unit] = field(default_factory=list)
+    left_staff: list[Unit] = field(default_factory=list)
     box: Box | None = None
 
 
-def _measure(unit: Unit, with_positions: bool = False) -> _Sub:
-    w, h = node_size(unit, with_positions)
-    kids = [_measure(c, with_positions) for c in unit.children]
-    if not kids:
-        return _Sub(unit, w, h, kids)
-    if _is_vertical(unit):
-        col_w = max(k.width for k in kids)
-        width = max(w, col_w)  # Spalte zentriert unter dem Elternteil (Mittellinie, kein Saum)
-        height = h + VGAP + sum(k.height for k in kids) + VGAP * (len(kids) - 1)
-        return _Sub(unit, width, height, kids)
+@dataclass
+class _Ctx:
+    staff: dict[str, str]
+    row: dict[str, int]  # unit.id -> Zeile im Baum (Ebene, nie ueber dem Elternteil)
+    row_top: list[float]
+    with_positions: bool
+    boxes: dict[str, Box] = field(default_factory=dict)
+
+
+def _staff_sides(unit: Unit, ctx: _Ctx) -> tuple[list[Unit], list[Unit]]:
+    """Staebe abwechselnd rechts/links (erster rechts). Einheiten ohne eigene Untereinheiten
+    haengen alle Staebe rechts an (verkettet): Steht so eine Einheit in einer Blatt-Spalte,
+    bleibt ihre linke Seite fuer den Zubringer von der Spine frei."""
+    staffs = [c for c in unit.children if c.id in ctx.staff]
+    if not any(c.id not in ctx.staff for c in unit.children):
+        return staffs, []
+    return staffs[0::2], staffs[1::2]
+
+
+def _side_ext(staffs: list[Unit], ctx: _Ctx) -> float:
+    return sum(node_size(s, ctx.with_positions)[0] + SGAP for s in staffs)
+
+
+def _measure(unit: Unit, ctx: _Ctx) -> _Sub:
+    w, _h = node_size(unit, ctx.with_positions)
+    kids = [_measure(c, ctx) for c in unit.children if c.id not in ctx.staff]
     non_leaf, leaves = _split_subs(kids)
-    row_w = sum(k.width for k in non_leaf) + HGAP * max(len(non_leaf) - 1, 0)
-    col_w = max((k.width for k in leaves), default=0.0)
-    if non_leaf and leaves:
-        width = max(w, row_w + LGAP + col_w)  # Zeile + Blatt-Spalte rechts
-    elif non_leaf:
-        width = max(w, row_w)
-    else:
-        width = max(w, col_w)  # nur Blatt-Kinder: Spalte zentriert unter dem Elternteil
-    row_h = max((k.height for k in non_leaf), default=0.0)
-    col_h = sum(k.height for k in leaves) + VGAP * max(len(leaves) - 1, 0)
-    height = h + VGAP + max(row_h, col_h)
-    return _Sub(unit, width, height, kids)
+    right, left = _staff_sides(unit, ctx)
+    head_l = w / 2 + _side_ext(left, ctx)
+    head_r = w / 2 + _side_ext(right, ctx)
+    if not kids:
+        return _Sub(unit, head_l + head_r, head_l, kids, right, left)
+    if _is_vertical(unit) or not non_leaf:
+        # Spalte: Kaesten zentriert unter dem Elternteil (gerade Mittellinie)
+        col_l = max(k.cx_off for k in kids)
+        col_r = max(k.width - k.cx_off for k in kids)
+        lft, rgt = max(head_l, col_l), max(head_r, col_r)
+        return _Sub(unit, lft + rgt, lft, kids, right, left)
+    _row_w, _col_l, block_w, c = _row_geometry(non_leaf, leaves)
+    lft, rgt = max(head_l, c), max(head_r, block_w - c)
+    return _Sub(unit, lft + rgt, lft, kids, right, left)
 
 
-def _place(sub: _Sub, x: float, y: float, with_positions: bool = False) -> Box:
-    w, h = node_size(sub.unit, with_positions)
-    non_leaf, leaves = _split_subs(sub.kids)
-    if sub.kids and (_is_vertical(sub.unit) or not non_leaf):
-        # Spalte zentriert unter dem Elternteil (vertikale Ausrichtung oder nur Blatt-Kinder)
-        box = Box(x + (sub.width - w) / 2, y, w, h)
-        sub.box = box
-        child_y = y + h + VGAP
-        for k in sub.kids:
-            _place(k, x + (sub.width - k.width) / 2, child_y, with_positions)
-            child_y += k.height + VGAP
-        return box
+def _row_geometry(non_leaf: list[_Sub], leaves: list[_Sub]) -> tuple[float, float, float, float]:
+    """Gemischter horizontaler Elternteil: (Breite der Nicht-Blatt-Zeile, linker Teil der
+    Blatt-Spalte bis zur Achse, Blockbreite, Achse des Elternteils ab Blockanfang).
+    Die Blatt-Spalte richtet die Kaesten auf einer Achse aus; Teilbaeume mit seitlichen
+    Staeben sind asymmetrisch, deshalb linke/rechte Ausdehnung getrennt (D-30)."""
     row_w = sum(k.width for k in non_leaf) + HGAP * max(len(non_leaf) - 1, 0)
-    col_w = max((k.width for k in leaves), default=0.0)
-    block_w = row_w + (LGAP + col_w if leaves else 0.0)
-    block_x = x + (sub.width - block_w) / 2
-    # Elternteil zentriert ueber der Nicht-Blatt-Zeile (damit Knie die Spine nicht kreuzen)
-    box_x = block_x + (row_w - w) / 2 if w <= row_w else x + (sub.width - w) / 2
-    box = Box(box_x, y, w, h)
+    col_l = max((k.cx_off for k in leaves), default=0.0)
+    col_r = max((k.width - k.cx_off for k in leaves), default=0.0)
+    block_w = row_w + (LGAP + col_l + col_r if leaves else 0.0)
+    # Elternteil mittig ueber den Achsen des ersten und letzten Kindes der Zeile - auch wenn
+    # er breiter ist (sonst kaeme sein Knie ueber der Blatt-Spalte heraus und kreuzte ein
+    # hoeher stehendes Blatt); seine Breite deckt _measure ueber head_l/head_r ab
+    first = non_leaf[0].cx_off
+    last = row_w - non_leaf[-1].width + non_leaf[-1].cx_off
+    c = (first + last) / 2
+    return row_w, col_l, block_w, c
+
+
+def _place(sub: _Sub, x: float, y_min: float, ctx: _Ctx) -> float:
+    """Setzt den Teilbaum mit linkem Rand x; Kasten-Oberkante = max(y_min, Zeile der Ebene).
+    Gibt die Unterkante des ganzen Teilbaums zurueck."""
+    u = sub.unit
+    w, h = node_size(u, ctx.with_positions)
+    y = max(y_min, ctx.row_top[ctx.row[u.id]])
+    cx = x + sub.cx_off
+    box = Box(cx - w / 2, y, w, h)
     sub.box = box
-    child_y = y + h + VGAP
+    ctx.boxes[u.id] = box
+    bottom = box.bottom
+    sx = box.x + w + SGAP
+    for s in sub.right_staff:
+        sw, sh = node_size(s, ctx.with_positions)
+        ctx.boxes[s.id] = Box(sx, y, sw, sh)
+        sx += sw + SGAP
+        bottom = max(bottom, y + sh)
+    sx = box.x - SGAP
+    for s in sub.left_staff:
+        sw, sh = node_size(s, ctx.with_positions)
+        sx -= sw
+        ctx.boxes[s.id] = Box(sx, y, sw, sh)
+        sx -= SGAP
+        bottom = max(bottom, y + sh)
+    if not sub.kids:
+        return bottom
+    child_min = bottom + VGAP
+    non_leaf, leaves = _split_subs(sub.kids)
+    if _is_vertical(u) or not non_leaf:
+        nxt = child_min
+        for k in sub.kids:
+            nxt = _place(k, cx - k.cx_off, nxt, ctx) + VGAP
+        return nxt - VGAP
+    row_w, col_l, _block_w, c = _row_geometry(non_leaf, leaves)
+    block_x = cx - c
     child_x = block_x
     for k in non_leaf:
-        _place(k, child_x, child_y, with_positions)
+        bottom = max(bottom, _place(k, child_x, child_min, ctx))
         child_x += k.width + HGAP
-    leaf_y = child_y
-    for k in leaves:
-        _place(k, block_x + row_w + LGAP + (col_w - k.width) / 2, leaf_y, with_positions)
-        leaf_y += k.height + VGAP
-    return box
+    col_cx = block_x + row_w + LGAP + col_l
+    nxt = child_min
+    # Blatt-Spalte von oben nach Ebene (z. B. PStS vor Referat), sonst Quellreihenfolge
+    for k in sorted(leaves, key=lambda s: ctx.row[s.unit.id]):
+        nxt = _place(k, col_cx - k.cx_off, nxt, ctx) + VGAP
+        bottom = max(bottom, nxt - VGAP)
+    return bottom
+
+
+def _tree_rows(doc: OrgDocument, staff: dict[str, str], with_positions: bool) -> tuple[dict[str, int], list[float]]:
+    """Zeile je Einheit = Ebene (rank_map), aber nie auf oder ueber der Zeile des Elternteils;
+    seitliche Staebe stehen auf der Zeile ihrer Einheit. Zeilenhoehe = hoechster Kasten."""
+    rank = rank_map(doc)
+    row: dict[str, int] = {}
+
+    def walk(u: Unit, parent_row: int | None) -> None:
+        if parent_row is None:
+            r = rank[u.id]
+        elif u.id in staff:
+            r = parent_row
+        else:
+            r = max(rank[u.id], parent_row + 1)
+        row[u.id] = r
+        for c in u.children:
+            walk(c, r)
+
+    for root in doc.organisations:
+        walk(root, None)
+    n = max(row.values(), default=0) + 1
+    heights = [0.0] * n
+    for u in doc.iter_units():
+        heights[row[u.id]] = max(heights[row[u.id]], node_size(u, with_positions)[1])
+    tops = [float(MARGIN)]
+    for i in range(1, n):
+        tops.append(tops[-1] + (heights[i - 1] or NODE_H) + VGAP)
+    return row, tops
 
 
 def tree_layout(doc: OrgDocument, with_positions: bool = False) -> Layout:
     """Klassischer Organigramm-Baum.
 
-    Wurzeln mit Untereinheiten stehen nebeneinander; **Blatt-Wurzeln** (Top-Level-
-    Kaestchen ohne Zuweisung (im pseudonymisierten Beispiel z. B. Beauftragtenstelle B1,
-    Beratungsgremium G1) stapeln sich in einer Spalte rechts daneben statt in eine breite
-    Zeile gezogen zu werden. Einheiten mit suborganizationOrientation=vertical
-    stapeln ihre Kinder zentriert in einer Spalte unter sich (Verbindung als gerade
-    Mittellinie durch die Luecken, wie im Ziel-PDF); Blatt-Kinder horizontaler Eltern
-    in einer Spalte rechts daneben -> insgesamt schmaler statt breiter.
+    Jede Ebene (Leitung, StS/PStS, Abteilung, Unterabteilung/Referatsgruppe, Referat) hat
+    eine feste Zeile (D-30): eine Abteilung direkt unter der Leitung steht auf derselben
+    Zeile wie die Abteilungen unter dem Staatssekretaer, ihr Verbinder laeuft durch die
+    freie Zeile darueber. Staebe ohne Untereinheiten stehen seitlich neben ihrer Einheit
+    auf derselben Zeile. Wurzeln mit Untereinheiten stehen nebeneinander; **Blatt-Wurzeln**
+    (Top-Level-Kaestchen ohne Zuweisung, im pseudonymisierten Beispiel z. B.
+    Beauftragtenstelle B1, Beratungsgremium G1) stapeln sich in einer Spalte rechts daneben.
+    Einheiten mit suborganizationOrientation=vertical stapeln ihre Kinder zentriert in einer
+    Spalte unter sich (gerade Mittellinie durch die Luecken, wie im Ziel-PDF); Blatt-Kinder
+    horizontaler Eltern stehen in einer Spalte rechts daneben -> schmaler statt breiter.
     with_positions=True (PDF-Druck) rendert Posten (Person, Rolle) inline im Kasten.
     """
-    boxes: dict[str, Box] = {}
-    subs = [_measure(r, with_positions) for r in doc.organisations]
-    main = [s for s in subs if s.kids]
-    leaf_roots = [s for s in subs if not s.kids]
+    staff = staff_beside(doc)
+    row, tops = _tree_rows(doc, staff, with_positions)
+    ctx = _Ctx(staff=staff, row=row, row_top=tops, with_positions=with_positions)
+    subs = [_measure(r, ctx) for r in doc.organisations]
+    main = [s for s in subs if s.kids or s.left_staff or s.right_staff]
+    leaf_roots = [s for s in subs if s not in main]
     x = float(MARGIN)
     for sub in main:
-        _place(sub, x, float(MARGIN), with_positions)
-        _collect(sub, boxes)
+        _place(sub, x, float(MARGIN), ctx)
         x += sub.width + HGAP * 2
     if leaf_roots:
         col_w = max(s.width for s in leaf_roots)
         col_x = x + LGAP if main else float(MARGIN)
         y = float(MARGIN)
         for s in leaf_roots:
-            _place(s, col_x + (col_w - s.width) / 2, y, with_positions)
-            _collect(s, boxes)
-            y += s.height + VGAP
+            y = _place(s, col_x + (col_w - s.width) / 2, y, ctx) + VGAP
+    boxes = ctx.boxes
     width = max((b.x + b.w for b in boxes.values()), default=0.0) + MARGIN
     height = max((b.bottom for b in boxes.values()), default=0.0) + MARGIN
-    return Layout(boxes=boxes, width=width, height=height, kind="tree")
-
-
-def _collect(sub: _Sub, out: dict[str, Box]) -> None:
-    if sub.box is not None:
-        out[sub.unit.id] = sub.box
-    for k in sub.kids:
-        _collect(k, out)
+    return Layout(boxes=boxes, width=width, height=height, kind="tree", staff=staff)
 
 
 def indented_layout(doc: OrgDocument, with_positions: bool = False) -> Layout:
@@ -569,10 +666,13 @@ def edges(doc: OrgDocument, layout: Layout) -> list[tuple[str, str]]:
     return [(p, c) for c, p in parents.items() if p in layout.boxes and c in layout.boxes]
 
 
-def _children_map(doc: OrgDocument) -> dict[str, list[str]]:
+def _children_map(doc: OrgDocument, layout: Layout | None = None) -> dict[str, list[str]]:
+    """Eltern-ID -> Kinder-IDs; seitliche Staebe des Baums zaehlen nicht als Kinder."""
+    staff = layout.staff if layout is not None else {}
     m: dict[str, list[str]] = {}
     for c, p in doc.parent_map().items():
-        m.setdefault(p, []).append(c)
+        if c not in staff:
+            m.setdefault(p, []).append(c)
     return m
 
 
@@ -583,7 +683,7 @@ def column_parents(doc: OrgDocument, layout: Layout) -> set[str]:
     if layout.kind == "indented":
         return set()
     by_id = {u.id: u for u in doc.iter_units()}
-    kids = _children_map(doc)
+    kids = _children_map(doc, layout)
     out: set[str] = set()
     for parent, children in kids.items():
         if parent not in layout.boxes:
@@ -591,7 +691,7 @@ def column_parents(doc: OrgDocument, layout: Layout) -> set[str]:
         pu = by_id.get(parent)
         if pu is None:
             continue
-        if _is_vertical(pu) or all(not by_id[c].children for c in children if c in layout.boxes):
+        if _is_vertical(pu) or all(not kids.get(c) for c in children if c in layout.boxes):
             out.add(parent)
     return out
 
@@ -603,7 +703,7 @@ def column_segments(doc: OrgDocument, layout: Layout) -> list[tuple[str, list[tu
     if layout.kind == "indented":
         return []
     cols = column_parents(doc, layout)
-    kids = _children_map(doc)
+    kids = _children_map(doc, layout)
     bottoms: dict[str, float] = {}
 
     def bottom_of(uid: str) -> float:
@@ -636,21 +736,21 @@ def spine_edge_set(doc: OrgDocument, layout: Layout) -> set[tuple[str, str]]:
 
     Indented Tree: alle Kanten (Knie wuerden durch zwischenliegende Kaesten laufen).
     Baum: nur Blatt-Kinder GEMISCHTER horizontaler Eltern (Blatt-Spalte rechts) —
-    Spalten-Eltern bekommen die Mittellinie (column_segments), reine Knie die uebrigen.
+    Spalten-Eltern bekommen die Mittellinie (column_segments), reine Knie die uebrigen,
+    seitliche Staebe eine eigene waagerechte Linie (staff_edges).
     """
     parents = doc.parent_map()
     if layout.kind == "indented":
         return {(p, c) for c, p in parents.items() if p in layout.boxes and c in layout.boxes}
-    by_id = {u.id: u for u in doc.iter_units()}
     cols = column_parents(doc, layout)
+    kids = _children_map(doc, layout)
     out: set[tuple[str, str]] = set()
     for child, parent in parents.items():
-        if parent not in layout.boxes or child not in layout.boxes:
+        if parent not in layout.boxes or child not in layout.boxes or child in layout.staff:
             continue
         if parent in cols:
             continue
-        cu = by_id.get(child)
-        if cu is not None and not cu.children:
+        if not kids.get(child):
             out.add((parent, child))
     return out
 
@@ -679,5 +779,74 @@ def spine_groups(doc: OrgDocument, layout: Layout) -> list[tuple[str, list[str],
         if layout.kind == "indented":
             out.append((parent, kids, pb.x - 24.0, "links"))
         else:
-            out.append((parent, kids, min(layout.boxes[k].x for k in kids) - 12.0, "rechts"))
+            # links an den Blatt-Kaesten UND ihren seitlichen Staeben vorbei (D-30)
+            lefts = [layout.boxes[k].x for k in kids]
+            lefts += [layout.boxes[s].x for s, p in layout.staff.items() if p in kids]
+            out.append((parent, kids, min(lefts) - 12.0, "rechts"))
     return out
+
+
+def knee_edges(doc: OrgDocument, layout: Layout) -> list[tuple[str, str]]:
+    """Kanten mit Knie (senkrecht - waagerecht - senkrecht): alles ausser Spine, Spalte, Stab."""
+    spine = spine_edge_set(doc, layout)
+    cols = column_parents(doc, layout)
+    return [(p, c) for p, c in edges(doc, layout) if (p, c) not in spine and p not in cols and c not in layout.staff]
+
+
+def knee_bus_y(doc: OrgDocument, layout: Layout) -> dict[str, float]:
+    """Eltern-ID -> y der waagerechten Sammelschiene: halber Abstand ueber dem hoechsten
+    Knie-Kind. Kinder auf tieferen Ebenen (z. B. Abteilung direkt unter der Leitung) fallen
+    von dort senkrecht durch die freie Zeile - in ihrem eigenen Teilbaum, ohne fremde Kaesten."""
+    out: dict[str, float] = {}
+    for p, c in knee_edges(doc, layout):
+        y = layout.boxes[c].y - VGAP / 2
+        out[p] = min(out.get(p, y), y)
+    return out
+
+
+def staff_edges(layout: Layout) -> list[tuple[str, str, float, float, float]]:
+    """(Eltern-ID, Stab-ID, x0, x1, y): waagerechte Linie je Stab auf halber Hoehe der
+    niedrigsten Kaesten. Mehrere Staebe auf einer Seite werden verkettet (Einheit - Stab 1 -
+    Stab 2), damit keine Linie durch einen inneren Stab laeuft."""
+    by_parent: dict[str, list[str]] = {}
+    for sid, pid in layout.staff.items():
+        if pid in layout.boxes and sid in layout.boxes:
+            by_parent.setdefault(pid, []).append(sid)
+    out: list[tuple[str, str, float, float, float]] = []
+    for pid, sids in by_parent.items():
+        pb = layout.boxes[pid]
+        right = sorted((s for s in sids if layout.boxes[s].x >= pb.x + pb.w), key=lambda s: layout.boxes[s].x)
+        left = sorted((s for s in sids if s not in right), key=lambda s: -layout.boxes[s].x)
+        y = pb.y + min([pb.h] + [layout.boxes[s].h for s in sids]) / 2
+        edge = pb.x + pb.w
+        for s in right:
+            sb = layout.boxes[s]
+            out.append((pid, s, edge, sb.x, y))
+            edge = sb.x + sb.w
+        edge = pb.x
+        for s in left:
+            sb = layout.boxes[s]
+            out.append((pid, s, sb.x + sb.w, edge, y))
+            edge = sb.x
+    return out
+
+
+def spine_start(doc: OrgDocument, layout: Layout, parent: str, spine_x: float, side: str) -> list[tuple[float, float]]:
+    """Zubringer Elternteil -> Spine als Punktfolge (endet bei (spine_x, y)). Normal: von der
+    Seitenkante auf halber Hoehe. Steht rechts ein Stab oder liegt die Spine nicht rechts des
+    Elternkastens (Elternteil breiter als seine Zeile), startet der Zubringer an der
+    Unterkante: liegt die Spine unter dem Kasten, direkt senkrecht auf ihr; sonst mittig und
+    waagerecht im halben Abstand unter dem Elternkopf (Kasten + Staebe) - dort liegt nie ein
+    Kasten, denn alle Kinder beginnen erst einen vollen Abstand tiefer."""
+    del doc
+    pb = layout.boxes[parent]
+    staffs = [layout.boxes[s] for s, p in layout.staff.items() if p == parent]
+    right_staff = any(b.x >= pb.x + pb.w for b in staffs)
+    if side == "rechts" and (right_staff or spine_x < pb.x + pb.w):
+        if pb.x < spine_x < pb.x + pb.w:
+            return [(spine_x, pb.bottom)]
+        y = max([pb.bottom] + [b.bottom for b in staffs]) + VGAP / 2
+        return [(pb.cx, pb.bottom), (pb.cx, y), (spine_x, y)]
+    y = pb.y + pb.h / 2
+    start_x = pb.x if side == "links" else pb.x + pb.w
+    return [(start_x, y), (spine_x, y)]

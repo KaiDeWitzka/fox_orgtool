@@ -136,6 +136,10 @@ Kartenhintergrund. Branch `vibe/orgtool-fill-view-01dnf9`, Draft-PR. Siehe D-28.
 N-1 (gemeldet, nicht behoben): Die Karte folgt dem Hell/Dunkel-Schalter der App nicht, sondern
 der Systemeinstellung (`prefers-color-scheme` im SVG, kein `data-theme` am `<svg>`).
 
+Ebenen (2026-11-29, Kai-Auftrag): Schema „ebenen“ nach Leitung/StS+PStS/Abteilung/UAL+RG/Referat,
+Stab = Ebene seiner Einheit; Baum mit fester Zeile je Ebene (Referate nie mehr auf Abteilungs-Zeile),
+Staebe seitlich; Schema gewinnt vor Dokumentfarbe. Branch `vibe/orgtool-ebenen-01dnf9`. Siehe D-30.
+
 Farben-Korrektur (2026-11-28): Schema „ebenen“ faerbt nach Typ-Rang (Abteilung=1,
 Unterabteilung/Referatsgruppe=2, Referat=3), nicht mehr nach roher Tiefe — Ebenen beginnen
 einheitlich. BITV/WCAG als Test: Paletten mind. 4,5:1 Kontrast (hell 13,4–15,4:1, dunkel
