@@ -69,8 +69,8 @@ The map uses the full screen width.
   view. The detail panel also shows reachability: the unit's contact/address and the deputy
   chain up to the first actual office holder
   (API: `GET /api/documents/{uuid}/search?q=…`, `GET /api/documents/{uuid}/reachability?unit=…`).
-  The search field and the print/export controls (SVG, PDF, paper size) are grouped in
-  visible labeled frames ("Search" / "Export") for orientation.
+  Layout, color scheme, search field and print/export controls (SVG, PDF, paper size) are
+  grouped in visible labeled frames for orientation.
 
 ## 4. Export
 

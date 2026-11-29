@@ -147,6 +147,7 @@ check("Suche vorhanden", !!doc.querySelector("#search"));
 check("Suche in gerahmter Gruppe mit Label", !!doc.querySelector('.tool-group[role="search"] #search') && doc.querySelector('.tool-group[role="search"] .tool-label').textContent === "Suche");
 check("Suchfeld hat aria-label via data-i18n-aria", doc.querySelector("#search").getAttribute("aria-label") === "Suche in Einheiten, Rollen, Zwecken");
 check("Export/Druck (SVG/PDF/DIN) in gerahmter Gruppe mit Label", !!doc.querySelector(".export-group.tool-group #export-svg") && !!doc.querySelector(".export-group.tool-group #export-pdf") && !!doc.querySelector(".export-group.tool-group #paper-select") && !!doc.querySelector(".export-group.tool-group .tool-label"));
+check("Layout und Farbschema in gerahmten Gruppen mit Label", !!doc.querySelector("label.tool-group #layout-select") && !!doc.querySelector("label.tool-group #scheme-select") && doc.querySelector('label.tool-group .tool-label[data-i18n="layout"]').textContent === "Layout" && doc.querySelector('label.tool-group .tool-label[data-i18n="scheme"]').textContent === "Farbschema");
 check("Zoom-Buttons vorhanden", !!doc.querySelector("#zoom-in") && !!doc.querySelector("#zoom-out") && !!doc.querySelector("#zoom-reset"));
 const expSvg = doc.querySelector("#export-svg");
 const expPdf = doc.querySelector("#export-pdf");
