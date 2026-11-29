@@ -45,7 +45,7 @@ Abweichung); eine Teilbogen-Verschiebung wuerde Labels aus der Segmentmitte ruec
 
 ## Naechste Welle
 
-W3 — UC 1b Versionsvergleich (Diff zweier Uploads: neue/entfernte Einheiten, Verschiebungen, Rollenwechsel als Änderungsbericht + farblich markiertes Organigramm).
+W5 — UC 4 Kennzahlen + CSV/Excel (Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzquote, Tiefe/Breite; als CSV/Excel-Export und im Report).
 
 ## Offene Fragen
 
@@ -65,10 +65,8 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 
 ## Fortsetzungsschritte
 
-1. W2 implementieren (report.py + Tests + Tab aktivieren), Gate, Commit
-2. W3 Versionsvergleich (Diff zweier Uploads), W4 serverseitige Suche + Erreichbarkeitsfinder
-3. W5 Kennzahlen + CSV/Excel, W6 PDF/A + Pseudonymisierung, W7 /api/v1, W8 Benutzer+Rollen
-4. Vor jedem Merge: Doku, CHANGELOG [Unreleased], SBOM/Scan in CI, gehärtetes Image aktualisieren
+1. W5 Kennzahlen + CSV/Excel, W6 PDF/A + Pseudonymisierung, W7 /api/v1, W8 Benutzer+Rollen
+2. Vor jedem Merge: Doku, CHANGELOG [Unreleased], SBOM/Scan in CI, gehärtetes Image aktualisieren
 
 ## Wellen-Log (eine Zeile je Welle)
 
@@ -78,7 +76,7 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W1    | UC 1a Visualisierung (Upload, SVG-Karte, H/D, Exporte, API v0) | erledigt  | `tests/test_api.py`, `tests/ui_dom_check.mjs` |
 | W2    | UC 2 Konsistenz-Reports                                        | in_arbeit | —                                             |
 | W3    | UC 1b Versionsvergleich                                        | erledigt  | `tests/test_compare.py`, UI-DOM Vergleich     |
-| W4    | UC 3 Suche & Erreichbarkeit                                    | offen     | —                                             |
+| W4    | UC 3 Suche & Erreichbarkeit                                    | erledigt  | `tests/test_search.py`, UI-DOM Trefferliste   |
 | W5    | UC 4 Kennzahlen + CSV/Excel                                    | offen     | —                                             |
 | W6    | UC 5 PDF/A + Pseudonymisierung                                 | offen     | —                                             |
 | W7    | UC 6 REST-API /api/v1                                          | offen     | —                                             |
@@ -126,6 +124,12 @@ nichts, Fehlermeldungen sanitizert und per textContent gerendert. Siehe D-25.
 W3 / UC 1b Versionsvergleich (2026-11-28): Tab „Versionsvergleich“ aktiv — Diff zweier History-Stände
 (neu/entfernt/verschoben/umbenannt/Typ/Posten) als Bericht + farblich markierte Karte
 (`/api/compare?a=&b=`, `/svg?compare=`; Match über id, sonst uri). Siehe D-26.
+
+W4 / UC 3 Suche & Erreichbarkeit (2026-11-29, Go von Kai): serverseitige Volltextsuche
+(`GET /api/documents/{uuid}/search?q=`, Einheiten + Posten + Kontakt/Adresse) mit Trefferliste
+in der UI (Klick selektiert + scrollt in die Karte) sowie Erreichbarkeitsfinder
+(`GET /api/documents/{uuid}/reachability?unit=`, Kontakt/Adresse + Stellvertretungs-Kette bis
+zum ersten echten Amtsinhaber). `app/search.py`, Tests `tests/test_search.py` + UI-DOM. Siehe D-32.
 
 Fix (2026-11-29, Kai-Feedback Screenshot): Karte wird beim Laden ins feste Sichtfenster eingepasst (komplett sichtbar) und zentriert — kein freier Rand mehr rechts/unten beim Verkleinern; Zoom-Reset und Resize (ohne manuelles Zoomen) passen automatisch ein. UI-DOM: 4 neue Fit-Checks. Siehe CHANGELOG [Unreleased].
 

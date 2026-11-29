@@ -405,6 +405,45 @@ input[type="search"] {
   width: 100%;
   height: auto;
 }
+.search-results {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  max-height: 30vh;
+  overflow: auto;
+  display: none;
+}
+.search-results:has(li) {
+  display: block;
+}
+.search-hit {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--fg);
+  font: inherit;
+}
+.search-hit:hover,
+.search-hit:focus-visible {
+  background: var(--card);
+  outline: 2px solid var(--ot-accent);
+  outline-offset: -2px;
+}
+.search-fields {
+  color: var(--mut);
+  font-size: 0.85em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .detail {
   border: 1px solid var(--line);

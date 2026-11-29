@@ -20,6 +20,7 @@ from .models import OrgDocument
 from .parsers import ParseError, parse_document, slugify
 from .pdf import render_pdf
 from .report import build_report
+from .search import reachability, search_document
 from .svg import render_svg
 
 logger = get_logger("api")
@@ -286,6 +287,23 @@ def get_report(request: Request, uuid: str) -> dict[str, object]:
     """Konsistenz-Report (UC2): Referat ohne Leitung, doppelte Leitung, N.N., fehlende Eltern."""
     _row, doc = _load_doc(request, uuid)
     return build_report(doc).as_dict()
+
+
+@router.get("/documents/{uuid}/search")
+def search_documents(request: Request, uuid: str, q: str = Query("")) -> dict[str, object]:
+    """UC3: serverseitige Volltextsuche ueber Einheiten, Posten, Kontakt, Adresse."""
+    _row, doc = _load_doc(request, uuid)
+    return search_document(doc, q)
+
+
+@router.get("/documents/{uuid}/reachability")
+def get_reachability(request: Request, uuid: str, unit: str = Query(...)) -> dict[str, object]:
+    """UC3: Erreichbarkeitsfinder - Kontakt/Adresse + Stellvertretungs-Kette einer Einheit."""
+    _row, doc = _load_doc(request, uuid)
+    result = reachability(doc, unit)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Einheit nicht gefunden")
+    return result
 
 
 @router.get("/documents/{uuid}/file")

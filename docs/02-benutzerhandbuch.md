@@ -76,8 +76,13 @@ Die Karte nutzt die volle Bildschirmbreite.
 - **Reihenfolge:** Untereinheiten werden natürlich nach ihrem Kurzname/Code sortiert
   (z. B. „DS I 1“ vor „DS I 2“ vor „DS I 10“, dann nach Name) — wie im Ziel-PDF. Die
   Hauptorganisation steht immer oben bzw. links.
-- **Suche:** Eingabe im Suchfeld hebt passende Einheiten hervor (Einheiten, Rollen,
-  Zwecke) und dimmt den Rest.
+- **Suche:** Eingabe im Suchfeld (serverseitige Volltextsuche über Einheiten, Kurzname, Typ,
+  Zweck, URI, Posten-Rollen/-Personen/-Status sowie Kontakt- und Adressfelder) hebt passende
+  Einheiten in der Karte hervor, dimmt den Rest und zeigt eine Trefferliste mit Anzahl,
+  Pfad und gematchten Feldern. Klick auf einen Treffer selektiert die Einheit in der Karte und
+  scrollt sie in die Mitte. Das Detail-Panel zeigt zusätzlich die Erreichbarkeit: Kontakt/Adresse
+  der Einheit und die Stellvertretungs-Kette nach oben bis zum ersten echten Amtsinhaber
+  (API: `GET /api/documents/{uuid}/search?q=…`, `GET /api/documents/{uuid}/reachability?unit=…`).
 
 ## 4. Export
 

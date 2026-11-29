@@ -340,3 +340,9 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   nie gegriffen; jetzt zusammengesetzt (`.ot[data-theme=…]`), auch für die Schema-Paletten.
 - Export-Dateien (SVG-Download) bleiben `data-theme="auto"`: Wer die Datei einbettet, bekommt
   die Systemeinstellung seines Betrachters, nicht die zufällige UI-Wahl beim Export.
+
+## D-32: UC3 Suche serverseitig + Erreichbarkeitsfinder (2026-11-29, W4)
+
+- Suche laeuft serverseitig (`app/search.py`, `GET /api/documents/{uuid}/search?q=`), nicht mehr clientseitig im Dokument: Felder Einheiten (Name, Kurzname, Typ, Zweck, URI), Posten (Rolle, Person, Status) sowie Kontakt- und Adressfelder (Key + Value). Treffer enthalten Vorfahren-Pfad und die gematchten Felder; UI zeigt Trefferliste mit Anzahl, Dimmen in der Karte bleibt, Klick selektiert und scrollt zentriert.
+- Erreichbarkeitsfinder (`GET /api/documents/{uuid}/reachability?unit=`): Kontakt/Adresse der Einheit plus Stellvertretungs-Kette nach oben (ueber `parent_map()`), bis zum ersten echten Amtsinhaber (Position weder `is_deputy` noch `is_vacant`); vakante/N.N.-Posten werden in der Kette markiert. 404 bei unbekannter Einheit.
+- API bleibt v0; der versionierte Vertrag `/api/v1/...` folgt in W7 (UC 6).
