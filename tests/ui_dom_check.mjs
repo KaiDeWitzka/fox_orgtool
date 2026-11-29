@@ -178,7 +178,9 @@ const realGcs = w.getComputedStyle.bind(w);
 w.getComputedStyle = (el, ...rest) => {
   const cs = realGcs(el, ...rest);
   if (el && el.tagName && el.tagName.toLowerCase() === "svg") {
-    return new Proxy(cs, { get: (t, k) => (k === "backgroundColor" ? "rgb(13, 17, 23)" : Reflect.get(t, k)) });
+    // wie der echte Browser: dunkler Kartengrund nur bei data-theme=dunkel am <svg>
+    const bg = el.getAttribute("data-theme") === "dunkel" ? "rgb(13, 17, 23)" : "rgb(255, 255, 255)";
+    return new Proxy(cs, { get: (t, k) => (k === "backgroundColor" ? bg : Reflect.get(t, k)) });
   }
   return cs;
 };
@@ -189,7 +191,15 @@ await sleep(30);
 const fill = readTr();
 check("Fill: hohe Karte fuellt die volle Breite (scale = 1)", fill.s === 1);
 check("Fill: kein freier Rand (panX = 0, panY = 0)", fill.x === 0 && fill.y === 0);
-check("Fill: Sichtfenster-Hintergrund = Karten-Hintergrund", wrapEl.style.backgroundColor === "rgb(13, 17, 23)");
+check("Fill: Sichtfenster-Hintergrund = Karten-Hintergrund", wrapEl.style.backgroundColor === "rgb(255, 255, 255)");
+// N-1: Karte folgt dem Hell/Dunkel-Schalter der App (nicht nur der Systemeinstellung)
+const mapSvg = () => doc.querySelector("#svg-zoom svg");
+check("Theme: Karte uebernimmt App-Theme beim Rendern", mapSvg().getAttribute("data-theme") === doc.documentElement.getAttribute("data-theme"));
+doc.querySelector("#theme-toggle").click();
+check("Theme: Schalter auf dunkel setzt data-theme der Karte", mapSvg().getAttribute("data-theme") === "dunkel");
+check("Theme: Sichtfenster-Hintergrund zieht mit (dunkel)", wrapEl.style.backgroundColor === "rgb(13, 17, 23)");
+doc.querySelector("#theme-toggle").click();
+check("Theme: zurueck auf hell", mapSvg().getAttribute("data-theme") === "hell" && wrapEl.style.backgroundColor === "rgb(255, 255, 255)");
 doc.querySelector("#zoom-in").click();
 check("Zoom-in erhoeht scale gegenueber Fill", readTr().s > fill.s);
 doc.querySelector("#zoom-reset").click();

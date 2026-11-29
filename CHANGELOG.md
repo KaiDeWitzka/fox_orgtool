@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Karte folgt dem Hell/Dunkel-Schalter der App (2026-11-29, N-1)
+
+- Die Organigramm-Karte übernimmt jetzt das Theme der App (`data-theme` am `<svg>`, auch beim Umschalten), statt nur der Systemeinstellung zu folgen; der Sichtfenster-Hintergrund zieht mit. Vorher blieb die Karte z. B. hell, obwohl die App auf dunkel stand. `applyMapTheme()` in `app/static/app.js`. Siehe D-31
+- Ursache im SVG-CSS behoben: Die Overrides standen als Nachfahren-Selektor `.ot [data-theme=…]` und trafen das `<svg>`-Element nie; jetzt `.ot[data-theme=hell|dunkel]` (auch für die Farbschema-Paletten). Exportierte SVG-Dateien bleiben bei `data-theme="auto"` (Systemeinstellung des Betrachters)
+- Tests: 4 UI-DOM-Checks (Theme beim Rendern, Umschalten hin/zurück, Hintergrund) und `test_svg_theme_override_greift_am_svg_element`, vor dem Fix rot
+
 ### Ebenen einheitlich: Farben, Zeilen im Baum, Stäbe seitlich (2026-11-29)
 
 - Schema „Ebenen“ nach den klassischen Kategorien: Leitung (Minister/in, Direktor/in, Präsident/in) · Staatssekretär/in und Parlamentarische/r Staatssekretär/in · Abteilung · Unterabteilung/Referatsgruppe · Referat. Stäbe (Typ beginnt mit „Stab“) tragen die Farbe der Einheit, der sie zugeordnet sind; Einheiten ohne Ebenen-Typ eine Ebene unter ihrer übergeordneten Einheit (`rank_map()` in `app/colors.py`). Wirkt in SVG (UI + Export) und PDF. Siehe D-30

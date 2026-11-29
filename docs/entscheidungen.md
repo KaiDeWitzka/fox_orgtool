@@ -331,3 +331,12 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   alle Einheiten dieselbe Dokumentfarbe, sonst wäre „Ebenen“ wirkungslos; „Aus“ zeigt die
   Dokumentfarben. Indented Tree, Sunburst und Radial behalten ihre Geometrie (nach Tiefe), nur die
   Farben folgen dem Schema.
+
+## D-31: Karte folgt dem App-Theme (2026-11-29, N-1)
+
+- Die App setzt `data-theme` (hell/dunkel) ihres Schalters auf das eingebettete `<svg>`, beim
+  Rendern und bei jedem Umschalten; der Sichtfenster-Hintergrund (D-28) wird neu übernommen.
+- Die Theme-Overrides im SVG-CSS waren Nachfahren-Selektoren (`.ot [data-theme=…]`) und haben
+  nie gegriffen; jetzt zusammengesetzt (`.ot[data-theme=…]`), auch für die Schema-Paletten.
+- Export-Dateien (SVG-Download) bleiben `data-theme="auto"`: Wer die Datei einbettet, bekommt
+  die Systemeinstellung seines Betrachters, nicht die zufällige UI-Wahl beim Export.

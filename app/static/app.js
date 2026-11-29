@@ -48,6 +48,14 @@
     const btn = $("#theme-toggle");
     btn.setAttribute("aria-pressed", theme === "dunkel" ? "true" : "false");
     storage.set("orgtool-theme", theme);
+    applyMapTheme();
+  }
+  // Die Karte folgt dem Hell/Dunkel-Schalter der App, nicht nur der Systemeinstellung (N-1)
+  function applyMapTheme() {
+    const svg = $("#svg-zoom svg");
+    if (!svg) return;
+    svg.setAttribute("data-theme", document.documentElement.getAttribute("data-theme") || "auto");
+    syncViewBackground();
   }
   function toggleTheme() {
     const cur = document.documentElement.getAttribute("data-theme");
@@ -239,6 +247,7 @@
     const parsed = new DOMParser().parseFromString(svgText.trim(), "image/svg+xml");
     const svg = document.importNode(parsed.documentElement, true);
     wrap.appendChild(svg);
+    svg.setAttribute("data-theme", document.documentElement.getAttribute("data-theme") || "auto");
     state.userAdjusted = false;
     fitToView();
     wireSvg(svg);

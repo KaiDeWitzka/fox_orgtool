@@ -503,3 +503,17 @@ def test_tree_no_connector_crosses_a_box() -> None:
         for uid, b in lay.boxes.items():
             box = Box(b.x, b.y + off, b.w, b.h)
             assert not _seg_hits_box(ax, ay, bx, by, box), (uid, (ax, ay, bx, by))
+
+
+def test_svg_theme_override_greift_am_svg_element() -> None:
+    """N-1: data-theme am <svg> selbst muss die Systemeinstellung uebersteuern. Vorher stand
+    ein Nachfahren-Selektor (`.ot [data-theme=…]`), der das <svg>-Element nie traf."""
+    doc = _doc(EXAMPLE_JSON)
+    for layout in ("tree", "sunburst"):
+        svg = render_svg(doc, make_layout(doc, layout), scheme="ebenen")
+        assert ".ot [data-theme=" not in svg
+        assert ".ot[data-theme=dunkel]{--ot-bg:#0d1117" in svg
+        assert ".ot[data-theme=hell]{--ot-bg:#ffffff" in svg
+        # Schema-Palette folgt ebenfalls dem Override (dunkel)
+        assert re.search(r"\.ot\[data-theme=dunkel\]\{--sc0:", svg)
+        assert 'data-theme="auto"' in svg  # standalone-Export folgt weiter der Systemeinstellung

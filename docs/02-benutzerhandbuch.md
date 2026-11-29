@@ -94,8 +94,10 @@ Die Karte nutzt die volle Bildschirmbreite.
 
 Der **H/D**-Schalter oben rechts (Symbol 🌗, wie in fox_netmap) wechselt zwischen hellem und dunklem Modus, oben
 `aria-pressed` für Screenreader. Die Wahl wird in `localStorage` gespeichert; ohne Wahl
-folgt die App dem Betriebssystem (`prefers-color-scheme`). Beide Modi erfüllen WCAG 2.1
-AA (Kontrast ≥ 4,5:1).
+folgt die App dem Betriebssystem (`prefers-color-scheme`). Die Organigramm-Karte folgt dem
+Schalter mit (auch wenn er vom Betriebssystem abweicht); eine exportierte SVG-Datei folgt
+weiter der Systemeinstellung des Betrachters. Beide Modi erfüllen WCAG 2.1 AA
+(Kontrast ≥ 4,5:1).
 
 ## 6. REST-API
 
