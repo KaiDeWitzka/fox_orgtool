@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Regel „Branch nach Merge löschen“ in den produktionsreife-Vorlagen (2026-11-29)
+
+- `UEBERGABE.md` §9.1/§9.7 und `AGENT-UEBERGABE.md` §2 aus `coding_vorlage` übernommen: Der Agent löscht nie Branches (auch nicht den eigenen Arbeits-Branch); nach dem Merge löscht Kai den Arbeits-Branch im UI (oder „Branch nach Merge löschen“ ist im Repo aktiviert)
+
 ### `CLAUDE.md` für Coding-Agenten (2026-11-29)
 
 - neu: `CLAUDE.md` im Repo-Root — wird von Claude Code automatisch geladen, bindet `KONTEXT.md` und `HANDOVER.md` ein und fasst die stehenden Regeln aus `docs/produktionsreife/` zusammen (Präzedenz, harte Grenzen, Gate, Doku-Pflicht). Keine Änderung an App, Tests oder Abhängigkeiten
