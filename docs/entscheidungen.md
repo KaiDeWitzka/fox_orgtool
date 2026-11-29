@@ -265,3 +265,16 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   hellen Palette-Farben >= 4,5:1 gegen #1b1f24 (gemessen 13,4–15,4:1), auf allen 10 dunklen
   > = 4,5:1 gegen #e6edf3 (6,0–9,7:1); Non-Text-Rahmen (WCAG 1.4.11) >= 3:1 gegen Kartengrund
   > hell/dunkel — „verschoben“ #d97706 (2,99:1) wurde auf #a16207 (4,62:1) abgedunkelt.
+
+## D-28: Karte füllt das Sichtfenster aus statt einzupassen (2026-11-29)
+
+- Entscheidung Kai (Variante b): Die Karte füllt das feste Sichtfenster immer aus
+  (Skalierung = max(1, Fensterhöhe / Kartenhöhe bei voller Breite)). Hohe Organigramme nutzen
+  die volle Breite und scrollen vertikal, flache die volle Höhe und scrollen horizontal. Löst
+  das Einpassen aus PR #25 ab, bei dem hohe Bäume verkleinert wurden und seitlich Leerfläche
+  blieb.
+- Verkleinern bleibt bis zur Gesamtansicht möglich (Variante a, Untergrenze „ausgefüllt“, wurde
+  verworfen, damit das ganze Organigramm auf einmal sichtbar bleibt). Die kleinere Karte steht
+  mittig, das Sichtfenster übernimmt per `getComputedStyle` den Hintergrund des SVG, damit
+  keine Leerfläche in anderer Farbe entsteht — auch dann, wenn das SVG hell/dunkel nach
+  Systemeinstellung rendert.

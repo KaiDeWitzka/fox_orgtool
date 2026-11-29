@@ -156,22 +156,63 @@ check("Knoten fokussierbar (tabindex)", svg && svg.querySelector(".ot-node").get
 check("Viewer-Titel gesetzt", doc.querySelector("#viewer-title").textContent.includes("Beispielbehoerde"));
 check("Papier-Select auf Dokument-Format (A0) vorbelegt", doc.querySelector("#paper-select").value === "A0");
 
-// Fit-to-View: Sichtfenster-Groesse vorgeben (jsdom hat kein Layout) und neu rendern
+// Sichtfenster ausfuellen (D-28): Groesse vorgeben (jsdom hat kein Layout) und neu rendern.
+// Mock-viewBox 100x100 -> bei scale=1 und 800px Breite ist die Karte 800px hoch.
 const wrapEl = doc.querySelector("#svg-wrap");
-Object.defineProperty(wrapEl, "clientWidth", { value: 800, configurable: true });
-Object.defineProperty(wrapEl, "clientHeight", { value: 600, configurable: true });
+const readTr = () => {
+  const tr = doc.querySelector("#svg-zoom").style.transform;
+  return {
+    tr,
+    s: parseFloat((tr.match(/scale\(([\d.]+)\)/) || [])[1]),
+    x: parseFloat((tr.match(/translate\(([-\d.]+)px/) || [])[1]),
+    // jsdom normalisiert translate(Xpx, 0px) zu translate(Xpx): fehlendes Y = 0
+    y: /translate\([-\d.]+px\)/.test(tr) ? 0 : parseFloat((tr.match(/translate\([-\d.]+px,\s*([-\d.]+)px/) || [])[1]),
+  };
+};
+const setView = (cw, ch) => {
+  Object.defineProperty(wrapEl, "clientWidth", { value: cw, configurable: true });
+  Object.defineProperty(wrapEl, "clientHeight", { value: ch, configurable: true });
+};
+// Hintergrund der Karte simulieren (jsdom wertet <style> im SVG nicht aus)
+const realGcs = w.getComputedStyle.bind(w);
+w.getComputedStyle = (el, ...rest) => {
+  const cs = realGcs(el, ...rest);
+  if (el && el.tagName && el.tagName.toLowerCase() === "svg") {
+    return new Proxy(cs, { get: (t, k) => (k === "backgroundColor" ? "rgb(13, 17, 23)" : Reflect.get(t, k)) });
+  }
+  return cs;
+};
+// Fall 1: Karte hoeher als das Fenster -> volle Breite, vertikal scrollen
+setView(800, 600);
 doc.querySelector("#layout-select").dispatchEvent(new w.Event("change", { bubbles: true }));
 await sleep(30);
-const fitTr = doc.querySelector("#svg-zoom").style.transform;
-const fitScale = parseFloat((fitTr.match(/scale\(([\d.]+)\)/) || [])[1]);
-const fitPanX = parseFloat((fitTr.match(/translate\(([-\d.]+)px/) || [])[1]);
-check("Fit: Inhalt wird ins Sichtfenster eingepasst (scale < 1)", fitScale > 0 && fitScale < 1);
-check("Fit: Inhalt horizontal zentriert (panX > 0, kein freier Rand rechts)", fitPanX > 0);
+const fill = readTr();
+check("Fill: hohe Karte fuellt die volle Breite (scale = 1)", fill.s === 1);
+check("Fill: kein freier Rand (panX = 0, panY = 0)", fill.x === 0 && fill.y === 0);
+check("Fill: Sichtfenster-Hintergrund = Karten-Hintergrund", wrapEl.style.backgroundColor === "rgb(13, 17, 23)");
 doc.querySelector("#zoom-in").click();
-const zoomTr = doc.querySelector("#svg-zoom").style.transform;
-check("Zoom-in erhoeht scale gegenueber Fit", parseFloat(zoomTr.match(/scale\(([\d.]+)\)/)[1]) > fitScale);
+check("Zoom-in erhoeht scale gegenueber Fill", readTr().s > fill.s);
 doc.querySelector("#zoom-reset").click();
-check("Zoom-Reset passt wieder ins Fenster ein", doc.querySelector("#svg-zoom").style.transform === fitTr);
+check("Zoom-Reset fuellt wieder aus", readTr().tr === fill.tr);
+// Verkleinern bis zur Gesamtansicht bleibt moeglich, Inhalt steht dann mittig
+doc.querySelector("#zoom-out").click();
+const out = readTr();
+check("Zoom-out unter Fill moeglich (scale < 1)", out.s < 1);
+check("Zoom-out: kleinere Karte horizontal zentriert", Math.abs(out.x - (800 - 800 * out.s) / 2) < 0.5);
+// Wieder hineinzoomen (Mausrad, Faktor 1.1: 0.8 -> 0.88 -> 0.97 -> 1.06, ueberschreitet 100 %
+// mit Versatz): groesser als das Fenster -> kein Leerrand vor der Karte
+for (let i = 0; i < 3; i++) wrapEl.dispatchEvent(new w.WheelEvent("wheel", { deltaY: -100, bubbles: true, cancelable: true }));
+const back = readTr();
+check("Zoom-in nach Zoom-out: kein Leerrand vor der Karte", back.s > 1 && back.x <= 0 && back.y <= 0);
+doc.querySelector("#zoom-reset").click();
+// Fall 2: Karte flacher als das Fenster -> volle Hoehe, horizontal scrollen
+setView(800, 1000);
+w.dispatchEvent(new w.Event("resize"));
+const wide = readTr();
+check("Fill: flache Karte fuellt die volle Hoehe (scale * 800 >= 1000)", wide.s * 800 >= 1000 - 0.5 && wide.s > 1);
+check("Fill: flache Karte ohne freien Rand (panX = 0, panY = 0)", wide.x === 0 && wide.y === 0);
+setView(800, 600);
+w.dispatchEvent(new w.Event("resize"));
 
 // Klick auf Knoten -> Detail-Panel
 svg.querySelector('.ot-node[data-id="dep1"]').dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
