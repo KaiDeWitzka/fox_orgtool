@@ -63,7 +63,7 @@ Leerfläche (Variante b). Umgesetzt in `vibe/orgtool-fill-view-01dnf9`, siehe D-
 # review.md — Review-Runde 6
 
 - **Status:** `in_review`
-- **Autor (Vibe):** PR wird nach Push ergänzt, Branch `vibe/orgtool-pseudo-flow-653971`, Diff `main...vibe/orgtool-pseudo-flow-653971`
+- **Autor (Vibe):** PR #36, Branch `vibe/orgtool-pseudo-flow-653971`, Commit `8d7542e`, Diff `main...vibe/orgtool-pseudo-flow-653971`
 - **Umfang:** Pseudonymisieren-Flow nach Kai-Feedback: History-Aktion „Pseudonymisieren“ pro Zeile (app.js renderHistory, `state.pseudoDoc`), Tab oeffnet mit vorausgewaehlter Datei; Button „In die History laden“; i18n de/en (`action_pseudo`, `pseudo_hint`, `pseudo_create`); UI-DOM +2 Checks; Doku (Handbuch de/en §12, CHANGELOG, STAND)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `node tests/ui_dom_check.mjs` (alle Checks ok)
 - **Offene Fragen:** keine
