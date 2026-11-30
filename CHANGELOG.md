@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### W5 / UC 4: Kennzahlen pro Organigramm + CSV/Excel-Export (2026-11-29)
+
+- `app/metrics.py`: Einheiten pro Ebene, Ø Referate pro Abteilung (Abteilungen = Typ „Abteilung“ ohne „Unter…“), Vakanzquote (N.N./unbesetzt an Posten), Tiefe/Breite des Baums, Einheiten-/Posten-Gesamt. API: `GET /api/documents/{uuid}/metrics` (JSON) und `GET /api/documents/{uuid}/metrics.csv` (UTF-8-BOM, Semikolon für de-Excel, `?sep=comma`; 404 bei unbekanntem Dokument); Kennzahlen stehen auch im Report unter `metrics`
+- UI: Bericht-Tab zeigt Block „Kennzahlen“ als Tabelle + Button „CSV/Excel exportieren“ (`#metrics-box`, i18n de/en); Zahlenformat locale-abhängig (de: Komma)
+- Tests: `tests/test_metrics.py` (4 Tests, vorher rot: bericht-/mini-Fixture-Metriken, CSV mit BOM/Semikolon/Komma, API inkl. 404 + Report-Integration); UI-DOM +2 Checks (Kennzahlen gerendert, CSV-Link). Doku: Anforderungen W5, Handbuch de/en §9, D-33, STAND
+
 ### Suche und Export/Druck als gerahmte Gruppen mit Label (2026-11-29)
 
 - Suchfeld und Druck-/Export-Gruppe (SVG, PDF, DIN-Format-Auswahl) sitzen jetzt in sichtbaren Rahmen-Gruppen mit kleinem Label („Suche“ / „Export“) — Muster `.hdr-group` aus fox_netmap übernommen (`.tool-group` + `.tool-label` in `app/static/styles.css`); `applyI18n()` in `i18n.js` unterstuetzt jetzt auch `data-i18n-aria` (aria-label des Suchfelds, de+en)

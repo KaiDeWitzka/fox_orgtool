@@ -57,6 +57,7 @@ const w0 = (() => {
     if (u.startsWith("/api/documents/abc123/svg")) return { ok: true, status: 200, text: async () => SVG };
     if (u === "/api/documents/abc123/report")
       return json({ unit_count: 2, position_count: 2, finding_count: 2, by_kind: { referat_ohne_leitung: 1, nn_markierung: 1 }, by_severity: { warnung: 1, hinweis: 1 },
+        metrics: { unit_count: 2, position_count: 2, tiefe: 2, breite: 1, pro_ebene: [{ ebene: 1, einheiten: 1 }, { ebene: 2, einheiten: 1 }], abteilungen: 1, referate: 1, referate_pro_abteilung: 1.0, posten_vakant: 1, vakanz_quote: 0.5 },
         findings: [
           { kind: "referat_ohne_leitung", severity: "warnung", unit_id: "dep1", unit_name: "Abteilung A", detail: "Typ Referat, aber kein Posten mit Leitungsrolle" },
           { kind: "nn_markierung", severity: "hinweis", unit_id: "dep1", unit_name: "Abteilung A", detail: "Posten N.N." },
@@ -317,6 +318,8 @@ check("Bericht-Section sichtbar, Organigramm versteckt", doc.querySelector("#tab
 check("Bericht fetchte /report", calls.some((c) => c.url.includes("/api/documents/abc123/report")));
 check("Bericht rendert 2 Befund-Zeilen", doc.querySelectorAll("#bericht-body tr").length === 2);
 check("Bericht zeigt Chips", doc.querySelectorAll("#bericht-summary .chip").length >= 2);
+check("Kennzahlen im Bericht gerendert", !doc.querySelector("#metrics-box").hidden && doc.querySelectorAll("#metrics-body tr").length >= 8);
+check("CSV/Excel-Export-Link im Bericht", (doc.querySelector("#metrics-csv").getAttribute("href") || "").includes("/metrics.csv"));
 const showBtn = doc.querySelector("#bericht-body .btn");
 showBtn.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
 await sleep(80);

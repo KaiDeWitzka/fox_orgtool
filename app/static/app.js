@@ -369,6 +369,43 @@
     aside.appendChild(ul);
   }
 
+  function renderMetrics(uuid, m) {
+    const box = $("#metrics-box");
+    const body = $("#metrics-body");
+    if (!box || !body) return;
+    if (!m) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    $("#metrics-csv").setAttribute("href", `/api/documents/${encodeURIComponent(uuid)}/metrics.csv`);
+    const de = currentLang() !== "en";
+    const fmtN = (n) => (n === null || n === undefined ? "—" : String(n).replace(".", de ? "," : "."));
+    const fmtQ = (q) => `${(q * 100).toFixed(1).replace(".", de ? "," : ".")} %`;
+    const rows = [
+      [t("m_units"), m.unit_count],
+      [t("m_positions"), m.position_count],
+      [t("m_tiefe"), m.tiefe],
+      [t("m_breite"), m.breite],
+    ];
+    for (const pe of m.pro_ebene || []) rows.push([t("m_pro_ebene").replace("{n}", String(pe.ebene)), pe.einheiten]);
+    rows.push([t("m_abteilungen"), m.abteilungen]);
+    rows.push([t("m_referate"), m.referate]);
+    rows.push([t("m_referate_pro_abteilung"), fmtN(m.referate_pro_abteilung)]);
+    rows.push([t("m_vacant"), m.posten_vakant]);
+    rows.push([t("m_vakanz_quote"), fmtQ(m.vakanz_quote)]);
+    body.replaceChildren();
+    for (const [k, v] of rows) {
+      const tr = document.createElement("tr");
+      const td1 = document.createElement("td");
+      td1.textContent = k;
+      const td2 = document.createElement("td");
+      td2.textContent = String(v);
+      tr.append(td1, td2);
+      body.appendChild(tr);
+    }
+  }
+
   function isVacant(status) {
     const s = String(status).toLowerCase();
     return s.includes("n.n") || s.includes("unbesetzt");
@@ -870,6 +907,7 @@
     };
     chip(`${rep.finding_count} ${t("bericht_findings")}`, rep.finding_count ? "warn" : "ok");
     for (const [k, n] of Object.entries(rep.by_kind || {})) chip(`${t("kind_" + k) || k}: ${n}`, "mut");
+    renderMetrics(uuid, rep.metrics);
     const body = $("#bericht-body");
     body.replaceChildren();
     $("#bericht-empty").hidden = rep.finding_count > 0;

@@ -37,3 +37,13 @@ Leerfläche (Variante b). Umgesetzt in `vibe/orgtool-fill-view-01dnf9`, siehe D-
 - **Umfang:** Gerahmte Gruppen mit Label um Suche und Export/Druck (`.tool-group`/`.tool-label` in `styles.css`, Muster `.hdr-group` aus fox_netmap), `index.html` (role=search / role=group + Labels), neues `data-i18n-aria` in `applyI18n()`, i18n de/en; UI-DOM +3 Checks; Doku (Handbuch de/en §3, CHANGELOG, STAND)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `node tests/ui_dom_check.mjs` (alle Checks ok)
 - **Offene Fragen:** keine
+
+---
+
+# review.md — Review-Runde 4
+
+- **Status:** `in_review`
+- **Autor (Vibe):** PR wird nach Push ergänzt, Branch `vibe/orgtool-w5-metrics-653971`, Diff `main...vibe/orgtool-w5-metrics-653971`
+- **Umfang:** W5 / UC 4 — `app/metrics.py` (Kennzahlen: Einheiten pro Ebene, Ø Referate/Abteilung, Vakanzquote, Tiefe/Breite), API `GET /api/documents/{uuid}/metrics` + `/metrics.csv` (BOM, Semikolon, `?sep=comma`), Kennzahlen im Report unter `metrics`, Bericht-Tab mit Kennzahlen-Tabelle + CSV/Excel-Button, i18n de/en; Tests `tests/test_metrics.py` + UI-DOM +2 Checks; Doku (01-anforderungen W5, Handbuch de/en §9, CHANGELOG, STAND, D-33)
+- **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_metrics.py` (4 passed), `node tests/ui_dom_check.mjs` (alle Checks ok)
+- **Offene Fragen:** CSV-only (kein openpyxl, damit keine neue Dependency) — für echtes .xlsx müsste ein Dependency dazu; gewollt?

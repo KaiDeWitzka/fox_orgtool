@@ -129,6 +129,13 @@ leadership role**, **duplicate leadership role**, **N.N. marker**, **missing par
 chart" jumps straight to the highlighted unit in the map. API:
 `GET /api/documents/{uuid}/report`.
 
+The report also shows a **Key figures** block (UC 4): total units, total positions,
+depth/width of the tree, units per level, departments, Referate, Ø Referate per department,
+vacant positions and vacancy rate. **"Export key figures as CSV/Excel"** downloads them as
+CSV (UTF-8 BOM, semicolon — opens directly in Excel; `?sep=comma` optional).
+API: `GET /api/documents/{uuid}/metrics` (JSON), `GET /api/documents/{uuid}/metrics.csv`
+(CSV); the figures are also included in the report under `metrics`.
+
 ## 10. Editor (Syntax-Check & Formatieren)
 
 In the **Editor** tab (own button in the menu bar) you load a document from the history

@@ -346,3 +346,8 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - Suche laeuft serverseitig (`app/search.py`, `GET /api/documents/{uuid}/search?q=`), nicht mehr clientseitig im Dokument: Felder Einheiten (Name, Kurzname, Typ, Zweck, URI), Posten (Rolle, Person, Status) sowie Kontakt- und Adressfelder (Key + Value). Treffer enthalten Vorfahren-Pfad und die gematchten Felder; UI zeigt Trefferliste mit Anzahl, Dimmen in der Karte bleibt, Klick selektiert und scrollt zentriert.
 - Erreichbarkeitsfinder (`GET /api/documents/{uuid}/reachability?unit=`): Kontakt/Adresse der Einheit plus Stellvertretungs-Kette nach oben (ueber `parent_map()`), bis zum ersten echten Amtsinhaber (Position weder `is_deputy` noch `is_vacant`); vakante/N.N.-Posten werden in der Kette markiert. 404 bei unbekannter Einheit.
 - API bleibt v0; der versionierte Vertrag `/api/v1/...` folgt in W7 (UC 6).
+
+## D-33: UC4 Kennzahlen — Definitionen und Exportformat (2026-11-29, W5)
+
+- Metriken (`app/metrics.py compute_metrics`): Einheiten gesamt, Posten gesamt, Tiefe (Ebenenanzahl) und Breite (max. Einheiten pro Ebene) ueber die Baumtiefe; Einheiten pro Ebene; Abteilungen = Typ enthaelt „abteilung“ ohne „unter“; Referate = Typ enthaelt „referat“; Ø Referate pro Abteilung = Referate/Abteilungen (gerundet 2 Stellen, `null` bei 0 Abteilungen); Vakanzquote = vakante Posten (N.N./unbesetzt, `Position.is_vacant`)/alle Posten (4 Stellen).
+- Export: CSV mit UTF-8-BOM und Semikolon (de-Excel-Default), `?sep=comma` optional; Dateiname `kennzahlen-<datei>.csv`. Kein zusaetzliches Dependency (kein openpyxl) — CSV oeffnet direkt in Excel. API: `GET /api/documents/{uuid}/metrics` (JSON) und `/metrics.csv`; Kennzahlen zusaetzlich im Report unter `metrics`.

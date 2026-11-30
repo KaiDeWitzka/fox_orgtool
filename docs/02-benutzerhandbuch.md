@@ -144,6 +144,13 @@ Schwere (Warnung/Hinweis), Prüfung, Einheit und Detail: **Referat ohne Leitung*
 anzeigen“ springst du direkt zur markierten Einheit in der Karte. API:
 `GET /api/documents/{uuid}/report`.
 
+Der Bericht zeigt zusätzlich einen Block **Kennzahlen** (UC 4): Einheiten gesamt, Posten
+gesamt, Tiefe/Breite des Baums, Einheiten pro Ebene, Abteilungen, Referate, Ø Referate pro
+Abteilung, vakante Posten und Vakanzquote. Über **„Kennzahlen als CSV/Excel exportieren“**
+lädtst du sie als CSV (UTF-8-BOM, Semikolon — öffnet direkt in Excel; `?sep=comma` optional).
+API: `GET /api/documents/{uuid}/metrics` (JSON), `GET /api/documents/{uuid}/metrics.csv`
+(CSV); die Kennzahlen stehen auch im Report unter `metrics`.
+
 ## 10. Editor (Syntax-Check & Formatieren)
 
 Im Tab **Editor** (eigener Button in der Menüleiste) lädst du ein Dokument aus der History

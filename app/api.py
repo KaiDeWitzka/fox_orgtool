@@ -16,6 +16,7 @@ from .compare import compare_documents, diff_marks
 from .config import Settings
 from .layout import make_layout
 from .logsetup import get_logger
+from .metrics import compute_metrics, metrics_csv
 from .models import OrgDocument
 from .parsers import ParseError, parse_document, slugify
 from .pdf import render_pdf
@@ -284,9 +285,33 @@ def compare_docs(request: Request, a: str = Query(...), b: str = Query(...)) -> 
 
 @router.get("/documents/{uuid}/report")
 def get_report(request: Request, uuid: str) -> dict[str, object]:
-    """Konsistenz-Report (UC2): Referat ohne Leitung, doppelte Leitung, N.N., fehlende Eltern."""
+    """Konsistenz-Report (UC2) inkl. Kennzahlen (UC4): Referat ohne Leitung, doppelte Leitung, N.N., fehlende Eltern."""
     _row, doc = _load_doc(request, uuid)
-    return build_report(doc).as_dict()
+    result = build_report(doc).as_dict()
+    result["metrics"] = compute_metrics(doc)
+    return result
+
+
+@router.get("/documents/{uuid}/metrics")
+def get_metrics(request: Request, uuid: str) -> dict[str, object]:
+    """UC4: Kennzahlen pro Organigramm (JSON)."""
+    _row, doc = _load_doc(request, uuid)
+    return compute_metrics(doc)
+
+
+@router.get("/documents/{uuid}/metrics.csv")
+def get_metrics_csv(request: Request, uuid: str, sep: str = Query("semicolon")) -> Response:
+    """UC4: Kennzahlen als CSV/Excel-Export (UTF-8-BOM; Semikolon fuer de-Excel, ?sep=comma)."""
+    row, doc = _load_doc(request, uuid)
+    content = metrics_csv(compute_metrics(doc), sep="," if sep == "comma" else ";")
+    return Response(
+        content=content.encode("utf-8"),
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="kennzahlen-{row["filename"]}.csv"',
+            "Cache-Control": "no-cache",
+        },
+    )
 
 
 @router.get("/documents/{uuid}/search")

@@ -136,6 +136,15 @@
         </label>
         <p id="bericht-status" class="status" role="status" aria-live="polite"></p>
         <div id="bericht-summary" class="chips"></div>
+        <div id="metrics-box" hidden>
+          <h2 data-i18n="metrics_title">Kennzahlen</h2>
+          <div class="table-wrap">
+            <table id="metrics-table">
+              <tbody id="metrics-body"></tbody>
+            </table>
+          </div>
+          <p><a id="metrics-csv" class="btn" download data-i18n="metrics_csv">Kennzahlen als CSV/Excel exportieren</a></p>
+        </div>
         <div class="table-wrap">
           <table id="bericht-table">
             <thead>
