@@ -51,6 +51,11 @@ W7 — UC 6 Betrieb & Integration: versionierte REST-API `/api/v1/...` mit stabi
 
 - Freigabeprozess (UC 7): welche Rollen genau (admin/editor/view?) und welcher Status-Flow?
   Default-Vorschlag in docs/01-anforderungen.md W8.
+- **Backlog: Pseudonymisierungs-Prozess grundsaetzlich besprechen** (Kai, 2026-11-30) — aktuell:
+  deterministische Ersetzung in Exporte/History-Kopie (W6, D-34), Mapping im Daten-Volume. Offen:
+  Wer darf pseudonymisieren? Soll es einen Freigabe-/Vier-Augen-Schritt geben, bevor pseudonymisierte
+  Daten das Haus verlassen? Soll das Mapping pro Dokument oder global gelten? Was passiert bei
+  Re-Identifizierung (DSGVO)? → eigenes Thema, vor W8/W9 klären.
 
 ## Erledigte Entscheidungen (2026-11-28, Kai)
 
