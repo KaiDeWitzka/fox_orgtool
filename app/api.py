@@ -29,7 +29,7 @@ from .svg import render_svg
 logger = get_logger("api")
 
 
-router = APIRouter(prefix="/api")
+router = APIRouter()  # Prefix /api wird beim include_router in web.py gesetzt (v1 mountet ohne Prefix)
 
 LAYOUTS = {"tree", "indented", "sunburst", "radial"}
 PAPERS = {"A0", "A1", "A2", "A3", "A4"}

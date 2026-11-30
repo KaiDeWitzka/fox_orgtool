@@ -129,7 +129,7 @@ weiter der Systemeinstellung des Betrachters. Beide Modi erfüllen WCAG 2.1 AA
 
 `svg`, `pdf` und `file` akzeptieren `?pseudo=1` für pseudonymisierte Exporte (UC 5).
 
-OpenAPI-Schema: `/api/openapi.json`. Versionierter Vertrag `/api/v1/...` folgt in Welle 7.
+OpenAPI-Schema: `/api/openapi.json`. **Versionierter Vertrag v1:** `/api/v1/...` (eigenes Schema `/api/v1/openapi.json`, Health oeffentlich, Auth/CSRF gelten) — identischer Umfang wie v0, stabil gepinnt fuer Intranet/Ticketsystem; v0 bleibt erhalten (D-35).
 
 ## 7. Barrierefreiheit
 

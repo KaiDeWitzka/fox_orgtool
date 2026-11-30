@@ -45,7 +45,7 @@ Abweichung); eine Teilbogen-Verschiebung wuerde Labels aus der Segmentmitte ruec
 
 ## Naechste Welle
 
-W7 — UC 6 Betrieb & Integration: versionierte REST-API `/api/v1/...` mit stabilem Vertrag (OpenAPI-Schema, Health, Meta) fuer Intranet/Ticketsystem.
+W8 — UC 7 Benutzer, Rollen, Freigabeprozess (Status-Flow Entwurf → in Prüfung → freigegeben; offene Frage in „Offene Fragen“): versionierte REST-API `/api/v1/...` mit stabilem Vertrag (OpenAPI-Schema, Health, Meta) fuer Intranet/Ticketsystem.
 
 ## Offene Fragen
 
@@ -70,7 +70,7 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 
 ## Fortsetzungsschritte
 
-1. W7 /api/v1, W8 Benutzer+Rollen
+1. W8 Benutzer+Rollen (letzte Welle)
 2. Vor jedem Merge: Doku, CHANGELOG [Unreleased], SBOM/Scan in CI, gehärtetes Image aktualisieren
 
 ## Wellen-Log (eine Zeile je Welle)
@@ -84,6 +84,7 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W4    | UC 3 Suche & Erreichbarkeit                                    | erledigt  | `tests/test_search.py`, UI-DOM Trefferliste     |
 | W5    | UC 4 Kennzahlen + CSV/Excel                                    | erledigt  | `tests/test_metrics.py`, UI-DOM Kennzahlen      |
 | W6    | UC 5 PDF/A-3b + Pseudonymisierung                              | erledigt  | `tests/test_pdfa.py`, `tests/test_pseudonym.py` |
+| W7    | UC 6 REST-API /api/v1 (versionierter Vertrag)                  | erledigt  | `tests/test_api_v1.py`                          |
 | W5    | UC 4 Kennzahlen + CSV/Excel                                    | offen     | —                                               |
 | W6    | UC 5 PDF/A + Pseudonymisierung                                 | offen     | —                                               |
 | W7    | UC 6 REST-API /api/v1                                          | offen     | —                                               |
@@ -142,6 +143,8 @@ Attachment AFRelationship=Source, PDF 1.7) — `GET /pdf` liefert PDF/A-3b. Pseu
 (`app/pseudonym.py`): deterministisch „Person N“, Mapping im Daten-Volume nie im Repo;
 `?pseudo=1` an /file /svg /pdf + POST /pseudonymize (History-Kopie); Tab „Pseudonymisieren"
 aktiv. Tests test_pdfa.py + test_pseudonym.py + UI-DOM. Siehe D-34.
+
+W7 / UC 6 (2026-11-30, Go von Kai): versionierte REST-API `/api/v1` als eigene Sub-App (`app/api_v1.py`) mit eigenem OpenAPI-Schema `/api/v1/openapi.json`; gleicher Router wie v0 -> identischer Vertrag; v0 bleibt; `/api/v1/health` oeffentlich; Auth/CSRF gelten fürs Mount. Tests `tests/test_api_v1.py`. Siehe D-35.
 
 Pseudo-Flow (2026-11-30, Kai-Feedback): History-Aktion „Pseudonymisieren“ pro Zeile oeffnet den Tab mit vorausgewaehlter Datei; dort Export (?pseudo=1) oder „In die History laden“. UI-DOM +2 Checks. Siehe CHANGELOG.
 

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### W7 / UC 6: versionierte REST-API `/api/v1` mit stabilem Vertrag (2026-11-30)
+
+- Eigene FastAPI-Sub-App unter `/api/v1` (`app/api_v1.py`), eigenes OpenAPI-Schema unter `/api/v1/openapi.json`; registriert exakt denselben Router wie v0 (Präfix wandert von `api.router` zum `include_router(..., prefix="/api")` in `web.py`) — Antwort-Shapes sind per Konstruktion identisch, Änderungen an v0 ändern v1 nicht implizit (D-35)
+- Vertrag: Health, Meta, Documents (List/Upload/Get/Delete), SVG, PDF/A-3b, File, Report (inkl. Kennzahlen), Metrics (JSON/CSV), Search, Reachability, Compare, Pseudonymize. Auth/CSRF/Security-Header der Haupt-App gelten auch fürs Mount; `/api/v1/health` analog zu `/api/health` öffentlich (`PUBLIC_PATHS`)
+- v0 (`/api/...`) bleibt unverändert verfügbar (Rückwärtskompatibilität); Web-UI nutzt weiter v0
+- Tests: `tests/test_api_v1.py` (3 Tests, vorher rot: OpenAPI-Schema enthält alle v1-Pfade, kompletter Roundtrip mit gepinnten Antwort-Keys + PDF/A + Compare + Pseudonymize + 404, v0 bleibt erhalten + v1 erzwingt Auth/CSRF). Gate grün. Doku: Anforderungen W7, Handbuch de/en §6, D-35, STAND
+
 ### Pseudonymisieren direkt aus der History (2026-11-30)
 
 - History-Zeile (Tab Organigramm) hat jetzt eine Aktion **„Pseudonymisieren“**: klick öffnet den Tab mit der Datei vorausgewählt (`state.pseudoDoc`); dort Wahl zwischen Export (Quelldatei/SVG/PDF/A mit `?pseudo=1`) und „In die History laden“ (Button umbenannt). i18n de/en (`action_pseudo`, neuer `pseudo_hint` beschreibt den Ablauf). UI-DOM +2 Checks (History-Aktion vorhanden, Klick öffnet Tab mit Auswahl). Doku: Handbuch de/en §12, STAND
