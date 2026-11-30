@@ -45,7 +45,7 @@ Abweichung); eine Teilbogen-Verschiebung wuerde Labels aus der Segmentmitte ruec
 
 ## Naechste Welle
 
-W5 — UC 4 Kennzahlen + CSV/Excel (Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzquote, Tiefe/Breite; als CSV/Excel-Export und im Report).
+W6 — UC 5 Archivierung & Compliance: PDF/A-3b (D-6: XMP, ICC-Profil, eingebettete Schriften + Quelldatei) und wiederverwendbare Pseudonymisierung (Mapping serverseitig im Daten-Volume, nie im Repo).
 
 ## Offene Fragen
 
@@ -65,7 +65,7 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 
 ## Fortsetzungsschritte
 
-1. W5 Kennzahlen + CSV/Excel, W6 PDF/A + Pseudonymisierung, W7 /api/v1, W8 Benutzer+Rollen
+1. W6 PDF/A + Pseudonymisierung, W7 /api/v1, W8 Benutzer+Rollen
 2. Vor jedem Merge: Doku, CHANGELOG [Unreleased], SBOM/Scan in CI, gehärtetes Image aktualisieren
 
 ## Wellen-Log (eine Zeile je Welle)
@@ -77,6 +77,7 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W2    | UC 2 Konsistenz-Reports                                        | in_arbeit | —                                             |
 | W3    | UC 1b Versionsvergleich                                        | erledigt  | `tests/test_compare.py`, UI-DOM Vergleich     |
 | W4    | UC 3 Suche & Erreichbarkeit                                    | erledigt  | `tests/test_search.py`, UI-DOM Trefferliste   |
+| W5    | UC 4 Kennzahlen + CSV/Excel                                    | erledigt  | `tests/test_metrics.py`, UI-DOM Kennzahlen    |
 | W5    | UC 4 Kennzahlen + CSV/Excel                                    | offen     | —                                             |
 | W6    | UC 5 PDF/A + Pseudonymisierung                                 | offen     | —                                             |
 | W7    | UC 6 REST-API /api/v1                                          | offen     | —                                             |
@@ -128,6 +129,11 @@ W3 / UC 1b Versionsvergleich (2026-11-28): Tab „Versionsvergleich“ aktiv —
 UI-Gruppen (2026-11-29, Kai-Feedback Screenshot): Suchfeld und Export/Druck (SVG, PDF, DIN A)
 sitzen in gerahmten Gruppen mit Label (Muster `.hdr-group` aus fox_netmap -> `.tool-group`);
 aria-label des Suchfelds via `data-i18n-aria`. UI-DOM +3 Checks. Siehe CHANGELOG [Unreleased].
+
+W5 / UC 4 Kennzahlen (2026-11-29, Go von Kai): `app/metrics.py` (Einheiten pro Ebene, Ø
+Referate/Abteilung, Vakanzquote, Tiefe/Breite), API `/metrics` + `/metrics.csv` (BOM,
+Semikolon, `?sep=comma`), Kennzahlen auch im Report (`metrics`), Bericht-Tab mit Tabelle +
+CSV/Excel-Button. Tests `tests/test_metrics.py` + UI-DOM. Siehe D-33.
 
 W4 / UC 3 Suche & Erreichbarkeit (2026-11-29, Go von Kai): serverseitige Volltextsuche
 (`GET /api/documents/{uuid}/search?q=`, Einheiten + Posten + Kontakt/Adresse) mit Trefferliste

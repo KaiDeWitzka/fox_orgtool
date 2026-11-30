@@ -39,7 +39,7 @@ stabile `id`, sonst `uri`.
 - Kontakt-/Erreichbarkeitsfinder aus `contact`-/`address`-Feldern und
   Stellvertretungs-Ketten (`positionsstatus` „Stellvertretung“/„Ansprechperson“)
 
-## Welle 5 (W5) — UC 4: Auswertungen / Controlling
+## Welle 5 (W5) — UC 4: Auswertungen / Controlling ✅ (erledigt 2026-11-29)
 
 Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzquote
 (N.N./unbesetzt), Tiefe/Breite des Baums — als CSV/Excel-Export und im Report.
