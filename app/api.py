@@ -222,12 +222,24 @@ def get_document(request: Request, uuid: str) -> dict[str, Any]:
     return data
 
 
+def _mapping_or_404(request: Request, uuid: str) -> dict[str, str]:
+    """Mapping laden; ungepruefte UUID (Path-Traversal) -> 404 statt 500 (CodeQL py/path-injection)."""
+    settings: Settings = request.app.state.settings
+    try:
+        return load_mapping(settings.data_dir, uuid)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
+
+
 def _pseudonymize(request: Request, uuid: str, doc: OrgDocument) -> OrgDocument:
     """Pseudonymisiert das Dokument mit dem serverseitigen Mapping (Daten-Volume, nie Repo)."""
     settings: Settings = request.app.state.settings
-    mapping = load_mapping(settings.data_dir, uuid)
+    mapping = _mapping_or_404(request, uuid)
     pdoc = pseudonymize_document(doc, mapping)
-    save_mapping(settings.data_dir, uuid, mapping)
+    try:
+        save_mapping(settings.data_dir, uuid, mapping)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
     return pdoc
 
 
@@ -360,9 +372,12 @@ def get_file(request: Request, uuid: str, pseudo: bool = Query(False)) -> Respon
     settings: Settings = request.app.state.settings
     raw = storage.load_raw(settings.data_dir, row["storage_path"])
     if pseudo:
-        mapping = load_mapping(settings.data_dir, uuid)
+        mapping = _mapping_or_404(request, uuid)
         pseudonymize_document(doc, mapping)  # Mapping ggf. erweitern
-        save_mapping(settings.data_dir, uuid, mapping)
+        try:
+            save_mapping(settings.data_dir, uuid, mapping)
+        except ValueError:
+            raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
         raw = pseudonymize_raw(row["filename"], raw, mapping)
     media = "application/json" if row["format"] == "json" else "text/turtle"
     return Response(
@@ -377,9 +392,12 @@ def pseudonymize_stored(request: Request, uuid: str) -> JSONResponse:
     """UC5: pseudonymisierte Kopie der Quelldatei als neues Dokument in die History laden."""
     settings = get_settings(request)
     row, doc = _load_doc(request, uuid)
-    mapping = load_mapping(settings.data_dir, uuid)
+    mapping = _mapping_or_404(request, uuid)
     pseudonymize_document(doc, mapping)  # Mapping erweitern
-    save_mapping(settings.data_dir, uuid, mapping)
+    try:
+        save_mapping(settings.data_dir, uuid, mapping)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
     raw = storage.load_raw(settings.data_dir, row["storage_path"])
     praw = pseudonymize_raw(row["filename"], raw, mapping)
     name = storage.sanitize_filename(f"{row['filename']}-pseudonymisiert")

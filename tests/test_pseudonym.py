@@ -8,6 +8,8 @@ werden ersetzt, Personen-URIs auf example.org-Pseudonyme abgebildet.
 import json
 from pathlib import Path
 
+import pytest
+
 from app.parsers import parse_document
 from app.pseudonym import load_mapping, mapping_path, pseudonymize_document, pseudonymize_raw, save_mapping
 
@@ -24,21 +26,30 @@ def _names(doc) -> list[str]:
 
 def test_pseudonymize_document_deterministisch_und_stabil(tmp_path) -> None:
     doc = _doc()
-    mapping = load_mapping(str(tmp_path), "u1")
+    uuid = "0123456789ab"
+    mapping = load_mapping(str(tmp_path), uuid)
     assert mapping == {}
     pdoc = pseudonymize_document(doc, mapping)
     names = _names(pdoc)
     assert "Ministerperson" not in names and "Vertretungsperson" not in names
     assert all(n.startswith("Person ") for n in names if n)
     assert mapping["Ministerperson"].startswith("Person ")
-    save_mapping(str(tmp_path), "u1", mapping)
+    save_mapping(str(tmp_path), uuid, mapping)
     # Mapping liegt im Daten-Volume, nicht im Repo
-    assert mapping_path(str(tmp_path), "u1").exists()
+    assert mapping_path(str(tmp_path), uuid).exists()
     # zweite Runde mit geladenem Mapping: identische Pseudonyme
-    mapping2 = load_mapping(str(tmp_path), "u1")
+    mapping2 = load_mapping(str(tmp_path), uuid)
     assert _names(pseudonymize_document(doc, mapping2)) == names
     # Originaldokument bleibt unveraendert
     assert "Ministerperson" in _names(doc)
+
+
+def test_mapping_path_rejects_traversal(tmp_path) -> None:
+    # CodeQL py/path-injection: UUID aus dem URL-Pfad darf nie ungeprueft in einen Pfad
+    for bad in ("../../etc", "..%2F..", "abc", "", "a" * 13):
+        with pytest.raises(ValueError):
+            mapping_path(tmp_path, bad)
+    assert mapping_path(tmp_path, "0123456789ab").name == "0123456789ab.json"
 
 
 def test_pseudonymize_raw_json_und_ttl() -> None:

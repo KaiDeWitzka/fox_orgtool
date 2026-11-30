@@ -8,12 +8,18 @@ Personen-URIs werden auf example.org-Pseudonyme abgebildet.
 """
 
 import json
+import re
 from pathlib import Path
 
 from .models import OrgDocument
 
+# Dokument-UUIDs sind hex (uuid4().hex[:12]) — Allowlist gegen Path-Traversal (CodeQL py/path-injection)
+_UUID_RE = re.compile(r"^[0-9a-f]{12}$")
+
 
 def mapping_path(data_dir: str | Path, uuid: str) -> Path:
+    if not _UUID_RE.fullmatch(uuid or ""):
+        raise ValueError("ungueltige Dokument-UUID")
     return Path(data_dir) / "pseudonym" / f"{uuid}.json"
 
 
