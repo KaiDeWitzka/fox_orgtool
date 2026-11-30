@@ -222,22 +222,23 @@ def get_document(request: Request, uuid: str) -> dict[str, Any]:
     return data
 
 
-def _mapping_or_404(request: Request, uuid: str) -> dict[str, str]:
-    """Mapping laden; ungepruefte UUID (Path-Traversal) -> 404 statt 500 (CodeQL py/path-injection)."""
+def _mapping_or_404(request: Request, row: dict[str, Any]) -> dict[str, str]:
+    """Mapping laden; nur die gespeicherte DB-UUID (nie der rohe URL-Pfad) landet im Pfad
+    (CodeQL py/path-injection); mapping_path() prueft zusaetzlich gegen Allowlist."""
     settings: Settings = request.app.state.settings
     try:
-        return load_mapping(settings.data_dir, uuid)
+        return load_mapping(settings.data_dir, row["uuid"])
     except ValueError:
         raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
 
 
-def _pseudonymize(request: Request, uuid: str, doc: OrgDocument) -> OrgDocument:
+def _pseudonymize(request: Request, row: dict[str, Any], doc: OrgDocument) -> OrgDocument:
     """Pseudonymisiert das Dokument mit dem serverseitigen Mapping (Daten-Volume, nie Repo)."""
     settings: Settings = request.app.state.settings
-    mapping = _mapping_or_404(request, uuid)
+    mapping = _mapping_or_404(request, row)
     pdoc = pseudonymize_document(doc, mapping)
     try:
-        save_mapping(settings.data_dir, uuid, mapping)
+        save_mapping(settings.data_dir, row["uuid"], mapping)
     except ValueError:
         raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
     return pdoc
@@ -260,7 +261,7 @@ def get_svg(
         raise HTTPException(status_code=400, detail=f"unbekanntes Farbschema '{scheme}' (erlaubt: {sorted(SCHEMES)})")
     _row, doc = _load_doc(request, uuid)
     if pseudo:
-        doc = _pseudonymize(request, uuid, doc)
+        doc = _pseudonymize(request, _row, doc)
     lay = make_layout(doc, layout)
     matches = {m for m in match.split(",") if m} if match else None
     marks = None
@@ -294,7 +295,7 @@ def get_pdf(
         raise HTTPException(status_code=400, detail=f"unbekanntes Layout '{layout}' (erlaubt: {sorted(LAYOUTS)})")
     row, doc = _load_doc(request, uuid)
     if pseudo:
-        doc = _pseudonymize(request, uuid, doc)
+        doc = _pseudonymize(request, row, doc)
     settings: Settings = request.app.state.settings
     pdf = render_pdf(doc, paper=paper.upper(), orientation=orientation, scheme=scheme, layout=layout)
     # PDF/A-3b nach D-6: XMP + sRGB-OutputIntent + eingebettete TTF + Quelldatei als Attachment
@@ -372,10 +373,10 @@ def get_file(request: Request, uuid: str, pseudo: bool = Query(False)) -> Respon
     settings: Settings = request.app.state.settings
     raw = storage.load_raw(settings.data_dir, row["storage_path"])
     if pseudo:
-        mapping = _mapping_or_404(request, uuid)
+        mapping = _mapping_or_404(request, row)
         pseudonymize_document(doc, mapping)  # Mapping ggf. erweitern
         try:
-            save_mapping(settings.data_dir, uuid, mapping)
+            save_mapping(settings.data_dir, row["uuid"], mapping)
         except ValueError:
             raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
         raw = pseudonymize_raw(row["filename"], raw, mapping)
@@ -392,10 +393,10 @@ def pseudonymize_stored(request: Request, uuid: str) -> JSONResponse:
     """UC5: pseudonymisierte Kopie der Quelldatei als neues Dokument in die History laden."""
     settings = get_settings(request)
     row, doc = _load_doc(request, uuid)
-    mapping = _mapping_or_404(request, uuid)
+    mapping = _mapping_or_404(request, row)
     pseudonymize_document(doc, mapping)  # Mapping erweitern
     try:
-        save_mapping(settings.data_dir, uuid, mapping)
+        save_mapping(settings.data_dir, row["uuid"], mapping)
     except ValueError:
         raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
     raw = storage.load_raw(settings.data_dir, row["storage_path"])
