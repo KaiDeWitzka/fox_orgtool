@@ -43,7 +43,7 @@ Leerfläche (Variante b). Umgesetzt in `vibe/orgtool-fill-view-01dnf9`, siehe D-
 # review.md — Review-Runde 4
 
 - **Status:** `in_review`
-- **Autor (Vibe):** PR wird nach Push ergänzt, Branch `vibe/orgtool-w5-metrics-653971`, Diff `main...vibe/orgtool-w5-metrics-653971`
+- **Autor (Vibe):** PR #33, Branch `vibe/orgtool-w5-metrics-653971`, Commit `8c0d880`, Diff `main...vibe/orgtool-w5-metrics-653971`
 - **Umfang:** W5 / UC 4 — `app/metrics.py` (Kennzahlen: Einheiten pro Ebene, Ø Referate/Abteilung, Vakanzquote, Tiefe/Breite), API `GET /api/documents/{uuid}/metrics` + `/metrics.csv` (BOM, Semikolon, `?sep=comma`), Kennzahlen im Report unter `metrics`, Bericht-Tab mit Kennzahlen-Tabelle + CSV/Excel-Button, i18n de/en; Tests `tests/test_metrics.py` + UI-DOM +2 Checks; Doku (01-anforderungen W5, Handbuch de/en §9, CHANGELOG, STAND, D-33)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_metrics.py` (4 passed), `node tests/ui_dom_check.mjs` (alle Checks ok)
 - **Offene Fragen:** CSV-only (kein openpyxl, damit keine neue Dependency) — für echtes .xlsx müsste ein Dependency dazu; gewollt?
