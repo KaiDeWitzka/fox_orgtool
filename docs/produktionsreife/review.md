@@ -34,6 +34,6 @@ Leerfläche (Variante b). Umgesetzt in `vibe/orgtool-fill-view-01dnf9`, siehe D-
 
 - **Status:** `in_review`
 - **Autor (Vibe):** PR #31, Branch `vibe/orgtool-tool-groups-653971`, Commit `2c729f3`, Diff `main...vibe/orgtool-tool-groups-653971`
-- **Umfang:** Gerahmte Gruppen mit Label um Layout, Farbschema, Suche und Export/Druck (`.tool-group`/`.tool-label` in `styles.css`, Muster `.hdr-group` aus fox_netmap), `index.html` (label.tool-group fuer Selects, role=search / role=group + Labels), neues `data-i18n-aria` in `applyI18n()`, i18n de/en; UI-DOM +4 Checks; Doku (Handbuch de/en §3, CHANGELOG, STAND)
+- **Umfang:** Gerahmte Gruppen mit Label um Suche und Export/Druck (`.tool-group`/`.tool-label` in `styles.css`, Muster `.hdr-group` aus fox_netmap), `index.html` (role=search / role=group + Labels), neues `data-i18n-aria` in `applyI18n()`, i18n de/en; UI-DOM +3 Checks; Doku (Handbuch de/en §3, CHANGELOG, STAND)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `node tests/ui_dom_check.mjs` (alle Checks ok)
 - **Offene Fragen:** keine

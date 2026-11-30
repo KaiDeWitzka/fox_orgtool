@@ -2,10 +2,10 @@
 
 ## [Unreleased]
 
-### Toolbar als gerahmte Gruppen mit Label (2026-11-29)
+### Suche und Export/Druck als gerahmte Gruppen mit Label (2026-11-29)
 
-- Layout, Farbschema, Suchfeld und Druck-/Export-Gruppe (SVG, PDF, DIN-Format-Auswahl) sitzen jetzt in sichtbaren Rahmen-Gruppen mit kleinem Label — Muster `.hdr-group` aus fox_netmap übernommen (`.tool-group` + `.tool-label` in `app/static/styles.css`); `applyI18n()` in `i18n.js` unterstuetzt jetzt auch `data-i18n-aria` (aria-label des Suchfelds, de+en)
-- Tests: 4 neue UI-DOM-Checks (Layout/Farbschema/Suche/Export gruppiert+Label, aria-label); Doku: Handbuch de/en §3, STAND
+- Suchfeld und Druck-/Export-Gruppe (SVG, PDF, DIN-Format-Auswahl) sitzen jetzt in sichtbaren Rahmen-Gruppen mit kleinem Label („Suche“ / „Export“) — Muster `.hdr-group` aus fox_netmap übernommen (`.tool-group` + `.tool-label` in `app/static/styles.css`); `applyI18n()` in `i18n.js` unterstuetzt jetzt auch `data-i18n-aria` (aria-label des Suchfelds, de+en)
+- Tests: 3 neue UI-DOM-Checks (Suche gruppiert+Label, aria-label, Export-Gruppe mit SVG/PDF/DIN); Doku: Handbuch de/en §3, STAND
 
 ### W4 / UC 3: serverseitige Suche mit Trefferliste + Erreichbarkeitsfinder (2026-11-29)
 
