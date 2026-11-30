@@ -385,6 +385,20 @@ td .btn {
   gap: 4px;
   align-items: center;
 }
+/* Export zweizeilig: oben DIN-Papierformat (volle Breite), darunter SVG/PDF-Buttons */
+.export-group {
+  flex-wrap: wrap;
+}
+.export-group .export-row {
+  display: flex;
+  gap: 4px;
+  flex: 1 1 100%;
+  align-items: center;
+}
+.export-group .export-row .inline.grow,
+.export-group .export-row select {
+  width: 100%;
+}
 select,
 input[type="search"] {
   background: var(--card);

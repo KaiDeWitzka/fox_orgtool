@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Pseudo-Export mit eindeutigem Namen + Export-Gruppe zweizeilig (2026-11-30)
+
+- `GET /api/documents/{uuid}/file?pseudo=1` liefert die pseudonymisierte Quelldatei im Format der Quelle (JSON/TTL) mit Dateinamen `<name>-pseudonymisiert.<ext>` (Content-Disposition), damit sie nicht mit dem Original kollidiert
+- Organigramm-Seite: Export-Gruppe (gerahmt) ist zweizeilig — oben das DIN-Papierformat (volle Breite), darunter die Buttons SVG und PDF/A (`.export-row` in `styles.css`); UI-DOM-Check „Export zweizeilig“. Doku: Handbuch de/en, STAND
+
 ### W6 / UC 5: PDF/A-3b + deterministische Pseudonymisierung (2026-11-30)
 
 - **PDF/A-3b nach D-6** (`app/pdfa.py` + pikepdf, Dependency laut D-6): XMP-Metadaten (`pdfaid:part=3`, `conformance=B`), sRGB-ICC-OutputIntent (Profil als Asset `app/assets/sRGB.icc`), eingebettete TTF-Fonts (gebundelte Vera statt Standard-14, `initialFontName="Vera"` am Canvas), PDF 1.7, keine Verschlüsselung; maschinenlesbare Quelldatei (JSON/TTL) als Attachment mit `AFRelationship=Source` eingebettet. `GET /api/documents/{uuid}/pdf` liefert jetzt PDF/A-3b

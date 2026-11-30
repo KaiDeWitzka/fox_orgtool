@@ -70,7 +70,8 @@ The map uses the full screen width.
   chain up to the first actual office holder
   (API: `GET /api/documents/{uuid}/search?q=…`, `GET /api/documents/{uuid}/reachability?unit=…`).
   The search field and the print/export controls (SVG, PDF, paper size) are grouped in
-  visible labeled frames ("Search" / "Export") for orientation.
+  visible labeled frames ("Search" / "Export") for orientation. The export group is two-line:
+  paper size on top, SVG and PDF/A buttons below.
 
 ## 4. Export
 
@@ -172,4 +173,4 @@ Units are matched by their stable `id`, otherwise by `uri`.
 ## 12. PDF/A & Pseudonymisieren
 
 - **PDF/A-3b (D-6):** The PDF export is now archival-grade: XMP metadata (`pdfaid:part=3`, `conformance=B`), sRGB ICC output intent, embedded TTF fonts (Vera instead of the standard 14), PDF 1.7, no encryption — and the machine-readable source file (JSON/TTL) is embedded as an attachment with `AFRelationship=Source` (only PDF/A-3 allows arbitrary attachments). Digitally generated PDFs are text-based; OCR is only needed for scans. API: `GET /api/documents/{uuid}/pdf` (returns PDF/A-3b).
-- **Pseudonymize:** **Pseudonymize** tab — pick an org chart, then "Load pseudonymized version into history" (`POST /api/documents/{uuid}/pseudonymize`) or download pseudonymized exports directly: source file (`/file?pseudo=1`), SVG (`/svg?pseudo=1`), PDF/A (`/pdf?pseudo=1`). Persons are replaced deterministically ("Person 1", "Person 2", … in sorted order), person URIs mapped to `example.org` pseudonyms; the mapping lives server-side in the data volume (`{data_dir}/pseudonym/<uuid>.json`), never in the repo.
+- **Pseudonymize:** **Pseudonymize** tab — pick an org chart, then "Load pseudonymized version into history" (`POST /api/documents/{uuid}/pseudonymize`) or download pseudonymized exports directly: source file (`/file?pseudo=1`), SVG (`/svg?pseudo=1`), PDF/A (`/pdf?pseudo=1`). Persons are replaced deterministically ("Person 1", "Person 2", … in sorted order), person URIs mapped to `example.org` pseudonyms; the mapping lives server-side in the data volume (`{data_dir}/pseudonym/<uuid>.json`), never in the repo. The pseudonymized source file downloads as `<name>-pseudonymized.<ext>` in the source format (JSON/TTL).

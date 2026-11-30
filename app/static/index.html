@@ -78,18 +78,22 @@
             </span>
             <span class="export-group tool-group" role="group" aria-label="Export">
               <span class="tool-label" data-i18n="group_export">Export</span>
-              <a id="export-svg" class="btn" download data-i18n="export_svg">SVG</a>
-              <label class="inline">
-                <span class="visually-hidden">PDF-Papierformat</span>
-                <select id="paper-select" aria-label="PDF-Papierformat (DIN A4 bis DIN A0)">
-                  <option value="A4">DIN A4</option>
-                  <option value="A3" selected>DIN A3</option>
-                  <option value="A2">DIN A2</option>
-                  <option value="A1">DIN A1</option>
-                  <option value="A0">DIN A0</option>
-                </select>
-              </label>
-              <a id="export-pdf" class="btn" download data-i18n="export_pdf">PDF</a>
+              <span class="export-row">
+                <label class="inline grow">
+                  <span class="visually-hidden">PDF-Papierformat</span>
+                  <select id="paper-select" aria-label="PDF-Papierformat (DIN A4 bis DIN A0)">
+                    <option value="A4">DIN A4</option>
+                    <option value="A3" selected>DIN A3</option>
+                    <option value="A2">DIN A2</option>
+                    <option value="A1">DIN A1</option>
+                    <option value="A0">DIN A0</option>
+                  </select>
+                </label>
+              </span>
+              <span class="export-row">
+                <a id="export-svg" class="btn" download data-i18n="export_svg">SVG</a>
+                <a id="export-pdf" class="btn" download data-i18n="export_pdf">PDF</a>
+              </span>
             </span>
           </div>
           <p id="search-count" class="hint" aria-live="polite"></p>

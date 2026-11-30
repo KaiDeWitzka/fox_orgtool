@@ -372,6 +372,7 @@ def get_file(request: Request, uuid: str, pseudo: bool = Query(False)) -> Respon
     row, doc = _load_doc(request, uuid)
     settings: Settings = request.app.state.settings
     raw = storage.load_raw(settings.data_dir, row["storage_path"])
+    fname = row["filename"]
     if pseudo:
         mapping = _mapping_or_404(request, row)
         pseudonymize_document(doc, mapping)  # Mapping ggf. erweitern
@@ -380,11 +381,13 @@ def get_file(request: Request, uuid: str, pseudo: bool = Query(False)) -> Respon
         except ValueError:
             raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
         raw = pseudonymize_raw(row["filename"], raw, mapping)
+        stem, dot, ext = fname.rpartition(".")
+        fname = f"{stem}-pseudonymisiert.{ext}" if dot else f"{fname}-pseudonymisiert"  # Quellformat bleibt erhalten
     media = "application/json" if row["format"] == "json" else "text/turtle"
     return Response(
         content=raw,
         media_type=media,
-        headers={"Content-Disposition": f'attachment; filename="{row["filename"]}"', "Cache-Control": "no-cache"},
+        headers={"Content-Disposition": f'attachment; filename="{fname}"', "Cache-Control": "no-cache"},
     )
 
 

@@ -152,6 +152,7 @@ check("Suche vorhanden", !!doc.querySelector("#search"));
 check("Suche in gerahmter Gruppe mit Label", !!doc.querySelector('.tool-group[role="search"] #search') && doc.querySelector('.tool-group[role="search"] .tool-label').textContent === "Suche");
 check("Suchfeld hat aria-label via data-i18n-aria", doc.querySelector("#search").getAttribute("aria-label") === "Suche in Einheiten, Rollen, Zwecken");
 check("Export/Druck (SVG/PDF/DIN) in gerahmter Gruppe mit Label", !!doc.querySelector(".export-group.tool-group #export-svg") && !!doc.querySelector(".export-group.tool-group #export-pdf") && !!doc.querySelector(".export-group.tool-group #paper-select") && !!doc.querySelector(".export-group.tool-group .tool-label"));
+check("Export zweizeilig: DIN oben, SVG/PDF darunter", (() => { const rows = doc.querySelectorAll(".export-group > .export-row"); return rows.length === 2 && rows[0].querySelector("#paper-select") && rows[1].querySelector("#export-svg") && rows[1].querySelector("#export-pdf"); })());
 check("Zoom-Buttons vorhanden", !!doc.querySelector("#zoom-in") && !!doc.querySelector("#zoom-out") && !!doc.querySelector("#zoom-reset"));
 const expSvg = doc.querySelector("#export-svg");
 const expPdf = doc.querySelector("#export-pdf");
