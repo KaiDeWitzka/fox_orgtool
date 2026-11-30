@@ -108,17 +108,25 @@ weiter der Systemeinstellung des Betrachters. Beide Modi erfüllen WCAG 2.1 AA
 
 ## 6. REST-API
 
-| Methode | Pfad                                | Beschreibung                  |
-| ------- | ----------------------------------- | ----------------------------- |
-| GET     | `/api/health`                       | Healthcheck                   |
-| GET     | `/api/meta`                         | Name + Version                |
-| GET     | `/api/documents`                    | History (Liste)               |
-| POST    | `/api/documents`                    | Upload (multipart `files[]`)  |
-| GET     | `/api/documents/{uuid}`             | geparstes Modell (JSON)       |
-| GET     | `/api/documents/{uuid}/svg?layout=` | SVG (alle Layouts)            |
-| GET     | `/api/documents/{uuid}/pdf?paper=`  | PDF (A0–A4, ?layout=&scheme=) |
-| GET     | `/api/documents/{uuid}/file`        | Originaldatei                 |
-| DELETE  | `/api/documents/{uuid}`             | löschen                       |
+| Methode | Pfad                                       | Beschreibung                       |
+| ------- | ------------------------------------------ | ---------------------------------- |
+| GET     | `/api/health`                              | Healthcheck                        |
+| GET     | `/api/meta`                                | Name + Version                     |
+| GET     | `/api/documents`                           | History (Liste)                    |
+| POST    | `/api/documents`                           | Upload (multipart `files[]`)       |
+| GET     | `/api/documents/{uuid}`                    | geparstes Modell (JSON)            |
+| GET     | `/api/documents/{uuid}/svg?layout=`        | SVG (alle Layouts)                 |
+| GET     | `/api/documents/{uuid}/pdf?paper=`         | PDF/A-3b (A0–A4, ?layout=&scheme=) |
+| GET     | `/api/documents/{uuid}/file`               | Originaldatei                      |
+| GET     | `/api/documents/{uuid}/report`             | Konsistenz-Report + Kennzahlen     |
+| GET     | `/api/documents/{uuid}/metrics`            | Kennzahlen (JSON)                  |
+| GET     | `/api/documents/{uuid}/metrics.csv`        | Kennzahlen (CSV/Excel)             |
+| GET     | `/api/documents/{uuid}/search?q=`          | Volltextsuche (UC 3)               |
+| GET     | `/api/documents/{uuid}/reachability?unit=` | Erreichbarkeitsfinder (UC 3)       |
+| POST    | `/api/documents/{uuid}/pseudonymize`       | pseudonymisierte Version (UC 5)    |
+| DELETE  | `/api/documents/{uuid}`                    | löschen                            |
+
+`svg`, `pdf` und `file` akzeptieren `?pseudo=1` für pseudonymisierte Exporte (UC 5).
 
 OpenAPI-Schema: `/api/openapi.json`. Versionierter Vertrag `/api/v1/...` folgt in Welle 7.
 
@@ -176,3 +184,8 @@ Rahmen: grün = neu, amber gestrichelt = verschoben, blau = geändert; entfernte
 erscheinen nur im Bericht. API: `GET /api/compare?a=<uuid>&b=<uuid>`,
 `GET /api/documents/{uuid}/svg?compare=<alt-uuid>`. Einheiten werden über die stabile `id`
 verglichen, sonst über die `uri`.
+
+## 12. PDF/A & Pseudonymisieren
+
+- **PDF/A-3b (D-6):** Der PDF-Export ist jetzt archivtauglich: XMP-Metadaten (`pdfaid:part=3`, `conformance=B`), sRGB-ICC-OutputIntent, eingebettete TTF-Schriften (Vera statt Standard-14), PDF 1.7, keine Verschlüsselung — und die maschinenlesbare Quelldatei (JSON/TTL) ist als Attachment mit `AFRelationship=Source` eingebettet (nur PDF/A-3 erlaubt beliebige Anhänge). Digital erzeugte PDFs sind textbasiert, OCR ist nur bei Scans nötig. API: `GET /api/documents/{uuid}/pdf` (liefert PDF/A-3b).
+- **Pseudonymisieren:** Tab **Pseudonymisieren** — Organigramm wählen, dann „Pseudonymisierte Version in die History laden“ (`POST /api/documents/{uuid}/pseudonymize`) oder direkt pseudonymisierte Exporte laden: Quelldatei (`/file?pseudo=1`), SVG (`/svg?pseudo=1`), PDF/A (`/pdf?pseudo=1`). Personen werden deterministisch ersetzt („Person 1“, „Person 2“, … in sortierter Reihenfolge), Personen-URIs auf `example.org`-Pseudonyme abgebildet; das Mapping liegt serverseitig im Daten-Volume (`{data_dir}/pseudonym/<uuid>.json`) und nie im Repo.

@@ -20,6 +20,8 @@ from .metrics import compute_metrics, metrics_csv
 from .models import OrgDocument
 from .parsers import ParseError, parse_document, slugify
 from .pdf import render_pdf
+from .pdfa import make_pdfa3b
+from .pseudonym import load_mapping, pseudonymize_document, pseudonymize_raw, save_mapping
 from .report import build_report
 from .search import reachability, search_document
 from .svg import render_svg
@@ -220,6 +222,28 @@ def get_document(request: Request, uuid: str) -> dict[str, Any]:
     return data
 
 
+def _mapping_or_404(request: Request, row: dict[str, Any]) -> dict[str, str]:
+    """Mapping laden; nur die gespeicherte DB-UUID (nie der rohe URL-Pfad) landet im Pfad
+    (CodeQL py/path-injection); mapping_path() prueft zusaetzlich gegen Allowlist."""
+    settings: Settings = request.app.state.settings
+    try:
+        return load_mapping(settings.data_dir, row["uuid"])
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
+
+
+def _pseudonymize(request: Request, row: dict[str, Any], doc: OrgDocument) -> OrgDocument:
+    """Pseudonymisiert das Dokument mit dem serverseitigen Mapping (Daten-Volume, nie Repo)."""
+    settings: Settings = request.app.state.settings
+    mapping = _mapping_or_404(request, row)
+    pdoc = pseudonymize_document(doc, mapping)
+    try:
+        save_mapping(settings.data_dir, row["uuid"], mapping)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
+    return pdoc
+
+
 @router.get("/documents/{uuid}/svg")
 def get_svg(
     request: Request,
@@ -229,12 +253,15 @@ def get_svg(
     match: str = Query(""),
     scheme: str = Query("aus"),
     compare: str = Query(""),
+    pseudo: bool = Query(False),
 ) -> Response:
     if layout not in LAYOUTS:
         raise HTTPException(status_code=400, detail=f"unbekanntes Layout '{layout}' (erlaubt: {sorted(LAYOUTS)})")
     if scheme not in SCHEMES:
         raise HTTPException(status_code=400, detail=f"unbekanntes Farbschema '{scheme}' (erlaubt: {sorted(SCHEMES)})")
     _row, doc = _load_doc(request, uuid)
+    if pseudo:
+        doc = _pseudonymize(request, _row, doc)
     lay = make_layout(doc, layout)
     matches = {m for m in match.split(",") if m} if match else None
     marks = None
@@ -258,6 +285,7 @@ def get_pdf(
     orientation: str = Query(""),
     scheme: str = Query("aus"),
     layout: str = Query("tree"),
+    pseudo: bool = Query(False),
 ) -> Response:
     if paper and paper.upper() not in PAPERS:
         raise HTTPException(status_code=400, detail=f"unbekanntes Papierformat '{paper}' (erlaubt: {sorted(PAPERS)})")
@@ -265,8 +293,16 @@ def get_pdf(
         raise HTTPException(status_code=400, detail=f"unbekanntes Farbschema '{scheme}' (erlaubt: {sorted(SCHEMES)})")
     if layout not in LAYOUTS:
         raise HTTPException(status_code=400, detail=f"unbekanntes Layout '{layout}' (erlaubt: {sorted(LAYOUTS)})")
-    _row, doc = _load_doc(request, uuid)
+    row, doc = _load_doc(request, uuid)
+    if pseudo:
+        doc = _pseudonymize(request, row, doc)
+    settings: Settings = request.app.state.settings
     pdf = render_pdf(doc, paper=paper.upper(), orientation=orientation, scheme=scheme, layout=layout)
+    # PDF/A-3b nach D-6: XMP + sRGB-OutputIntent + eingebettete TTF + Quelldatei als Attachment
+    raw = storage.load_raw(settings.data_dir, row["storage_path"])
+    pdf = make_pdfa3b(
+        pdf, source_name=row["filename"], source_bytes=raw, title=doc.title, creator=doc.creator, version=doc.version
+    )
     fname = f"{slugify(doc.title or 'organigramm')}-{doc.version or 'stand'}.pdf"
     return Response(
         content=pdf,
@@ -332,16 +368,58 @@ def get_reachability(request: Request, uuid: str, unit: str = Query(...)) -> dic
 
 
 @router.get("/documents/{uuid}/file")
-def get_file(request: Request, uuid: str) -> Response:
-    row, _doc = _load_doc(request, uuid)
+def get_file(request: Request, uuid: str, pseudo: bool = Query(False)) -> Response:
+    row, doc = _load_doc(request, uuid)
     settings: Settings = request.app.state.settings
     raw = storage.load_raw(settings.data_dir, row["storage_path"])
+    if pseudo:
+        mapping = _mapping_or_404(request, row)
+        pseudonymize_document(doc, mapping)  # Mapping ggf. erweitern
+        try:
+            save_mapping(settings.data_dir, row["uuid"], mapping)
+        except ValueError:
+            raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
+        raw = pseudonymize_raw(row["filename"], raw, mapping)
     media = "application/json" if row["format"] == "json" else "text/turtle"
     return Response(
         content=raw,
         media_type=media,
         headers={"Content-Disposition": f'attachment; filename="{row["filename"]}"', "Cache-Control": "no-cache"},
     )
+
+
+@router.post("/documents/{uuid}/pseudonymize", status_code=201)
+def pseudonymize_stored(request: Request, uuid: str) -> JSONResponse:
+    """UC5: pseudonymisierte Kopie der Quelldatei als neues Dokument in die History laden."""
+    settings = get_settings(request)
+    row, doc = _load_doc(request, uuid)
+    mapping = _mapping_or_404(request, row)
+    pseudonymize_document(doc, mapping)  # Mapping erweitern
+    try:
+        save_mapping(settings.data_dir, row["uuid"], mapping)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
+    raw = storage.load_raw(settings.data_dir, row["storage_path"])
+    praw = pseudonymize_raw(row["filename"], raw, mapping)
+    name = storage.sanitize_filename(f"{row['filename']}-pseudonymisiert")
+    saved = storage.save_upload(settings.data_dir, name, praw)
+    new_row = {
+        "uuid": saved.uuid,
+        "title": f"{doc.title or row['filename']} (pseudonymisiert)",
+        "version": doc.version,
+        "format": doc.source_format,
+        "filename": name,
+        "sha256": saved.sha256,
+        "size": saved.size,
+        "uploaded_at": db.utcnow(),
+        "unit_count": doc.unit_count,
+        "position_count": doc.position_count,
+        "status": "entwurf",
+        "storage_path": saved.storage_path,
+    }
+    db.insert_document(get_conn(request), new_row)
+    cleanup_storage(request)
+    return JSONResponse(status_code=201, content={"created": [_summary(new_row, settings)]})
 
 
 @router.delete("/documents/{uuid}")

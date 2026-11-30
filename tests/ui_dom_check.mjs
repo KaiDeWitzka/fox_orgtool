@@ -88,6 +88,10 @@ const w0 = (() => {
         marks: { neu: ["neu1"], verschoben: ["dep1"], geaendert: [] },
       });
     if (u === "/api/documents/abc123") return json(DOC);
+    if (u.startsWith("/api/documents/abc123/file") && u.includes("pseudo=1"))
+      return { ok: true, status: 200, text: async () => '{"organisations":[],"pseudo":true}' };
+    if (u === "/api/documents/abc123/pseudonymize" && opts.method === "POST")
+      return json({ created: [{ uuid: "pseudo1", title: "Beispielbehoerde (pseudonymisiert)", version: "2026-08-15", format: "json", filename: "b.json-pseudonymisiert", sha256: "y", size: 1, uploaded_at: "2026-11-29T10:00:00+00:00", expires_at: "2027-03-30T10:00:00+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" }] }, 201);
     if (u === "/api/documents/abc123/file") return { ok: true, status: 200, text: async () => '{"organisations":[]}' };
     if (u === "/api/check" && opts.method === "POST") {
       const body = JSON.parse(opts.body);
@@ -325,6 +329,20 @@ showBtn.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
 await sleep(80);
 check("Befund-Aktion wechselt zurueck zur Karte", doc.querySelector("#tab-organigramm").hidden === false && doc.querySelector("#tab-bericht").hidden === true);
 check("Einheit in Karte selektiert", !!doc.querySelector("#svg-zoom .ot-node.ot-sel"));
+
+// --- Pseudonym-Tab (UC5 / W6) ------------------------------------------------------
+const pseudoTab = doc.querySelector('.tab[data-tab="pseudonym"]');
+check("Pseudonym-Tab aktiv (nicht disabled)", !pseudoTab.disabled);
+pseudoTab.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+await sleep(30);
+check("Pseudonym-Section sichtbar", doc.querySelector("#tab-pseudonym").hidden === false);
+check("Pseudo-Exportlinks mit ?pseudo=1", ["pseudo-file", "pseudo-svg", "pseudo-pdf"].every((id) => (doc.querySelector("#" + id).getAttribute("href") || "").includes("pseudo=1")));
+doc.querySelector("#pseudo-create").click();
+await sleep(50);
+check("Pseudo-Create postet /pseudonymize", calls.some((c) => c.url.includes("/pseudonymize") && c.method === "POST"));
+check("Pseudo-Status gesetzt", doc.querySelector("#pseudo-status").textContent.length > 0);
+doc.querySelector('.tab[data-tab="organigramm"]').click();
+await sleep(20);
 
 // H/D-Symbol (aus fox_netmap uebernommen)
 check("H/D-Button traegt das fox_netmap-Symbol", doc.querySelector("#theme-toggle").textContent.includes("🌗"));

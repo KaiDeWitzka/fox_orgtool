@@ -47,3 +47,13 @@ Leerfläche (Variante b). Umgesetzt in `vibe/orgtool-fill-view-01dnf9`, siehe D-
 - **Umfang:** W5 / UC 4 — `app/metrics.py` (Kennzahlen: Einheiten pro Ebene, Ø Referate/Abteilung, Vakanzquote, Tiefe/Breite), API `GET /api/documents/{uuid}/metrics` + `/metrics.csv` (BOM, Semikolon, `?sep=comma`), Kennzahlen im Report unter `metrics`, Bericht-Tab mit Kennzahlen-Tabelle + CSV/Excel-Button, i18n de/en; Tests `tests/test_metrics.py` + UI-DOM +2 Checks; Doku (01-anforderungen W5, Handbuch de/en §9, CHANGELOG, STAND, D-33)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_metrics.py` (4 passed), `node tests/ui_dom_check.mjs` (alle Checks ok)
 - **Offene Fragen:** CSV-only (kein openpyxl, damit keine neue Dependency) — für echtes .xlsx müsste ein Dependency dazu; gewollt?
+
+---
+
+# review.md — Review-Runde 5
+
+- **Status:** `in_review`
+- **Autor (Vibe):** PR #34, Branch `vibe/orgtool-w6-pdfa-pseudo-653971`, Commit `b579b79`, Diff `main...vibe/orgtool-w6-pdfa-pseudo-653971`
+- **Umfang:** W6 / UC 5 — PDF/A-3b (`app/pdfa.py` + pikepdf, sRGB-ICC-Asset, Vera-TTF in `app/pdf.py`, `GET /pdf` liefert PDF/A-3b mit eingebetteter Quelldatei), Pseudonymisierung (`app/pseudonym.py`, `?pseudo=1` an /file//svg//pdf, `POST /pseudonymize`, Tab „Pseudonymisieren“), i18n de/en; Tests `tests/test_pdfa.py` + `tests/test_pseudonym.py` + UI-DOM +5 Checks; Doku (01-anforderungen W6, Handbuch de/en, CHANGELOG, STAND, D-34)
+- **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_pdfa.py tests/test_pseudonym.py` (5 passed), `node tests/ui_dom_check.mjs` (alle Checks ok)
+- **Offene Fragen:** Font-Deviation gegen D-6 (Vera statt DejaVu, dependency-frei) ok? Pseudonymisierung von TTL per Literal-Ersetzung — für produktive Klartext-Namen ausreichend?

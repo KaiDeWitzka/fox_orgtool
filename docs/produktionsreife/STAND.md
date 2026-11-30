@@ -45,7 +45,7 @@ Abweichung); eine Teilbogen-Verschiebung wuerde Labels aus der Segmentmitte ruec
 
 ## Naechste Welle
 
-W6 — UC 5 Archivierung & Compliance: PDF/A-3b (D-6: XMP, ICC-Profil, eingebettete Schriften + Quelldatei) und wiederverwendbare Pseudonymisierung (Mapping serverseitig im Daten-Volume, nie im Repo).
+W7 — UC 6 Betrieb & Integration: versionierte REST-API `/api/v1/...` mit stabilem Vertrag (OpenAPI-Schema, Health, Meta) fuer Intranet/Ticketsystem.
 
 ## Offene Fragen
 
@@ -65,24 +65,25 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 
 ## Fortsetzungsschritte
 
-1. W6 PDF/A + Pseudonymisierung, W7 /api/v1, W8 Benutzer+Rollen
+1. W7 /api/v1, W8 Benutzer+Rollen
 2. Vor jedem Merge: Doku, CHANGELOG [Unreleased], SBOM/Scan in CI, gehärtetes Image aktualisieren
 
 ## Wellen-Log (eine Zeile je Welle)
 
-| Welle | Thema                                                          | Status    | Nachweis                                      |
-| ----- | -------------------------------------------------------------- | --------- | --------------------------------------------- |
-| W0    | Fundament (Stack, CI, Docker, Doku, Parser, Guard)             | erledigt  | `bash scripts/gate.sh` grün, Commit siehe Log |
-| W1    | UC 1a Visualisierung (Upload, SVG-Karte, H/D, Exporte, API v0) | erledigt  | `tests/test_api.py`, `tests/ui_dom_check.mjs` |
-| W2    | UC 2 Konsistenz-Reports                                        | in_arbeit | —                                             |
-| W3    | UC 1b Versionsvergleich                                        | erledigt  | `tests/test_compare.py`, UI-DOM Vergleich     |
-| W4    | UC 3 Suche & Erreichbarkeit                                    | erledigt  | `tests/test_search.py`, UI-DOM Trefferliste   |
-| W5    | UC 4 Kennzahlen + CSV/Excel                                    | erledigt  | `tests/test_metrics.py`, UI-DOM Kennzahlen    |
-| W5    | UC 4 Kennzahlen + CSV/Excel                                    | offen     | —                                             |
-| W6    | UC 5 PDF/A + Pseudonymisierung                                 | offen     | —                                             |
-| W7    | UC 6 REST-API /api/v1                                          | offen     | —                                             |
-| W8    | UC 7 Benutzer, Rollen, Freigabe                                | offen     | —                                             |
-| W9    | UC 8 Syntax-Check & Editor (JSON/TTL)                          | in_arbeit | `tests/test_editor.py`, UI-DOM Editor-Tab     |
+| Welle | Thema                                                          | Status    | Nachweis                                        |
+| ----- | -------------------------------------------------------------- | --------- | ----------------------------------------------- |
+| W0    | Fundament (Stack, CI, Docker, Doku, Parser, Guard)             | erledigt  | `bash scripts/gate.sh` grün, Commit siehe Log   |
+| W1    | UC 1a Visualisierung (Upload, SVG-Karte, H/D, Exporte, API v0) | erledigt  | `tests/test_api.py`, `tests/ui_dom_check.mjs`   |
+| W2    | UC 2 Konsistenz-Reports                                        | in_arbeit | —                                               |
+| W3    | UC 1b Versionsvergleich                                        | erledigt  | `tests/test_compare.py`, UI-DOM Vergleich       |
+| W4    | UC 3 Suche & Erreichbarkeit                                    | erledigt  | `tests/test_search.py`, UI-DOM Trefferliste     |
+| W5    | UC 4 Kennzahlen + CSV/Excel                                    | erledigt  | `tests/test_metrics.py`, UI-DOM Kennzahlen      |
+| W6    | UC 5 PDF/A-3b + Pseudonymisierung                              | erledigt  | `tests/test_pdfa.py`, `tests/test_pseudonym.py` |
+| W5    | UC 4 Kennzahlen + CSV/Excel                                    | offen     | —                                               |
+| W6    | UC 5 PDF/A + Pseudonymisierung                                 | offen     | —                                               |
+| W7    | UC 6 REST-API /api/v1                                          | offen     | —                                               |
+| W8    | UC 7 Benutzer, Rollen, Freigabe                                | offen     | —                                               |
+| W9    | UC 8 Syntax-Check & Editor (JSON/TTL)                          | in_arbeit | `tests/test_editor.py`, UI-DOM Editor-Tab       |
 
 Fix (2026-11-28, Screenshots): Titel im Sunburst wird per fit_text() mit Ellipsis auf die
 viewBox-Breite gekuerzt (nicht mehr abgeschnitten); Typ-Zeile im Baum wird gekuerzt (Ellipsis)
@@ -129,6 +130,13 @@ W3 / UC 1b Versionsvergleich (2026-11-28): Tab „Versionsvergleich“ aktiv —
 UI-Gruppen (2026-11-29, Kai-Feedback Screenshot): Suchfeld und Export/Druck (SVG, PDF, DIN A)
 sitzen in gerahmten Gruppen mit Label (Muster `.hdr-group` aus fox_netmap -> `.tool-group`);
 aria-label des Suchfelds via `data-i18n-aria`. UI-DOM +3 Checks. Siehe CHANGELOG [Unreleased].
+
+W6 / UC 5 (2026-11-30, Go von Kai): PDF/A-3b nach D-6 (`app/pdfa.py` + pikepdf; XMP pdfaid 3/B,
+sRGB-ICC-OutputIntent via Asset `app/assets/sRGB.icc`, eingebettete Vera-TTF, Quelldatei als
+Attachment AFRelationship=Source, PDF 1.7) — `GET /pdf` liefert PDF/A-3b. Pseudonymisierung
+(`app/pseudonym.py`): deterministisch „Person N“, Mapping im Daten-Volume nie im Repo;
+`?pseudo=1` an /file /svg /pdf + POST /pseudonymize (History-Kopie); Tab „Pseudonymisieren"
+aktiv. Tests test_pdfa.py + test_pseudonym.py + UI-DOM. Siehe D-34.
 
 W5 / UC 4 Kennzahlen (2026-11-29, Go von Kai): `app/metrics.py` (Einheiten pro Ebene, Ø
 Referate/Abteilung, Vakanzquote, Tiefe/Breite), API `/metrics` + `/metrics.csv` (BOM,
