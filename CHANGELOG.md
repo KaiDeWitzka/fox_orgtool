@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### W6 / UC 5: PDF/A-3b + deterministische Pseudonymisierung (2026-11-30)
+
+- **PDF/A-3b nach D-6** (`app/pdfa.py` + pikepdf, Dependency laut D-6): XMP-Metadaten (`pdfaid:part=3`, `conformance=B`), sRGB-ICC-OutputIntent (Profil als Asset `app/assets/sRGB.icc`), eingebettete TTF-Fonts (gebundelte Vera statt Standard-14, `initialFontName="Vera"` am Canvas), PDF 1.7, keine Verschlüsselung; maschinenlesbare Quelldatei (JSON/TTL) als Attachment mit `AFRelationship=Source` eingebettet. `GET /api/documents/{uuid}/pdf` liefert jetzt PDF/A-3b
+- **Pseudonymisierung** (`app/pseudonym.py`): deterministische Ersetzung von Personen („Person 1“, „Person 2“, … sortiert), Personen-URIs auf `example.org`-Pseudonyme; Mapping serverseitig im Daten-Volume (`{data_dir}/pseudonym/<uuid>.json`), nie im Repo. API: `?pseudo=1` an `/file`, `/svg`, `/pdf` sowie `POST /api/documents/{uuid}/pseudonymize` (pseudonymisierte Kopie in die History). UI: Tab „Pseudonymisieren“ aktiviert mit Doc-Select, History-Button und Export-Links
+- Tests: `tests/test_pdfa.py` (2 Tests: Struktur via pikepdf — XMP/OutputIntent/Attachment/FontFile2 — und API-PDF ist PDF/A-3b mit Quelle), `tests/test_pseudonym.py` (3 Tests: deterministisches Mapping + Persistenz im Daten-Volume, Raw JSON/TTL, API-Exporte + POST + 404); UI-DOM +5 Checks (Tab aktiv, Section, ?pseudo=1-Links, POST, Status) — vorher rot. Doku: Anforderungen W6, Handbuch de/en §4/§6/§12, D-34, STAND
+
 ### W5 / UC 4: Kennzahlen pro Organigramm + CSV/Excel-Export (2026-11-29)
 
 - `app/metrics.py`: Einheiten pro Ebene, Ø Referate pro Abteilung (Abteilungen = Typ „Abteilung“ ohne „Unter…“), Vakanzquote (N.N./unbesetzt an Posten), Tiefe/Breite des Baums, Einheiten-/Posten-Gesamt. API: `GET /api/documents/{uuid}/metrics` (JSON) und `GET /api/documents/{uuid}/metrics.csv` (UTF-8-BOM, Semikolon für de-Excel, `?sep=comma`; 404 bei unbekanntem Dokument); Kennzahlen stehen auch im Report unter `metrics`

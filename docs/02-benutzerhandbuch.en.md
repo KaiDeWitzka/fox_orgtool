@@ -93,17 +93,25 @@ WCAG 2.1 AA (contrast ≥ 4.5:1).
 
 ## 6. REST-API
 
-| Method | Path                                | Description                   |
-| ------ | ----------------------------------- | ----------------------------- |
-| GET    | `/api/health`                       | health check                  |
-| GET    | `/api/meta`                         | name + version                |
-| GET    | `/api/documents`                    | history (list)                |
-| POST   | `/api/documents`                    | upload (multipart `files[]`)  |
-| GET    | `/api/documents/{uuid}`             | parsed model (JSON)           |
-| GET    | `/api/documents/{uuid}/svg?layout=` | SVG (all layouts)             |
-| GET    | `/api/documents/{uuid}/pdf?paper=`  | PDF (A0–A4, ?layout=&scheme=) |
-| GET    | `/api/documents/{uuid}/file`        | original file                 |
-| DELETE | `/api/documents/{uuid}`             | delete                        |
+| Method | Path                                       | Description                        |
+| ------ | ------------------------------------------ | ---------------------------------- |
+| GET    | `/api/health`                              | health check                       |
+| GET    | `/api/meta`                                | name + version                     |
+| GET    | `/api/documents`                           | history (list)                     |
+| POST   | `/api/documents`                           | upload (multipart `files[]`)       |
+| GET    | `/api/documents/{uuid}`                    | parsed model (JSON)                |
+| GET    | `/api/documents/{uuid}/svg?layout=`        | SVG (all layouts)                  |
+| GET    | `/api/documents/{uuid}/pdf?paper=`         | PDF/A-3b (A0–A4, ?layout=&scheme=) |
+| GET    | `/api/documents/{uuid}/file`               | original file                      |
+| GET    | `/api/documents/{uuid}/report`             | consistency report + key figures   |
+| GET    | `/api/documents/{uuid}/metrics`            | key figures (JSON)                 |
+| GET    | `/api/documents/{uuid}/metrics.csv`        | key figures (CSV/Excel)            |
+| GET    | `/api/documents/{uuid}/search?q=`          | full-text search (UC 3)            |
+| GET    | `/api/documents/{uuid}/reachability?unit=` | reachability finder (UC 3)         |
+| POST   | `/api/documents/{uuid}/pseudonymize`       | pseudonymized version (UC 5)       |
+| DELETE | `/api/documents/{uuid}`                    | delete                             |
+
+`svg`, `pdf` and `file` accept `?pseudo=1` for pseudonymized exports (UC 5).
 
 OpenAPI schema: `/api/openapi.json`. A versioned contract `/api/v1/...` follows in wave 7.
 
@@ -160,3 +168,8 @@ units, moves, renames, type and position changes** (role/person/status) with det
 amber dashed = moved, blue = changed; removed units appear in the report only. API:
 `GET /api/compare?a=<uuid>&b=<uuid>`, `GET /api/documents/{uuid}/svg?compare=<old-uuid>`.
 Units are matched by their stable `id`, otherwise by `uri`.
+
+## 12. PDF/A & Pseudonymisieren
+
+- **PDF/A-3b (D-6):** The PDF export is now archival-grade: XMP metadata (`pdfaid:part=3`, `conformance=B`), sRGB ICC output intent, embedded TTF fonts (Vera instead of the standard 14), PDF 1.7, no encryption — and the machine-readable source file (JSON/TTL) is embedded as an attachment with `AFRelationship=Source` (only PDF/A-3 allows arbitrary attachments). Digitally generated PDFs are text-based; OCR is only needed for scans. API: `GET /api/documents/{uuid}/pdf` (returns PDF/A-3b).
+- **Pseudonymize:** **Pseudonymize** tab — pick an org chart, then "Load pseudonymized version into history" (`POST /api/documents/{uuid}/pseudonymize`) or download pseudonymized exports directly: source file (`/file?pseudo=1`), SVG (`/svg?pseudo=1`), PDF/A (`/pdf?pseudo=1`). Persons are replaced deterministically ("Person 1", "Person 2", … in sorted order), person URIs mapped to `example.org` pseudonyms; the mapping lives server-side in the data volume (`{data_dir}/pseudonym/<uuid>.json`), never in the repo.

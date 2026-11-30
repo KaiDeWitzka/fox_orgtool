@@ -11,8 +11,12 @@ import math
 from datetime import UTC, datetime
 from io import BytesIO
 from itertools import pairwise
+from pathlib import Path
 
+import reportlab
 from reportlab.lib.colors import HexColor
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 from reportlab.pdfgen.pathobject import PDFPathObject
 
@@ -36,6 +40,16 @@ from .layout import (
     sunburst_label,
 )
 from .models import OrgDocument, Unit
+
+# PDF/A (W6, D-6) verlangt eingebettete Schriften: gebundelte Vera-TTF statt Standard-14
+_FONT_DIR = Path(reportlab.__file__).parent / "fonts"
+for _name, _file in {
+    "Vera": "Vera.ttf",
+    "Vera-Bold": "VeraBd.ttf",
+    "Vera-Italic": "VeraIt.ttf",
+    "Vera-BoldItalic": "VeraBI.ttf",
+}.items():
+    pdfmetrics.registerFont(TTFont(_name, str(_FONT_DIR / _file)))
 
 _MM = 72.0 / 25.4
 PDF_MARGIN = 10.0  # Seitenrand im PDF in Layout-Einheiten (~10mm) - moeglichst volle Flaeche nutzen
@@ -74,7 +88,7 @@ def render_pdf(
     orientation = orientation or doc.paper_orientation
     pw, ph = paper_size(paper, orientation)
     buf = BytesIO()
-    c = canvas.Canvas(buf, pagesize=(pw, ph))
+    c = canvas.Canvas(buf, pagesize=(pw, ph), initialFontName="Vera")  # Default-Font einbetten (PDF/A)
     c.setTitle(doc.title or "Organigramm")
     c.setAuthor(doc.creator or "fox_orgtool")
     c.setSubject(f"Organigramm, Version {doc.version or '-'}")
@@ -176,11 +190,11 @@ def _draw_header(
 ) -> None:
     """Titel/Unterzeile unskaliert mit fester Hoehe (sonst wuerde er bei kleinem Massstab schrumpfen)."""
     c.setFillColor(INK)
-    c.setFont("Helvetica-Bold", 14)
+    c.setFont("Vera-Bold", 14)
     title = fit_text(doc.title or "Organigramm", 14.0, pw - 2 * PDF_MARGIN * _MM)
     c.drawString(PDF_MARGIN * _MM, ph - 18, _clip(title, 120))
     c.setFillColor(MUT)
-    c.setFont("Helvetica", 9)
+    c.setFont("Vera", 9)
     sub_label = f"Version {doc.version or '-'} · {sub.unit_count} Einheiten · {sub.position_count} Posten"
     if page_count > 1:
         sub_label += f" · Seite {page_no}/{page_count}"
@@ -189,7 +203,7 @@ def _draw_header(
 
 def _draw_footer(c: canvas.Canvas, pw: float, ph: float, page_no: int, page_count: int) -> None:
     c.setFillColor(MUT)
-    c.setFont("Helvetica", 8)
+    c.setFont("Vera", 8)
     stamp = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
     c.drawString(PDF_MARGIN * _MM, 12, f"Erzeugt mit fox_orgtool v{__version__} am {stamp} · Papier {paper_of(pw, ph)}")
     c.drawRightString(pw - PDF_MARGIN * _MM, 12, f"Seite {page_no}/{page_count}")
@@ -217,10 +231,10 @@ def _draw_box(c: canvas.Canvas, unit: Unit, box: Box, doc: OrgDocument, scheme: 
     for i, line in enumerate(lines):
         if i == 0:
             c.setFillColor(INK)
-            c.setFont("Helvetica-Bold", 13)
+            c.setFont("Vera-Bold", 13)
         else:
             c.setFillColor(MUT)
-            c.setFont("Helvetica", 10)
+            c.setFont("Vera", 10)
         c.drawCentredString(box.cx, ty, _clip(line, 40))
         ty -= 16
 
@@ -297,7 +311,7 @@ def _draw_radial_page(
             c.circle(n.x, -n.y, n.r, stroke=1, fill=1)
             rlab = fit_text(unit.alt_name or unit.name or unit.id, 10.0, 140.0)
             c.setFillColor(INK)
-            c.setFont("Helvetica", 10)
+            c.setFont("Vera", 10)
             c.drawCentredString(n.x, -n.y - n.r - 10, _clip(rlab, 30))
     c.restoreState()
     _draw_footer(c, pw, ph, page_no, page_count)
@@ -318,7 +332,7 @@ def _sun_path(c: canvas.Canvas, cx: float, cy: float, arc: Arc) -> PDFPathObject
     return p
 
 
-SUN_PDF_FONT = "Helvetica-Bold"
+SUN_PDF_FONT = "Vera-Bold"
 
 
 def _draw_sun_label(c: canvas.Canvas, lab: SunLabel) -> None:

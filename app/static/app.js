@@ -730,11 +730,59 @@
     if (name === "bericht") loadBericht();
     if (name === "editor") loadEditor();
     if (name === "vergleich") loadVergleich();
+    if (name === "pseudonym") loadPseudo();
   }
 
   // --- Bericht (UC2) ---------------------------------------------------------------
   function wireBericht() {
     $("#bericht-doc").addEventListener("change", renderBericht);
+  }
+
+  // --- Pseudonymisieren (UC5 / Welle 6) ---------------------------------------------
+  function wirePseudo() {
+    $("#pseudo-doc").addEventListener("change", updatePseudoLinks);
+    $("#pseudo-create").addEventListener("click", async () => {
+      const uuid = $("#pseudo-doc").value || state.current;
+      const status = $("#pseudo-status");
+      if (!uuid) return;
+      status.className = "status";
+      status.textContent = "…";
+      try {
+        await apiJson(`/api/documents/${encodeURIComponent(uuid)}/pseudonymize`, { method: "POST" });
+        status.className = "status ok";
+        status.textContent = t("pseudo_done");
+        await loadDocs();
+      } catch (err) {
+        status.className = "status err";
+        status.textContent = String(err.message || err);
+      }
+    });
+  }
+
+  function loadPseudo() {
+    const sel = $("#pseudo-doc");
+    sel.replaceChildren();
+    for (const d of state.docs) {
+      const o = document.createElement("option");
+      o.value = d.uuid;
+      o.textContent = `${d.title || d.filename} · ${d.version || "—"}`;
+      sel.appendChild(o);
+    }
+    if (state.current && state.docs.some((d) => d.uuid === state.current)) sel.value = state.current;
+    updatePseudoLinks();
+  }
+
+  function updatePseudoLinks() {
+    const uuid = $("#pseudo-doc").value || state.current;
+    const base = uuid ? `/api/documents/${encodeURIComponent(uuid)}` : "";
+    for (const [id, path] of [["pseudo-file", "/file"], ["pseudo-svg", "/svg"], ["pseudo-pdf", "/pdf"]]) {
+      const a = $("#" + id);
+      if (a) {
+        if (base) a.setAttribute("href", `${base}${path}?pseudo=1`);
+        else a.removeAttribute("href");
+      }
+    }
+    $("#pseudo-create").disabled = !uuid;
   }
 
   // --- Editor (UC 8: Syntax-Check & Formatieren) --------------------------------
@@ -968,6 +1016,7 @@
     wireToolbar();
     wireTabs();
     wireBericht();
+    wirePseudo();
     wireEditor();
     wireVergleich();
     try {

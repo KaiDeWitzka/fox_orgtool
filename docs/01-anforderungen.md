@@ -44,7 +44,7 @@ stabile `id`, sonst `uri`.
 Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzquote
 (N.N./unbesetzt), Tiefe/Breite des Baums — als CSV/Excel-Export und im Report.
 
-## Welle 6 (W6) — UC 5: Archivierung & Compliance
+## Welle 6 (W6) — UC 5: Archivierung & Compliance ✅ (erledigt 2026-11-30)
 
 - PDF/A-3b statt „nur“ PDF (beschlossen): Langzeitarchivierung für Behörden mit XMP-
   Metadaten, eingebettetem sRGB-ICC-Profil, eingebetteten Schriften (TTF) und der

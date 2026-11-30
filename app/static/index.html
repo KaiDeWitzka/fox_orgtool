@@ -21,7 +21,7 @@
         <button type="button" class="tab" data-tab="bericht" data-i18n="tab_bericht">Bericht</button>
         <button type="button" class="tab" data-tab="editor" data-i18n="tab_editor">Editor</button>
         <button type="button" class="tab" data-tab="vergleich" data-i18n="tab_vergleich">Versionsvergleich</button>
-        <button type="button" class="tab" data-tab="pseudonym" disabled data-i18n="tab_pseudo" data-i18n-title="tip_w6">Pseudonymisieren</button>
+        <button type="button" class="tab" data-tab="pseudonym" data-i18n="tab_pseudo">Pseudonymisieren</button>
         <button type="button" class="tab" data-tab="einstellungen" disabled data-i18n="tab_einstellungen" data-i18n-title="tip_w8">Einstellungen</button>
       </nav>
       <div class="top-actions">
@@ -210,6 +210,24 @@
           </table>
         </div>
         <p id="cmp-empty" class="hint" data-i18n="cmp_empty" hidden>Keine Unterschiede zwischen den beiden Ständen.</p>
+      </section>
+      <section id="tab-pseudonym" hidden aria-labelledby="h-pseudo">
+        <h1 id="h-pseudo" data-i18n="h_pseudo">Pseudonymisieren</h1>
+        <p class="hint" data-i18n="pseudo_hint">Personen werden deterministisch ersetzt („Person 1“, „Person 2“, …); das Mapping liegt serverseitig im Daten-Volume und nie im Repo. Exporte (Quelldatei, SVG, PDF/A) sind pseudonymisiert.</p>
+        <label class="tool-group">
+          <span class="tool-label" data-i18n="bericht_doc">Organigramm</span>
+          <select id="pseudo-doc"></select>
+        </label>
+        <p id="pseudo-status" class="status" role="status" aria-live="polite"></p>
+        <div class="btn-row">
+          <button type="button" id="pseudo-create" class="btn primary" data-i18n="pseudo_create">Pseudonymisierte Version in die History laden</button>
+        </div>
+        <span class="export-group tool-group" role="group" aria-label="Export">
+          <span class="tool-label" data-i18n="group_export">Export</span>
+          <a id="pseudo-file" class="btn" download data-i18n="pseudo_src">Quelldatei</a>
+          <a id="pseudo-svg" class="btn" download data-i18n="export_svg">SVG</a>
+          <a id="pseudo-pdf" class="btn" download data-i18n="export_pdf">PDF/A</a>
+        </span>
       </section>
     </main>
     <footer class="footer">
