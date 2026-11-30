@@ -18,9 +18,11 @@ _UUID_RE = re.compile(r"^[0-9a-f]{12}$")
 
 
 def mapping_path(data_dir: str | Path, uuid: str) -> Path:
-    if not _UUID_RE.fullmatch(uuid or ""):
+    # Sanitizer (CodeQL py/path-injection): nur der validierte Match darf in den Pfad
+    m = _UUID_RE.fullmatch(str(uuid))
+    if m is None:
         raise ValueError("ungueltige Dokument-UUID")
-    return Path(data_dir) / "pseudonym" / f"{uuid}.json"
+    return Path(data_dir) / "pseudonym" / f"{m.group(0)}.json"
 
 
 def load_mapping(data_dir: str | Path, uuid: str) -> dict[str, str]:
