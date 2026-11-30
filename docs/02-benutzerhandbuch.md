@@ -84,7 +84,8 @@ Die Karte nutzt die volle Bildschirmbreite.
   der Einheit und die Stellvertretungs-Kette nach oben bis zum ersten echten Amtsinhaber
   (API: `GET /api/documents/{uuid}/search?q=…`, `GET /api/documents/{uuid}/reachability?unit=…`).
   Das Suchfeld und die Druck-/Export-Steuerung (SVG, PDF, DIN-Format) sitzen zur besseren
-  Orientierung in gerahmten Gruppen mit Label („Suche“ bzw. „Export“).
+  Orientierung in gerahmten Gruppen mit Label („Suche“ bzw. „Export“). Die Export-Gruppe ist
+  zweizeilig: oben das DIN-Papierformat, darunter die Buttons SVG und PDF/A.
 
 ## 4. Export
 
@@ -188,4 +189,4 @@ verglichen, sonst über die `uri`.
 ## 12. PDF/A & Pseudonymisieren
 
 - **PDF/A-3b (D-6):** Der PDF-Export ist jetzt archivtauglich: XMP-Metadaten (`pdfaid:part=3`, `conformance=B`), sRGB-ICC-OutputIntent, eingebettete TTF-Schriften (Vera statt Standard-14), PDF 1.7, keine Verschlüsselung — und die maschinenlesbare Quelldatei (JSON/TTL) ist als Attachment mit `AFRelationship=Source` eingebettet (nur PDF/A-3 erlaubt beliebige Anhänge). Digital erzeugte PDFs sind textbasiert, OCR ist nur bei Scans nötig. API: `GET /api/documents/{uuid}/pdf` (liefert PDF/A-3b).
-- **Pseudonymisieren:** Tab **Pseudonymisieren** — Organigramm wählen, dann „Pseudonymisierte Version in die History laden“ (`POST /api/documents/{uuid}/pseudonymize`) oder direkt pseudonymisierte Exporte laden: Quelldatei (`/file?pseudo=1`), SVG (`/svg?pseudo=1`), PDF/A (`/pdf?pseudo=1`). Personen werden deterministisch ersetzt („Person 1“, „Person 2“, … in sortierter Reihenfolge), Personen-URIs auf `example.org`-Pseudonyme abgebildet; das Mapping liegt serverseitig im Daten-Volume (`{data_dir}/pseudonym/<uuid>.json`) und nie im Repo.
+- **Pseudonymisieren:** Tab **Pseudonymisieren** — Organigramm wählen, dann „Pseudonymisierte Version in die History laden“ (`POST /api/documents/{uuid}/pseudonymize`) oder direkt pseudonymisierte Exporte laden: Quelldatei (`/file?pseudo=1`), SVG (`/svg?pseudo=1`), PDF/A (`/pdf?pseudo=1`). Personen werden deterministisch ersetzt („Person 1“, „Person 2“, … in sortierter Reihenfolge), Personen-URIs auf `example.org`-Pseudonyme abgebildet; das Mapping liegt serverseitig im Daten-Volume (`{data_dir}/pseudonym/<uuid>.json`) und nie im Repo. Die pseudonymisierte Quelldatei lädtst du als `<name>-pseudonymisiert.<ext>` im Format der Quelle (JSON/TTL).

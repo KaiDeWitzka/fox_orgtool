@@ -70,6 +70,9 @@ def test_api_pseudo_exporte_und_history(client, tmp_path) -> None:
     uuid = client.post("/api/documents", files=files).json()["created"][0]["uuid"]
     f = client.get(f"/api/documents/{uuid}/file", params={"pseudo": "1"})
     assert f.status_code == 200 and b"Vertretungsperson" not in f.content
+    # Export im Format der Quelldatei, mit eindeutigem Pseudonymisierungs-Namen
+    cd = f.headers["content-disposition"]
+    assert "-pseudonymisiert" in cd and cd.endswith('.json"')
     s = client.get(f"/api/documents/{uuid}/svg", params={"pseudo": "1"})
     assert s.status_code == 200 and b"Vertretungsperson" not in s.content
     p = client.get(f"/api/documents/{uuid}/pdf", params={"pseudo": "1"})
