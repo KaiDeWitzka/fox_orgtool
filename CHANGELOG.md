@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Pseudonymisieren direkt aus der History (2026-11-30)
+
+- History-Zeile (Tab Organigramm) hat jetzt eine Aktion **„Pseudonymisieren“**: klick öffnet den Tab mit der Datei vorausgewählt (`state.pseudoDoc`); dort Wahl zwischen Export (Quelldatei/SVG/PDF/A mit `?pseudo=1`) und „In die History laden“ (Button umbenannt). i18n de/en (`action_pseudo`, neuer `pseudo_hint` beschreibt den Ablauf). UI-DOM +2 Checks (History-Aktion vorhanden, Klick öffnet Tab mit Auswahl). Doku: Handbuch de/en §12, STAND
+
 ### Pseudo-Export mit eindeutigem Namen + Export-Gruppe zweizeilig (2026-11-30)
 
 - `GET /api/documents/{uuid}/file?pseudo=1` liefert die pseudonymisierte Quelldatei im Format der Quelle (JSON/TTL) mit Dateinamen `<name>-pseudonymisiert.<ext>` (Content-Disposition), damit sie nicht mit dem Original kollidiert

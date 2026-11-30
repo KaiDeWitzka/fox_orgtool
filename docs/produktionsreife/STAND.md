@@ -138,6 +138,8 @@ Attachment AFRelationship=Source, PDF 1.7) — `GET /pdf` liefert PDF/A-3b. Pseu
 `?pseudo=1` an /file /svg /pdf + POST /pseudonymize (History-Kopie); Tab „Pseudonymisieren"
 aktiv. Tests test_pdfa.py + test_pseudonym.py + UI-DOM. Siehe D-34.
 
+Pseudo-Flow (2026-11-30, Kai-Feedback): History-Aktion „Pseudonymisieren“ pro Zeile oeffnet den Tab mit vorausgewaehlter Datei; dort Export (?pseudo=1) oder „In die History laden“. UI-DOM +2 Checks. Siehe CHANGELOG.
+
 Pseudo-Export (2026-11-30, Kai-Feedback): `/file?pseudo=1` nennt die Datei `<name>-pseudonymisiert.<ext>` (Quellformat bleibt); Export-Gruppe auf der Organigramm-Seite zweizeilig (DIN oben, SVG/PDF darunter). UI-DOM +1 Check. Siehe CHANGELOG.
 
 W5 / UC 4 Kennzahlen (2026-11-29, Go von Kai): `app/metrics.py` (Einheiten pro Ebene, Ø

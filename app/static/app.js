@@ -34,6 +34,7 @@
     compare: null, // {base: uuid-alt, target: uuid-neu} fuer farbige Diff-Markierung
     lastCompare: null,
     userAdjusted: false, // true nach manuellem Zoom/Pan -> Resize passt nicht mehr automatisch ein
+    pseudoDoc: null, // aus der History vorausgewaehltes Dokument im Pseudonymisieren-Tab
   };
 
   // --- Theme (H/D) -------------------------------------------------------------
@@ -119,12 +120,20 @@
       edit.className = "btn";
       edit.textContent = t("action_edit");
       edit.addEventListener("click", () => editDoc(d.uuid));
+      const pseudo = document.createElement("button");
+      pseudo.type = "button";
+      pseudo.className = "btn";
+      pseudo.textContent = t("action_pseudo");
+      pseudo.addEventListener("click", () => {
+        state.pseudoDoc = d.uuid;
+        activateTab("pseudonym");
+      });
       const del = document.createElement("button");
       del.type = "button";
       del.className = "btn";
       del.textContent = t("action_delete");
       del.addEventListener("click", () => deleteDoc(d.uuid));
-      actions.append(view, edit, del);
+      actions.append(view, edit, pseudo, del);
       tr.appendChild(actions);
       body.appendChild(tr);
     }
@@ -768,7 +777,8 @@
       o.textContent = `${d.title || d.filename} · ${d.version || "—"}`;
       sel.appendChild(o);
     }
-    if (state.current && state.docs.some((d) => d.uuid === state.current)) sel.value = state.current;
+    if (state.pseudoDoc && state.docs.some((d) => d.uuid === state.pseudoDoc)) sel.value = state.pseudoDoc;
+    else if (state.current && state.docs.some((d) => d.uuid === state.current)) sel.value = state.current;
     updatePseudoLinks();
   }
 

@@ -331,6 +331,13 @@ await sleep(80);
 check("Befund-Aktion wechselt zurueck zur Karte", doc.querySelector("#tab-organigramm").hidden === false && doc.querySelector("#tab-bericht").hidden === true);
 check("Einheit in Karte selektiert", !!doc.querySelector("#svg-zoom .ot-node.ot-sel"));
 
+// --- History-Aktion Pseudonymisieren -> Tab mit vorausgewaehlter Datei -------------
+const pseudoAct = [...doc.querySelectorAll("#history-body .btn")].find((b) => b.textContent === "Pseudonymisieren");
+check("History-Aktion Pseudonymisieren vorhanden", !!pseudoAct);
+pseudoAct.click();
+await sleep(30);
+check("Klick oeffnet Pseudonym-Tab mit ausgewaehlter Datei", doc.querySelector("#tab-pseudonym").hidden === false && doc.querySelector("#pseudo-doc").value === "abc123");
+
 // --- Pseudonym-Tab (UC5 / W6) ------------------------------------------------------
 const pseudoTab = doc.querySelector('.tab[data-tab="pseudonym"]');
 check("Pseudonym-Tab aktiv (nicht disabled)", !pseudoTab.disabled);
