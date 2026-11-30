@@ -57,3 +57,13 @@ Leerfläche (Variante b). Umgesetzt in `vibe/orgtool-fill-view-01dnf9`, siehe D-
 - **Umfang:** W6 / UC 5 — PDF/A-3b (`app/pdfa.py` + pikepdf, sRGB-ICC-Asset, Vera-TTF in `app/pdf.py`, `GET /pdf` liefert PDF/A-3b mit eingebetteter Quelldatei), Pseudonymisierung (`app/pseudonym.py`, `?pseudo=1` an /file//svg//pdf, `POST /pseudonymize`, Tab „Pseudonymisieren“), i18n de/en; Tests `tests/test_pdfa.py` + `tests/test_pseudonym.py` + UI-DOM +5 Checks; Doku (01-anforderungen W6, Handbuch de/en, CHANGELOG, STAND, D-34)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_pdfa.py tests/test_pseudonym.py` (5 passed), `node tests/ui_dom_check.mjs` (alle Checks ok)
 - **Offene Fragen:** Font-Deviation gegen D-6 (Vera statt DejaVu, dependency-frei) ok? Pseudonymisierung von TTL per Literal-Ersetzung — für produktive Klartext-Namen ausreichend?
+
+---
+
+# review.md — Review-Runde 6
+
+- **Status:** `in_review`
+- **Autor (Vibe):** PR #36, Branch `vibe/orgtool-pseudo-flow-653971`, Commit `8d7542e`, Diff `main...vibe/orgtool-pseudo-flow-653971`
+- **Umfang:** Pseudonymisieren-Flow nach Kai-Feedback: History-Aktion „Pseudonymisieren“ pro Zeile (app.js renderHistory, `state.pseudoDoc`), Tab oeffnet mit vorausgewaehlter Datei; Button „In die History laden“; i18n de/en (`action_pseudo`, `pseudo_hint`, `pseudo_create`); UI-DOM +2 Checks; Doku (Handbuch de/en §12, CHANGELOG, STAND)
+- **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `node tests/ui_dom_check.mjs` (alle Checks ok)
+- **Offene Fragen:** keine
