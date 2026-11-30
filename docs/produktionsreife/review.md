@@ -73,7 +73,7 @@ Leerfläche (Variante b). Umgesetzt in `vibe/orgtool-fill-view-01dnf9`, siehe D-
 # review.md — Review-Runde 7
 
 - **Status:** `in_review`
-- **Autor (Vibe):** PR wird nach Push ergänzt, Branch `vibe/orgtool-w7-api-v1-653971`, Diff `main...vibe/orgtool-w7-api-v1-653971`
+- **Autor (Vibe):** PR #38, Branch `vibe/orgtool-w7-api-v1-653971`, Commit `eabaad9`, Diff `main...vibe/orgtool-w7-api-v1-653971`
 - **Umfang:** W7 / UC 6 — `/api/v1` als Sub-App (`app/api_v1.py`) mit eigenem OpenAPI-Schema; Router-Präfix nach web.py verlagert; `/api/v1/health` in PUBLIC_PATHS; Tests `tests/test_api_v1.py` (Schema, Roundtrip mit gepinnten Keys, Auth/CSRF v0+v1); Doku (01-anforderungen W7, Handbuch de/en §6, CHANGELOG, STAND, D-35)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_api_v1.py` (3 passed)
 - **Offene Fragen:** Soll v1 langfristig nur einen Teil-Vertrag tragen (Read-only) statt komplettem Spiegel?
