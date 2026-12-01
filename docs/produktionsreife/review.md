@@ -83,7 +83,7 @@ Leerfläche (Variante b). Umgesetzt in `vibe/orgtool-fill-view-01dnf9`, siehe D-
 # review.md — Review-Runde 8
 
 - **Status:** `in_review`
-- **Autor (Vibe):** PR wird nach Push ergänzt, Branch `vibe/orgtool-w8-freigabe-653971`, Diff `main...vibe/orgtool-w8-freigabe-653971`
+- **Autor (Vibe):** PR #39, Branch `vibe/orgtool-w8-freigabe-653971`, Commit `ee8886c`, Diff `main...vibe/orgtool-w8-freigabe-653971`
 - **Umfang:** W8 / UC 7 — Freigabeprozess (serverseitige Transitionen + 409/403), Tab „Freigabe“ vor „Einstellungen“, Rollen admin/editor/view mit User-Store im Daten-Volume (app/users.py, pbkdf2), Guards auf mutierenden Endpunkten, /api/users CRUD, /api/meta mit role/user, Tab „Einstellungen“ aktiv; i18n de/en; Tests tests/test_freigabe.py + UI-DOM +7 Checks; Doku (01-anforderungen W8, Handbuch de/en §13/§14, CHANGELOG, STAND, D-36)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_freigabe.py` (3 passed), `node tests/ui_dom_check.mjs` (alle Checks ok)
 - **Offene Fragen:** Backlog-Thema Pseudonymisierungs-Prozess (STAND.md „Offene Fragen“) vor Release klaeren?
