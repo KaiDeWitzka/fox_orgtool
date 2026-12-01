@@ -12,6 +12,7 @@ abgebildet. TTL/RDF wird graph-basiert pseudonymisiert (rdflib), nicht nur per L
 import hashlib
 import json
 import re
+from contextlib import suppress
 from pathlib import Path
 from typing import Any
 
@@ -43,7 +44,17 @@ def load_mapping(data_dir: str | Path, uuid: str) -> dict[str, str]:
 def save_mapping(data_dir: str | Path, uuid: str, mapping: dict[str, str]) -> None:
     p = mapping_path(data_dir, uuid)
     p.parent.mkdir(parents=True, exist_ok=True)
+    with suppress(OSError):
+        p.parent.chmod(0o700)  # W12/D-45: Klarname-Mappings nur fuer die App-UID (DSGVO)
     p.write_text(json.dumps(mapping, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
+    p.chmod(0o600)  # W12/D-45: Least Privilege
+
+
+def delete_mapping(data_dir: str | Path, uuid: str) -> None:
+    """Mapping mit dem Dokument loeschen (manuell + Auto-Loeschung) — sonst verwaiste
+    Re-Identifikationsquelle (DSGVO, W12/D-45). Ungueltige UUID wird ignoriert."""
+    with suppress(ValueError, OSError):
+        mapping_path(data_dir, uuid).unlink(missing_ok=True)
 
 
 def _slug(text: str) -> str:

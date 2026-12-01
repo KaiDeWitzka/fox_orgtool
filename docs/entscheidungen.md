@@ -424,6 +424,13 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **R10/2:** Handbuch 07 de/en nach den Fixes aus R5/R9 aktualisiert (Pseudo-PDF einbetten, dry_run, curl-Auth, v1 read-only)
 - **Parität auf Nummern (Kai):** alle Benutzerhandbuch-Paare (02, 07) de/en führen gleiche Abschnitts-Nummern; die en-Überschriften sind in die jeweilige Landessprache übersetzt (nicht mehr byte-gleich). `tests/test_docs.py` pinnt Nummern-Parität + Übersetzung statt identischer Überschriften
 
+## D-45: Pseudonymisierungs-Prozess (2026-12-01, Kai: 1a + 2a) — Release damit freigegeben
+
+- **Wer darf:** `editor` darf pseudonymisieren und pseudonymisierte Exporte erzeugen (Status quo D-36/D-41). **Kein Vier-Augen-Schritt nötig:** seit W9 (R5/1, D-41) enthalten pseudonymisierte Exporte (Datei/SVG/PDF/History-Kopie) keine Klarnamen mehr — das PDF bettet nur die pseudonymisierte Quelle ein, TTL ist graph-basiert bereinigt, Slug-/E-Mail-Reste entfernt. Interne Vorschau ohne Freigabe bleibt erlaubt.
+- **Mapping pro Dokument** (Status quo, `{data_dir}/pseudonym/<uuid>.json`): keine globale Klarname-Liste; Re-Identifikation nur dokumentweise und nur über das Daten-Volume (nie im Repo).
+- **DSGVO/Löschung:** das Mapping wird mit dem Dokument gelöscht — manuell (`DELETE /api/documents/{uuid}`) und bei Auto-Löschung (Retention/Cap, `cleanup_storage_conn`). Verwaiste Mappings wären sonst Re-Identifikationsquellen. `pseudonym/`-Verzeichnis `chmod 700`, Mapping-Datei `chmod 600`. Regressionstests in `tests/test_nacharbeit_w12.py`.
+- Externe Nutzung einzelner Funktionen (z. B. Pseudonymisieren via v1) bleibt Backlog (D-40) mit eigener Rolle/Token und Vertragstest, wenn Bedarf besteht.
+
 ## D-44: Logo „Fuchskopf mit Organigramm“ (2026-12-01, Kai)
 
 - Kai hat aus drei Entwürfen Variante B gewählt: geometrischer Fuchskopf (Fuchsorange `#E2611B`,
