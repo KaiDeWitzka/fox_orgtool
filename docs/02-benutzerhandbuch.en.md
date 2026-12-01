@@ -116,7 +116,7 @@ WCAG 2.1 AA (contrast ≥ 4.5:1).
 
 `svg`, `pdf` and `file` accept `?pseudo=1` for pseudonymized exports (UC 5).
 
-OpenAPI schema: `/api/openapi.json`. **Versioned contract v1:** `/api/v1/...` (own schema `/api/v1/openapi.json`, health public, auth/CSRF apply) — same scope as v0, pinned stable for intranet/ticket systems; v0 remains available (D-35).
+OpenAPI schema: `/api/openapi.json`. **Versioned contract v1:** `/api/v1/...` (own schema `/api/v1/openapi.json`, health public, auth/CSRF apply) — since W10 **read-only** (D-40/D-42): own router with an explicit GET list (health, meta, documents, …/svg, …/pdf, …/file, …/report, …/metrics, …/metrics.csv, …/search, …/reachability, compare); write access returns 404/405. v0 remains the full contract (D-35, corrected in D-42).
 
 ## 7. Barrierefreiheit
 
@@ -141,8 +141,8 @@ chart" jumps straight to the highlighted unit in the map. API:
 `GET /api/documents/{uuid}/report`.
 
 The report also shows a **Key figures** block (UC 4): total units, total positions,
-depth/width of the tree, units per level, departments, Referate, Ø Referate per department,
-vacant positions and vacancy rate. **"Export key figures as CSV/Excel"** downloads them as
+depth/width of the tree, units per **D-30 level with name** (e.g. Leitung/Abteilung/Referat — the same levels as the color scheme and tree, W10/R4), departments and Referate **exactly by type** (Referatsgruppe/Stabsreferat do not count as Referat), Ø Referate per department,
+vacant positions and vacancy rate. **"Export key figures as CSV (for Excel)"** downloads them as
 CSV (UTF-8 BOM, semicolon — opens directly in Excel; `?sep=comma` optional).
 API: `GET /api/documents/{uuid}/metrics` (JSON), `GET /api/documents/{uuid}/metrics.csv`
 (CSV); the figures are also included in the report under `metrics`.
@@ -194,7 +194,12 @@ The **Settings** tab has two framed groups (like fox_netmap, D-38):
   invalid values → 422) and persists into the `settings` table in the data volume — on the next
   start the stored value wins over the environment. `GET /api/settings` returns only these
   fields, never secrets or container variables. Theme/language apply immediately (H/D toggle /
-  UI language). **Container settings** (host, port, data directory, auth, proxy trust:
+  UI language). **W10/R9:** lowering retention/cap asks first — `PATCH /api/settings?dry_run=1`
+  returns `would_delete`, the UI confirms with that number; auto-deletion now runs only on upload
+  and startup, not on every list call (no data loss without confirmation). `approved` status is
+  **not** deletion-proof (Kai, D-42: the tool stays a tool, not a permanent knowledge base).
+  Limits capped: max. 64 MB per file, 20 files per upload (container `mem_limit: 512m`).
+  **Container settings** (host, port, data directory, auth, proxy trust:
   `ORGT_HOST`, `ORGT_PORT`, `ORGT_DATA_DIR`, `ORGT_AUTH_*`, `ORGT_FORWARDED_ALLOW_IPS`) stay
   environment variables and are not offered in the tab (hint in the form, see `.env.example`
   and docs/05-betrieb.md).

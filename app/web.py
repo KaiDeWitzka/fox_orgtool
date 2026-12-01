@@ -59,6 +59,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        api.cleanup_storage_conn(conn, settings)  # W10/R9: Auto-Loeschung (Retention/Cap) beim Start
         yield
         conn.close()
 

@@ -13,6 +13,9 @@ from conftest import MINI_JSON
 
 SUCHE_JSON = Path(__file__).parent / "fixtures" / "suche.json"
 
+# W10/R7 (D-40): v1 ist NUR LESEND — exakt diese GET-Pfade (kein /settings, /users, /status,
+# /pseudonymize, /check, /format; keine POST/PATCH/DELETE). Exakte Menge wird in
+# tests/test_nacharbeit_w10.py gegen das OpenAPI-Schema gepinnt.
 V1_PATHS = [
     "/health",
     "/meta",
@@ -26,13 +29,11 @@ V1_PATHS = [
     "/documents/{uuid}/metrics.csv",
     "/documents/{uuid}/search",
     "/documents/{uuid}/reachability",
-    "/documents/{uuid}/pseudonymize",
     "/compare",
-    "/settings",
 ]
 
 
-def _upload(client, base="/api/v1", path=SUCHE_JSON) -> str:
+def _upload(client, base="/api", path=SUCHE_JSON) -> str:  # W10/R7: Upload nur noch ueber v0
     files = [("files", (path.name, path.read_bytes(), "application/json"))]
     r = client.post(f"{base}/documents", files=files)
     assert r.status_code == 201, r.text
@@ -80,8 +81,11 @@ def test_v1_contract_roundtrip(client) -> None:
     other = _upload(client)
     cmp = client.get("/api/v1/compare", params={"a": uuid, "b": other})
     assert cmp.status_code == 200 and "changes" in cmp.json()
-    assert client.post(f"/api/v1/documents/{uuid}/pseudonymize").status_code == 201
-    assert client.delete(f"/api/v1/documents/{other}").status_code == 200
+    # W10/R7: schreiben geht nur ueber v0 — in v1 sind das 404/405
+    assert client.post(f"/api/v1/documents/{uuid}/pseudonymize").status_code in (404, 405)
+    assert client.delete(f"/api/v1/documents/{other}").status_code in (404, 405)
+    assert client.post(f"/api/documents/{uuid}/pseudonymize").status_code == 201  # v0 bleibt voll
+    assert client.delete(f"/api/documents/{other}").status_code == 200
     assert client.get("/api/v1/documents/nein").status_code == 404
     assert client.get("/api/v1/nein").status_code == 404
 

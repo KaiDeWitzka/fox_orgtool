@@ -377,6 +377,7 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - Laufzeit-Einstellungen (exposed + patchable, admin only): `lang` (de/en), `theme` (auto/hell/dunkel), `max_upload_mb` (1–1024), `max_files_per_request` (1–100), `retention_days` (1–3650), `max_documents` (1–1000). PATCH validiert (422), persistiert in der `settings`-Tabelle im Daten-Volume und aendert das gemeinsame Laufzeit-Settings-Objekt sofort (v0 `/api` und v1 `/api/v1` teilen es). Beim Start gewinnt der gespeicherte Wert vor der Umgebung (`apply_stored_settings`, ungueltige gespeicherte Werte werden geloggt und verworfen).
 - `GET /api/settings` liefert ausschliesslich die exposed Felder — nie Secrets, nie Container-Variablen. `/api/meta` ergaenzt `lang`/`theme` als Server-Defaults; die UI nutzt sie als Fallback hinter `?lang=`/localStorage.
 - UI: gerahmte Gruppen (`fieldset.st-group`) wie fox_netmap — Allgemein (Theme, Sprache) + Daten & Limits + env-only-Hinweis; Benutzer-Verwaltung (W8) als eigene Gruppe darunter; Formular fuer Nicht-Admins deaktiviert.
+- Notizen aus Review R9 (W10): `GET /api/settings` hat bewusst keinen Rollen-Check (liefert nur non-secret Felder); PATCH antwortet bei Container-Feldern mit 422 statt still zu ignorieren — bewusste Abweichung zu fox_netmap (`extra="ignore"`), damit Tippfehler nicht ins Leere laufen.
 
 ## D-39: Bebildertes Benutzerhandbuch als eigenes Doku-Paar (2026-12-01, Kai)
 
@@ -409,3 +410,10 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **R8/1+2 (Aussperren):** `POST /api/users` → 409, wenn der Store danach keinen admin mehr hätte (erster Store-User ohne Admin, letzte-Admin-Herabstufung). Deckt auch den Env-Fallback ab.
 - **R8/3 + Hinweise:** unbekannte Rolle fail-closed (`RANK.get(role, 0)`); `require_role` nach dem Docstring; `users.json` mit `chmod 600`; Dummy-PBKDF2 bei unbekanntem User gegen Timing/User-Enumeration.
 - R4 (Metriken) und R7 (v1 nur lesend) bleiben offen für W10 — keine Release-Blocker laut D-40.
+
+## D-42: W10 — Nacharbeit Review R4 + R7 + R9 (2026-12-01, Kai: Option (a))
+
+- **R7 / D-40 umgesetzt:** `/api/v1` ist **nur lesend** — eigener Router in `app/api_v1.py` mit expliziter GET-Allowlist (`V1_READONLY_PATHS`); Schreibendpunkte (Upload/Delete/Status/Pseudonymize/Check/Format/Users/Settings) → 404/405. v1-Vertrag = exakt diese Liste, per OpenAPI-Test gepinnt. v0 bleibt der volle Vertrag. Korrigiert D-35 (dort stand fälschlich, v0-Änderungen änderten v1 nicht — beim Router-Spiegel war das Gegenteil der Fall).
+- **R4:** Metriken exakt nach D-30: Referate/Abteilungen über `colors.type_rank` (Referatsgruppe/Stabsreferat zählen nicht), „pro Ebene" über `rank_map()` mit Ebenennamen; CSV-Button „CSV (für Excel)“; kein openpyxl.
+- **R9:** `PATCH /api/settings?dry_run=1` → `would_delete`; Auto-Löschung nur noch bei Upload/Start (nicht bei GET /documents) — kein Datenverlust ohne Bestätigung, UI fragt mit der Zahl nach. Kai: **`freigegeben` ist kein Löschschutz** — „das Tool soll ein Tool bleiben und keine Wissensquelle auf Dauer“. Limits: max 64 MB/Datei, 20 Dateien/Upload (mem_limit 512m).
+- **D-38-Notizen (aus R9):** `GET /api/settings` hat bewusst keinen Rollen-Check (nur non-secret Felder sichtbar); 422 statt stillem Ignorieren bei PATCH ist bewusste Abweichung zu fox_netmap (`extra="ignore"`).

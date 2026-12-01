@@ -116,12 +116,11 @@ def test_settings_patch_nur_admin_und_get_lesend(tmp_path) -> None:
     assert c.get("/api/settings", headers=_basic("admin1", "pw-a")).json()["retention_days"] == 5
 
 
-def test_v1_settings_spiegel(client) -> None:
-    r = client.get("/api/v1/settings")
+def test_v1_hat_kein_settings_mehr(client) -> None:
+    # W10/R7 (D-40): v1 ist nur lesend — /settings existiert dort nicht mehr (404/405)
+    assert client.get("/api/v1/settings").status_code in (404, 405)
+    assert client.patch("/api/v1/settings", json={"max_documents": 5}).status_code in (404, 405)
+    # v0 bleibt voll funktionsfaehig
+    r = client.patch("/api/settings", json={"max_documents": 5})
     assert r.status_code == 200, r.text
-    assert set(r.json()) >= APP_FIELDS
-    r = client.patch("/api/v1/settings", json={"max_documents": 5})
-    assert r.status_code == 200, r.text
-    assert client.get("/api/v1/settings").json()["max_documents"] == 5
-    # v0 sieht denselben Laufzeit-Wert (gemeinsames Settings-Objekt von v0 und v1)
     assert client.get("/api/settings").json()["max_documents"] == 5

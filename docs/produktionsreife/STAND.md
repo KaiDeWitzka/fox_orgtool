@@ -45,10 +45,11 @@ Abweichung); eine Teilbogen-Verschiebung wuerde Labels aus der Segmentmitte ruec
 
 ## Naechste Welle
 
-**W9 in Arbeit** — Nacharbeit zu den Release-Blockern (D-40): Review R5 (pseudonymisiertes PDF
-bettet nur noch die pseudonymisierte Quelle ein; längste Namen zuerst + Slugs; TTL graph-basiert;
-Person-N sha256-stabil) und R8 (409 bei admin-Verlust im User-Store; fail-closed RANK; chmod 600;
-Dummy-Hash). Branch `vibe/orgtool-w9-review-r5r8-653971`, D-41. Danach: **W10** = R4 (Metriken:
+**W10 in Arbeit** — Nacharbeit Review R4+R7+R9 (Kai: Option (a), D-42): Metriken exakt nach
+D-30, v1 nur lesend (eigener Router, 404/405 für Schreiben), Settings-PATCH mit dry_run +
+UI-Bestätigung (Auto-Löschung nur noch bei Upload/Start), Limits 64 MB/20 Dateien.
+`freigegeben` ist kein Löschschutz (Kai: „Tool bleibt Tool, keine Wissensquelle auf Dauer“).
+Branch `vibe/orgtool-w10-review-r4r7r9-653971`. Danach: **W10** = R4 (Metriken:
 Referatszählung exakt, Ebenen nach D-30, CSV-Label) + R7 (v1 nur lesend, eigener Router, D-40).
 Release danach (Version vom Maintainer bumpen, Tag, Release-Assets) — zuvor noch
 Pseudonymisierungs-Prozess klären (D-40).
