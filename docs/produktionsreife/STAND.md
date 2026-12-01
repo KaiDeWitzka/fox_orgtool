@@ -45,13 +45,12 @@ Abweichung); eine Teilbogen-Verschiebung wuerde Labels aus der Segmentmitte ruec
 
 ## Naechste Welle
 
-**W11 in Arbeit** — Nacharbeit Review R10 (D-43): SVG reproduzierbar (`sorted(cols)` in
-`app/layout.py`, Regressionstest über PYTHONHASHSEED), Screenshots neu generiert (Radial ergänzt),
-Handbuch 07 aktualisiert (Pseudo-PDF, dry_run, curl-Auth, v1 read-only), **Handbuch-Parität auf
-Abschnitts-Nummern mit übersetzten en-Überschriften** (Kai, D-43; `test_docs.py` gepinnt).
-Branch `vibe/orgtool-w11-review-r10-653971`. W9+W10 gemerged (PR #44/#46) — alle Release-Blocker
-(D-40) behoben und vom Reviewer bestätigt. Danach: Pseudonymisierungs-Prozess klären (D-40),
-dann Release (Version vom Maintainer bumpen, Tag, Release-Assets).
+**W12 in Arbeit** — Pseudonymisierungs-Prozess (D-44, Kai: editor + Mapping pro Dokument) und
+DSGVO-Fix: Mapping wird mit dem Dokument gelöscht (manuell + Auto-Löschung), `pseudonym/` chmod 700,
+Datei 600. Branch `vibe/orgtool-w12-pseudo-prozess-653971`.
+W9–W11 gemerged (PR #44/#46/#47) — alle Release-Blocker (D-40) behoben und vom Reviewer bestätigt,
+alle Review-Runden R2–R10 erledigt. **Danach: Release** (Version vom Maintainer bumpen, Tag,
+Release-Assets, Runtipi `foxhole`).
 
 Nach W8 (2026-12-01, Kai): Einstellungen-Tab wie fox_netmap umgebaut (D-38) — gemerged als PR #41
 (c4bc8c7). Laufzeit-Einstellungen (lang, theme, max_upload_mb, max_files_per_request,
@@ -75,7 +74,7 @@ docs/07-benutzerhandbuch-bilder.md/.en.md plus SVG-Bilder unter docs/screenshots
   einzeln und bewusst in den v1-Vertrag (eigene Rolle/Token, Vertragstest). v0 bleibt lokal für die
   eigene Oberfläche, ohne Bedarf für ein externes System.
 - ~~Freigabeprozess (UC 7): Rollen/Status-Flow~~ → erledigt in W8 (D-36): admin/editor/view, entwurf → in Pruefung → freigegeben.
-- **Backlog: Pseudonymisierungs-Prozess grundsaetzlich besprechen** (Kai, 2026-11-30; laut D-40
+- ~~**Backlog: Pseudonymisierungs-Prozess**~~ → erledigt in W12 (D-44: editor, Mapping pro Dokument, Löschung mit Dokument, chmod 700/600; kein Vier-Augen-Schritt) — ehemals: **Backlog: Pseudonymisierungs-Prozess grundsaetzlich besprechen** (Kai, 2026-11-30; laut D-40
   erst nach den Fixes aus Review-Runde 5) — aktuell:
   deterministische Ersetzung in Exporte/History-Kopie (W6, D-34), Mapping im Daten-Volume. Offen:
   Wer darf pseudonymisieren? Soll es einen Freigabe-/Vier-Augen-Schritt geben, bevor pseudonymisierte

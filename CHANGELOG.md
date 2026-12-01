@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### W12: Pseudonymisierungs-Prozess festgelegt (D-44) + DSGVO-Fix Mapping-Löschung (2026-12-01)
+
+- **Prozess (Kai, D-44):** `editor` darf pseudonymisieren (kein Vier-Augen-Schritt — seit W9 keine Klarnamen mehr in pseudonymisierten Exporten); Mapping **pro Dokument**; externe Nutzung via v1 bleibt Backlog (D-40)
+- **DSGVO:** Pseudonym-Mapping wird mit dem Dokument gelöscht — manuell (`DELETE /api/documents/{uuid}`) und bei Auto-Löschung (`cleanup_storage_conn`); `pseudonym/`-Verzeichnis `chmod 700`, Mapping-Datei `chmod 600` (`delete_mapping` in `app/pseudonym.py`)
+- Tests: `tests/test_nacharbeit_w12.py` (3, zuerst rot: Mapping-Löschung manuell + Auto-Loeschung, chmod 700/600). Gate grün. Doku: D-44, 04-datenschutz, Handbuch de/en §12, CHANGELOG, STAND
+
 ### W11: Nacharbeit Review R10 + Handbuch-Parität auf Nummern (2026-12-01, D-43)
 
 - **R10/1 reproduzierbare SVG-Ausgabe:** `app/layout.py` — `for parent in sorted(cols)` (Set-Iteration war PYTHONHASHSEED-abhängig); Regressionstest `tests/test_repro.py` rendert alle 4 Layouts in Subprozessen mit `PYTHONHASHSEED=1/2` und fordert byte-gleiche SVGs. Screenshots neu generiert (`organigramm-baum.svg` byte-geändert, `organigramm-radial.svg` ergänzt)
