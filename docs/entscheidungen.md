@@ -401,3 +401,13 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   aufgenommen.
 - Nummer D-37 ist auf `main` frei; sie bleibt für einen offenen Branch reserviert und wird hier
   nicht belegt.
+
+## D-41: Freigegebene Stände sind von der automatischen Löschung ausgenommen (2026-12-01, Kai)
+
+- Anlass: Review-Runde 9. Senken von „Max. Organigramme“ (`max_documents`) oder „Historie löschen
+  nach“ (`retention_days`) hat beim nächsten Laden der History sofort gelöscht, auch freigegebene
+  Stände.
+- Entscheidung: Aufbewahrung und Obergrenze zählen und löschen nur Stände im Status `entwurf` und
+  `in_pruefung`. Ein freigegebener Stand ist der gültige; ihn löscht nur ein Admin von Hand.
+- Zusätzlich (Runde 9, Punkt 1): Vor dem Speichern gesenkter Grenzen zeigt die Oberfläche an, wie
+  viele Stände gelöscht würden, und fragt nach.

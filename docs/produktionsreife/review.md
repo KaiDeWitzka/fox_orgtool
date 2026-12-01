@@ -256,6 +256,9 @@ gilt auch für PATCH. Nachgestellt über die API (TestClient, tmp):
    PATCH liefert vorab, wie viele Dokumente betroffen wären (z. B. `?dry_run=1` → `would_delete`),
    und die UI fragt mit dieser Zahl nach. Regressionstest: Senken ohne Bestätigung löscht nichts.
    **Frage an Kai:** Sollen `freigegeben`-Stände von der automatischen Löschung ausgenommen sein?
+   **Entscheidung Kai (2026-12-01, D-41): Ja.** Für `max_documents` und `retention_days` zählen
+   und löschen nur Stände im Status `entwurf` und `in_pruefung`. Freigegebene Stände löscht nur
+   ein Admin von Hand. Regressionstest: Ein freigegebener Stand überlebt Senken und Ablauf.
 2. **`/api/v1/settings` – PATCH ist auch über v1 erreichbar** (belegt: 200). Laut D-40 ist v1 nur
    lesend. Das fällt unter die Nacharbeit zu Runde 7: GET und PATCH `/settings` kommen nicht in die
    v1-Liste, und der v1-Pin in `tests/test_api_v1.py` muss `/settings` wieder entfernen.
@@ -273,8 +276,39 @@ gilt auch für PATCH. Nachgestellt über die API (TestClient, tmp):
 
 # review.md — Review-Runde 10
 
-- **Status:** `in_review`
+- **Status:** `offen` (kleine Nacharbeit an Vibe, Doku APPROVED)
 - **Autor (Vibe):** Branch `vibe/orgtool-handbuch-bilder-653971` (PR folgt), Diff `main...vibe/orgtool-handbuch-bilder-653971`
 - **Umfang:** Bebildertes Benutzerhandbuch (Kai 2026-12-01, D-39) — docs/07-benutzerhandbuch-bilder.md/.en.md (11 Abschnitte, gleiche ##-Ueberschriften) + docs/screenshots/: organigramm-baum/indented/sunburst.svg (echte CLI-Exporte des Beispieldokuments) + freigabeprozess.svg (Status-Flow, title/desc, role=img). Alt-Texte fuer alle Bilder (BITV); nur example.org-Daten (Guard test_no_real_data). test_docs.py pinnt jetzt beide Handbuch-Paare. Doku: CHANGELOG, README de/en, Querverweis in 02 de/en, D-39, STAND
 - **Pruefbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_docs.py tests/test_no_real_data.py` (gruen)
 - **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+**APPROVED für die Doku, kleine Nacharbeit im Code (Punkt 1).** Nachträglich (2026-12-01, PR #42
+bereits gemerged; geprüft auf `main` `fe9381d`, Gate grün). Alle Bilder haben Alt-Texte, das
+Diagramm trägt `title`/`desc` mit `role="img"`. Der Status-Flow im Diagramm stimmt mit
+`TRANSITIONS` in `app/api.py` überein. Indented- und Sunburst-Bild sind byte-gleich zum aktuellen
+Render, das CLI-Beispiel (`parse … --svg --pdf`) läuft, und die JSON- und TTL-Ausschnitte stehen so
+in `examples/`. Keine Skripte in den SVGs, nur `example.org`-Daten.
+
+1. **`app/layout.py:719` – SVG-Ausgabe ist nicht reproduzierbar.** `for parent in cols` läuft über
+   ein `set`, die Reihenfolge der Spalten-Linien hängt deshalb vom Hash-Seed ab. Belegt: `parse`
+   mit `PYTHONHASHSEED=1/2/3` ergibt drei verschiedene SVG-Dateien (gleiches Bild, andere Bytes).
+   Deshalb weicht `docs/screenshots/organigramm-baum.svg` vom aktuellen Render ab. Exporte und
+   Screenshots sollten reproduzierbar sein (Diff, Prüfsummen, Release-Artefakte). Fix:
+   `for parent in sorted(cols)`. Regressionstest: Render in zwei Subprozessen mit verschiedenem
+   `PYTHONHASHSEED` ist byte-gleich.
+2. `docs/07-benutzerhandbuch-bilder.md:59`/`:75` (en entsprechend) – Diese Stellen beschreiben
+   den Export mit `?pseudo=1` als sicher. Bis Runde 5, Punkt 1 behoben ist, bettet das PDF die
+   **Originalquelle** ein. Mit dem Fix aus Runde 5 diese Stellen anpassen: „das pseudonymisierte
+   PDF/A bettet die pseudonymisierte Quelle ein“. Ebenso §9 nach dem Fix aus Runde 9 (Rückfrage
+   beim Senken, freigegebene Stände ausgenommen, D-41).
+- Kleinigkeiten: `:21` und `:37` zeigen dasselbe Bild zweimal. `:35` sagt „in drei Ansichten“,
+  nennt aber vier Layouts (Radial fehlt als Bild). `:130-131` – Das curl-Beispiel für `/status`
+  braucht mit aktivierter Auth `-u user:pass` und mindestens die Rolle `editor`, das bitte
+  ergänzen.
+- Hinweis: `tests/test_docs.py:36` verlangt wörtlich gleiche `##`-Überschriften. Deshalb tragen die
+  englischen Handbücher deutsche Überschriften („Die Oberfläche im Überblick“), englische Leser
+  finden sich so schlechter zurecht. Vorschlag: Parität über die Nummern (`## 1.`, `## 2.`, …) und
+  die Anzahl prüfen und die Überschriften übersetzen. Entscheidung: Kai.
+- **Offene Fragen:** keine.
