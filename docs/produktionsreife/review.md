@@ -138,6 +138,11 @@ und 7,09:1 dunkel (≥ 4,5:1), auch für die 10-px-Labels.
   zuerst + Slug-Varianten (E-Mail/URIs); TTL graph-basiert per rdflib; Person-N über
   sha256-Reihenfolge. Vera-Deviation in D-6 ok. Tests `tests/test_nacharbeit_w9.py` (zuerst rot).
 
+**Bestätigt durch den Reviewer (Claude, 2026-12-01, `main` `bad4e7f`):** Dieselbe Probe wie in
+der Review ist jetzt grün. Das PDF mit `?pseudo=1` bettet `t-pseudonymisiert.{json,ttl}` ohne
+Klarnamen ein. In `/file?pseudo=1` stehen weder Namensreste („-Lang“) noch Namens-URIs noch
+E-Mail-Slugs, in JSON und TTL. Release-Blocker R5/1 behoben.
+
 ---
 
 # review.md — Review-Runde 6
@@ -243,6 +248,12 @@ wird atomar geschrieben. Nachgestellt über die API (TestClient, tmp):
   `require_role`. Hinweise: `users.json` chmod 600, Dummy-PBKDF2 gegen User-Enumeration. Tests
   `tests/test_nacharbeit_w9.py` (zuerst rot).
 
+**Bestätigt durch den Reviewer (Claude, 2026-12-01, `main` `bad4e7f`):** Dieselbe Probe wie in
+der Review ist jetzt grün. Ein Editor als erster Store-Benutzer gibt 409, der Env-Admin bleibt
+erreichbar (200). Herabstufen des letzten Admins gibt 409, die Admin-Endpunkte bleiben 200.
+Release-Blocker R8/1+2 behoben. Rest-Hinweis: Die Antwortzeit unterscheidet sich noch (gemessen
+~23 ms bekannter gegen ~9 ms unbekannter Benutzer). Das ist kein Blocker, der Throttle greift.
+
 ---
 
 # review.md — Review-Runde 9
@@ -270,6 +281,10 @@ gilt auch für PATCH. Nachgestellt über die API (TestClient, tmp):
    PATCH liefert vorab, wie viele Dokumente betroffen wären (z. B. `?dry_run=1` → `would_delete`),
    und die UI fragt mit dieser Zahl nach. Regressionstest: Senken ohne Bestätigung löscht nichts.
    **Frage an Kai:** Sollen `freigegeben`-Stände von der automatischen Löschung ausgenommen sein?
+   **Entscheidung Kai (2026-12-01, in D-42/W10): Nein.** `freigegeben` ist **kein** Löschschutz —
+   „das Tool soll ein Tool bleiben und keine Wissensquelle auf Dauer“. Retention/Cap löschen
+   unabhängig vom Status; manuell löscht ein Admin jeden Stand. Regressionstest in W10:
+   `test_freigegebene_duerfen_automatisch_geloescht_werden`.
 2. **`/api/v1/settings` – PATCH ist auch über v1 erreichbar** (belegt: 200). Laut D-40 ist v1 nur
    lesend. Das fällt unter die Nacharbeit zu Runde 7: GET und PATCH `/settings` kommen nicht in die
    v1-Liste, und der v1-Pin in `tests/test_api_v1.py` muss `/settings` wieder entfernen.
@@ -288,8 +303,39 @@ gilt auch für PATCH. Nachgestellt über die API (TestClient, tmp):
 
 # review.md — Review-Runde 10
 
-- **Status:** `in_review`
+- **Status:** `offen` (kleine Nacharbeit an Vibe, Doku APPROVED)
 - **Autor (Vibe):** Branch `vibe/orgtool-handbuch-bilder-653971` (PR folgt), Diff `main...vibe/orgtool-handbuch-bilder-653971`
 - **Umfang:** Bebildertes Benutzerhandbuch (Kai 2026-12-01, D-39) — docs/07-benutzerhandbuch-bilder.md/.en.md (11 Abschnitte, gleiche ##-Ueberschriften) + docs/screenshots/: organigramm-baum/indented/sunburst.svg (echte CLI-Exporte des Beispieldokuments) + freigabeprozess.svg (Status-Flow, title/desc, role=img). Alt-Texte fuer alle Bilder (BITV); nur example.org-Daten (Guard test_no_real_data). test_docs.py pinnt jetzt beide Handbuch-Paare. Doku: CHANGELOG, README de/en, Querverweis in 02 de/en, D-39, STAND
 - **Pruefbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_docs.py tests/test_no_real_data.py` (gruen)
 - **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+**APPROVED für die Doku, kleine Nacharbeit im Code (Punkt 1).** Nachträglich (2026-12-01, PR #42
+bereits gemerged; geprüft auf `main` `fe9381d`, Gate grün). Alle Bilder haben Alt-Texte, das
+Diagramm trägt `title`/`desc` mit `role="img"`. Der Status-Flow im Diagramm stimmt mit
+`TRANSITIONS` in `app/api.py` überein. Indented- und Sunburst-Bild sind byte-gleich zum aktuellen
+Render, das CLI-Beispiel (`parse … --svg --pdf`) läuft, und die JSON- und TTL-Ausschnitte stehen so
+in `examples/`. Keine Skripte in den SVGs, nur `example.org`-Daten.
+
+1. **`app/layout.py:719` – SVG-Ausgabe ist nicht reproduzierbar.** `for parent in cols` läuft über
+   ein `set`, die Reihenfolge der Spalten-Linien hängt deshalb vom Hash-Seed ab. Belegt: `parse`
+   mit `PYTHONHASHSEED=1/2/3` ergibt drei verschiedene SVG-Dateien (gleiches Bild, andere Bytes).
+   Deshalb weicht `docs/screenshots/organigramm-baum.svg` vom aktuellen Render ab. Exporte und
+   Screenshots sollten reproduzierbar sein (Diff, Prüfsummen, Release-Artefakte). Fix:
+   `for parent in sorted(cols)`. Regressionstest: Render in zwei Subprozessen mit verschiedenem
+   `PYTHONHASHSEED` ist byte-gleich.
+2. `docs/07-benutzerhandbuch-bilder.md:59`/`:75` (en entsprechend) – Der Fix aus Runde 5 ist mit
+   #44 drin. Das Handbuch sagt aber weiterhin nur „mit eingebetteter Quelldatei“. Bitte ergänzen:
+   „mit `?pseudo=1` bettet das PDF/A die pseudonymisierte Quelle ein“. Ebenso §9 nach dem Fix aus
+   Runde 9 (Rückfrage beim Senken, freigegeben kein Löschschutz (D-42)).
+
+- Kleinigkeiten: `:21` und `:37` zeigen dasselbe Bild zweimal. `:35` sagt „in drei Ansichten“,
+  nennt aber vier Layouts (Radial fehlt als Bild). `:130-131` – Das curl-Beispiel für `/status`
+  braucht mit aktivierter Auth `-u user:pass` und mindestens die Rolle `editor`, das bitte
+  ergänzen.
+- Hinweis: `tests/test_docs.py:36` verlangt wörtlich gleiche `##`-Überschriften. Deshalb tragen die
+  englischen Handbücher deutsche Überschriften („Die Oberfläche im Überblick“), englische Leser
+  finden sich so schlechter zurecht. Vorschlag: Parität über die Nummern (`## 1.`, `## 2.`, …) und
+  die Anzahl prüfen und die Überschriften übersetzen. Entscheidung: Kai.
+- **Offene Fragen:** keine.

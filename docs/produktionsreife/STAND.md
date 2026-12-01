@@ -67,7 +67,9 @@ docs/07-benutzerhandbuch-bilder.md/.en.md plus SVG-Bilder unter docs/screenshots
 ## Offene Fragen
 
 - **Review-Runden 2–8 (Claude, 2026-12-01):** APPROVED 2, 3, 6. Nacharbeit an Vibe: **R5 kritisch** (pseudonymisiertes PDF bettet die Original-Quelldatei ein; TTL-Pseudonymisierung lässt URIs/Namensreste stehen), **R8 wichtig** (Aussperren: erster Store-User ohne Admin bzw. letzter Admin herabgestuft), R4 (Referate-Zählung, Ebenen nach D-30), R7 (v1 teilt den Router mit v0). Details in `review.md`. Entscheidungen Kai (D-40): R5/1 und R8/1+2 sind Release-Blocker; v1 wird nur lesend.
-- **Review-Runde 9 (Claude, 2026-12-01):** Nacharbeit an Vibe: Senken von Max. Organigramme/Aufbewahrung löscht sofort und ohne Rückfrage (auch freigegebene Stände; Frage an Kai offen), `PATCH /api/v1/settings` widerspricht D-40, `max_upload_mb` bis 1024 bei `mem_limit: 512m`.
+- **Review-Runde 9 (Claude, 2026-12-01):** Nacharbeit an Vibe: Senken von Max. Organigramme/Aufbewahrung löscht sofort und ohne Rückfrage (auch freigegebene Stände; Frage an Kai offen), `PATCH /api/v1/settings` widerspricht D-40, `max_upload_mb` bis 1024 bei `mem_limit: 512m`. Entscheidung Kai (D-42): freigegebene Stände sind **kein** Löschschutz („Tool bleibt Tool, keine Wissensquelle auf Dauer“).
+- **Review-Runde 10 (Claude, 2026-12-01):** Doku APPROVED. Kleine Nacharbeit: SVG-Ausgabe nicht reproduzierbar (`app/layout.py:719`, Reihenfolge über ein Set); Handbuch §5/§7/§9 nach den Fixes aus Runde 5 und 9 anpassen.
+- **Release-Blocker (D-40) vom Reviewer bestätigt behoben** (Claude, 2026-12-01, `main` `bad4e7f`): R5/1 und R8/1+2 mit denselben Proben wie in der Review nachgestellt, jetzt grün.
 - **Backlog: v1 für externe Nutzung einzelner Funktionen** (Kai, 2026-12-01, D-40) — v1 so
   weiterentwickeln, dass einzelne Funktionen des Orgtools von außen nutzbar werden, z. B.
   Organigramm erstellen (Upload/Render) oder pseudonymisieren. Jede schreibende Funktion kommt
