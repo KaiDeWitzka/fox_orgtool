@@ -430,3 +430,14 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Mapping pro Dokument** (Status quo, `{data_dir}/pseudonym/<uuid>.json`): keine globale Klarname-Liste; Re-Identifikation nur dokumentweise und nur über das Daten-Volume (nie im Repo).
 - **DSGVO/Löschung:** das Mapping wird mit dem Dokument gelöscht — manuell (`DELETE /api/documents/{uuid}`) und bei Auto-Löschung (Retention/Cap, `cleanup_storage_conn`). Verwaiste Mappings wären sonst Re-Identifikationsquellen. `pseudonym/`-Verzeichnis `chmod 700`, Mapping-Datei `chmod 600`. Regressionstests in `tests/test_nacharbeit_w12.py`.
 - Externe Nutzung einzelner Funktionen (z. B. Pseudonymisieren via v1) bleibt Backlog (D-40) mit eigener Rolle/Token und Vertragstest, wenn Bedarf besteht.
+## D-45: Logo „Fuchskopf mit Organigramm“ (2026-12-01, Kai)
+
+- Kai hat aus drei Entwürfen Variante B gewählt: geometrischer Fuchskopf (Fuchsorange `#E2611B`,
+  Schiefer `#1C2431`, helle Maske `#FFF4EC`), auf der Stirn ein kleines Organigramm (Wurzel und
+  drei Einheiten in Weiß).
+- Einsatz: `app/static/logo.svg` (Kopfzeile, README), `favicon.svg` (gleiche Grafik) und
+  `apple-touch-icon.png` (180 px, aus dem SVG gerendert). In der Kopfzeile ist das Logo dekorativ
+  (`alt=""`), weil der Name direkt daneben steht.
+- Die SVGs enthalten keine aktiven Inhalte (kein Skript, keine Event-Handler, keine externen
+  Verweise); der Test `tests/test_logo.py` sichert das ab. Das Logo funktioniert hell und dunkel ohne
+  eigene Dunkel-Variante.

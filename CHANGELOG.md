@@ -7,6 +7,10 @@
 - **Prozess (Kai, D-44):** `editor` darf pseudonymisieren (kein Vier-Augen-Schritt — seit W9 keine Klarnamen mehr in pseudonymisierten Exporten); Mapping **pro Dokument**; externe Nutzung via v1 bleibt Backlog (D-40)
 - **DSGVO:** Pseudonym-Mapping wird mit dem Dokument gelöscht — manuell (`DELETE /api/documents/{uuid}`) und bei Auto-Löschung (`cleanup_storage_conn`); `pseudonym/`-Verzeichnis `chmod 700`, Mapping-Datei `chmod 600` (`delete_mapping` in `app/pseudonym.py`)
 - Tests: `tests/test_nacharbeit_w12.py` (3, zuerst rot: Mapping-Löschung manuell + Auto-Loeschung, chmod 700/600). Gate grün. Doku: D-44, 04-datenschutz, Handbuch de/en §12, CHANGELOG, STAND
+### Logo (2026-12-01)
+
+- Neues Logo „Fuchskopf mit Organigramm“ (Kai: Variante B aus den Logo-Entwürfen): `app/static/logo.svg`, in der Kopfzeile vor dem Namen (dekorativ, `alt=""`), im README; `favicon.svg` ersetzt das bisherige blaue Organigramm-Symbol, dazu `apple-touch-icon.png` (180 px). SVGs mit `role="img"` und `<title>`, ohne Skripte oder externe Verweise. Siehe D-44
+- Tests: `tests/test_logo.py` (vor der Änderung rot)
 
 ### W11: Nacharbeit Review R10 + Handbuch-Parität auf Nummern (2026-12-01, D-43)
 

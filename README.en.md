@@ -1,3 +1,5 @@
+<img src="app/static/logo.svg" alt="fox_orgtool logo: fox head with an org chart" width="120" />
+
 # fox_orgtool v0.1.0
 
 Internal tool: **publish org charts from JSON or TTL (RDF) files** — as an interactive,
