@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### W8 / UC 7: Freigabeprozess + Benutzer/Rollen (2026-11-30)
+
+- **Freigabeprozess pro Organigramm** (serverseitig erzwungen): Status `entwurf` → `in_pruefung` → `freigegeben` via `POST /api/documents/{uuid}/status`; ungueltige Transition → 409. Rollen: einreichen ab `editor`, freigeben/zurueck nur `admin`. Neuer Tab **„Freigabe“** (vor „Einstellungen“) mit Status-Tabelle + Aktions-Buttons; Status auch in History/GET document sichtbar. Gilt auch fuer `/api/v1` (gleiches Mount, gleiche Guards)
+- **Benutzer & Rollen** (`app/users.py`): User-Store mit pbkdf2-Hashes im Daten-Volume (`{data_dir}/users.json`, nie im Repo, nie Klartext in API/Logs); ohne Store Env-Fallback (ORGT_AUTH_USER/PASS = admin), Store gewinnt sobald Eintraege existieren. API `GET/POST/DELETE /api/users` (admin only, letzter admin nicht loeschbar). Rollen-Guards: view = nur GET; editor = + Upload/Check/Format/Pseudonymisieren/Status einreichen; admin = + Loeschen/Freigeben/User-Verwaltung. Auth-Middleware setzt `request.state.user/role`; `/api/meta` liefert `role`/`user`. Tab **„Einstellungen“** (jetzt aktiv) mit User-Verwaltung
+- Tests: `tests/test_freigabe.py` (3 Tests, vorher rot: Status-Flow + Rollen + v1, Rollen-Guards auf mutierenden Endpunkten, Users-API + Env-Fallback + kein Klartext im Store); UI-DOM +7 Checks (Tab-Reihenfolge Freigabe vor Einstellungen, Status-Tabelle/-Badge, Status-POST, Einstellungen aktiv + User anlegen). Gate gruen. Doku: Anforderungen W8, Handbuch de/en §13/§14, D-36, STAND
+
 ### W7 / UC 6: versionierte REST-API `/api/v1` mit stabilem Vertrag (2026-11-30)
 
 - Eigene FastAPI-Sub-App unter `/api/v1` (`app/api_v1.py`), eigenes OpenAPI-Schema unter `/api/v1/openapi.json`; registriert exakt denselben Router wie v0 (Präfix wandert von `api.router` zum `include_router(..., prefix="/api")` in `web.py`) — Antwort-Shapes sind per Konstruktion identisch, Änderungen an v0 ändern v1 nicht implizit (D-35)

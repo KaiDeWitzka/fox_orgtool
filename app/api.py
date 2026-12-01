@@ -10,6 +10,7 @@ from typing import Any, cast
 
 from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse, Response
+from pydantic import BaseModel
 
 from . import __version__, db, editor, storage
 from .compare import compare_documents, diff_marks
@@ -25,6 +26,7 @@ from .pseudonym import load_mapping, pseudonymize_document, pseudonymize_raw, sa
 from .report import build_report
 from .search import reachability, search_document
 from .svg import render_svg
+from .users import RANK, USERNAME_RE, hash_password, load_users, public_user_list, save_users
 
 logger = get_logger("api")
 
@@ -119,8 +121,104 @@ def health() -> dict[str, str]:
 
 
 @router.get("/meta")
-def meta() -> dict[str, str]:
-    return {"name": "fox_orgtool", "version": __version__}
+def meta(request: Request) -> dict[str, str]:
+    out: dict[str, str] = {"name": "fox_orgtool", "version": __version__}
+    role = getattr(request.state, "role", None)  # von der Auth-Middleware gesetzt (W8)
+    if role:
+        out["role"] = role
+        out["user"] = getattr(request.state, "user", "")
+    return out
+
+
+# --- Rollen & Freigabeprozess (UC7 / W8) ------------------------------------------
+
+
+def _role(request: Request) -> str:
+    # ohne Auth (lokale App, Default) ist alles erlaubt
+    return getattr(request.state, "role", "admin")
+
+
+def require_role(request: Request, min_role: str) -> None:
+    if RANK.get(_role(request), 3) < RANK[min_role]:
+        raise HTTPException(status_code=403, detail=f"Rolle '{min_role}' oder hoeher erforderlich")
+
+
+STATUS_VALUES = ("entwurf", "in_pruefung", "freigegeben")
+# (von, nach) -> mindestens noetige Rolle; alles andere ist 409
+TRANSITIONS = {
+    ("entwurf", "in_pruefung"): "editor",
+    ("in_pruefung", "freigegeben"): "admin",
+    ("in_pruefung", "entwurf"): "admin",
+    ("freigegeben", "entwurf"): "admin",
+}
+
+
+class StatusIn(BaseModel):
+    status: str
+
+
+class UserIn(BaseModel):
+    name: str
+    password: str
+    role: str
+
+
+@router.post("/documents/{uuid}/status")
+def set_doc_status(request: Request, uuid: str, payload: StatusIn) -> dict[str, str]:
+    """UC7: Freigabeprozess — Transition serverseitig erzwungen (Rolle siehe D-36)."""
+    row, _doc = _load_doc(request, uuid)  # 404 bei unbekanntem Dokument
+    cur = row.get("status") or "entwurf"
+    new = payload.status.strip()
+    if new not in STATUS_VALUES:
+        raise HTTPException(status_code=409, detail=f"ungueltiger Status '{new}' (erlaubt: {list(STATUS_VALUES)})")
+    need = TRANSITIONS.get((cur, new))
+    if need is None:
+        raise HTTPException(status_code=409, detail=f"ungueltige Transition '{cur}' -> '{new}'")
+    require_role(request, need)
+    db.set_status(get_conn(request), uuid, new)
+    return {"uuid": uuid, "status": new, "previous": cur}
+
+
+@router.get("/users")
+def list_users_ep(request: Request) -> dict[str, object]:
+    """UC7: User-Liste (admin only; nie Hashes/Salts)."""
+    require_role(request, "admin")
+    return {"users": public_user_list(load_users(get_settings(request).data_dir))}
+
+
+@router.post("/users", status_code=201)
+def upsert_user(request: Request, payload: UserIn) -> dict[str, object]:
+    """UC7: User anlegen/aktualisieren (admin only). Store im Daten-Volume, pbkdf2."""
+    require_role(request, "admin")
+    settings = get_settings(request)
+    name = payload.name.strip()
+    if not USERNAME_RE.fullmatch(name):
+        raise HTTPException(status_code=400, detail="ungueltiger Benutzername (2-32 Zeichen: A-Z a-z 0-9 _ . -)")
+    if len(payload.password) < 8:
+        raise HTTPException(status_code=400, detail="Passwort zu kurz (min. 8 Zeichen)")
+    if payload.role not in RANK:
+        raise HTTPException(status_code=400, detail=f"ungueltige Rolle '{payload.role}' (erlaubt: {list(RANK)})")
+    users = load_users(settings.data_dir)
+    salt, digest = hash_password(payload.password)
+    users[name] = {"salt": salt, "hash": digest, "role": payload.role}
+    save_users(settings.data_dir, users)
+    return {"users": public_user_list(users)}
+
+
+@router.delete("/users/{name}")
+def delete_user_ep(request: Request, name: str) -> dict[str, object]:
+    """UC7: User loeschen (admin only; letzter admin nicht loeschbar)."""
+    require_role(request, "admin")
+    settings = get_settings(request)
+    users = load_users(settings.data_dir)
+    rec = users.get(name)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="Benutzer nicht gefunden")
+    if rec["role"] == "admin" and sum(1 for r in users.values() if r["role"] == "admin") == 1:
+        raise HTTPException(status_code=409, detail="letzter admin darf nicht geloescht werden")
+    del users[name]
+    save_users(settings.data_dir, users)
+    return {"users": public_user_list(users)}
 
 
 @router.get("/documents")
@@ -136,6 +234,7 @@ async def upload_documents(
     files: list[UploadFile] = File(...),
 ) -> JSONResponse:
     settings = get_settings(request)
+    require_role(request, "editor")  # UC7: Upload ab editor
     if not files:
         raise HTTPException(status_code=400, detail="keine Dateien uebergeben")
     if len(files) > settings.max_files_per_request:
@@ -201,6 +300,7 @@ async def _editor_payload(request: Request) -> tuple[str, bytes]:
 
 @router.post("/check")
 async def check_document(request: Request) -> dict[str, Any]:
+    require_role(request, "editor")  # UC7
     """Syntax-Check (JSON/TTL) ohne Speichern - fuer den Editor-Tab (UC 8)."""
     filename, raw = await _editor_payload(request)
     return editor.check_content(filename, raw)
@@ -208,6 +308,7 @@ async def check_document(request: Request) -> dict[str, Any]:
 
 @router.post("/format")
 async def format_document(request: Request) -> dict[str, Any]:
+    require_role(request, "editor")  # UC7
     """Inhalt sauber formatieren (JSON: Einrueckung 2; TTL: kanonisch) - ohne Speichern."""
     filename, raw = await _editor_payload(request)
     return editor.format_content(filename, raw)
@@ -215,10 +316,11 @@ async def format_document(request: Request) -> dict[str, Any]:
 
 @router.get("/documents/{uuid}")
 def get_document(request: Request, uuid: str) -> dict[str, Any]:
-    _row, doc = _load_doc(request, uuid)
+    row, doc = _load_doc(request, uuid)
     data = doc.model_dump()
     data["unit_count"] = doc.unit_count  # Properties sind nicht serialisiert
     data["position_count"] = doc.position_count
+    data["status"] = row.get("status", "entwurf")  # UC7: Freigabestatus
     return data
 
 
@@ -394,6 +496,7 @@ def get_file(request: Request, uuid: str, pseudo: bool = Query(False)) -> Respon
 @router.post("/documents/{uuid}/pseudonymize", status_code=201)
 def pseudonymize_stored(request: Request, uuid: str) -> JSONResponse:
     """UC5: pseudonymisierte Kopie der Quelldatei als neues Dokument in die History laden."""
+    require_role(request, "editor")  # UC7
     settings = get_settings(request)
     row, doc = _load_doc(request, uuid)
     mapping = _mapping_or_404(request, row)
@@ -427,6 +530,7 @@ def pseudonymize_stored(request: Request, uuid: str) -> JSONResponse:
 
 @router.delete("/documents/{uuid}")
 def delete_document(request: Request, uuid: str) -> dict[str, Any]:
+    require_role(request, "admin")  # UC7: Loeschen nur admin
     settings = get_settings(request)
     row = db.delete_document(get_conn(request), uuid)
     if row is None:

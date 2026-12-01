@@ -49,7 +49,7 @@ const w0 = (() => {
     calls.push({ url: String(url), method: opts.method || "GET", body: opts.body ? opts.body.constructor.name : null });
     const u = String(url);
     const json = (data, status = 200) => ({ ok: status < 300, status, json: async () => data, text: async () => JSON.stringify(data) });
-    if (u.includes("/api/meta")) return json({ name: "fox_orgtool", version: "0.1.0" });
+    if (u.includes("/api/meta")) return json({ name: "fox_orgtool", version: "0.1.0", role: "admin", user: "admin" });
     if (u === "/api/documents" && opts.method === "POST")
       return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" }], errors: [] }, 201);
     if (u === "/api/documents" && (!opts.method || opts.method === "GET"))
@@ -75,6 +75,13 @@ const w0 = (() => {
         return json({ unit_id: "dep1", unit_name: "Abteilung A", contact: { email: "a@example.org" }, address: {}, deputy_chain: [{ unit_id: "dep1", unit_name: "Abteilung A", deputies: [], vacant: ["Leitung"] }] });
       return json({ unit_id: unit, unit_name: "Ministerium", contact: {}, address: {}, deputy_chain: [{ unit_id: unit, unit_name: "Ministerium", deputies: [], vacant: [] }] });
     }
+    if (u === "/api/users" && opts.method === "POST")
+      return json({ users: [{ name: "admin", role: "admin" }, { name: JSON.parse(opts.body).name, role: JSON.parse(opts.body).role }] }, 201);
+    if (u === "/api/users" && (!opts.method || opts.method === "GET"))
+      return json({ users: [{ name: "admin", role: "admin" }] });
+    if (u.startsWith("/api/users/") && opts.method === "DELETE") return json({ users: [] });
+    if (u.startsWith("/api/documents/abc123/status") && opts.method === "POST")
+      return json({ uuid: "abc123", status: JSON.parse(opts.body).status, previous: "entwurf" });
     if (u.startsWith("/api/compare"))
       return json({
         a: { title: DOC.title, version: "2026-08-15", unit_count: 2 },
@@ -133,7 +140,7 @@ await sleep(50);
 check("html lang=de", doc.documentElement.getAttribute("lang") === "de");
 check("skip-link vorhanden", !!doc.querySelector(".skip-link"));
 check("H/D-Toggle vorhanden mit aria-pressed", (() => { const b = doc.querySelector("#theme-toggle"); return b && b.getAttribute("aria-pressed") === "false"; })());
-check("6 Tabs, erster aktiv", doc.querySelectorAll(".tab").length === 6 && doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
+check("7 Tabs, erster aktiv", doc.querySelectorAll(".tab").length === 7 && doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
 check("Editor-Tab vorhanden und aktivierbar", (() => { const tb = doc.querySelector('.tab[data-tab="editor"]'); return tb && !tb.disabled && tb.textContent === "Editor"; })());
 check("Editor-Section mit Textarea + 3 Buttons", !!doc.querySelector("#tab-editor textarea#editor") && !!doc.querySelector("#editor-check") && !!doc.querySelector("#editor-format") && !!doc.querySelector("#editor-load"));
 check("Datei-Input multiple + accept ttl", (() => { const i = doc.querySelector("#file-input"); return i.multiple && i.accept.includes(".ttl") && i.accept.includes(".json"); })());
@@ -349,6 +356,28 @@ doc.querySelector("#pseudo-create").click();
 await sleep(50);
 check("Pseudo-Create postet /pseudonymize", calls.some((c) => c.url.includes("/pseudonymize") && c.method === "POST"));
 check("Pseudo-Status gesetzt", doc.querySelector("#pseudo-status").textContent.length > 0);
+doc.querySelector('.tab[data-tab="organigramm"]').click();
+await sleep(20);
+
+// --- Freigabe-Tab (UC7 / W8) --------------------------------------------------------
+const tabOrder = [...doc.querySelectorAll(".tab")].map((t) => t.getAttribute("data-tab"));
+check("Freigabe-Tab vor Einstellungen in der Navigation", tabOrder.indexOf("freigabe") > -1 && tabOrder.indexOf("freigabe") < tabOrder.indexOf("einstellungen"));
+check("Einstellungen-Tab aktiv (nicht disabled)", !doc.querySelector('.tab[data-tab="einstellungen"]').disabled);
+doc.querySelector('.tab[data-tab="freigabe"]').click();
+await sleep(40);
+check("Freigabe-Section sichtbar mit Status-Tabelle", doc.querySelector("#tab-freigabe").hidden === false && doc.querySelectorAll("#freigabe-body tr").length === 1);
+check("Freigabe zeigt Status-Badge Entwurf", doc.querySelector("#freigabe-body .badge").textContent === "Entwurf");
+doc.querySelector("#freigabe-einreichen").click();
+await sleep(40);
+check("Freigabe-Einreichen postet /status", calls.some((c) => c.url.includes("/api/documents/abc123/status") && c.method === "POST"));
+doc.querySelector('.tab[data-tab="einstellungen"]').click();
+await sleep(40);
+check("Einstellungen-Section sichtbar, User gerendert", doc.querySelector("#tab-einstellungen").hidden === false && doc.querySelectorAll("#user-body tr").length === 1);
+doc.querySelector("#user-name").value = "edi";
+doc.querySelector("#user-pass").value = "pw-editor";
+doc.querySelector("#user-add").click();
+await sleep(40);
+check("User anlegen postet /api/users", calls.some((c) => c.url === "/api/users" && c.method === "POST"));
 doc.querySelector('.tab[data-tab="organigramm"]').click();
 await sleep(20);
 
