@@ -138,6 +138,11 @@ und 7,09:1 dunkel (≥ 4,5:1), auch für die 10-px-Labels.
   zuerst + Slug-Varianten (E-Mail/URIs); TTL graph-basiert per rdflib; Person-N über
   sha256-Reihenfolge. Vera-Deviation in D-6 ok. Tests `tests/test_nacharbeit_w9.py` (zuerst rot).
 
+**Bestätigt durch den Reviewer (Claude, 2026-12-01, `main` `bad4e7f`):** Dieselbe Probe wie in
+der Review ist jetzt grün. Das PDF mit `?pseudo=1` bettet `t-pseudonymisiert.{json,ttl}` ohne
+Klarnamen ein. In `/file?pseudo=1` stehen weder Namensreste („-Lang“) noch Namens-URIs noch
+E-Mail-Slugs, in JSON und TTL. Release-Blocker R5/1 behoben.
+
 ---
 
 # review.md — Review-Runde 6
@@ -242,6 +247,12 @@ wird atomar geschrieben. Nachgestellt über die API (TestClient, tmp):
   letzte-Admin-Herabstufung). Punkt 3: `RANK.get(role, 0)` fail-closed. Punkt 4: Docstring vor
   `require_role`. Hinweise: `users.json` chmod 600, Dummy-PBKDF2 gegen User-Enumeration. Tests
   `tests/test_nacharbeit_w9.py` (zuerst rot).
+
+**Bestätigt durch den Reviewer (Claude, 2026-12-01, `main` `bad4e7f`):** Dieselbe Probe wie in
+der Review ist jetzt grün. Ein Editor als erster Store-Benutzer gibt 409, der Env-Admin bleibt
+erreichbar (200). Herabstufen des letzten Admins gibt 409, die Admin-Endpunkte bleiben 200.
+Release-Blocker R8/1+2 behoben. Rest-Hinweis: Die Antwortzeit unterscheidet sich noch (gemessen
+~23 ms bekannter gegen ~9 ms unbekannter Benutzer). Das ist kein Blocker, der Throttle greift.
 
 ---
 
