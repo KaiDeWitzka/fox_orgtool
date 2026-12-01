@@ -41,8 +41,10 @@ FIELDS: dict[str, SettingField] = {
     # Laufzeit-Einstellungen (Einstellungen-Tab, persistiert im Daten-Volume)
     "lang": SettingField("str", str, choices=("de", "en")),
     "theme": SettingField("str", str, choices=("auto", "hell", "dunkel")),
-    "max_upload_mb": SettingField("int", int, minimum=1, maximum=1024),
-    "max_files_per_request": SettingField("int", int, minimum=1, maximum=100),
+    # W10/R9: gedeckelt — jede Datei wird voll in den Speicher gelesen, der Container hat
+    # mem_limit 512m; 1024 MB fuehrten zum OOM-Kill (Review Runde 9)
+    "max_upload_mb": SettingField("int", int, minimum=1, maximum=64),
+    "max_files_per_request": SettingField("int", int, minimum=1, maximum=20),
     "retention_days": SettingField("int", int, minimum=1, maximum=3650),
     "max_documents": SettingField("int", int, minimum=1, maximum=1000),
 }

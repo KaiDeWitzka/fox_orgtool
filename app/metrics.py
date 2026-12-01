@@ -9,7 +9,25 @@ import csv
 import io
 from typing import Any
 
+from .colors import (
+    RANK_ABTEILUNG,
+    RANK_LEITUNG,
+    RANK_REFERAT,
+    RANK_STS,
+    RANK_UNTERABTEILUNG,
+    rank_map,
+    type_rank,
+)
 from .models import OrgDocument
+
+# W10/R4: Ebenen-Namen nach D-30 (gleiche Logik wie Farbschema 'ebenen' und Baum)
+RANK_LABELS = {
+    RANK_LEITUNG: "Leitung",
+    RANK_STS: "Staatssekretär*innen",
+    RANK_ABTEILUNG: "Abteilung",
+    RANK_UNTERABTEILUNG: "Unterabteilung / Referatsgruppe",
+    RANK_REFERAT: "Referat",
+}
 
 
 def compute_metrics(doc: OrgDocument) -> dict[str, Any]:
@@ -23,15 +41,21 @@ def compute_metrics(doc: OrgDocument) -> dict[str, Any]:
 
     for root in doc.organisations:
         walk(root, 0)
-    pro_ebene: dict[int, int] = {}
+    depth_counts: dict[int, int] = {}
     for d in depths.values():
-        pro_ebene[d] = pro_ebene.get(d, 0) + 1
-    tiefe = (max(pro_ebene) + 1) if pro_ebene else 0
-    breite = max(pro_ebene.values()) if pro_ebene else 0
-    referate = sum(1 for u in units if "referat" in (u.type or "").lower())
-    abteilungen = sum(
-        1 for u in units if "abteilung" in (u.type or "").lower() and "unter" not in (u.type or "").lower()
-    )
+        depth_counts[d] = depth_counts.get(d, 0) + 1
+    tiefe = (max(depth_counts) + 1) if depth_counts else 0
+    breite = max(depth_counts.values()) if depth_counts else 0
+    # W10/R4: exakt nach D-30-Typ — Referatsgruppe/Stabsreferat zaehlen nicht als Referat
+    referate = sum(1 for u in units if type_rank(u) == RANK_REFERAT)
+    abteilungen = sum(1 for u in units if type_rank(u) == RANK_ABTEILUNG)
+    # W10/R4: "pro Ebene" nach D-30-Ebene (rank_map), nicht nach Baumtiefe
+    rank_counts: dict[int, int] = {}
+    for rank in rank_map(doc).values():
+        rank_counts[rank] = rank_counts.get(rank, 0) + 1
+    pro_ebene = [
+        {"ebene": r, "name": RANK_LABELS.get(r, f"Ebene {r}"), "einheiten": rank_counts[r]} for r in sorted(rank_counts)
+    ]
     positions = [p for u in units for p in u.positions]
     vacant = sum(1 for p in positions if p.is_vacant)
     return {
@@ -39,7 +63,7 @@ def compute_metrics(doc: OrgDocument) -> dict[str, Any]:
         "position_count": len(positions),
         "tiefe": tiefe,
         "breite": breite,
-        "pro_ebene": [{"ebene": i + 1, "einheiten": pro_ebene.get(i, 0)} for i in range(tiefe)],
+        "pro_ebene": pro_ebene,
         "abteilungen": abteilungen,
         "referate": referate,
         "referate_pro_abteilung": round(referate / abteilungen, 2) if abteilungen else None,
@@ -61,7 +85,8 @@ def metrics_csv(metrics: dict[str, Any], sep: str = ";") -> str:
     w.writerow(["Tiefe (Ebenen)", metrics["tiefe"]])
     w.writerow(["Breite (max. Einheiten pro Ebene)", metrics["breite"]])
     for row in metrics["pro_ebene"]:
-        w.writerow([f"Einheiten in Ebene {row['ebene']}", row["einheiten"]])
+        label = row.get("name") or f"Ebene {row['ebene']}"
+        w.writerow([f"Einheiten in Ebene {row['ebene']} ({label})", row["einheiten"]])
     w.writerow(["Abteilungen", metrics["abteilungen"]])
     w.writerow(["Referate", metrics["referate"]])
     rpa = metrics["referate_pro_abteilung"]

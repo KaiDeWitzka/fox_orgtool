@@ -1,0 +1,119 @@
+{
+ "export": {
+  "saveExport": "export",
+  "includeLogo": false,
+  "exportType": "json",
+  "excludePersonalData": true,
+  "rdfType": "json-ld",
+  "baseUri": "",
+  "pdfType": "print",
+  "filename": "metriken"
+ },
+ "document": {
+  "paperSize": "A3",
+  "paperOrientation": "landscape",
+  "uri": {
+   "sameAsUris": [],
+   "uri": "https://example.org/datensatz/organigram-metriken"
+  },
+  "title": "Metriken-Testbehoerde",
+  "version": "2026-02-02",
+  "creator": "",
+  "logo": "",
+  "note": ""
+ },
+ "organisations": [
+  {
+   "id": "root",
+   "isMainOrganisation": true,
+   "type": "Bundesministerium",
+   "name": "Testministerium",
+   "altName": "",
+   "uri": {
+    "sameAsUris": [],
+    "uri": "https://example.org/datensatz/organisation-root"
+   },
+   "positions": [
+    {
+     "uri": {
+      "uri": "https://example.org/datensatz/position-root"
+     },
+     "person": {},
+     "positionType": "Leitung"
+    }
+   ],
+   "departments": [
+    {
+     "id": "abt",
+     "type": "Abteilung",
+     "name": "Abteilung A",
+     "altName": "A",
+     "uri": {
+      "sameAsUris": [],
+      "uri": "https://example.org/datensatz/organisation-abt"
+     },
+     "positions": [
+      {
+       "uri": {
+        "uri": "https://example.org/datensatz/position-abt1"
+       },
+       "person": {},
+       "positionType": "Abteilungsleitung"
+      }
+     ],
+     "departments": [],
+     "organisations": [
+      {
+       "id": "rg",
+       "type": "Referatsgruppe",
+       "name": "Referatsgruppe RG1",
+       "altName": "RG1",
+       "uri": {
+        "sameAsUris": [],
+        "uri": "https://example.org/datensatz/organisation-rg"
+       },
+       "positions": [],
+       "departments": [],
+       "organisations": [
+        {
+         "id": "ref1",
+         "type": "Referat",
+         "name": "Referat R1",
+         "altName": "R1",
+         "uri": {
+          "sameAsUris": [],
+          "uri": "https://example.org/datensatz/organisation-ref1"
+         },
+         "positions": [
+          {
+           "uri": {
+            "uri": "https://example.org/datensatz/position-ref1"
+           },
+           "person": {},
+           "positionType": "Referatsleitung"
+          }
+         ],
+         "departments": [],
+         "organisations": []
+        }
+       ]
+      },
+      {
+       "id": "stab",
+       "type": "Stabsreferat",
+       "name": "Stabsreferat S1",
+       "altName": "S1",
+       "uri": {
+        "sameAsUris": [],
+        "uri": "https://example.org/datensatz/organisation-stab"
+       },
+       "positions": [],
+       "departments": [],
+       "organisations": []
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

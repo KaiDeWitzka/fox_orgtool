@@ -50,7 +50,7 @@ an jedem GitHub-Release). Alle Einstellungen als `ORGT_*`-Umgebungsvariablen, si
 - Versionsvergleich (Tab „Versionsvergleich“): Diff zweier Stände als Bericht + farblich
   markierte Karte (`GET /api/compare?a=&b=`, `/svg?compare=`)
 - REST-API: `POST/GET/DELETE /api/documents`, `GET /api/documents/{uuid}`,
-  `/svg`, `/pdf`, `/file`, `/api/check`, `/api/format`, `/api/health`, `/api/meta` (OpenAPI: `/api/openapi.json`)
+  `/svg`, `/pdf`, `/file`, `/api/check`, `/api/format`, `/api/health`, `/api/meta` (OpenAPI: `/api/openapi.json`; `/api/v1` nur lesend, D-42)
 - Hell/Dunkel-Umschalter (H/D), persistiert; Default folgt `prefers-color-scheme`
 - Einstellungen-Tab (wie fox_netmap): Laufzeit-Einstellungen (Theme, Sprache, Upload-/History-Limits, Retention) per `GET/PATCH /api/settings` (admin only), persistiert im Daten-Volume; Container-Betrieb (Host, Port, Auth, Datenverzeichnis) bleibt Umgebungsvariable
 

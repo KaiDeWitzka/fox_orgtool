@@ -72,16 +72,32 @@ def _summary(row: dict[str, Any], settings: Settings | None = None) -> dict[str,
     return out
 
 
-def cleanup_storage(request: Request) -> list[str]:
-    """Retention + Cap durchsetzen: abgelaufene und ueberzaehlige Eintraege inkl. Datei loeschen."""
-    settings: Settings = get_settings(request)
-    conn = get_conn(request)
-    doomed: list[dict[str, Any]] = []
+def _would_delete_count(conn: sqlite3.Connection, settings: Settings) -> int:
+    """Wie viele Dokumente Retention/Cap aktuell entfernen wuerden (W10/R9: dry_run)."""
+    doomed: set[str] = set()
     if settings.retention_days >= 0:
         cutoff = (datetime.now(UTC) - timedelta(days=settings.retention_days)).isoformat(
             timespec="microseconds"
         )  # Mikrosekunden: Sekunden-Timestamps sind sonst nie < cutoff
-        doomed += [r for r in db.oldest_documents(conn, 10_000) if r["uploaded_at"] < cutoff]
+        doomed.update(r["uuid"] for r in db.oldest_documents(conn, 10_000) if r["uploaded_at"] < cutoff)
+    count = db.count_documents(conn)
+    if count > settings.max_documents:
+        doomed.update(r["uuid"] for r in db.oldest_documents(conn, count - settings.max_documents))
+    return len(doomed)
+
+
+def cleanup_storage_conn(conn: sqlite3.Connection, settings: Settings) -> list[str]:
+    """Retention + Cap durchsetzen: abgelaufene und ueberzaehlige Eintraege inkl. Datei loeschen.
+    W10/R9: nicht mehr bei jedem GET /documents (sonst loescht ein gesenktes Limit sofort und
+    ohne Bestaetigung — Datenverlust), sondern nur bei Upload/Start. `freigegeben` ist kein
+    Loeschschutz (Kai, D-42)."""
+    rows = db.oldest_documents(conn, 10_000)
+    cutoff = None
+    if settings.retention_days >= 0:
+        cutoff = (datetime.now(UTC) - timedelta(days=settings.retention_days)).isoformat(timespec="microseconds")
+    doomed: list[dict[str, Any]] = []
+    if cutoff:
+        doomed += [r for r in rows if r["uploaded_at"] < cutoff]
     count = db.count_documents(conn)
     if count > settings.max_documents:
         already = {r["uuid"] for r in doomed}
@@ -97,6 +113,10 @@ def cleanup_storage(request: Request) -> list[str]:
             settings.max_documents,
         )
     return [r["uuid"] for r in doomed]
+
+
+def cleanup_storage(request: Request) -> list[str]:
+    return cleanup_storage_conn(get_conn(request), get_settings(request))
 
 
 def _load_doc(request: Request, uuid: str) -> tuple[dict[str, Any], OrgDocument]:
@@ -166,6 +186,16 @@ def patch_settings(request: Request, payload: dict[str, Any]) -> dict[str, Any]:
             raise HTTPException(status_code=422, detail=error)
         updates[key] = value
     conn = get_conn(request)
+    if request.query_params.get("dry_run") == "1":
+        # W10/R9: Vorschau ohne Seiteneffekt — wie viele Dokumente wuerden Retention/Cap
+        # mit den neuen Werten entfernen? (UI fragt damit vor dem Speichern nach)
+        preview = settings.model_copy(update=updates)
+        return {
+            "ok": True,
+            "dry_run": True,
+            "would_delete": _would_delete_count(conn, preview),
+            "settings": {k: getattr(settings, k) for k in exposed_fields()},
+        }
     for key, value in updates.items():
         db.set_setting(conn, key, str(value).lower() if isinstance(value, bool) else str(value))
         setattr(settings, key, value)  # Laufzeit sofort wirksam; v0 und v1 teilen das Objekt
@@ -275,7 +305,8 @@ def delete_user_ep(request: Request, name: str) -> dict[str, object]:
 @router.get("/documents")
 def list_documents(request: Request) -> dict[str, Any]:
     settings = get_settings(request)
-    cleanup_storage(request)
+    # W10/R9: KEIN cleanup_storage hier — sonst loescht ein per Settings gesenktes Limit sofort
+    # und ohne Bestaetigung (Datenverlust). Cleanup laeuft bei Upload und Start (web.py).
     return {"documents": [_summary(r, settings) for r in db.list_documents(get_conn(request))]}
 
 

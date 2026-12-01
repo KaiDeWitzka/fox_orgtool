@@ -40,3 +40,9 @@
 - **R6 (Pseudo-Flow, PR #36):** APPROVED (Claude); TTL-Lücken aus R5 mit W9 geschlossen. erledigt.
 - **R8 (W8 Freigabe + Rollen, PR #39):** Nacharbeit umgesetzt in W9 (D-41): 409 bei admin-Verlust im Store, fail-closed RANK, Docstring-Reihenfolge, chmod 600, Dummy-Hash. erledigt.
 - **Offen:** R4 (Metriken: Referatszählung, Ebenen nach D-30, CSV-Label) und R7 (v1 nur lesend) → W10. R9/R10 in_review (Claude).
+
+## Review-Runden 4, 7, 9 — erledigt in W10 (2026-12-01, D-42)
+
+- **R4 (Metriken, PR #33):** Referate/Abteilungen exakt nach D-30-Typ; „pro Ebene" via rank_map() mit Namen; CSV-Label „CSV (für Excel)“. erledigt.
+- **R7 (v1, PR #38):** v1 nur lesend — eigener Router mit expliziter GET-Allowlist, Schreibzugriffe 404/405, Vertrag exakt gepinnt; D-35/Docstring korrigiert. erledigt.
+- **R9 (Settings, PR #41):** dry_run + UI-Bestätigung, Auto-Löschung nur noch bei Upload/Start, Limits 64 MB/20 Dateien, D-38-Notizen. erledigt.

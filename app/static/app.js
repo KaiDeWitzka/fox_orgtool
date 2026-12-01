@@ -405,7 +405,8 @@
       [t("m_tiefe"), m.tiefe],
       [t("m_breite"), m.breite],
     ];
-    for (const pe of m.pro_ebene || []) rows.push([t("m_pro_ebene").replace("{n}", String(pe.ebene)), pe.einheiten]);
+    // W10/R4: Ebenen tragen den D-30-Namen (rank_map), Anzeige nutzt ihn wenn vorhanden
+    for (const pe of m.pro_ebene || []) rows.push([pe.name || t("m_pro_ebene").replace("{n}", String(pe.ebene)), pe.einheiten]);
     rows.push([t("m_abteilungen"), m.abteilungen]);
     rows.push([t("m_referate"), m.referate]);
     rows.push([t("m_referate_pro_abteilung"), fmtN(m.referate_pro_abteilung)]);
@@ -874,6 +875,19 @@
       body[key] = el.type === "number" ? Number(el.value) : el.value;
     }
     try {
+      // W10/R9: Retention/Cap senken kann Dokumente loeschen — erst dry_run, dann mit Zahl nachfragen
+      if ("retention_days" in body || "max_documents" in body) {
+        const dry = await apiJson("/api/settings?dry_run=1", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (dry.would_delete > 0 && !window.confirm(t("st_confirm_delete").replace("{n}", String(dry.would_delete)))) {
+          msg.className = "status";
+          msg.textContent = t("st_aborted");
+          return;
+        }
+      }
       await apiJson("/api/settings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },

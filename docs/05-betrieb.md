@@ -12,21 +12,21 @@ Healthcheck: `GET /api/health` bzw. `python -m app health` (nur 127.0.0.1).
 
 ## Umgebungsvariablen (alle `ORGT_*`, siehe `.env.example`)
 
-| Variable                     | Default     | Bedeutung                                                       |
-| ---------------------------- | ----------- | --------------------------------------------------------------- |
-| `ORGT_DATA_DIR`              | `./data`    | Daten-Volume (SQLite + uploads/); im Container `/data`          |
-| `ORGT_HOST`                  | `127.0.0.1` | Bind-Adresse; Compose setzt `0.0.0.0`                           |
-| `ORGT_PORT`                  | `8477`      | Port                                                            |
-| `ORGT_AUTH_ENABLED`          | `false`     | HTTP-Basic-Auth an/aus                                          |
-| `ORGT_AUTH_USER`             | `admin`     | Benutzername                                                    |
-| `ORGT_AUTH_PASS`             | leer        | Passwort (Secret! nie committen)                                |
-| `ORGT_LANG`                  | `de`        | UI-Sprache (de/en)                                              |
-| `ORGT_THEME`                 | `auto`      | `auto`/`hell`/`dunkel` (Default; H/D-Schalter lokal)            |
-| `ORGT_MAX_UPLOAD_MB`         | `25`        | Größenlimit pro Datei (auch zur Laufzeit änderbar, s. u.)       |
-| `ORGT_MAX_FILES_PER_REQUEST` | `20`        | Anzahl Dateien pro Upload (auch zur Laufzeit änderbar, s. u.)   |
-| `ORGT_RETENTION_DAYS`        | `90`        | Auto-Löschung der Historie nach dieser Frist (auch änderbar)    |
-| `ORGT_MAX_DOCUMENTS`         | `20`        | Historie-Cap, älteste zuerst (auch änderbar)                    |
-| `ORGT_FORWARDED_ALLOW_IPS`   | leer        | Proxy-IPs für `X-Forwarded-*` (nur hinter eigenem Proxy setzen) |
+| Variable                     | Default     | Bedeutung                                                                     |
+| ---------------------------- | ----------- | ----------------------------------------------------------------------------- |
+| `ORGT_DATA_DIR`              | `./data`    | Daten-Volume (SQLite + uploads/); im Container `/data`                        |
+| `ORGT_HOST`                  | `127.0.0.1` | Bind-Adresse; Compose setzt `0.0.0.0`                                         |
+| `ORGT_PORT`                  | `8477`      | Port                                                                          |
+| `ORGT_AUTH_ENABLED`          | `false`     | HTTP-Basic-Auth an/aus                                                        |
+| `ORGT_AUTH_USER`             | `admin`     | Benutzername                                                                  |
+| `ORGT_AUTH_PASS`             | leer        | Passwort (Secret! nie committen)                                              |
+| `ORGT_LANG`                  | `de`        | UI-Sprache (de/en)                                                            |
+| `ORGT_THEME`                 | `auto`      | `auto`/`hell`/`dunkel` (Default; H/D-Schalter lokal)                          |
+| `ORGT_MAX_UPLOAD_MB`         | `25`        | Größenlimit pro Datei, max. 64 (W10/R9: mem_limit 512m; auch änderbar, s. u.) |
+| `ORGT_MAX_FILES_PER_REQUEST` | `20`        | Anzahl Dateien pro Upload, max. 20 (auch änderbar, s. u.)                     |
+| `ORGT_RETENTION_DAYS`        | `90`        | Auto-Löschung der Historie nach dieser Frist (auch änderbar)                  |
+| `ORGT_MAX_DOCUMENTS`         | `20`        | Historie-Cap, älteste zuerst (auch änderbar)                                  |
+| `ORGT_FORWARDED_ALLOW_IPS`   | leer        | Proxy-IPs für `X-Forwarded-*` (nur hinter eigenem Proxy setzen)               |
 
 **Nur Umgebung (Container-Betrieb), nicht im Tab änderbar:** `ORGT_DATA_DIR`, `ORGT_HOST`,
 `ORGT_PORT`, `ORGT_AUTH_ENABLED`, `ORGT_AUTH_USER`, `ORGT_AUTH_PASS`, `ORGT_FORWARDED_ALLOW_IPS`.
