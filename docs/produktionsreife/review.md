@@ -97,3 +97,13 @@ Leerfläche (Variante b). Umgesetzt in `vibe/orgtool-fill-view-01dnf9`, siehe D-
 - **Umfang:** Einstellungen-Tab wie fox_netmap (Kai-Feedback, D-38) — zentrales Schema `app/settings_schema.py` (FIELDS mit Typ/min-max/choices + exposed/patchable); Container-Felder (host/port/data_dir/auth__/forwarded_allow_ips) nur Umgebung, nie in GET/PATCH; Laufzeit-Einstellungen (lang, theme, max_upload_mb, max_files_per_request, retention_days, max_documents) via GET/PATCH /api/settings (admin only 403/401, 422 bei ungueltigen Werten/Container-Feldern/unbekannten Keys, sofort wirksam im gemeinsamen v0/v1-Laufzeit-Objekt + persistiert in settings-Tabelle, Restart uebernimmt via apply_stored_settings); /api/v1/settings gespiegelt, /api/meta liefert lang/theme; UI: fieldset.st-group-Formular (Allgemein + Daten & Limits + env-only-Hinweis), Benutzer-Gruppe (W8) darunter, Formular fuer Nicht-Admins disabled, Theme/Sprache sofort wirksam; i18n de/en (st__). Tests: tests/test_settings.py (5, zuerst rot) + /settings in v1-Pin + UI-DOM +6 Checks. Doku: Handbuch de/en §14, 05-betrieb (env-only vs. runtime), .env.example, CHANGELOG, D-38, STAND, README de/en
 - **Pruefbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_settings.py tests/test_api_v1.py` (8 passed), `node tests/ui_dom_check.mjs` (alle Checks ok)
 - **Offene Fragen:** PATCH antwortet bei Container-Feldern mit 422 statt still zu ignorieren (fox_netmap: extra="ignore") — absichtlich strenger, damit Tippfehler nicht ins Leere laufen?
+
+---
+
+# review.md — Review-Runde 10
+
+- **Status:** `in_review`
+- **Autor (Vibe):** Branch `vibe/orgtool-handbuch-bilder-653971` (PR folgt), Diff `main...vibe/orgtool-handbuch-bilder-653971`
+- **Umfang:** Bebildertes Benutzerhandbuch (Kai 2026-12-01, D-39) — docs/07-benutzerhandbuch-bilder.md/.en.md (11 Abschnitte, gleiche ##-Ueberschriften) + docs/screenshots/: organigramm-baum/indented/sunburst.svg (echte CLI-Exporte des Beispieldokuments) + freigabeprozess.svg (Status-Flow, title/desc, role=img). Alt-Texte fuer alle Bilder (BITV); nur example.org-Daten (Guard test_no_real_data). test_docs.py pinnt jetzt beide Handbuch-Paare. Doku: CHANGELOG, README de/en, Querverweis in 02 de/en, D-39, STAND
+- **Pruefbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_docs.py tests/test_no_real_data.py` (gruen)
+- **Offene Fragen:** keine

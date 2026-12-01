@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 300" role="img" aria-labelledby="fp-title fp-desc" font-family="sans-serif">
+  <title id="fp-title">Freigabeprozess: Status-Flow mit Rollen</title>
+  <desc id="fp-desc">Drei Status als Kästen von links nach rechts: Entwurf, in Prüfung, freigegeben. Pfeil von Entwurf nach in Prüfung mit „In Prüfung einreichen“ (Rolle editor), Pfeil von in Prüfung nach freigegeben mit „Freigeben“ (Rolle admin). Zwei Rückpfeile von in Prüfung und freigegeben zurück auf Entwurf mit „Zurück auf Entwurf“ (nur admin).</desc>
+  <defs>
+    <marker id="fp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#374151"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="920" height="300" fill="#ffffff"/>
+  <text x="40" y="34" font-size="15" font-weight="700" fill="#111827">Freigabeprozess pro Organigramm (serverseitig erzwungen, D-36)</text>
+
+  <rect x="40" y="100" width="180" height="70" rx="8" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/>
+  <text x="130" y="140" font-size="17" font-weight="700" fill="#111827" text-anchor="middle">Entwurf</text>
+
+  <rect x="370" y="100" width="180" height="70" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="460" y="140" font-size="17" font-weight="700" fill="#111827" text-anchor="middle">in Prüfung</text>
+
+  <rect x="700" y="100" width="180" height="70" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+  <text x="790" y="140" font-size="17" font-weight="700" fill="#111827" text-anchor="middle">freigegeben</text>
+
+  <line x1="222" y1="135" x2="362" y2="135" stroke="#374151" stroke-width="2" marker-end="url(#fp-arrow)"/>
+  <text x="292" y="124" font-size="13" fill="#111827" text-anchor="middle">In Prüfung einreichen (editor)</text>
+
+  <line x1="552" y1="135" x2="692" y2="135" stroke="#374151" stroke-width="2" marker-end="url(#fp-arrow)"/>
+  <text x="622" y="124" font-size="13" fill="#111827" text-anchor="middle">Freigeben (admin)</text>
+
+  <path d="M 460 172 L 460 235 L 130 235 L 130 174" fill="none" stroke="#374151" stroke-width="2" marker-end="url(#fp-arrow)"/>
+  <text x="295" y="228" font-size="13" fill="#111827" text-anchor="middle">Zurück auf Entwurf (admin)</text>
+
+  <path d="M 790 172 L 790 275 L 175 275 L 175 174" fill="none" stroke="#374151" stroke-width="2" marker-end="url(#fp-arrow)"/>
+  <text x="482" y="268" font-size="13" fill="#111827" text-anchor="middle">Zurück auf Entwurf (admin)</text>
+</svg>

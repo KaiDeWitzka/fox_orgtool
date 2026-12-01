@@ -58,6 +58,7 @@ pseudonymization, approval workflow with roles) are planned as waves W2–W8 in
 
 - [Requirements & use cases](docs/01-anforderungen.md)
 - [User manual (de)](docs/02-benutzerhandbuch.md) · [Benutzerhandbuch (en)](docs/02-benutzerhandbuch.en.md)
+- [User manual with images & examples (de)](docs/07-benutzerhandbuch-bilder.md) · [Illustrated manual (en)](docs/07-benutzerhandbuch-bilder.en.md)
 - [Security](docs/03-sicherheit.md) · [Privacy](docs/04-datenschutz.md)
 - [Operations](docs/05-betrieb.md) · [Architecture](docs/06-architektur.md) · [Decisions](docs/entscheidungen.md)
 - [Contributing](CONTRIBUTING.md) · [Security Policy](SECURITY.md) · [Changelog](CHANGELOG.md)
