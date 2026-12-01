@@ -411,17 +411,7 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **R8/3 + Hinweise:** unbekannte Rolle fail-closed (`RANK.get(role, 0)`); `require_role` nach dem Docstring; `users.json` mit `chmod 600`; Dummy-PBKDF2 bei unbekanntem User gegen Timing/User-Enumeration.
 - R4 (Metriken) und R7 (v1 nur lesend) bleiben offen für W10 — keine Release-Blocker laut D-40.
 
-## D-42: Freigegebene Stände sind von der automatischen Löschung ausgenommen (2026-12-01, Kai)
-
-- Anlass: Review-Runde 9. Senken von „Max. Organigramme“ (`max_documents`) oder „Historie löschen
-  nach“ (`retention_days`) hat beim nächsten Laden der History sofort gelöscht, auch freigegebene
-  Stände.
-- Entscheidung: Aufbewahrung und Obergrenze zählen und löschen nur Stände im Status `entwurf` und
-  `in_pruefung`. Ein freigegebener Stand ist der gültige; ihn löscht nur ein Admin von Hand.
-- Zusätzlich (Runde 9, Punkt 1): Vor dem Speichern gesenkter Grenzen zeigt die Oberfläche an, wie
-  viele Stände gelöscht würden, und fragt nach.
-
-## D-43: W10 — Nacharbeit Review R4 + R7 + R9 (2026-12-01, Kai: Option (a))
+## D-42: W10 — Nacharbeit Review R4 + R7 + R9 (2026-12-01, Kai: Option (a))
 
 - **R7 / D-40 umgesetzt:** `/api/v1` ist **nur lesend** — eigener Router in `app/api_v1.py` mit expliziter GET-Allowlist (`V1_READONLY_PATHS`); Schreibendpunkte (Upload/Delete/Status/Pseudonymize/Check/Format/Users/Settings) → 404/405. v1-Vertrag = exakt diese Liste, per OpenAPI-Test gepinnt. v0 bleibt der volle Vertrag. Korrigiert D-35 (dort stand fälschlich, v0-Änderungen änderten v1 nicht — beim Router-Spiegel war das Gegenteil der Fall).
 - **R4:** Metriken exakt nach D-30: Referate/Abteilungen über `colors.type_rank` (Referatsgruppe/Stabsreferat zählen nicht), „pro Ebene" über `rank_map()` mit Ebenennamen; CSV-Button „CSV (für Excel)“; kein openpyxl.

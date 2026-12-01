@@ -281,9 +281,10 @@ gilt auch für PATCH. Nachgestellt über die API (TestClient, tmp):
    PATCH liefert vorab, wie viele Dokumente betroffen wären (z. B. `?dry_run=1` → `would_delete`),
    und die UI fragt mit dieser Zahl nach. Regressionstest: Senken ohne Bestätigung löscht nichts.
    **Frage an Kai:** Sollen `freigegeben`-Stände von der automatischen Löschung ausgenommen sein?
-   **Entscheidung Kai (2026-12-01, D-42): Ja.** Für `max_documents` und `retention_days` zählen
-   und löschen nur Stände im Status `entwurf` und `in_pruefung`. Freigegebene Stände löscht nur
-   ein Admin von Hand. Regressionstest: Ein freigegebener Stand überlebt Senken und Ablauf.
+   **Entscheidung Kai (2026-12-01, in D-42/W10): Nein.** `freigegeben` ist **kein** Löschschutz —
+   „das Tool soll ein Tool bleiben und keine Wissensquelle auf Dauer“. Retention/Cap löschen
+   unabhängig vom Status; manuell löscht ein Admin jeden Stand. Regressionstest in W10:
+   `test_freigegebene_duerfen_automatisch_geloescht_werden`.
 2. **`/api/v1/settings` – PATCH ist auch über v1 erreichbar** (belegt: 200). Laut D-40 ist v1 nur
    lesend. Das fällt unter die Nacharbeit zu Runde 7: GET und PATCH `/settings` kommen nicht in die
    v1-Liste, und der v1-Pin in `tests/test_api_v1.py` muss `/settings` wieder entfernen.
@@ -327,7 +328,7 @@ in `examples/`. Keine Skripte in den SVGs, nur `example.org`-Daten.
 2. `docs/07-benutzerhandbuch-bilder.md:59`/`:75` (en entsprechend) – Der Fix aus Runde 5 ist mit
    #44 drin. Das Handbuch sagt aber weiterhin nur „mit eingebetteter Quelldatei“. Bitte ergänzen:
    „mit `?pseudo=1` bettet das PDF/A die pseudonymisierte Quelle ein“. Ebenso §9 nach dem Fix aus
-   Runde 9 (Rückfrage beim Senken, freigegebene Stände ausgenommen, D-42).
+   Runde 9 (Rückfrage beim Senken, freigegeben kein Löschschutz (D-42)).
 
 - Kleinigkeiten: `:21` und `:37` zeigen dasselbe Bild zweimal. `:35` sagt „in drei Ansichten“,
   nennt aber vier Layouts (Radial fehlt als Bild). `:130-131` – Das curl-Beispiel für `/status`
