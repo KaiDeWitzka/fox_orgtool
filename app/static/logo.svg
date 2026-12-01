@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">fox_orgtool – Fuchskopf mit Organigramm</title>
+  <path d="M100 184 L26 98 L34 16 L82 60 L118 60 L166 16 L174 98 Z" fill="#E2611B"/>
+  <polygon points="42,34 46,80 70,62" fill="#1C2431"/>
+  <polygon points="158,34 154,80 130,62" fill="#1C2431"/>
+  <path d="M100 184 L46 114 L100 136 L154 114 Z" fill="#FFF4EC"/>
+  <polygon points="91,170 109,170 100,182" fill="#1C2431"/>
+  <rect x="86" y="68" width="28" height="16" rx="4" fill="#FFFFFF"/>
+  <path d="M100 84 V94 M70 94 H130 M70 94 V100 M100 94 V100 M130 94 V100" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <rect x="60" y="100" width="20" height="13" rx="3" fill="#FFFFFF"/>
+  <rect x="90" y="100" width="20" height="13" rx="3" fill="#FFFFFF"/>
+  <rect x="120" y="100" width="20" height="13" rx="3" fill="#FFFFFF"/>
+</svg>

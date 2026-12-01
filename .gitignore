@@ -17,4 +17,5 @@ __pycache__/
 *.db-shm
 *.svg
 !app/static/favicon.svg
+!app/static/logo.svg
 !docs/screenshots/*.svg
