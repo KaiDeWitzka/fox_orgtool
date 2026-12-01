@@ -45,14 +45,13 @@ Abweichung); eine Teilbogen-Verschiebung wuerde Labels aus der Segmentmitte ruec
 
 ## Naechste Welle
 
-**W10 in Arbeit** — Nacharbeit Review R4+R7+R9 (Kai: Option (a), D-42): Metriken exakt nach
-D-30, v1 nur lesend (eigener Router, 404/405 für Schreiben), Settings-PATCH mit dry_run +
-UI-Bestätigung (Auto-Löschung nur noch bei Upload/Start), Limits 64 MB/20 Dateien.
-`freigegeben` ist kein Löschschutz (Kai: „Tool bleibt Tool, keine Wissensquelle auf Dauer“).
-Branch `vibe/orgtool-w10-review-r4r7r9-653971`. Danach: **W10** = R4 (Metriken:
-Referatszählung exakt, Ebenen nach D-30, CSV-Label) + R7 (v1 nur lesend, eigener Router, D-40).
-Release danach (Version vom Maintainer bumpen, Tag, Release-Assets) — zuvor noch
-Pseudonymisierungs-Prozess klären (D-40).
+**W11 in Arbeit** — Nacharbeit Review R10 (D-43): SVG reproduzierbar (`sorted(cols)` in
+`app/layout.py`, Regressionstest über PYTHONHASHSEED), Screenshots neu generiert (Radial ergänzt),
+Handbuch 07 aktualisiert (Pseudo-PDF, dry_run, curl-Auth, v1 read-only), **Handbuch-Parität auf
+Abschnitts-Nummern mit übersetzten en-Überschriften** (Kai, D-43; `test_docs.py` gepinnt).
+Branch `vibe/orgtool-w11-review-r10-653971`. W9+W10 gemerged (PR #44/#46) — alle Release-Blocker
+(D-40) behoben und vom Reviewer bestätigt. Danach: Pseudonymisierungs-Prozess klären (D-40),
+dann Release (Version vom Maintainer bumpen, Tag, Release-Assets).
 
 Nach W8 (2026-12-01, Kai): Einstellungen-Tab wie fox_netmap umgebaut (D-38) — gemerged als PR #41
 (c4bc8c7). Laufzeit-Einstellungen (lang, theme, max_upload_mb, max_files_per_request,

@@ -26,15 +26,26 @@ HANDBUCH_PAIRS = [
 
 
 def test_handbooks_same_structure() -> None:
-    def headings(name: str) -> list[str]:
+    """D-43: Paritaet ueber die Abschnitts-Nummern (## 1., ## 2., ...); die en-Ueberschriften
+    sind in die jeweilige Landessprache uebersetzt (nicht mehr byte-gleich zur de-Version)."""
+
+    def headings(name: str) -> list[tuple[str, str]]:
         text = (REPO / "docs" / name).read_text(encoding="utf-8")
-        return [re.sub(r"^#+\s*", "", line) for line in text.splitlines() if line.startswith("## ")]
+        out: list[tuple[str, str]] = []
+        for line in text.splitlines():
+            if line.startswith("## "):
+                m = re.match(r"^##\s+(\d+)\.\s*(.*)$", line)
+                out.append((m.group(1) if m else "", m.group(2) if m else line[3:].strip()))
+        return out
 
     for de_name, en_name in HANDBUCH_PAIRS:
         de = headings(de_name)
         en = headings(en_name)
-        assert de == en, f"Handbuch-Paritaet verletzt ({de_name} vs {en_name}):\nde={de}\nen={en}"
+        assert [n for n, _ in de] == [n for n, _ in en], (
+            f"Abschnitts-Nummern verletzt ({de_name} vs {en_name}):\nde={de}\nen={en}"
+        )
         assert len(de) >= 5
+        assert [t for _, t in de] != [t for _, t in en], f"{en_name}: Ueberschriften nicht uebersetzt (D-43)"
 
 
 def test_env_example_covers_settings() -> None:
