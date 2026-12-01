@@ -60,7 +60,7 @@ und 7,09:1 dunkel (≥ 4,5:1), auch für die 10-px-Labels.
 
 # review.md — Review-Runde 4
 
-- **Status:** `offen` (Nacharbeit an Vibe)
+- **Status:** `erledigt` (Nacharbeit in W10, Branch `vibe/orgtool-w10-review-r4r7r9-653971`)
 - **Autor (Vibe):** PR #33, Branch `vibe/orgtool-w5-metrics-653971`, Commit `8c0d880`, Diff `main...vibe/orgtool-w5-metrics-653971`
 - **Umfang:** W5 / UC 4 — `app/metrics.py` (Kennzahlen: Einheiten pro Ebene, Ø Referate/Abteilung, Vakanzquote, Tiefe/Breite), API `GET /api/documents/{uuid}/metrics` + `/metrics.csv` (BOM, Semikolon, `?sep=comma`), Kennzahlen im Report unter `metrics`, Bericht-Tab mit Kennzahlen-Tabelle + CSV/Excel-Button, i18n de/en; Tests `tests/test_metrics.py` + UI-DOM +2 Checks; Doku (01-anforderungen W5, Handbuch de/en §9, CHANGELOG, STAND, D-33)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_metrics.py` (4 passed), `node tests/ui_dom_check.mjs` (alle Checks ok)
@@ -159,7 +159,7 @@ Punkte 2–4. Mit deren Fix ist das erledigt.
 
 # review.md — Review-Runde 7
 
-- **Status:** `offen` (Nacharbeit an Vibe)
+- **Status:** `erledigt` (Nacharbeit in W10, Branch `vibe/orgtool-w10-review-r4r7r9-653971`)
 - **Autor (Vibe):** PR #38, Branch `vibe/orgtool-w7-api-v1-653971`, Commit `eabaad9`, Diff `main...vibe/orgtool-w7-api-v1-653971`
 - **Umfang:** W7 / UC 6 — `/api/v1` als Sub-App (`app/api_v1.py`) mit eigenem OpenAPI-Schema; Router-Präfix nach web.py verlagert; `/api/v1/health` in PUBLIC_PATHS; Tests `tests/test_api_v1.py` (Schema, Roundtrip mit gepinnten Keys, Auth/CSRF v0+v1); Doku (01-anforderungen W7, Handbuch de/en §6, CHANGELOG, STAND, D-35)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_api_v1.py` (3 passed)
@@ -247,7 +247,7 @@ wird atomar geschrieben. Nachgestellt über die API (TestClient, tmp):
 
 # review.md — Review-Runde 9
 
-- **Status:** `offen` (Nacharbeit an Vibe)
+- **Status:** `erledigt` (Nacharbeit in W10, Branch `vibe/orgtool-w10-review-r4r7r9-653971`)
 - **Autor (Vibe):** Branch `vibe/orgtool-einstellungen-653971` (PR folgt), Diff `main...vibe/orgtool-einstellungen-653971`
 - **Umfang:** Einstellungen-Tab wie fox_netmap (Kai-Feedback, D-38) — zentrales Schema `app/settings_schema.py` (FIELDS mit Typ/min-max/choices + exposed/patchable); Container-Felder (host/port/data_dir/auth__/forwarded_allow_ips) nur Umgebung, nie in GET/PATCH; Laufzeit-Einstellungen (lang, theme, max_upload_mb, max_files_per_request, retention_days, max_documents) via GET/PATCH /api/settings (admin only 403/401, 422 bei ungueltigen Werten/Container-Feldern/unbekannten Keys, sofort wirksam im gemeinsamen v0/v1-Laufzeit-Objekt + persistiert in settings-Tabelle, Restart uebernimmt via apply_stored_settings); /api/v1/settings gespiegelt, /api/meta liefert lang/theme; UI: fieldset.st-group-Formular (Allgemein + Daten & Limits + env-only-Hinweis), Benutzer-Gruppe (W8) darunter, Formular fuer Nicht-Admins disabled, Theme/Sprache sofort wirksam; i18n de/en (st__). Tests: tests/test_settings.py (5, zuerst rot) + /settings in v1-Pin + UI-DOM +6 Checks. Doku: Handbuch de/en §14, 05-betrieb (env-only vs. runtime), .env.example, CHANGELOG, D-38, STAND, README de/en
 - **Pruefbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_settings.py tests/test_api_v1.py` (8 passed), `node tests/ui_dom_check.mjs` (alle Checks ok)
@@ -277,6 +277,7 @@ gilt auch für PATCH. Nachgestellt über die API (TestClient, tmp):
    jede Datei wird ganz in den Speicher gelesen (`app/api.py:289`), der Container hat aber
    `mem_limit: 512m`. Ein erlaubter Wert führt so zum OOM-Kill. Obergrenze für `max_upload_mb`
    auf z. B. 64 senken (Organigramme haben wenige MB) oder an `mem_limit` koppeln.
+
 - Hinweis: `GET /settings` hat keinen Rollen-Check. Das ist unkritisch, weil nur nicht-geheime
   Felder sichtbar sind, sollte aber in D-38 stehen.
 - **Offene Frage (422 statt still ignorieren):** Ja, so beibehalten. Ein Tippfehler oder ein

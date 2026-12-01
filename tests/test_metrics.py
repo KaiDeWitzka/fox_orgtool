@@ -21,10 +21,11 @@ def test_metrics_bericht_fixture() -> None:
     assert m["position_count"] == 6
     assert m["tiefe"] == 3
     assert m["breite"] == 3
+    # W10/R4: Ebenen nach D-30-Rang (rank_map), nicht nach Baumtiefe
     assert m["pro_ebene"] == [
-        {"ebene": 1, "einheiten": 1},
-        {"ebene": 2, "einheiten": 1},
-        {"ebene": 3, "einheiten": 3},
+        {"ebene": 0, "name": "Leitung", "einheiten": 1},
+        {"ebene": 2, "name": "Abteilung", "einheiten": 1},
+        {"ebene": 4, "name": "Referat", "einheiten": 3},
     ]
     assert m["abteilungen"] == 1  # "Abteilung", aber keine "Unterabteilung"
     assert m["referate"] == 3
@@ -51,7 +52,7 @@ def test_metrics_csv_export() -> None:
     assert "Kennzahl;Wert" in csv_text  # Semikolon = de-Excel-Default
     assert "Vakanzquote;16,7 %" in csv_text
     assert "Ø Referate pro Abteilung;3,00" in csv_text
-    assert "Einheiten in Ebene 3;3" in csv_text
+    assert "Einheiten in Ebene 4 (Referat);3" in csv_text  # W10/R4: Rang + Name in der CSV
     csv_comma = metrics_csv(m, sep=",")
     assert "Kennzahl,Wert" in csv_comma
 

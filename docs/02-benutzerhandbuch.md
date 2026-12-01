@@ -131,7 +131,7 @@ weiter der Systemeinstellung des Betrachters. Beide Modi erfüllen WCAG 2.1 AA
 
 `svg`, `pdf` und `file` akzeptieren `?pseudo=1` für pseudonymisierte Exporte (UC 5).
 
-OpenAPI-Schema: `/api/openapi.json`. **Versionierter Vertrag v1:** `/api/v1/...` (eigenes Schema `/api/v1/openapi.json`, Health oeffentlich, Auth/CSRF gelten) — identischer Umfang wie v0, stabil gepinnt fuer Intranet/Ticketsystem; v0 bleibt erhalten (D-35).
+OpenAPI-Schema: `/api/openapi.json`. **Versionierter Vertrag v1:** `/api/v1/...` (eigenes Schema `/api/v1/openapi.json`, Health oeffentlich, Auth/CSRF gelten) — seit W10 **nur lesend** (D-40/D-42): eigener Router mit expliziter GET-Liste (health, meta, documents, …/svg, …/pdf, …/file, …/report, …/metrics, …/metrics.csv, …/search, …/reachability, compare); Schreibzugriffe liefern 404/405. v0 bleibt der volle Vertrag (D-35, korrigiert in D-42).
 
 ## 7. Barrierefreiheit
 
@@ -156,8 +156,8 @@ anzeigen“ springst du direkt zur markierten Einheit in der Karte. API:
 `GET /api/documents/{uuid}/report`.
 
 Der Bericht zeigt zusätzlich einen Block **Kennzahlen** (UC 4): Einheiten gesamt, Posten
-gesamt, Tiefe/Breite des Baums, Einheiten pro Ebene, Abteilungen, Referate, Ø Referate pro
-Abteilung, vakante Posten und Vakanzquote. Über **„Kennzahlen als CSV/Excel exportieren“**
+gesamt, Tiefe/Breite des Baums, Einheiten pro **D-30-Ebene mit Namen** (z. B. Leitung, Abteilung, Referat — dieselben Ebenen wie Farbschema und Baum, W10/R4), Abteilungen und Referate **exakt nach Typ** (Referatsgruppe/Stabsreferat zählen nicht als Referat), Ø Referate pro
+Abteilung, vakante Posten und Vakanzquote. Über **„Kennzahlen als CSV (für Excel) exportieren“**
 lädtst du sie als CSV (UTF-8-BOM, Semikolon — öffnet direkt in Excel; `?sep=comma` optional).
 API: `GET /api/documents/{uuid}/metrics` (JSON), `GET /api/documents/{uuid}/metrics.csv`
 (CSV); die Kennzahlen stehen auch im Report unter `metrics`.
@@ -212,6 +212,12 @@ Tab **Einstellungen** hat zwei gerahmte Gruppen (wie fox_netmap, D-38):
   der `settings`-Tabelle im Daten-Volume — beim nächsten Start gewinnt der gespeicherte Wert
   gegenüber der Umgebung. `GET /api/settings` liefert ausschließlich diese Felder, nie
   Secrets oder Container-Variablen. Theme/Sprache wirken sofort (H/D-Schalter bzw. UI-Sprache).
+  **W10/R9:** Senken von Retention/Cap fragt vorher nach — `PATCH /api/settings?dry_run=1`
+  liefert `would_delete`, die UI bestätigt mit der Zahl; die Auto-Löschung läuft nur noch bei
+  Upload und Start, nicht bei jedem Listenaufruf (kein Datenverlust ohne Bestätigung).
+  `freigegeben` ist **kein** Löschschutz (Kai, D-42: „das Tool soll ein Tool bleiben und keine
+  Wissensquelle auf Dauer“). Limits gedeckelt: max. 64 MB pro Datei, 20 Dateien pro Upload
+  (Container `mem_limit: 512m`).
   **Container-Einstellungen** (Host, Port, Datenverzeichnis, Auth, Proxy-Vertrauen:
   `ORGT_HOST`, `ORGT_PORT`, `ORGT_DATA_DIR`, `ORGT_AUTH_*`, `ORGT_FORWARDED_ALLOW_IPS`) bleiben
   Umgebungsvariablen und werden im Tab nicht angeboten (Hinweis im Formular, siehe

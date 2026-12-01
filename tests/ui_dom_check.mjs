@@ -57,7 +57,7 @@ const w0 = (() => {
     if (u.startsWith("/api/documents/abc123/svg")) return { ok: true, status: 200, text: async () => SVG };
     if (u === "/api/documents/abc123/report")
       return json({ unit_count: 2, position_count: 2, finding_count: 2, by_kind: { referat_ohne_leitung: 1, nn_markierung: 1 }, by_severity: { warnung: 1, hinweis: 1 },
-        metrics: { unit_count: 2, position_count: 2, tiefe: 2, breite: 1, pro_ebene: [{ ebene: 1, einheiten: 1 }, { ebene: 2, einheiten: 1 }], abteilungen: 1, referate: 1, referate_pro_abteilung: 1.0, posten_vakant: 1, vakanz_quote: 0.5 },
+        metrics: { unit_count: 2, position_count: 2, tiefe: 2, breite: 1, pro_ebene: [{ ebene: 0, name: "Leitung", einheiten: 1 }, { ebene: 2, name: "Abteilung", einheiten: 1 }], abteilungen: 1, referate: 1, referate_pro_abteilung: 1.0, posten_vakant: 1, vakanz_quote: 0.5 },
         findings: [
           { kind: "referat_ohne_leitung", severity: "warnung", unit_id: "dep1", unit_name: "Abteilung A", detail: "Typ Referat, aber kein Posten mit Leitungsrolle" },
           { kind: "nn_markierung", severity: "hinweis", unit_id: "dep1", unit_name: "Abteilung A", detail: "Posten N.N." },
@@ -80,6 +80,8 @@ const w0 = (() => {
     if (u === "/api/users" && (!opts.method || opts.method === "GET"))
       return json({ users: [{ name: "admin", role: "admin" }] });
     if (u.startsWith("/api/users/") && opts.method === "DELETE") return json({ users: [] });
+    if (u === "/api/settings?dry_run=1" && opts.method === "PATCH")
+      return json({ ok: true, dry_run: true, would_delete: 2, settings: { lang: "de", theme: "auto", max_upload_mb: 25, max_files_per_request: 20, retention_days: 90, max_documents: 20 } });
     if (u === "/api/settings" && opts.method === "PATCH") {
       const b = JSON.parse(opts.body);
       return json({ ok: true, settings: { lang: b.lang, theme: b.theme, max_upload_mb: b.max_upload_mb, max_files_per_request: b.max_files_per_request, retention_days: b.retention_days, max_documents: b.max_documents } });
@@ -338,6 +340,8 @@ check("Bericht rendert 2 Befund-Zeilen", doc.querySelectorAll("#bericht-body tr"
 check("Bericht zeigt Chips", doc.querySelectorAll("#bericht-summary .chip").length >= 2);
 check("Kennzahlen im Bericht gerendert", !doc.querySelector("#metrics-box").hidden && doc.querySelectorAll("#metrics-body tr").length >= 8);
 check("CSV/Excel-Export-Link im Bericht", (doc.querySelector("#metrics-csv").getAttribute("href") || "").includes("/metrics.csv"));
+check("CSV-Button ehrlich beschriftet (CSV für Excel, W10/R4)", doc.querySelector("#metrics-csv").textContent.includes("CSV (für Excel)"));
+check("Kennzahlen zeigen D-30-Ebenennamen (W10/R4)", [...doc.querySelectorAll("#metrics-body tr")].some((tr) => tr.textContent.includes("Leitung")));
 const showBtn = doc.querySelector("#bericht-body .btn");
 showBtn.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
 await sleep(80);
@@ -389,11 +393,19 @@ check("Settings-Formular mit 2 gruppierten Fieldsets + Benutzer-Gruppe", doc.que
 check("Settings-Formular gefuellt aus GET /api/settings", doc.querySelector("#st-retention-days").value === "90" && doc.querySelector("#st-theme").value === "auto" && doc.querySelector("#st-lang").value === "de");
 check("Settings-Formular fuer admin freigeschaltet", !doc.querySelector("#settings-save").disabled);
 check("Env-only-Hinweis zu Container-Variablen vorhanden", doc.querySelector("#settings-form .hint").textContent.includes("ORGT_HOST"));
+w.confirm = () => true; // W10/R9: dry_run -> Bestaetigung
 doc.querySelector("#st-retention-days").value = "7";
 doc.querySelector("#settings-form").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
 await sleep(40);
-check("Settings-Speichern sendet PATCH /api/settings", calls.some((c) => c.url === "/api/settings" && c.method === "PATCH"));
+check("Settings: dry_run-PATCH vor echtem PATCH (W10/R9)", calls.some((c) => c.url === "/api/settings?dry_run=1" && c.method === "PATCH") && calls.some((c) => c.url === "/api/settings" && c.method === "PATCH"));
 check("Settings-Meldung ok", doc.querySelector("#settings-msg").className.includes("ok"));
+const realPatches = () => calls.filter((c) => c.url === "/api/settings" && c.method === "PATCH").length;
+const before = realPatches();
+w.confirm = () => false; // Abbruch: kein echtes PATCH
+doc.querySelector("#st-retention-days").value = "5";
+doc.querySelector("#settings-form").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
+await sleep(40);
+check("Settings: ohne Bestaetigung kein echtes PATCH, Meldung gesetzt", realPatches() === before && doc.querySelector("#settings-msg").textContent.length > 0);
 doc.querySelector('.tab[data-tab="organigramm"]').click();
 await sleep(20);
 

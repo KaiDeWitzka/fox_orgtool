@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### W10: Nacharbeit Review R4 + R7 + R9 (2026-12-01, D-42)
+
+- **R4 (Metriken):** `app/metrics.py` — Referate/Abteilungen exakt nach D-30-Typ via `colors.type_rank` (Referatsgruppe/Stabsreferat zählen nicht als Referat); „pro Ebene" über `colors.rank_map()` mit Ebenennamen (Leitung/Staatssekretär*innen/Abteilung/UAL-RG/Referat), Tiefe/Breite bleiben Baum-Kennzahlen; CSV-Button ehrlich „CSV (für Excel)“ (i18n de/en). Fixture `tests/fixtures/metriken.json`
+- **R7 (D-40, v1 nur lesend):** `app/api_v1.py` registriert nicht mehr den v0-Router, sondern eine explizite GET-Allowlist (`V1_READONLY_PATHS`: health, meta, documents, …/svg, …/pdf, …/file, …/report, …/metrics, …/metrics.csv, …/search, …/reachability, compare); Schreibzugriffe → 404/405 (auch `/settings`, `/users`, `/…/status`, `/…/pseudonymize`). Vertragstest pinnt die exakte Pfadmenge; Docstring + D-35 korrigiert; v0 unverändert
+- **R9 (Settings):** `PATCH /api/settings?dry_run=1` → `would_delete` (Vorschau ohne Seiteneffekt); Auto-Löschung (Retention/Cap) läuft nicht mehr bei jedem `GET /documents`, sondern nur bei Upload und Start (`cleanup_storage_conn` in web.py) — gesenkte Limits löschen nichts ohne Bestätigung; UI fragt mit der Zahl nach (confirm). `freigegeben` ist **kein** Löschschutz (Kai, D-42). Limits gedeckelt: `max_upload_mb` max 64, `max_files_per_request` max 20 (mem_limit 512m, Datei wird voll gelesen). D-38 ergänzt: GET /settings ohne Rollen-Check (nur non-secret), 422-statt-ignorieren ist bewusste Abweichung zu fox_netmap
+- Tests: `tests/test_nacharbeit_w10.py` (6, zuerst rot) + Anpassungen test_metrics/test_api_v1/test_settings/test_freigabe; UI-DOM +3 (dry_run vor PATCH, Abbruch ohne confirm, Ebenenname, CSV-Label). Gate grün. Doku: Handbuch de/en §6/§9/§14, 05-betrieb, .env.example, README de/en, CHANGELOG, D-42, STAND, review R4/R7/R9 erledigt, ARCHIV
+
 ### W9: Nacharbeit Review R5 + R8 — Release-Blocker behoben (2026-12-01, D-40/D-41)
 
 - **R5/1 (kritisch, Datenschutz):** `GET /pdf?pseudo=1` bettet nicht mehr die Original-Quelldatei ein, sondern nur die pseudonymisierte Kopie (`_pseudo_raw` in `app/api.py`, Attachment-Name `<name>-pseudonymisiert.<ext>`); Regressionstest öffnet das PDF per pikepdf und prüft das Attachment. `/file?pseudo=1` nutzt denselben Pfad
