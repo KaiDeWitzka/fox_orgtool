@@ -1,15 +1,19 @@
-"""UC5 / Welle 6: deterministische Pseudonymisierung.
+"""UC5 / Welle 6 + W9 (Review R5): deterministische Pseudonymisierung.
 
 Das Mapping real -> pseudo liegt serverseitig im Daten-Volume
-({data_dir}/pseudonym/<uuid>.json) und nie im Repo. Pseudonyme sind stabil
-("Person 1", "Person 2", ... in sortierter Reihenfolge der echten Namen).
-Ersetzt werden Personen-Namen (Positionen) und deren Vorkommen in Kontakt-/Adresswerten;
-Personen-URIs werden auf example.org-Pseudonyme abgebildet.
+({data_dir}/pseudonym/<uuid>.json) und nie im Repo. Pseudonyme sind pro Dokument stabil,
+die Nummerierung folgt der sha256-Reihenfolge der Namen (nicht alphabetisch — die Nummer
+verrät keine Sortierung, W9/R5-Hinweis). Ersetzt werden Personen-Namen (Positionen) und
+deren Vorkommen in Kontakt-/Adresswerten inklusive Namens-Slugs (z. B. E-Mail
+erika.beispiel@... -> person-1@...); Personen-URIs werden auf example.org-Pseudonyme
+abgebildet. TTL/RDF wird graph-basiert pseudonymisiert (rdflib), nicht nur per Literal.
 """
 
+import hashlib
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 from .models import OrgDocument
 
@@ -42,17 +46,50 @@ def save_mapping(data_dir: str | Path, uuid: str, mapping: dict[str, str]) -> No
     p.write_text(json.dumps(mapping, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
 
 
+def _slug(text: str) -> str:
+    """Name -> URI-/E-Mail-Slug (erika.beispiel -> erika-beispiel)."""
+    t = text.lower()
+    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+        t = t.replace(a, b)
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+
+
+def _pseudo_uri(pseudo: str) -> str:
+    return f"https://example.org/pseudo/{_slug(pseudo)}"
+
+
+def _variants(real: str) -> list[str]:
+    """Alle Schreibweisen eines Namens, die in Texten/URIs vorkommen können."""
+    s = _slug(real)
+    return [real, s, s.replace("-", "."), s.replace("-", "_")]
+
+
 def _apply_text(text: str, mapping: dict[str, str]) -> str:
+    """Ersetzt Namen laengste zuerst (keine Reste wie 'Person 1-Lang') inkl. Slug-Varianten
+    (E-Mail-Adressen, URI-Slugs)."""
+    pairs: list[tuple[str, str]] = []
     for real, pseudo in mapping.items():
-        if real and len(real) >= 3:
-            text = text.replace(real, pseudo)
+        if not real or len(real) < 3:
+            continue
+        pairs.append((real, pseudo))
+        ps = _slug(pseudo)
+        for v in _variants(real)[1:]:
+            if len(v) >= 3:
+                pairs.append((v, ps))
+    pairs.sort(key=lambda kv: len(kv[0]), reverse=True)
+    for variant, replacement in pairs:
+        text = text.replace(variant, replacement)
     return text
 
 
 def pseudonymize_document(doc: OrgDocument, mapping: dict[str, str]) -> OrgDocument:
-    """Gibt eine pseudonymisierte Kopie zurueck; `mapping` wird dabei ggf. erweitert."""
+    """Gibt eine pseudonymisierte Kopie zurueck; `mapping` wird dabei ggf. erweitert.
+    Nummerierung: sha256-Reihenfolge (stabil pro Dokument, nicht alphabetisch)."""
     out = doc.model_copy(deep=True)
-    reals = sorted({p.person_name for u in out.iter_units() for p in u.positions if p.person_name})
+    reals = sorted(
+        {p.person_name for u in out.iter_units() for p in u.positions if p.person_name},
+        key=lambda n: hashlib.sha256(n.encode("utf-8")).hexdigest(),
+    )
     for real in reals:
         if real not in mapping:
             mapping[real] = f"Person {len(mapping) + 1}"
@@ -62,7 +99,7 @@ def pseudonymize_document(doc: OrgDocument, mapping: dict[str, str]) -> OrgDocum
                 pseudo = mapping[p.person_name]
                 p.person_name = pseudo
                 if p.person_uri:
-                    p.person_uri = f"https://example.org/pseudo/{pseudo.lower().replace(' ', '-')}"
+                    p.person_uri = _pseudo_uri(pseudo)
         for obj in (u.contact, u.address):
             for k in list(obj.keys()):
                 obj[k] = _apply_text(str(obj[k]), mapping)
@@ -70,8 +107,10 @@ def pseudonymize_document(doc: OrgDocument, mapping: dict[str, str]) -> OrgDocum
 
 
 def pseudonymize_raw(filename: str, raw: bytes, mapping: dict[str, str]) -> bytes:
-    """Pseudonymisiert die Original-Quelldatei (JSON strukturell, TTL/RDF per Literal-Ersetzung)."""
-    if filename.lower().endswith(".json"):
+    """Pseudonymisiert die Original-Quelldatei: JSON strukturell, TTL/RDF graph-basiert
+    (rdflib: Personen-Labels und -URIs, danach Literal-Ersetzung), sonst Text."""
+    lower = filename.lower()
+    if lower.endswith(".json"):
         data = json.loads(raw.decode("utf-8"))
 
         def walk(o) -> None:
@@ -81,22 +120,79 @@ def pseudonymize_raw(filename: str, raw: bytes, mapping: dict[str, str]) -> byte
                     real = str(person["name"])
                     person["name"] = mapping.get(real, real)
                     if person.get("uri"):
-                        person["uri"] = (
-                            f"https://example.org/pseudo/{mapping.get(real, 'person').lower().replace(' ', '-')}"
-                        )
-                for key in ("contact", "address"):
-                    c = o.get(key)
-                    if isinstance(c, dict):
-                        for k in list(c.keys()):
-                            if isinstance(c[k], str):
-                                c[k] = _apply_text(c[k], mapping)
-                for v in o.values():
-                    walk(v)
+                        person["uri"] = _pseudo_uri(mapping.get(real, "person"))
+                # W9/R5: Namen in ALLEN String-Werten ersetzen (nicht nur contact/address),
+                # damit nirgendwo in der Exportdatei ein Klarname stehen bleibt
+                for k, v in list(o.items()):
+                    if isinstance(v, str):
+                        o[k] = _apply_text(v, mapping)
+                    else:
+                        walk(v)
             elif isinstance(o, list):
-                for v in o:
-                    walk(v)
+                for i, v in enumerate(o):
+                    if isinstance(v, str):
+                        o[i] = _apply_text(v, mapping)
+                    else:
+                        walk(v)
 
         walk(data)
         return json.dumps(data, ensure_ascii=False, indent=1).encode("utf-8")
-    text = raw.decode("utf-8")
-    return _apply_text(text, mapping).encode("utf-8")
+    if lower.endswith((".ttl", ".rdf", ".n3", ".nt", ".trig")):
+        return _pseudonymize_graph(raw, filename, mapping)
+    return _apply_text(raw.decode("utf-8"), mapping).encode("utf-8")
+
+
+def _pseudonymize_graph(raw: bytes, filename: str, mapping: dict[str, str]) -> bytes:
+    """TTL/RDF graph-basiert pseudonymisieren (W9/R5): Personen an org:heldBy bekommen das
+    Pseudonym als rdfs:label und eine example.org/pseudo-URI; alle anderen URIs mit Namens-Slug
+    und alle Literale werden per Slug-Ersetzung bereinigt."""
+    from rdflib import Graph, Literal, URIRef
+    from rdflib.namespace import ORG, RDFS
+    from rdflib.util import guess_format
+
+    fmt = guess_format(filename) or "turtle"
+    g = Graph()
+    g.parse(data=raw.decode("utf-8"), format=fmt)
+    # 1) Personen-Ressourcen (Objekte von org:heldBy): Label -> Pseudonym, URI -> pseudo
+    renames: dict[Any, URIRef] = {}
+    for person in set(g.objects(None, ORG.heldBy)):
+        label = next(iter(g.objects(person, RDFS.label)), None)
+        if label is None:
+            continue
+        real = str(label)
+        if real not in mapping:
+            mapping[real] = f"Person {len(mapping) + 1}"
+        pseudo = mapping[real]
+        g.remove((person, RDFS.label, label))
+        g.add((person, RDFS.label, Literal(pseudo)))
+        renames[person] = URIRef(_pseudo_uri(pseudo))
+    # 2) Renames auf alle Tripel anwenden
+    if renames:
+        for s, p, o in list(g):
+            if s in renames or o in renames:
+                g.remove((s, p, o))
+                g.add((renames.get(s, s), p, renames.get(o, o)))
+    # 3) Verbleibende URIs mit Namens-Slug und alle Literale bereinigen
+    for s, p, o in list(g):
+        changed = False
+
+        def fix(node):
+            nonlocal changed
+            if isinstance(node, URIRef):
+                u = str(node)
+                nu = _apply_text(u, mapping)
+                if nu != u:
+                    changed = True
+                    return URIRef(nu)
+            elif isinstance(node, Literal):
+                nv = _apply_text(str(node), mapping)
+                if nv != str(node):
+                    changed = True
+                    return Literal(nv, lang=node.language)
+            return node
+
+        ns, no = fix(s), fix(o)
+        if changed:
+            g.remove((s, p, o))
+            g.add((ns, p, no))
+    return g.serialize(format="turtle").encode("utf-8")
