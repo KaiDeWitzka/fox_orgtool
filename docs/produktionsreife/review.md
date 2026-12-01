@@ -328,6 +328,7 @@ in `examples/`. Keine Skripte in den SVGs, nur `example.org`-Daten.
    #44 drin. Das Handbuch sagt aber weiterhin nur „mit eingebetteter Quelldatei“. Bitte ergänzen:
    „mit `?pseudo=1` bettet das PDF/A die pseudonymisierte Quelle ein“. Ebenso §9 nach dem Fix aus
    Runde 9 (Rückfrage beim Senken, freigegebene Stände ausgenommen, D-42).
+
 - Kleinigkeiten: `:21` und `:37` zeigen dasselbe Bild zweimal. `:35` sagt „in drei Ansichten“,
   nennt aber vier Layouts (Radial fehlt als Bild). `:130-131` – Das curl-Beispiel für `/status`
   braucht mit aktivierter Auth `-u user:pass` und mindestens die Rolle `editor`, das bitte

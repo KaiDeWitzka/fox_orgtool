@@ -420,6 +420,7 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   `in_pruefung`. Ein freigegebener Stand ist der gültige; ihn löscht nur ein Admin von Hand.
 - Zusätzlich (Runde 9, Punkt 1): Vor dem Speichern gesenkter Grenzen zeigt die Oberfläche an, wie
   viele Stände gelöscht würden, und fragt nach.
+
 ## D-43: W10 — Nacharbeit Review R4 + R7 + R9 (2026-12-01, Kai: Option (a))
 
 - **R7 / D-40 umgesetzt:** `/api/v1` ist **nur lesend** — eigener Router in `app/api_v1.py` mit expliziter GET-Allowlist (`V1_READONLY_PATHS`); Schreibendpunkte (Upload/Delete/Status/Pseudonymize/Check/Format/Users/Settings) → 404/405. v1-Vertrag = exakt diese Liste, per OpenAPI-Test gepinnt. v0 bleibt der volle Vertrag. Korrigiert D-35 (dort stand fälschlich, v0-Änderungen änderten v1 nicht — beim Router-Spiegel war das Gegenteil der Fall).
