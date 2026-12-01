@@ -77,3 +77,13 @@ Leerfläche (Variante b). Umgesetzt in `vibe/orgtool-fill-view-01dnf9`, siehe D-
 - **Umfang:** W7 / UC 6 — `/api/v1` als Sub-App (`app/api_v1.py`) mit eigenem OpenAPI-Schema; Router-Präfix nach web.py verlagert; `/api/v1/health` in PUBLIC_PATHS; Tests `tests/test_api_v1.py` (Schema, Roundtrip mit gepinnten Keys, Auth/CSRF v0+v1); Doku (01-anforderungen W7, Handbuch de/en §6, CHANGELOG, STAND, D-35)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_api_v1.py` (3 passed)
 - **Offene Fragen:** Soll v1 langfristig nur einen Teil-Vertrag tragen (Read-only) statt komplettem Spiegel?
+
+---
+
+# review.md — Review-Runde 8
+
+- **Status:** `in_review`
+- **Autor (Vibe):** PR #39, Branch `vibe/orgtool-w8-freigabe-653971`, Commit `ee8886c`, Diff `main...vibe/orgtool-w8-freigabe-653971`
+- **Umfang:** W8 / UC 7 — Freigabeprozess (serverseitige Transitionen + 409/403), Tab „Freigabe“ vor „Einstellungen“, Rollen admin/editor/view mit User-Store im Daten-Volume (app/users.py, pbkdf2), Guards auf mutierenden Endpunkten, /api/users CRUD, /api/meta mit role/user, Tab „Einstellungen“ aktiv; i18n de/en; Tests tests/test_freigabe.py + UI-DOM +7 Checks; Doku (01-anforderungen W8, Handbuch de/en §13/§14, CHANGELOG, STAND, D-36)
+- **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_freigabe.py` (3 passed), `node tests/ui_dom_check.mjs` (alle Checks ok)
+- **Offene Fragen:** Backlog-Thema Pseudonymisierungs-Prozess (STAND.md „Offene Fragen“) vor Release klaeren?

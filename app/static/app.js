@@ -740,11 +740,157 @@
     if (name === "editor") loadEditor();
     if (name === "vergleich") loadVergleich();
     if (name === "pseudonym") loadPseudo();
+    if (name === "freigabe") loadFreigabe();
+    if (name === "einstellungen") loadEinstellungen();
   }
 
   // --- Bericht (UC2) ---------------------------------------------------------------
   function wireBericht() {
     $("#bericht-doc").addEventListener("change", renderBericht);
+  }
+
+  // --- Freigabeprozess (UC7 / Welle 8) ----------------------------------------------
+  const STATUS_ORDER = { entwurf: 0, in_pruefung: 1, freigegeben: 2 };
+
+  function wireFreigabe() {
+    $("#freigabe-doc").addEventListener("change", renderFreigabe);
+    $("#freigabe-einreichen").addEventListener("click", () => setStatus("in_pruefung"));
+    $("#freigabe-freigeben").addEventListener("click", () => setStatus("freigegeben"));
+    $("#freigabe-zurueck").addEventListener("click", () => setStatus("entwurf"));
+  }
+
+  function loadFreigabe() {
+    const sel = $("#freigabe-doc");
+    sel.replaceChildren();
+    for (const d of state.docs) {
+      const o = document.createElement("option");
+      o.value = d.uuid;
+      o.textContent = `${d.title || d.filename} · ${d.version || "—"} [${t("status_" + (d.status || "entwurf"))}]`;
+      sel.appendChild(o);
+    }
+    if (state.current && state.docs.some((d) => d.uuid === state.current)) sel.value = state.current;
+    renderFreigabe();
+  }
+
+  function renderFreigabe() {
+    const uuid = $("#freigabe-doc").value;
+    const body = $("#freigabe-body");
+    body.replaceChildren();
+    const role = state.role || "admin"; // ohne Auth: lokal alles erlaubt
+    const rank = { view: 1, editor: 2, admin: 3 }[role] || 3;
+    for (const d of state.docs) {
+      const tr = document.createElement("tr");
+      const tdT = document.createElement("td");
+      tdT.textContent = d.title || d.filename;
+      const tdV = document.createElement("td");
+      tdV.textContent = d.version || "—";
+      const tdS = document.createElement("td");
+      const badge = document.createElement("span");
+      const st = d.status || "entwurf";
+      badge.className = "badge " + (st === "freigegeben" ? "ok" : st === "in_pruefung" ? "warn" : "mut");
+      badge.textContent = t("status_" + st);
+      tdS.appendChild(badge);
+      tr.append(tdT, tdV, tdS);
+      body.appendChild(tr);
+    }
+    const cur = state.docs.find((d) => d.uuid === uuid);
+    const st = (cur && cur.status) || "entwurf";
+    $("#freigabe-einreichen").disabled = !(st === "entwurf" && rank >= 2);
+    $("#freigabe-freigeben").disabled = !(st === "in_pruefung" && rank >= 3);
+    $("#freigabe-zurueck").disabled = !(st !== "entwurf" && rank >= 3);
+  }
+
+  async function setStatus(next) {
+    const uuid = $("#freigabe-doc").value;
+    const status = $("#freigabe-status");
+    if (!uuid) return;
+    status.className = "status";
+    status.textContent = "…";
+    try {
+      await apiJson(`/api/documents/${encodeURIComponent(uuid)}/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: next }),
+      });
+      status.className = "status ok";
+      status.textContent = `${t("freigabe_ok")}: ${t("status_" + next)}`;
+      await loadDocs();
+      loadFreigabe();
+    } catch (err) {
+      status.className = "status err";
+      status.textContent = String(err.message || err);
+    }
+  }
+
+  // --- Einstellungen: Benutzer & Rollen (UC7 / Welle 8) ------------------------------
+  function wireEinstellungen() {
+    $("#user-add").addEventListener("click", addUser);
+  }
+
+  async function loadEinstellungen() {
+    const status = $("#einst-status");
+    const body = $("#user-body");
+    body.replaceChildren();
+    if (state.role && state.role !== "admin") {
+      status.className = "status err";
+      status.textContent = t("einst_admin_only");
+      return;
+    }
+    try {
+      const r = await apiJson("/api/users");
+      status.textContent = "";
+      for (const u of r.users || []) {
+        const tr = document.createElement("tr");
+        const tdN = document.createElement("td");
+        tdN.textContent = u.name;
+        const tdR = document.createElement("td");
+        tdR.textContent = t("role_" + u.role);
+        const tdA = document.createElement("td");
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn";
+        del.textContent = t("action_delete");
+        del.addEventListener("click", async () => {
+          try {
+            await apiJson(`/api/users/${encodeURIComponent(u.name)}`, { method: "DELETE" });
+            status.className = "status ok";
+            status.textContent = t("user_deleted");
+            loadEinstellungen();
+          } catch (err) {
+            status.className = "status err";
+            status.textContent = String(err.message || err);
+          }
+        });
+        tdA.appendChild(del);
+        tr.append(tdN, tdR, tdA);
+        body.appendChild(tr);
+      }
+    } catch (err) {
+      status.className = "status err";
+      status.textContent = String(err.message || err);
+    }
+  }
+
+  async function addUser() {
+    const status = $("#einst-status");
+    const name = $("#user-name").value.trim();
+    const password = $("#user-pass").value;
+    const role = $("#user-role").value;
+    try {
+      await apiJson("/api/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, password, role }),
+      });
+      status.className = "status ok";
+      status.textContent = t("user_saved");
+      $("#user-name").value = "";
+      $("#user-pass").value = "";
+      loadEinstellungen();
+    } catch (err) {
+      status.className = "status err";
+      status.textContent = String(err.message || err);
+    }
   }
 
   // --- Pseudonymisieren (UC5 / Welle 6) ---------------------------------------------
@@ -1027,12 +1173,16 @@
     wireTabs();
     wireBericht();
     wirePseudo();
+    wireFreigabe();
+    wireEinstellungen();
     wireEditor();
     wireVergleich();
     try {
       const meta = await apiJson("/api/meta");
       $("#brand-ver").textContent = `v${meta.version}`;
       document.title = `fox_orgtool v${meta.version}`;
+      state.role = meta.role || null; // UC7: Rolle aus der Auth-Middleware (null = Auth aus)
+      state.user = meta.user || null;
     } catch (e) {
       /* Meta optional */
     }

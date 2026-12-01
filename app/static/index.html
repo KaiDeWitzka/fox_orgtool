@@ -22,7 +22,8 @@
         <button type="button" class="tab" data-tab="editor" data-i18n="tab_editor">Editor</button>
         <button type="button" class="tab" data-tab="vergleich" data-i18n="tab_vergleich">Versionsvergleich</button>
         <button type="button" class="tab" data-tab="pseudonym" data-i18n="tab_pseudo">Pseudonymisieren</button>
-        <button type="button" class="tab" data-tab="einstellungen" disabled data-i18n="tab_einstellungen" data-i18n-title="tip_w8">Einstellungen</button>
+        <button type="button" class="tab" data-tab="freigabe" data-i18n="tab_freigabe">Freigabe</button>
+        <button type="button" class="tab" data-tab="einstellungen" data-i18n="tab_einstellungen">Einstellungen</button>
       </nav>
       <div class="top-actions">
         <button type="button" id="theme-toggle" class="btn icon" aria-pressed="false" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel umschalten">
@@ -232,6 +233,64 @@
           <a id="pseudo-svg" class="btn" download data-i18n="export_svg">SVG</a>
           <a id="pseudo-pdf" class="btn" download data-i18n="export_pdf">PDF/A</a>
         </span>
+      </section>
+      <section id="tab-freigabe" hidden aria-labelledby="h-freigabe">
+        <h1 id="h-freigabe" data-i18n="h_freigabe">Freigabeprozess</h1>
+        <p class="hint" data-i18n="freigabe_hint">Status pro Organigramm: Entwurf → in Prüfung → freigegeben (serverseitig erzwungen). „In Prüfung einreichen“ ab Rolle editor, „Freigeben“/„Zurück auf Entwurf“ nur admin.</p>
+        <label class="tool-group">
+          <span class="tool-label" data-i18n="bericht_doc">Organigramm</span>
+          <select id="freigabe-doc"></select>
+        </label>
+        <p id="freigabe-status" class="status" role="status" aria-live="polite"></p>
+        <div class="btn-row">
+          <button type="button" id="freigabe-einreichen" class="btn" data-i18n="freigabe_einreichen">In Prüfung einreichen</button>
+          <button type="button" id="freigabe-freigeben" class="btn primary" data-i18n="freigabe_freigeben">Freigeben</button>
+          <button type="button" id="freigabe-zurueck" class="btn" data-i18n="freigabe_zurueck">Zurück auf Entwurf</button>
+        </div>
+        <div class="table-wrap">
+          <table id="freigabe-table">
+            <thead>
+              <tr>
+                <th data-i18n="col_titel">Titel</th>
+                <th data-i18n="col_version">Version</th>
+                <th data-i18n="freigabe_status_col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="freigabe-body"></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="tab-einstellungen" hidden aria-labelledby="h-einstellungen">
+        <h1 id="h-einstellungen" data-i18n="h_einstellungen">Einstellungen</h1>
+        <p class="hint" data-i18n="einst_hint">Benutzer mit Rollen (admin/editor/view) — nur wirksam bei ORGT_AUTH_ENABLED=true und nur fuer admin sichtbar. Der User-Store liegt im Daten-Volume, nie im Repo.</p>
+        <p id="einst-status" class="status" role="status" aria-live="polite"></p>
+        <div id="einst-body">
+          <div class="table-wrap">
+            <table id="user-table">
+              <thead>
+                <tr>
+                  <th data-i18n="user_name">Benutzer</th>
+                  <th data-i18n="user_role">Rolle</th>
+                  <th data-i18n="col_aktionen">Aktionen</th>
+                </tr>
+              </thead>
+              <tbody id="user-body"></tbody>
+            </table>
+          </div>
+          <div class="btn-row">
+            <label class="inline"><span class="visually-hidden" data-i18n="user_name">Benutzer</span><input type="text" id="user-name" data-i18n-ph="user_name_ph" placeholder="Benutzername" autocomplete="off" /></label>
+            <label class="inline"><span class="visually-hidden" data-i18n="user_pass">Passwort</span><input type="password" id="user-pass" data-i18n-ph="user_pass_ph" placeholder="Passwort (min. 8 Zeichen)" autocomplete="new-password" /></label>
+            <label class="inline">
+              <span class="visually-hidden" data-i18n="user_role">Rolle</span>
+              <select id="user-role">
+                <option value="view" data-i18n="role_view">view</option>
+                <option value="editor" data-i18n="role_editor">editor</option>
+                <option value="admin" data-i18n="role_admin">admin</option>
+              </select>
+            </label>
+            <button type="button" id="user-add" class="btn primary" data-i18n="user_add">Anlegen</button>
+          </div>
+        </div>
       </section>
     </main>
     <footer class="footer">

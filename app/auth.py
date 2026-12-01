@@ -1,35 +1,35 @@
-"""Optionaler HTTP-Basic-Auth-Schutz (ORGT_AUTH_ENABLED=true).
+"""Optionaler HTTP-Basic-Auth-Schutz (ORGT_AUTH_ENABLED=true) mit Rollen (W8).
 
 Interne App: Default aus (nur Loopback), in Compose/Runtipi hinter dem eigenen
 Reverse-Proxy kann ORGT_AUTH_ENABLED=true gesetzt werden. Passwort-Hashes werden
-nie geloggt; Pruefung in konstanter Zeit. Rollen/Freigabeprozess folgen in Welle 8.
+nie geloggt; Pruefung in konstanter Zeit. User/Rollen kommen aus dem Store im
+Daten-Volume (app/users.py), Env-Fallback = admin. Bei Erfolg setzt die Middleware
+request.state.user und request.state.role.
 """
 
 import base64
-import hmac
 
 from fastapi import Request
 from fastapi.responses import JSONResponse, Response
 
 from .config import Settings
 from .security import LoginThrottle
+from .users import verify_user
 
 throttle = LoginThrottle()
 
 PUBLIC_PATHS = ("/api/health", "/api/v1/health", "/static/", "/favicon.ico")  # v1-Health analog oeffentlich (W7)
 
 
-def _check_basic(header: str, settings: Settings) -> bool:
+def _parse_basic(header: str) -> tuple[str, str] | None:
     try:
         scheme, _, blob = header.partition(" ")
         if scheme.lower() != "basic":
-            return False
+            return None
         user, _, password = base64.b64decode(blob).decode("utf-8", "replace").partition(":")
     except ValueError:
-        return False
-    ok_user = hmac.compare_digest(user, settings.auth_user)
-    ok_pass = hmac.compare_digest(password, settings.auth_pass or "")
-    return ok_user and ok_pass and bool(settings.auth_pass)
+        return None
+    return user, password
 
 
 def auth_middleware(settings: Settings):
@@ -48,8 +48,12 @@ def auth_middleware(settings: Settings):
                 user = "?"
         if throttle.is_locked(ip, user):
             return JSONResponse({"detail": "zu viele fehlgeschlagene Versuche, spaeter erneut"}, status_code=429)
-        if _check_basic(header, settings):
+        parsed = _parse_basic(header)
+        role = verify_user(settings.data_dir, settings, parsed[0], parsed[1]) if parsed else None
+        if role and parsed:
             throttle.register_success(ip, user)
+            request.state.user = parsed[0]
+            request.state.role = role
             return await call_next(request)
         throttle.register_failure(ip, user)
         return Response(

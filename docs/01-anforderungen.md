@@ -58,7 +58,7 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Versionierte REST-API (`/api/v1/...`) mit stabilem Vertrag für Intranet/Ticketsystem
   (OpenAPI-Schema, Health, Meta); Web-UI und Docker-Build existieren bereits ab W0/W1
 
-## Welle 8 (W8) — UC 7: Freigabeprozess
+## Welle 8 (W8) — UC 7: Freigabeprozess ✅ (erledigt 2026-11-30)
 
 - Einfache Benutzerverwaltung mit Rollen in den Einstellungen (z. B. admin/editor/view)
   auf Basis der bestehenden Auth; Freigabeprozess pro Organigramm

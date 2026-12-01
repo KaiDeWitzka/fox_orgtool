@@ -190,3 +190,20 @@ verglichen, sonst über die `uri`.
 
 - **PDF/A-3b (D-6):** Der PDF-Export ist jetzt archivtauglich: XMP-Metadaten (`pdfaid:part=3`, `conformance=B`), sRGB-ICC-OutputIntent, eingebettete TTF-Schriften (Vera statt Standard-14), PDF 1.7, keine Verschlüsselung — und die maschinenlesbare Quelldatei (JSON/TTL) ist als Attachment mit `AFRelationship=Source` eingebettet (nur PDF/A-3 erlaubt beliebige Anhänge). Digital erzeugte PDFs sind textbasiert, OCR ist nur bei Scans nötig. API: `GET /api/documents/{uuid}/pdf` (liefert PDF/A-3b).
 - **Pseudonymisieren:** Ablauf — in der History (Tab Organigramm) bei einer Datei auf **„Pseudonymisieren“** klicken; der Tab öffnet sich mit dieser Datei vorausgewählt (oder hier direkt im Select wählen). Dann die Wahl: pseudonymisierte Exporte laden — Quelldatei (`/file?pseudo=1`, als `<name>-pseudonymisiert.<ext>` im Quellformat), SVG (`/svg?pseudo=1`), PDF/A (`/pdf?pseudo=1`) — oder per **„In die History laden“** eine pseudonymisierte Kopie speichern (`POST /api/documents/{uuid}/pseudonymize`). Personen werden deterministisch ersetzt („Person 1“, „Person 2“, … in sortierter Reihenfolge), Personen-URIs auf `example.org`-Pseudonyme abgebildet; das Mapping liegt serverseitig im Daten-Volume (`{data_dir}/pseudonym/<uuid>.json`) und nie im Repo. Die pseudonymisierte Quelldatei lädtst du als `<name>-pseudonymisiert.<ext>` im Format der Quelle (JSON/TTL).
+
+## 13. Freigabeprozess
+
+Tab **Freigabe** (vor „Einstellungen“): Status pro Organigramm — **Entwurf → in Prüfung →
+freigegeben**, serverseitig erzwungen (`POST /api/documents/{uuid}/status`; ungueltige
+Transition → 409). „In Prüfung einreichen“ ab Rolle **editor**, „Freigeben“ und „Zurück auf
+Entwurf“ nur **admin**. Die Tabelle listet alle Organigramme mit Status-Badge. Gilt identisch
+fuer `/api/v1`.
+
+## 14. Einstellungen
+
+Tab **Einstellungen** (nur mit `ORGT_AUTH_ENABLED=true`, nur fuer **admin** sichtbar): Benutzer
+mit Rollen verwalten — `view` (nur Lesen), `editor` (plus Upload/Bearbeiten/Einreichen),
+`admin` (plus Loeschen/Freigeben/User-Verwaltung). API: `GET/POST/DELETE /api/users` (admin
+only; letzter admin nicht loeschbar). User-Store mit pbkdf2-Hashes liegt im Daten-Volume
+(`{data_dir}/users.json`), nie im Repo und nie Klartext in API/Logs. Ohne Store greift der
+Env-Fallback (`ORGT_AUTH_USER`/`ORGT_AUTH_PASS`, Rolle admin).

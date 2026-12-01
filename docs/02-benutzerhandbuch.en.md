@@ -174,3 +174,19 @@ Units are matched by their stable `id`, otherwise by `uri`.
 
 - **PDF/A-3b (D-6):** The PDF export is now archival-grade: XMP metadata (`pdfaid:part=3`, `conformance=B`), sRGB ICC output intent, embedded TTF fonts (Vera instead of the standard 14), PDF 1.7, no encryption — and the machine-readable source file (JSON/TTL) is embedded as an attachment with `AFRelationship=Source` (only PDF/A-3 allows arbitrary attachments). Digitally generated PDFs are text-based; OCR is only needed for scans. API: `GET /api/documents/{uuid}/pdf` (returns PDF/A-3b).
 - **Pseudonymize:** flow — in the history (Organigramm tab), click **"Pseudonymize"** on a file; the tab opens with that file preselected (or pick it in the select here). Then choose: download the pseudonymized exports — source file (`/file?pseudo=1`, as `<name>-pseudonymized.<ext>` in the source format), SVG (`/svg?pseudo=1`), PDF/A (`/pdf?pseudo=1`) — or save a pseudonymized copy via **"Load into history"** (`POST /api/documents/{uuid}/pseudonymize`). Persons are replaced deterministically ("Person 1", "Person 2", … in sorted order), person URIs mapped to `example.org` pseudonyms; the mapping lives server-side in the data volume (`{data_dir}/pseudonym/<uuid>.json`), never in the repo. The pseudonymized source file downloads as `<name>-pseudonymized.<ext>` in the source format (JSON/TTL).
+
+## 13. Freigabeprozess
+
+**Approval** tab (before "Settings"): status per org chart — **draft → in review → approved**,
+enforced server-side (`POST /api/documents/{uuid}/status`; invalid transition → 409).
+"Submit for review" from role **editor**, "Approve" and "Back to draft" **admin** only. The
+table lists all org charts with a status badge. Applies identically to `/api/v1`.
+
+## 14. Einstellungen
+
+**Settings** tab (only with `ORGT_AUTH_ENABLED=true`, visible to **admin** only): manage users
+with roles — `view` (read only), `editor` (+ upload/edit/submit), `admin` (+ delete/approve/user
+management). API: `GET/POST/DELETE /api/users` (admin only; last admin cannot be deleted). The
+user store with pbkdf2 hashes lives in the data volume (`{data_dir}/users.json`), never in the
+repo and never plaintext in API/logs. Without a store the env fallback applies
+(`ORGT_AUTH_USER`/`ORGT_AUTH_PASS`, role admin).

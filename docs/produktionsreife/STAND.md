@@ -45,12 +45,11 @@ Abweichung); eine Teilbogen-Verschiebung wuerde Labels aus der Segmentmitte ruec
 
 ## Naechste Welle
 
-W8 — UC 7 Benutzer, Rollen, Freigabeprozess (Status-Flow Entwurf → in Prüfung → freigegeben; offene Frage in „Offene Fragen“): versionierte REST-API `/api/v1/...` mit stabilem Vertrag (OpenAPI-Schema, Health, Meta) fuer Intranet/Ticketsystem.
+Keine — alle Wellen W0–W8 erledigt. Kampagne produktionsreif; naechster Schritt: Release (Version vom Maintainer bumpen, Tag, Release-Assets).
 
 ## Offene Fragen
 
-- Freigabeprozess (UC 7): welche Rollen genau (admin/editor/view?) und welcher Status-Flow?
-  Default-Vorschlag in docs/01-anforderungen.md W8.
+- ~~Freigabeprozess (UC 7): Rollen/Status-Flow~~ → erledigt in W8 (D-36): admin/editor/view, entwurf → in Pruefung → freigegeben.
 - **Backlog: Pseudonymisierungs-Prozess grundsaetzlich besprechen** (Kai, 2026-11-30) — aktuell:
   deterministische Ersetzung in Exporte/History-Kopie (W6, D-34), Mapping im Daten-Volume. Offen:
   Wer darf pseudonymisieren? Soll es einen Freigabe-/Vier-Augen-Schritt geben, bevor pseudonymisierte
@@ -70,7 +69,7 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 
 ## Fortsetzungsschritte
 
-1. W8 Benutzer+Rollen (letzte Welle)
+1. Release-Prozess (Maintainer: Version bumpen, Tag vX.Y.Z, Release-Assets SBOM+Trivy)
 2. Vor jedem Merge: Doku, CHANGELOG [Unreleased], SBOM/Scan in CI, gehärtetes Image aktualisieren
 
 ## Wellen-Log (eine Zeile je Welle)
@@ -85,6 +84,7 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W5    | UC 4 Kennzahlen + CSV/Excel                                    | erledigt  | `tests/test_metrics.py`, UI-DOM Kennzahlen      |
 | W6    | UC 5 PDF/A-3b + Pseudonymisierung                              | erledigt  | `tests/test_pdfa.py`, `tests/test_pseudonym.py` |
 | W7    | UC 6 REST-API /api/v1 (versionierter Vertrag)                  | erledigt  | `tests/test_api_v1.py`                          |
+| W8    | UC 7 Freigabeprozess + Rollen                                  | erledigt  | `tests/test_freigabe.py`, UI-DOM Freigabe       |
 | W5    | UC 4 Kennzahlen + CSV/Excel                                    | offen     | —                                               |
 | W6    | UC 5 PDF/A + Pseudonymisierung                                 | offen     | —                                               |
 | W7    | UC 6 REST-API /api/v1                                          | offen     | —                                               |
@@ -143,6 +143,8 @@ Attachment AFRelationship=Source, PDF 1.7) — `GET /pdf` liefert PDF/A-3b. Pseu
 (`app/pseudonym.py`): deterministisch „Person N“, Mapping im Daten-Volume nie im Repo;
 `?pseudo=1` an /file /svg /pdf + POST /pseudonymize (History-Kopie); Tab „Pseudonymisieren"
 aktiv. Tests test_pdfa.py + test_pseudonym.py + UI-DOM. Siehe D-34.
+
+W8 / UC 7 (2026-11-30, Go von Kai): Freigabeprozess serverseitig erzwungen (entwurf -> in_pruefung -> freigegeben; POST /documents/{uuid}/status; 409 bei ungueltiger Transition), Tab „Freigabe“ VOR „Einstellungen“ (Kai-Wunsch). Rollen admin/editor/view im User-Store des Daten-Volumes (app/users.py, pbkdf2; nie im Repo; Env-Fallback admin); Guards auf allen mutierenden Endpunkten; /api/users CRUD (admin only, letzter Admin geschuetzt); Tab „Einstellungen“ aktiv. Gilt auch fuer /api/v1. Tests test_freigabe.py + UI-DOM. Siehe D-36.
 
 W7 / UC 6 (2026-11-30, Go von Kai): versionierte REST-API `/api/v1` als eigene Sub-App (`app/api_v1.py`) mit eigenem OpenAPI-Schema `/api/v1/openapi.json`; gleicher Router wie v0 -> identischer Vertrag; v0 bleibt; `/api/v1/health` oeffentlich; Auth/CSRF gelten fürs Mount. Tests `tests/test_api_v1.py`. Siehe D-35.
 
