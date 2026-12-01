@@ -22,7 +22,7 @@
   Personen/Kontakten — längste Namen zuerst, inklusive Namens-Slugs (E-Mail-Adressen) und
   graph-basierter TTL-Verarbeitung (Personen-URIs); pseudonymisierte Exporte enthalten nirgends
   Klarnamen, ein pseudonymisiertes PDF bettet nur die pseudonymisierte Quelldatei ein. Das
-  Mapping liegt serverseitig im Daten-Volume (nie im Repo). **Prozess (D-44):** `editor` darf
+  Mapping liegt serverseitig im Daten-Volume (nie im Repo). **Prozess (D-45):** `editor` darf
   pseudonymisieren (kein Vier-Augen-Schritt — seit W9 enthalten pseudonymisierte Exporte keine
   Klarnamen mehr); das Mapping gilt **pro Dokument** und wird mit dem Dokument gelöscht (manuell
   und bei Auto-Löschung); Verzeichnis `pseudonym/` ist `chmod 700`, die Mapping-Datei `chmod 600`

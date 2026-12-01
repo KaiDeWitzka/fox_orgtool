@@ -1,10 +1,10 @@
-"""W12: Pseudonymisierungs-Prozess (D-44, Kai: 1a editor / 2a Mapping pro Dokument) + DSGVO-Fix.
+"""W12: Pseudonymisierungs-Prozess (D-45, Kai: 1a editor / 2a Mapping pro Dokument) + DSGVO-Fix.
 
 - Das Pseudonym-Mapping ({data_dir}/pseudonym/<uuid>.json) wird mit dem Dokument geloescht —
   manuell (DELETE) und bei Auto-Loeschung (Retention/Cap). Verwaiste Mappings waeren sonst
   eine Re-Identifikationsquelle (DSGVO).
 - Mapping-Datei wird mit chmod 600 geschrieben, das pseudonym/-Verzeichnis mit 700.
-- Prozess-Entscheidung (D-44): editor darf pseudonymisieren (Status quo), Mapping pro Dokument,
+- Prozess-Entscheidung (D-45): editor darf pseudonymisieren (Status quo), Mapping pro Dokument,
   kein Vier-Augen-Schritt noetig — seit W9 enthalten pseudonymisierte Exporte keine Klarnamen mehr.
 """
 

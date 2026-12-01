@@ -45,7 +45,7 @@ Abweichung); eine Teilbogen-Verschiebung wuerde Labels aus der Segmentmitte ruec
 
 ## Naechste Welle
 
-**W12 in Arbeit** — Pseudonymisierungs-Prozess (D-44, Kai: editor + Mapping pro Dokument) und
+**W12 in Arbeit** — Pseudonymisierungs-Prozess (D-45, Kai: editor + Mapping pro Dokument) und
 DSGVO-Fix: Mapping wird mit dem Dokument gelöscht (manuell + Auto-Löschung), `pseudonym/` chmod 700,
 Datei 600. Branch `vibe/orgtool-w12-pseudo-prozess-653971`.
 W9–W11 gemerged (PR #44/#46/#47) — alle Release-Blocker (D-40) behoben und vom Reviewer bestätigt,
@@ -75,7 +75,7 @@ docs/07-benutzerhandbuch-bilder.md/.en.md plus SVG-Bilder unter docs/screenshots
   einzeln und bewusst in den v1-Vertrag (eigene Rolle/Token, Vertragstest). v0 bleibt lokal für die
   eigene Oberfläche, ohne Bedarf für ein externes System.
 - ~~Freigabeprozess (UC 7): Rollen/Status-Flow~~ → erledigt in W8 (D-36): admin/editor/view, entwurf → in Pruefung → freigegeben.
-- ~~**Backlog: Pseudonymisierungs-Prozess**~~ → erledigt in W12 (D-44: editor, Mapping pro Dokument, Löschung mit Dokument, chmod 700/600; kein Vier-Augen-Schritt) — ehemals: **Backlog: Pseudonymisierungs-Prozess grundsaetzlich besprechen** (Kai, 2026-11-30; laut D-40
+- ~~**Backlog: Pseudonymisierungs-Prozess**~~ → erledigt in W12 (D-45: editor, Mapping pro Dokument, Löschung mit Dokument, chmod 700/600; kein Vier-Augen-Schritt) — ehemals: **Backlog: Pseudonymisierungs-Prozess grundsaetzlich besprechen** (Kai, 2026-11-30; laut D-40
   erst nach den Fixes aus Review-Runde 5) — aktuell:
   deterministische Ersetzung in Exporte/History-Kopie (W6, D-34), Mapping im Daten-Volume. Offen:
   Wer darf pseudonymisieren? Soll es einen Freigabe-/Vier-Augen-Schritt geben, bevor pseudonymisierte

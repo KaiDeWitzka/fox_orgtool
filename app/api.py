@@ -105,7 +105,7 @@ def cleanup_storage_conn(conn: sqlite3.Connection, settings: Settings) -> list[s
     for row in doomed:
         db.delete_document(conn, row["uuid"])
         storage.delete_raw(settings.data_dir, row["storage_path"])
-        delete_mapping(settings.data_dir, row["uuid"])  # W12/D-44: Mapping mitloeschen (DSGVO)
+        delete_mapping(settings.data_dir, row["uuid"])  # W12/D-45: Mapping mitloeschen (DSGVO)
     if doomed:
         logger.info(
             "Auto-Loeschung: %d Dokument(e) entfernt (Retention %d Tage, Cap %d)",
@@ -632,5 +632,5 @@ def delete_document(request: Request, uuid: str) -> dict[str, Any]:
     if row is None:
         raise HTTPException(status_code=404, detail="Dokument nicht gefunden")
     storage.delete_raw(settings.data_dir, row["storage_path"])
-    delete_mapping(settings.data_dir, row["uuid"])  # W12/D-44: Pseudonym-Mapping mitloeschen (DSGVO)
+    delete_mapping(settings.data_dir, row["uuid"])  # W12/D-45: Pseudonym-Mapping mitloeschen (DSGVO)
     return {"deleted": uuid}

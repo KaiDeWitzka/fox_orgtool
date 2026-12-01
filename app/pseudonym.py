@@ -45,14 +45,14 @@ def save_mapping(data_dir: str | Path, uuid: str, mapping: dict[str, str]) -> No
     p = mapping_path(data_dir, uuid)
     p.parent.mkdir(parents=True, exist_ok=True)
     with suppress(OSError):
-        p.parent.chmod(0o700)  # W12/D-44: Klarname-Mappings nur fuer die App-UID (DSGVO)
+        p.parent.chmod(0o700)  # W12/D-45: Klarname-Mappings nur fuer die App-UID (DSGVO)
     p.write_text(json.dumps(mapping, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
-    p.chmod(0o600)  # W12/D-44: Least Privilege
+    p.chmod(0o600)  # W12/D-45: Least Privilege
 
 
 def delete_mapping(data_dir: str | Path, uuid: str) -> None:
     """Mapping mit dem Dokument loeschen (manuell + Auto-Loeschung) — sonst verwaiste
-    Re-Identifikationsquelle (DSGVO, W12/D-44). Ungueltige UUID wird ignoriert."""
+    Re-Identifikationsquelle (DSGVO, W12/D-45). Ungueltige UUID wird ignoriert."""
     with suppress(ValueError, OSError):
         mapping_path(data_dir, uuid).unlink(missing_ok=True)
 
