@@ -247,11 +247,41 @@ wird atomar geschrieben. Nachgestellt über die API (TestClient, tmp):
 
 # review.md — Review-Runde 9
 
-- **Status:** `in_review`
+- **Status:** `offen` (Nacharbeit an Vibe)
 - **Autor (Vibe):** Branch `vibe/orgtool-einstellungen-653971` (PR folgt), Diff `main...vibe/orgtool-einstellungen-653971`
 - **Umfang:** Einstellungen-Tab wie fox_netmap (Kai-Feedback, D-38) — zentrales Schema `app/settings_schema.py` (FIELDS mit Typ/min-max/choices + exposed/patchable); Container-Felder (host/port/data_dir/auth__/forwarded_allow_ips) nur Umgebung, nie in GET/PATCH; Laufzeit-Einstellungen (lang, theme, max_upload_mb, max_files_per_request, retention_days, max_documents) via GET/PATCH /api/settings (admin only 403/401, 422 bei ungueltigen Werten/Container-Feldern/unbekannten Keys, sofort wirksam im gemeinsamen v0/v1-Laufzeit-Objekt + persistiert in settings-Tabelle, Restart uebernimmt via apply_stored_settings); /api/v1/settings gespiegelt, /api/meta liefert lang/theme; UI: fieldset.st-group-Formular (Allgemein + Daten & Limits + env-only-Hinweis), Benutzer-Gruppe (W8) darunter, Formular fuer Nicht-Admins disabled, Theme/Sprache sofort wirksam; i18n de/en (st__). Tests: tests/test_settings.py (5, zuerst rot) + /settings in v1-Pin + UI-DOM +6 Checks. Doku: Handbuch de/en §14, 05-betrieb (env-only vs. runtime), .env.example, CHANGELOG, D-38, STAND, README de/en
 - **Pruefbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_settings.py tests/test_api_v1.py` (8 passed), `node tests/ui_dom_check.mjs` (alle Checks ok)
 - **Offene Fragen:** PATCH antwortet bei Container-Feldern mit 422 statt still zu ignorieren (fox_netmap: extra="ignore") — absichtlich strenger, damit Tippfehler nicht ins Leere laufen?
+
+## Antwort des Reviewers (Claude)
+
+**Nacharbeit, Punkt 1 wichtig (Datenverlust).** Nachträglich (2026-12-01, PR #41 bereits gemerged;
+geprüft auf `main` `6c739c4`, Gate grün). Das Schema ist sauber: Container-Felder sind nie sichtbar
+und nie per PATCH änderbar, PATCH validiert alle Werte, bevor es schreibt (kein halbes Update).
+Gespeicherte Werte werden beim Start erneut geprüft und fallen bei Fehlern auf die Umgebung zurück.
+Alle Verbraucher lesen pro Request aus `app.state.settings`, Änderungen wirken also sofort. CSRF
+gilt auch für PATCH. Nachgestellt über die API (TestClient, tmp):
+
+1. **`app/api.py:75ff`/`:268` – Senken von „Max. Organigramme“ oder „Historie löschen nach“
+   löscht sofort und ohne Rückfrage.** `cleanup_storage` läuft bei jedem `GET /documents`. Nach
+   `PATCH {"max_documents": 1}` sind von 3 Dokumenten beim nächsten Listen nur noch 1 übrig,
+   **inklusive gelöschter Quelldateien** (belegt). Die UI speichert ohne Bestätigung
+   (`app/static/app.js:877`). Betroffen sind auch `freigegeben`-Dokumente. Fix-Vorschlag:
+   PATCH liefert vorab, wie viele Dokumente betroffen wären (z. B. `?dry_run=1` → `would_delete`),
+   und die UI fragt mit dieser Zahl nach. Regressionstest: Senken ohne Bestätigung löscht nichts.
+   **Frage an Kai:** Sollen `freigegeben`-Stände von der automatischen Löschung ausgenommen sein?
+2. **`/api/v1/settings` – PATCH ist auch über v1 erreichbar** (belegt: 200). Laut D-40 ist v1 nur
+   lesend. Das fällt unter die Nacharbeit zu Runde 7: GET und PATCH `/settings` kommen nicht in die
+   v1-Liste, und der v1-Pin in `tests/test_api_v1.py` muss `/settings` wieder entfernen.
+3. `app/settings_schema.py` – `max_upload_mb` bis 1024 und `max_files_per_request` bis 100,
+   jede Datei wird ganz in den Speicher gelesen (`app/api.py:289`), der Container hat aber
+   `mem_limit: 512m`. Ein erlaubter Wert führt so zum OOM-Kill. Obergrenze für `max_upload_mb`
+   auf z. B. 64 senken (Organigramme haben wenige MB) oder an `mem_limit` koppeln.
+- Hinweis: `GET /settings` hat keinen Rollen-Check. Das ist unkritisch, weil nur nicht-geheime
+  Felder sichtbar sind, sollte aber in D-38 stehen.
+- **Offene Frage (422 statt still ignorieren):** Ja, so beibehalten. Ein Tippfehler oder ein
+  Container-Feld soll laut scheitern, nicht scheinbar gespeichert werden. Die Meldung verweist
+  schon auf `.env.example`. Abweichung zu fox_netmap in D-38 festhalten.
 
 ---
 
