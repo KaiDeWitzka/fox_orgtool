@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Logo (2026-12-01)
+
+- Neues Logo „Fuchskopf mit Organigramm“ (Kai: Variante B aus den Logo-Entwürfen): `app/static/logo.svg`, in der Kopfzeile vor dem Namen (dekorativ, `alt=""`), im README; `favicon.svg` ersetzt das bisherige blaue Organigramm-Symbol, dazu `apple-touch-icon.png` (180 px). SVGs mit `role="img"` und `<title>`, ohne Skripte oder externe Verweise. Siehe D-44
+- Tests: `tests/test_logo.py` (vor der Änderung rot)
+
 ### W11: Nacharbeit Review R10 + Handbuch-Parität auf Nummern (2026-12-01, D-43)
 
 - **R10/1 reproduzierbare SVG-Ausgabe:** `app/layout.py` — `for parent in sorted(cols)` (Set-Iteration war PYTHONHASHSEED-abhängig); Regressionstest `tests/test_repro.py` rendert alle 4 Layouts in Subprozessen mit `PYTHONHASHSEED=1/2` und fordert byte-gleiche SVGs. Screenshots neu generiert (`organigramm-baum.svg` byte-geändert, `organigramm-radial.svg` ergänzt)

@@ -112,6 +112,18 @@ body {
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Logo (D-44): dekorativ neben dem Namen, feste Groesse gegen Layout-Sprung */
+.brand-logo {
+  display: block;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+}
 .brand-name {
   font-weight: 700;
   font-size: 1.15rem;
