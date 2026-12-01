@@ -423,3 +423,15 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **R10/1:** SVG-Ausgabe reproduzierbar — `sorted(cols)` in `app/layout.py` (Set-Iteration war hash-seed-abhängig); Regressionstest `tests/test_repro.py` (PYTHONHASHSEED 1 vs. 2, byte-gleich, alle 4 Layouts); Screenshots regeneriert, Radial ergänzt
 - **R10/2:** Handbuch 07 de/en nach den Fixes aus R5/R9 aktualisiert (Pseudo-PDF einbetten, dry_run, curl-Auth, v1 read-only)
 - **Parität auf Nummern (Kai):** alle Benutzerhandbuch-Paare (02, 07) de/en führen gleiche Abschnitts-Nummern; die en-Überschriften sind in die jeweilige Landessprache übersetzt (nicht mehr byte-gleich). `tests/test_docs.py` pinnt Nummern-Parität + Übersetzung statt identischer Überschriften
+
+## D-44: Logo „Fuchskopf mit Organigramm“ (2026-12-01, Kai)
+
+- Kai hat aus drei Entwürfen Variante B gewählt: geometrischer Fuchskopf (Fuchsorange `#E2611B`,
+  Schiefer `#1C2431`, helle Maske `#FFF4EC`), auf der Stirn ein kleines Organigramm (Wurzel und
+  drei Einheiten in Weiß).
+- Einsatz: `app/static/logo.svg` (Kopfzeile, README), `favicon.svg` (gleiche Grafik) und
+  `apple-touch-icon.png` (180 px, aus dem SVG gerendert). In der Kopfzeile ist das Logo dekorativ
+  (`alt=""`), weil der Name direkt daneben steht.
+- Die SVGs enthalten keine aktiven Inhalte (kein Skript, keine Event-Handler, keine externen
+  Verweise); der Test `tests/test_logo.py` sichert das ab. Das Logo funktioniert hell und dunkel ohne
+  eigene Dunkel-Variante.
