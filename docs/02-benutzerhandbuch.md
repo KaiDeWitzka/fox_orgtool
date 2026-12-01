@@ -201,9 +201,22 @@ fuer `/api/v1`.
 
 ## 14. Einstellungen
 
-Tab **Einstellungen** (nur mit `ORGT_AUTH_ENABLED=true`, nur fuer **admin** sichtbar): Benutzer
-mit Rollen verwalten — `view` (nur Lesen), `editor` (plus Upload/Bearbeiten/Einreichen),
-`admin` (plus Loeschen/Freigeben/User-Verwaltung). API: `GET/POST/DELETE /api/users` (admin
-only; letzter admin nicht loeschbar). User-Store mit pbkdf2-Hashes liegt im Daten-Volume
-(`{data_dir}/users.json`), nie im Repo und nie Klartext in API/Logs. Ohne Store greift der
-Env-Fallback (`ORGT_AUTH_USER`/`ORGT_AUTH_PASS`, Rolle admin).
+Tab **Einstellungen** hat zwei gerahmte Gruppen (wie fox_netmap, D-38):
+
+- **Allgemein / Daten & Limits:** Laufzeit-Einstellungen als Formular — Theme
+  (`auto`/`hell`/`dunkel`), Sprache (de/en), max. Upload-Größe (MB), max. Dateien pro Upload,
+  Historie löschen nach (Tagen), max. Organigramme in der Historie. **Speichern** sendet
+  `PATCH /api/settings` (nur **admin**, sonst 403; ungültige Werte → 422) und persistiert in
+  der `settings`-Tabelle im Daten-Volume — beim nächsten Start gewinnt der gespeicherte Wert
+  gegenüber der Umgebung. `GET /api/settings` liefert ausschließlich diese Felder, nie
+  Secrets oder Container-Variablen. Theme/Sprache wirken sofort (H/D-Schalter bzw. UI-Sprache).
+  **Container-Einstellungen** (Host, Port, Datenverzeichnis, Auth, Proxy-Vertrauen:
+  `ORGT_HOST`, `ORGT_PORT`, `ORGT_DATA_DIR`, `ORGT_AUTH_*`, `ORGT_FORWARDED_ALLOW_IPS`) bleiben
+  Umgebungsvariablen und werden im Tab nicht angeboten (Hinweis im Formular, siehe
+  `.env.example` und docs/05-betrieb.md).
+- **Benutzer & Rollen** (nur mit `ORGT_AUTH_ENABLED=true`, nur für **admin** sichtbar):
+  Benutzer verwalten — `view` (nur Lesen), `editor` (plus Upload/Bearbeiten/Einreichen),
+  `admin` (plus Löschen/Freigeben/User-Verwaltung). API: `GET/POST/DELETE /api/users` (admin
+  only; letzter admin nicht löschbar). User-Store mit pbkdf2-Hashes liegt im Daten-Volume
+  (`{data_dir}/users.json`), nie im Repo und nie Klartext in API/Logs. Ohne Store greift der
+  Env-Fallback (`ORGT_AUTH_USER`/`ORGT_AUTH_PASS`, Rolle admin).

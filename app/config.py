@@ -1,8 +1,12 @@
 """Konfiguration aus Umgebungsvariablen (Prefix ORGT_)."""
 
+import logging
+import sqlite3
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+log = logging.getLogger("fox_orgtool")
 
 
 class Settings(BaseSettings):
@@ -37,3 +41,31 @@ def get_settings() -> Settings:
 def effective_settings(**overrides: object) -> Settings:
     """Settings fuer Tests/CLI mit expliziten Overrides (env bleibt unangetastet)."""
     return Settings(**{**get_settings().model_dump(), **overrides})
+
+
+def apply_stored_settings(conn: sqlite3.Connection, base: Settings) -> Settings:
+    """Fuehrt Umgebung (base) und gespeicherte Laufzeit-Einstellungen (settings-Tabelle
+    im Daten-Volume) zusammen: Gespeichertes gewinnt fuer patchable Felder (D-38).
+    Wirft nie - ungueltige oder ausserhalb der Grenzen liegende Werte werden mit
+    WARNING geloggt und der Umgebungswert bleibt."""
+    from . import db
+    from .settings_schema import FIELDS, validate_value
+
+    data = base.model_dump()
+    for key, field in FIELDS.items():
+        if not field.patchable:
+            continue  # Container-Betrieb bleibt Umgebung-only
+        stored = db.get_setting(conn, key)
+        if stored is None:
+            continue
+        try:
+            value = field.cast(stored)
+        except (ValueError, TypeError):
+            log.warning("ungueltiger gespeicherter Wert fuer %s: %r - Umgebungswert bleibt", key, stored)
+            continue
+        error = validate_value(key, value)
+        if error:
+            log.warning("gespeicherter Wert fuer %s ungueltig (%s) - Umgebungswert bleibt", key, error)
+            continue
+        data[key] = value
+    return base.model_copy(update=data)

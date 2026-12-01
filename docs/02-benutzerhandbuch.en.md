@@ -184,9 +184,21 @@ table lists all org charts with a status badge. Applies identically to `/api/v1`
 
 ## 14. Einstellungen
 
-**Settings** tab (only with `ORGT_AUTH_ENABLED=true`, visible to **admin** only): manage users
-with roles — `view` (read only), `editor` (+ upload/edit/submit), `admin` (+ delete/approve/user
-management). API: `GET/POST/DELETE /api/users` (admin only; last admin cannot be deleted). The
-user store with pbkdf2 hashes lives in the data volume (`{data_dir}/users.json`), never in the
-repo and never plaintext in API/logs. Without a store the env fallback applies
-(`ORGT_AUTH_USER`/`ORGT_AUTH_PASS`, role admin).
+The **Settings** tab has two framed groups (like fox_netmap, D-38):
+
+- **General / Data & limits:** runtime settings as a form — theme (`auto`/`light`/`dark`),
+  language (de/en), max. upload size (MB), max. files per upload, delete history after (days),
+  max. org charts in history. **Save** sends `PATCH /api/settings` (**admin** only, else 403;
+  invalid values → 422) and persists into the `settings` table in the data volume — on the next
+  start the stored value wins over the environment. `GET /api/settings` returns only these
+  fields, never secrets or container variables. Theme/language apply immediately (H/D toggle /
+  UI language). **Container settings** (host, port, data directory, auth, proxy trust:
+  `ORGT_HOST`, `ORGT_PORT`, `ORGT_DATA_DIR`, `ORGT_AUTH_*`, `ORGT_FORWARDED_ALLOW_IPS`) stay
+  environment variables and are not offered in the tab (hint in the form, see `.env.example`
+  and docs/05-betrieb.md).
+- **Users & roles** (only with `ORGT_AUTH_ENABLED=true`, visible to **admin** only): manage
+  users with roles — `view` (read only), `editor` (+ upload/edit/submit), `admin`
+  (+ delete/approve/user management). API: `GET/POST/DELETE /api/users` (admin only; last admin
+  cannot be deleted). The user store with pbkdf2 hashes lives in the data volume
+  (`{data_dir}/users.json`), never in the repo and never plaintext in API/logs. Without a store
+  the env fallback applies (`ORGT_AUTH_USER`/`ORGT_AUTH_PASS`, role admin).

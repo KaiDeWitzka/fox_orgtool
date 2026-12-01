@@ -26,6 +26,10 @@ CREATE TABLE IF NOT EXISTS documents (
     storage_path TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_documents_uploaded ON documents(uploaded_at DESC);
+CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
 """
 
 _lock = threading.RLock()  # reentrant: delete_document ruft get_document auf
@@ -110,4 +114,25 @@ def delete_document(conn: sqlite3.Connection, uuid: str) -> dict[str, Any] | Non
 def set_status(conn: sqlite3.Connection, uuid: str, status: str) -> None:
     with _lock:
         conn.execute("UPDATE documents SET status = ? WHERE uuid = ?", (status, uuid))
+        conn.commit()
+
+
+def get_setting(conn: sqlite3.Connection, key: str) -> str | None:
+    with _lock:
+        row = conn.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+    return row[0] if row else None
+
+
+def set_setting(conn: sqlite3.Connection, key: str, value: str) -> None:
+    with _lock:
+        conn.execute(
+            "INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            (key, value),
+        )
+        conn.commit()
+
+
+def delete_setting(conn: sqlite3.Connection, key: str) -> None:
+    with _lock:
+        conn.execute("DELETE FROM settings WHERE key = ?", (key,))
         conn.commit()

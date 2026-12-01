@@ -87,3 +87,13 @@ Leerfläche (Variante b). Umgesetzt in `vibe/orgtool-fill-view-01dnf9`, siehe D-
 - **Umfang:** W8 / UC 7 — Freigabeprozess (serverseitige Transitionen + 409/403), Tab „Freigabe“ vor „Einstellungen“, Rollen admin/editor/view mit User-Store im Daten-Volume (app/users.py, pbkdf2), Guards auf mutierenden Endpunkten, /api/users CRUD, /api/meta mit role/user, Tab „Einstellungen“ aktiv; i18n de/en; Tests tests/test_freigabe.py + UI-DOM +7 Checks; Doku (01-anforderungen W8, Handbuch de/en §13/§14, CHANGELOG, STAND, D-36)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_freigabe.py` (3 passed), `node tests/ui_dom_check.mjs` (alle Checks ok)
 - **Offene Fragen:** Backlog-Thema Pseudonymisierungs-Prozess (STAND.md „Offene Fragen“) vor Release klaeren?
+
+---
+
+# review.md — Review-Runde 9
+
+- **Status:** `in_review`
+- **Autor (Vibe):** Branch `vibe/orgtool-einstellungen-653971` (PR folgt), Diff `main...vibe/orgtool-einstellungen-653971`
+- **Umfang:** Einstellungen-Tab wie fox_netmap (Kai-Feedback, D-38) — zentrales Schema `app/settings_schema.py` (FIELDS mit Typ/min-max/choices + exposed/patchable); Container-Felder (host/port/data_dir/auth__/forwarded_allow_ips) nur Umgebung, nie in GET/PATCH; Laufzeit-Einstellungen (lang, theme, max_upload_mb, max_files_per_request, retention_days, max_documents) via GET/PATCH /api/settings (admin only 403/401, 422 bei ungueltigen Werten/Container-Feldern/unbekannten Keys, sofort wirksam im gemeinsamen v0/v1-Laufzeit-Objekt + persistiert in settings-Tabelle, Restart uebernimmt via apply_stored_settings); /api/v1/settings gespiegelt, /api/meta liefert lang/theme; UI: fieldset.st-group-Formular (Allgemein + Daten & Limits + env-only-Hinweis), Benutzer-Gruppe (W8) darunter, Formular fuer Nicht-Admins disabled, Theme/Sprache sofort wirksam; i18n de/en (st__). Tests: tests/test_settings.py (5, zuerst rot) + /settings in v1-Pin + UI-DOM +6 Checks. Doku: Handbuch de/en §14, 05-betrieb (env-only vs. runtime), .env.example, CHANGELOG, D-38, STAND, README de/en
+- **Pruefbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_settings.py tests/test_api_v1.py` (8 passed), `node tests/ui_dom_check.mjs` (alle Checks ok)
+- **Offene Fragen:** PATCH antwortet bei Container-Feldern mit 422 statt still zu ignorieren (fox_netmap: extra="ignore") — absichtlich strenger, damit Tippfehler nicht ins Leere laufen?

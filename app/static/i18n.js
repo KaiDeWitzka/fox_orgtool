@@ -38,6 +38,21 @@ const I18N = {
     h_einstellungen: "Einstellungen",
     einst_hint: "Benutzer mit Rollen (admin/editor/view) — nur wirksam bei ORGT_AUTH_ENABLED=true und nur für admin sichtbar. Der User-Store liegt im Daten-Volume, nie im Repo.",
     einst_admin_only: "Nur für admin sichtbar.",
+    st_g_general: "Allgemein",
+    st_g_data: "Daten & Limits",
+    st_g_users: "Benutzer & Rollen",
+    st_theme: "Theme",
+    st_lang: "Sprache",
+    theme_auto: "auto (System)",
+    theme_hell: "hell",
+    theme_dunkel: "dunkel",
+    st_max_upload_mb: "Max. Upload-Größe (MB)",
+    st_max_files: "Max. Dateien pro Upload",
+    st_retention_days: "Historie löschen nach (Tagen)",
+    st_max_documents: "Max. Organigramme in der Historie",
+    st_env_only: "Host, Port, Datenverzeichnis, Authentifizierung und Proxy-Vertrauen (ORGT_HOST, ORGT_PORT, ORGT_DATA_DIR, ORGT_AUTH_*, ORGT_FORWARDED_ALLOW_IPS) sind Container-Einstellungen und bleiben Umgebungsvariablen — siehe .env.example und docs/05-betrieb.md.",
+    st_save: "Speichern",
+    st_saved: "Einstellungen gespeichert.",
     user_name: "Benutzer",
     user_name_ph: "Benutzername",
     user_pass: "Passwort",
@@ -206,6 +221,21 @@ const I18N = {
     h_einstellungen: "Settings",
     einst_hint: "Users with roles (admin/editor/view) — only effective with ORGT_AUTH_ENABLED=true and visible to admin only. The user store lives in the data volume, never in the repo.",
     einst_admin_only: "Admin only.",
+    st_g_general: "General",
+    st_g_data: "Data & limits",
+    st_g_users: "Users & roles",
+    st_theme: "Theme",
+    st_lang: "Language",
+    theme_auto: "auto (system)",
+    theme_hell: "light",
+    theme_dunkel: "dark",
+    st_max_upload_mb: "Max. upload size (MB)",
+    st_max_files: "Max. files per upload",
+    st_retention_days: "Delete history after (days)",
+    st_max_documents: "Max. org charts in history",
+    st_env_only: "Host, port, data directory, authentication and proxy trust (ORGT_HOST, ORGT_PORT, ORGT_DATA_DIR, ORGT_AUTH_*, ORGT_FORWARDED_ALLOW_IPS) are container settings and stay environment variables — see .env.example and docs/05-betrieb.md.",
+    st_save: "Save",
+    st_saved: "Settings saved.",
     user_name: "User",
     user_name_ph: "username",
     user_pass: "Password",
@@ -348,7 +378,8 @@ function currentLang() {
   } catch (e) {
     /* Storage blockiert - nur Query-Parameter zaehlt */
   }
-  const lang = q || stored || "de";
+  // Server-Default aus /api/meta (Einstellungen-Tab, D-38) greift, wenn lokal nichts gesetzt ist
+  const lang = q || stored || window.__orgtool_meta_lang || "de";
   return LANGS.includes(lang) ? lang : "de";
 }
 

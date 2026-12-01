@@ -369,3 +369,11 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - Rollen: `view` (nur GET), `editor` (+ Upload, /api/check, /api/format, Pseudonymisieren, Status einreichen), `admin` (+ Loeschen, Freigeben, Zurueck, User-Verwaltung). Ohne Auth (Default lokal) ist alles erlaubt.
 - User-Store: `{data_dir}/users.json` mit pbkdf2-Hashes (100k Iterationen, eigener Salt) — nie Klartext, nie im Repo (Guard + gitleaks). API nie mit Hash/Salt. Ohne Store: Env-Fallback (ORGT_AUTH_USER/ORGT_AUTH_PASS) mit Rolle admin; sobald der Store Eintraege hat, gewinnt er. Letzter admin ist nicht loeschbar (409). UI: Tab „Freigabe“ (vor „Einstellungen“, Kai-Wunsch) + Tab „Einstellungen“ mit User-Verwaltung (admin only).
 - `/api/meta` liefert bei aktiver Auth zusaetzlich `user` und `role`.
+
+## D-38: Einstellungen-Tab wie fox_netmap — Laufzeit-Einstellungen vs. Container-Umgebung (2026-12-01, Kai-Feedback)
+
+- Vorbild `fox_netmap`: zentrales Schema `app/settings_schema.py` (`FIELDS`: Typ, min/max, choices, `secret`/`exposed`/`patchable`). Kai: alles, was **nicht fuer den Betrieb des Containers** gebraucht wird, liegt im Tab Einstellungen; Container-Betrieb bleibt Umgebung.
+- Container-only (nie in GET/PATCH): `data_dir`, `host`, `port`, `auth_enabled`, `auth_user`, `auth_pass` (secret), `forwarded_allow_ips`.
+- Laufzeit-Einstellungen (exposed + patchable, admin only): `lang` (de/en), `theme` (auto/hell/dunkel), `max_upload_mb` (1–1024), `max_files_per_request` (1–100), `retention_days` (1–3650), `max_documents` (1–1000). PATCH validiert (422), persistiert in der `settings`-Tabelle im Daten-Volume und aendert das gemeinsame Laufzeit-Settings-Objekt sofort (v0 `/api` und v1 `/api/v1` teilen es). Beim Start gewinnt der gespeicherte Wert vor der Umgebung (`apply_stored_settings`, ungueltige gespeicherte Werte werden geloggt und verworfen).
+- `GET /api/settings` liefert ausschliesslich die exposed Felder — nie Secrets, nie Container-Variablen. `/api/meta` ergaenzt `lang`/`theme` als Server-Defaults; die UI nutzt sie als Fallback hinter `?lang=`/localStorage.
+- UI: gerahmte Gruppen (`fieldset.st-group`) wie fox_netmap — Allgemein (Theme, Sprache) + Daten & Limits + env-only-Hinweis; Benutzer-Verwaltung (W8) als eigene Gruppe darunter; Formular fuer Nicht-Admins deaktiviert.

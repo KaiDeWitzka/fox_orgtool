@@ -262,9 +262,41 @@
       </section>
       <section id="tab-einstellungen" hidden aria-labelledby="h-einstellungen">
         <h1 id="h-einstellungen" data-i18n="h_einstellungen">Einstellungen</h1>
-        <p class="hint" data-i18n="einst_hint">Benutzer mit Rollen (admin/editor/view) — nur wirksam bei ORGT_AUTH_ENABLED=true und nur fuer admin sichtbar. Der User-Store liegt im Daten-Volume, nie im Repo.</p>
-        <p id="einst-status" class="status" role="status" aria-live="polite"></p>
-        <div id="einst-body">
+        <form id="settings-form">
+          <fieldset class="st-group">
+            <legend data-i18n="st_g_general">Allgemein</legend>
+            <label><span data-i18n="st_theme">Theme</span>
+              <select id="st-theme">
+                <option value="auto" data-i18n="theme_auto">auto (System)</option>
+                <option value="hell" data-i18n="theme_hell">hell</option>
+                <option value="dunkel" data-i18n="theme_dunkel">dunkel</option>
+              </select>
+            </label>
+            <label><span data-i18n="st_lang">Sprache</span>
+              <select id="st-lang">
+                <option value="de">Deutsch</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+          </fieldset>
+          <fieldset class="st-group">
+            <legend data-i18n="st_g_data">Daten &amp; Limits</legend>
+            <label><span data-i18n="st_max_upload_mb">Max. Upload-Größe (MB)</span> <input id="st-max-upload-mb" type="number" min="1" max="1024" /></label>
+            <label><span data-i18n="st_max_files">Max. Dateien pro Upload</span> <input id="st-max-files" type="number" min="1" max="100" /></label>
+            <label><span data-i18n="st_retention_days">Historie löschen nach (Tagen)</span> <input id="st-retention-days" type="number" min="1" max="3650" /></label>
+            <label><span data-i18n="st_max_documents">Max. Organigramme in der Historie</span> <input id="st-max-documents" type="number" min="1" max="1000" /></label>
+          </fieldset>
+          <p class="hint" data-i18n="st_env_only">Host, Port, Datenverzeichnis, Authentifizierung und Proxy-Vertrauen (ORGT_HOST, ORGT_PORT, ORGT_DATA_DIR, ORGT_AUTH_*, ORGT_FORWARDED_ALLOW_IPS) sind Container-Einstellungen und bleiben Umgebungsvariablen — siehe .env.example und docs/05-betrieb.md.</p>
+          <div class="btn-row">
+            <button type="submit" id="settings-save" class="btn primary" data-i18n="st_save">Speichern</button>
+          </div>
+        </form>
+        <p id="settings-msg" class="status" role="alert" aria-live="polite"></p>
+        <fieldset class="st-group">
+          <legend data-i18n="st_g_users">Benutzer &amp; Rollen</legend>
+          <p class="hint" data-i18n="einst_hint">Benutzer mit Rollen (admin/editor/view) — nur wirksam bei ORGT_AUTH_ENABLED=true und nur fuer admin sichtbar. Der User-Store liegt im Daten-Volume, nie im Repo.</p>
+          <p id="einst-status" class="status" role="status" aria-live="polite"></p>
+          <div id="einst-body">
           <div class="table-wrap">
             <table id="user-table">
               <thead>
@@ -290,7 +322,8 @@
             </label>
             <button type="button" id="user-add" class="btn primary" data-i18n="user_add">Anlegen</button>
           </div>
-        </div>
+          </div>
+        </fieldset>
       </section>
     </main>
     <footer class="footer">
