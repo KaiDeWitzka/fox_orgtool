@@ -31,3 +31,12 @@
 - `app/report.py` mit 5 Prüfungen + Schwere; `Unit.orphan_parent` für fehlende TTL-Eltern
 - API `GET /api/documents/{uuid}/report`; UI-Tab „Bericht“ (Chips, Tabelle, Sprung zur Einheit in der Karte)
 - Tests: test_report.py, API-Endpunkt, UI-DOM; Doku: Handbuch Abschnitt 9 (de/en), README, CHANGELOG, STAND
+
+## Review-Runden 2, 3, 5, 6, 8 — erledigt (2026-12-01)
+
+- **R2 (W4 Suche, PR #30):** APPROVED (Claude). Kette stoppt am ersten echten Amtsinhaber — so beibehalten. erledigt.
+- **R3 (Tool-Gruppen, PR #31):** APPROVED (Claude). Kontraste geprüft (≥ 4,5:1). erledigt.
+- **R5 (W6 PDF/A + Pseudo, PR #34):** Nacharbeit umgesetzt in W9 (D-41): pseudo-PDF bettet nur pseudonymisierte Quelle ein; längste Namen zuerst + Slugs; TTL graph-basiert; Person-N sha256-stabil. erledigt.
+- **R6 (Pseudo-Flow, PR #36):** APPROVED (Claude); TTL-Lücken aus R5 mit W9 geschlossen. erledigt.
+- **R8 (W8 Freigabe + Rollen, PR #39):** Nacharbeit umgesetzt in W9 (D-41): 409 bei admin-Verlust im Store, fail-closed RANK, Docstring-Reihenfolge, chmod 600, Dummy-Hash. erledigt.
+- **Offen:** R4 (Metriken: Referatszählung, Ebenen nach D-30, CSV-Label) und R7 (v1 nur lesend) → W10. R9/R10 in_review (Claude).

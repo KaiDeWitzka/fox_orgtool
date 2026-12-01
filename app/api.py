@@ -181,7 +181,8 @@ def _role(request: Request) -> str:
 
 
 def require_role(request: Request, min_role: str) -> None:
-    if RANK.get(_role(request), 3) < RANK[min_role]:
+    # W9/R8: unbekannte Rolle fail-closed (Default 0, nie admin)
+    if RANK.get(_role(request), 0) < RANK[min_role]:
         raise HTTPException(status_code=403, detail=f"Rolle '{min_role}' oder hoeher erforderlich")
 
 
@@ -243,6 +244,14 @@ def upsert_user(request: Request, payload: UserIn) -> dict[str, object]:
     users = load_users(settings.data_dir)
     salt, digest = hash_password(payload.password)
     users[name] = {"salt": salt, "hash": digest, "role": payload.role}
+    # W9/R8: Aussperren verhindern — nach dem Upsert muss der Store mindestens einen admin
+    # enthalten (erster Store-User ohne Admin wuerde den Env-Fallback-Admin aussperren;
+    # letzter Admin darf sich nicht selbst herabstufen)
+    if not any(r["role"] == "admin" for r in users.values()):
+        raise HTTPException(
+            status_code=409,
+            detail="Store darf nach der Aenderung keinen admin verlieren (mindestens ein admin erforderlich)",
+        )
     save_users(settings.data_dir, users)
     return {"users": public_user_list(users)}
 
@@ -342,16 +351,16 @@ async def _editor_payload(request: Request) -> tuple[str, bytes]:
 
 @router.post("/check")
 async def check_document(request: Request) -> dict[str, Any]:
-    require_role(request, "editor")  # UC7
     """Syntax-Check (JSON/TTL) ohne Speichern - fuer den Editor-Tab (UC 8)."""
+    require_role(request, "editor")  # UC7 (nach dem Docstring, sonst ist es keiner — W9/R8)
     filename, raw = await _editor_payload(request)
     return editor.check_content(filename, raw)
 
 
 @router.post("/format")
 async def format_document(request: Request) -> dict[str, Any]:
-    require_role(request, "editor")  # UC7
     """Inhalt sauber formatieren (JSON: Einrueckung 2; TTL: kanonisch) - ohne Speichern."""
+    require_role(request, "editor")  # UC7 (nach dem Docstring, sonst ist es keiner — W9/R8)
     filename, raw = await _editor_payload(request)
     return editor.format_content(filename, raw)
 
@@ -374,6 +383,22 @@ def _mapping_or_404(request: Request, row: dict[str, Any]) -> dict[str, str]:
         return load_mapping(settings.data_dir, row["uuid"])
     except ValueError:
         raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
+
+
+def _pseudo_raw(request: Request, row: dict[str, Any], doc: OrgDocument) -> tuple[bytes, str]:
+    """Pseudonymisierte Quelldatei + Dateiname mit -pseudonymisiert (W9/R5: ein pseudonymisiertes
+    PDF bettet nie die Original-Quelldatei ein). Erweitert und speichert das Mapping serverseitig."""
+    settings: Settings = request.app.state.settings
+    mapping = _mapping_or_404(request, row)
+    pseudonymize_document(doc, mapping)  # Mapping um alle Personen des Dokuments erweitern
+    try:
+        save_mapping(settings.data_dir, row["uuid"], mapping)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
+    raw = pseudonymize_raw(row["filename"], storage.load_raw(settings.data_dir, row["storage_path"]), mapping)
+    stem, dot, ext = row["filename"].rpartition(".")
+    fname = f"{stem}-pseudonymisiert.{ext}" if dot else f"{row['filename']}-pseudonymisiert"
+    return raw, fname
 
 
 def _pseudonymize(request: Request, row: dict[str, Any], doc: OrgDocument) -> OrgDocument:
@@ -443,9 +468,14 @@ def get_pdf(
     settings: Settings = request.app.state.settings
     pdf = render_pdf(doc, paper=paper.upper(), orientation=orientation, scheme=scheme, layout=layout)
     # PDF/A-3b nach D-6: XMP + sRGB-OutputIntent + eingebettete TTF + Quelldatei als Attachment
-    raw = storage.load_raw(settings.data_dir, row["storage_path"])
+    # W9/R5 (Release-Blocker): bei pseudo=1 wird NUR die pseudonymisierte Kopie eingebettet
+    if pseudo:
+        raw, source_name = _pseudo_raw(request, row, doc)
+    else:
+        raw = storage.load_raw(settings.data_dir, row["storage_path"])
+        source_name = row["filename"]
     pdf = make_pdfa3b(
-        pdf, source_name=row["filename"], source_bytes=raw, title=doc.title, creator=doc.creator, version=doc.version
+        pdf, source_name=source_name, source_bytes=raw, title=doc.title, creator=doc.creator, version=doc.version
     )
     fname = f"{slugify(doc.title or 'organigramm')}-{doc.version or 'stand'}.pdf"
     return Response(
@@ -518,15 +548,7 @@ def get_file(request: Request, uuid: str, pseudo: bool = Query(False)) -> Respon
     raw = storage.load_raw(settings.data_dir, row["storage_path"])
     fname = row["filename"]
     if pseudo:
-        mapping = _mapping_or_404(request, row)
-        pseudonymize_document(doc, mapping)  # Mapping ggf. erweitern
-        try:
-            save_mapping(settings.data_dir, row["uuid"], mapping)
-        except ValueError:
-            raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
-        raw = pseudonymize_raw(row["filename"], raw, mapping)
-        stem, dot, ext = fname.rpartition(".")
-        fname = f"{stem}-pseudonymisiert.{ext}" if dot else f"{fname}-pseudonymisiert"  # Quellformat bleibt erhalten
+        raw, fname = _pseudo_raw(request, row, doc)  # Quellformat bleibt erhalten, Name mit -pseudonymisiert
     media = "application/json" if row["format"] == "json" else "text/turtle"
     return Response(
         content=raw,

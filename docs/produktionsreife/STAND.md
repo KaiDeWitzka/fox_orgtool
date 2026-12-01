@@ -45,10 +45,13 @@ Abweichung); eine Teilbogen-Verschiebung wuerde Labels aus der Segmentmitte ruec
 
 ## Naechste Welle
 
-Keine — alle Wellen W0–W8 erledigt. **Release gesperrt (Kai 2026-12-01, D-40)**, bis zwei Punkte
-behoben sind: Review-Runde 5, Punkt 1 (pseudonymisiertes PDF bettet die Original-Quelldatei ein)
-und Runde 8, Punkte 1 und 2 (Aussperren aus der Benutzerverwaltung). Danach: Release (Version vom
-Maintainer bumpen, Tag, Release-Assets).
+**W9 in Arbeit** — Nacharbeit zu den Release-Blockern (D-40): Review R5 (pseudonymisiertes PDF
+bettet nur noch die pseudonymisierte Quelle ein; längste Namen zuerst + Slugs; TTL graph-basiert;
+Person-N sha256-stabil) und R8 (409 bei admin-Verlust im User-Store; fail-closed RANK; chmod 600;
+Dummy-Hash). Branch `vibe/orgtool-w9-review-r5r8-653971`, D-41. Danach: **W10** = R4 (Metriken:
+Referatszählung exakt, Ebenen nach D-30, CSV-Label) + R7 (v1 nur lesend, eigener Router, D-40).
+Release danach (Version vom Maintainer bumpen, Tag, Release-Assets) — zuvor noch
+Pseudonymisierungs-Prozess klären (D-40).
 
 Nach W8 (2026-12-01, Kai): Einstellungen-Tab wie fox_netmap umgebaut (D-38) — gemerged als PR #41
 (c4bc8c7). Laufzeit-Einstellungen (lang, theme, max_upload_mb, max_files_per_request,
@@ -63,7 +66,7 @@ docs/07-benutzerhandbuch-bilder.md/.en.md plus SVG-Bilder unter docs/screenshots
 ## Offene Fragen
 
 - **Review-Runden 2–8 (Claude, 2026-12-01):** APPROVED 2, 3, 6. Nacharbeit an Vibe: **R5 kritisch** (pseudonymisiertes PDF bettet die Original-Quelldatei ein; TTL-Pseudonymisierung lässt URIs/Namensreste stehen), **R8 wichtig** (Aussperren: erster Store-User ohne Admin bzw. letzter Admin herabgestuft), R4 (Referate-Zählung, Ebenen nach D-30), R7 (v1 teilt den Router mit v0). Details in `review.md`. Entscheidungen Kai (D-40): R5/1 und R8/1+2 sind Release-Blocker; v1 wird nur lesend.
-- **Review-Runde 9 (Claude, 2026-12-01):** Nacharbeit an Vibe: Senken von Max. Organigramme/Aufbewahrung löscht sofort und ohne Rückfrage (auch freigegebene Stände; Frage an Kai offen), `PATCH /api/v1/settings` widerspricht D-40, `max_upload_mb` bis 1024 bei `mem_limit: 512m`. Entscheidung Kai (D-41): freigegebene Stände sind von der automatischen Löschung ausgenommen.
+- **Review-Runde 9 (Claude, 2026-12-01):** Nacharbeit an Vibe: Senken von Max. Organigramme/Aufbewahrung löscht sofort und ohne Rückfrage (auch freigegebene Stände; Frage an Kai offen), `PATCH /api/v1/settings` widerspricht D-40, `max_upload_mb` bis 1024 bei `mem_limit: 512m`. Entscheidung Kai (D-42): freigegebene Stände sind von der automatischen Löschung ausgenommen.
 - **Review-Runde 10 (Claude, 2026-12-01):** Doku APPROVED. Kleine Nacharbeit: SVG-Ausgabe nicht reproduzierbar (`app/layout.py:719`, Reihenfolge über ein Set); Handbuch §5/§7/§9 nach den Fixes aus Runde 5 und 9 anpassen.
 - **Backlog: v1 für externe Nutzung einzelner Funktionen** (Kai, 2026-12-01, D-40) — v1 so
   weiterentwickeln, dass einzelne Funktionen des Orgtools von außen nutzbar werden, z. B.

@@ -59,6 +59,10 @@ def save_users(data_dir: str | Path, users: dict[str, dict[str, str]]) -> None:
     tmp = p.with_name(p.name + ".tmp")
     tmp.write_text(json.dumps({"users": users}, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
     tmp.replace(p)  # atomar
+    p.chmod(0o600)  # W9/R8: Least Privilege — Hashes nur fuer die App-UID lesbar
+
+
+_DUMMY_SALT = bytes(16)  # fest, damit unbekannte User dieselbe PBKDF2-Zeit brauchen
 
 
 def verify_user(data_dir: str | Path, settings: Settings, user: str, password: str) -> str | None:
@@ -70,6 +74,10 @@ def verify_user(data_dir: str | Path, settings: Settings, user: str, password: s
             digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(rec["salt"]), PBKDF2_ITER)
             if hmac.compare_digest(digest.hex(), rec["hash"]):
                 return rec["role"]
+        else:
+            # W9/R8-Hinweis: Dummy-Hash bei unbekanntem User — sonst liesse sich per
+            # Antwortzeit erkennen, ob ein Benutzername existiert (User-Enumeration)
+            hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), _DUMMY_SALT, PBKDF2_ITER)
         return None
     if (
         hmac.compare_digest(user, settings.auth_user)

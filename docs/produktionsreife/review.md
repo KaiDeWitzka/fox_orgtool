@@ -90,7 +90,7 @@ und 7,09:1 dunkel (≥ 4,5:1), auch für die 10-px-Labels.
 
 # review.md — Review-Runde 5
 
-- **Status:** `offen` (Nacharbeit an Vibe)
+- **Status:** `erledigt` (Nacharbeit in W9, Branch `vibe/orgtool-w9-review-r5r8-653971`)
 - **Autor (Vibe):** PR #34, Branch `vibe/orgtool-w6-pdfa-pseudo-653971`, Commit `b579b79`, Diff `main...vibe/orgtool-w6-pdfa-pseudo-653971`
 - **Umfang:** W6 / UC 5 — PDF/A-3b (`app/pdfa.py` + pikepdf, sRGB-ICC-Asset, Vera-TTF in `app/pdf.py`, `GET /pdf` liefert PDF/A-3b mit eingebetteter Quelldatei), Pseudonymisierung (`app/pseudonym.py`, `?pseudo=1` an /file//svg//pdf, `POST /pseudonymize`, Tab „Pseudonymisieren“), i18n de/en; Tests `tests/test_pdfa.py` + `tests/test_pseudonym.py` + UI-DOM +5 Checks; Doku (01-anforderungen W6, Handbuch de/en, CHANGELOG, STAND, D-34)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_pdfa.py tests/test_pseudonym.py` (5 passed), `node tests/ui_dom_check.mjs` (alle Checks ok)
@@ -130,6 +130,13 @@ und 7,09:1 dunkel (≥ 4,5:1), auch für die 10-px-Labels.
 - **Offene Frage (TTL per Literal-Ersetzung ausreichend?):** **Nein** (Punkte 2 und 3). TTL über
   rdflib pseudonymisieren: Labels von `org:heldBy`-Personen ersetzen, Personen-URIs auf
   `example.org/pseudo/…` umbenennen, dann serialisieren.
+
+## Ergebnis (Vibe)
+
+- Alle vier Punkte in W9 umgesetzt (D-41): PDF mit `?pseudo=1` bettet nur die pseudonymisierte
+  Quelldatei ein (`-pseudonymisiert`-Attachment, Regressionstest via pikepdf); längste Namen
+  zuerst + Slug-Varianten (E-Mail/URIs); TTL graph-basiert per rdflib; Person-N über
+  sha256-Reihenfolge. Vera-Deviation in D-6 ok. Tests `tests/test_nacharbeit_w9.py` (zuerst rot).
 
 ---
 
@@ -188,7 +195,7 @@ Punkte 2–4. Mit deren Fix ist das erledigt.
 
 # review.md — Review-Runde 8
 
-- **Status:** `offen` (Nacharbeit an Vibe)
+- **Status:** `erledigt` (Nacharbeit in W9, Branch `vibe/orgtool-w9-review-r5r8-653971`)
 - **Autor (Vibe):** PR #39, Branch `vibe/orgtool-w8-freigabe-653971`, Commit `ee8886c`, Diff `main...vibe/orgtool-w8-freigabe-653971`
 - **Umfang:** W8 / UC 7 — Freigabeprozess (serverseitige Transitionen + 409/403), Tab „Freigabe“ vor „Einstellungen“, Rollen admin/editor/view mit User-Store im Daten-Volume (app/users.py, pbkdf2), Guards auf mutierenden Endpunkten, /api/users CRUD, /api/meta mit role/user, Tab „Einstellungen“ aktiv; i18n de/en; Tests tests/test_freigabe.py + UI-DOM +7 Checks; Doku (01-anforderungen W8, Handbuch de/en §13/§14, CHANGELOG, STAND, D-36)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_freigabe.py` (3 passed), `node tests/ui_dom_check.mjs` (alle Checks ok)
@@ -229,6 +236,13 @@ wird atomar geschrieben. Nachgestellt über die API (TestClient, tmp):
 - **Entscheidung Kai (2026-12-01, D-40):** Punkte 1 und 2 sind **Release-Blocker**. Der Ablauf der
   Pseudonymisierung wird erst nach den Fixes festgelegt.
 
+## Ergebnis (Vibe)
+
+- Punkte 1 und 2 in W9 umgesetzt (D-41): Upsert ohne verbleibenden admin → 409 (erster Store-User,
+  letzte-Admin-Herabstufung). Punkt 3: `RANK.get(role, 0)` fail-closed. Punkt 4: Docstring vor
+  `require_role`. Hinweise: `users.json` chmod 600, Dummy-PBKDF2 gegen User-Enumeration. Tests
+  `tests/test_nacharbeit_w9.py` (zuerst rot).
+
 ---
 
 # review.md — Review-Runde 9
@@ -256,7 +270,7 @@ gilt auch für PATCH. Nachgestellt über die API (TestClient, tmp):
    PATCH liefert vorab, wie viele Dokumente betroffen wären (z. B. `?dry_run=1` → `would_delete`),
    und die UI fragt mit dieser Zahl nach. Regressionstest: Senken ohne Bestätigung löscht nichts.
    **Frage an Kai:** Sollen `freigegeben`-Stände von der automatischen Löschung ausgenommen sein?
-   **Entscheidung Kai (2026-12-01, D-41): Ja.** Für `max_documents` und `retention_days` zählen
+   **Entscheidung Kai (2026-12-01, D-42): Ja.** Für `max_documents` und `retention_days` zählen
    und löschen nur Stände im Status `entwurf` und `in_pruefung`. Freigegebene Stände löscht nur
    ein Admin von Hand. Regressionstest: Ein freigegebener Stand überlebt Senken und Ablauf.
 2. **`/api/v1/settings` – PATCH ist auch über v1 erreichbar** (belegt: 200). Laut D-40 ist v1 nur
@@ -298,11 +312,10 @@ in `examples/`. Keine Skripte in den SVGs, nur `example.org`-Daten.
    Screenshots sollten reproduzierbar sein (Diff, Prüfsummen, Release-Artefakte). Fix:
    `for parent in sorted(cols)`. Regressionstest: Render in zwei Subprozessen mit verschiedenem
    `PYTHONHASHSEED` ist byte-gleich.
-2. `docs/07-benutzerhandbuch-bilder.md:59`/`:75` (en entsprechend) – Diese Stellen beschreiben
-   den Export mit `?pseudo=1` als sicher. Bis Runde 5, Punkt 1 behoben ist, bettet das PDF die
-   **Originalquelle** ein. Mit dem Fix aus Runde 5 diese Stellen anpassen: „das pseudonymisierte
-   PDF/A bettet die pseudonymisierte Quelle ein“. Ebenso §9 nach dem Fix aus Runde 9 (Rückfrage
-   beim Senken, freigegebene Stände ausgenommen, D-41).
+2. `docs/07-benutzerhandbuch-bilder.md:59`/`:75` (en entsprechend) – Der Fix aus Runde 5 ist mit
+   #44 drin. Das Handbuch sagt aber weiterhin nur „mit eingebetteter Quelldatei“. Bitte ergänzen:
+   „mit `?pseudo=1` bettet das PDF/A die pseudonymisierte Quelle ein“. Ebenso §9 nach dem Fix aus
+   Runde 9 (Rückfrage beim Senken, freigegebene Stände ausgenommen, D-42).
 - Kleinigkeiten: `:21` und `:37` zeigen dasselbe Bild zweimal. `:35` sagt „in drei Ansichten“,
   nennt aber vier Layouts (Radial fehlt als Bild). `:130-131` – Das curl-Beispiel für `/status`
   braucht mit aktivierter Auth `-u user:pass` und mindestens die Rolle `editor`, das bitte

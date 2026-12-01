@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### W9: Nacharbeit Review R5 + R8 — Release-Blocker behoben (2026-12-01, D-40/D-41)
+
+- **R5/1 (kritisch, Datenschutz):** `GET /pdf?pseudo=1` bettet nicht mehr die Original-Quelldatei ein, sondern nur die pseudonymisierte Kopie (`_pseudo_raw` in `app/api.py`, Attachment-Name `<name>-pseudonymisiert.<ext>`); Regressionstest öffnet das PDF per pikepdf und prüft das Attachment. `/file?pseudo=1` nutzt denselben Pfad
+- **R5/2–4:** `app/pseudonym.py` — Ersetzung längste Namen zuerst (keine Reste wie „Person 1-Lang“), Namens-Slugs inklusive (E-Mail `erika.beispiel@…` → `person-1@…`, URI-Slugs), Namen werden in allen JSON-Stringwerten ersetzt; TTL/RDF graph-basiert per rdflib (Personen-Labels → Pseudonym, Personen-URIs → `example.org/pseudo/...`); Person-N-Nummerierung pro Dokument stabil über sha256-Reihenfolge (nicht alphabetisch)
+- **R8/1+2 (Aussperren):** `POST /api/users` lehnt ab (409), wenn der Store danach keinen admin mehr enthält — erster Store-User ohne Admin sperrt den Env-Admin nicht mehr aus, letzter Admin kann sich nicht selbst herabstufen (wie beim Löschen)
+- **R8/3+Hinweise:** unbekannte Rolle fail-closed (`RANK.get(role, 0)` statt 3); `require_role` steht wieder nach dem Docstring (`/api/check`, `/api/format`); `users.json` wird mit `chmod 600` geschrieben; Dummy-PBKDF2 bei unbekanntem User (keine User-Enumeration per Antwortzeit)
+- Tests: `tests/test_nacharbeit_w9.py` (9, zuerst rot: PDF-Attachment, längste Namen zuerst, E-Mail-Slug, TTL-Graph, sha256-Nummerierung, 409×2, fail-closed, chmod 600). Gate grün. Doku: Handbuch de/en §12, 04-datenschutz, CHANGELOG, D-41, STAND, review R5/R8 → erledigt, ARCHIV
+
 ### Bebildertes Benutzerhandbuch mit Beispielen (2026-12-01, D-39)
 
 - Neues Doku-Paar `docs/07-benutzerhandbuch-bilder.md` / `.en.md` (identische `##`-Überschriften, per `tests/test_docs.py` gepinnt): bebilderte Führung durch alle Tabs — Schnellstart mit `examples/`, Oberfläche, Layouts, Suche, Export, Bericht/Kennzahlen, PDF/A & Pseudonymisieren, Freigabeprozess, Einstellungen, API/CLI-Beispiele, Barrierefreiheit

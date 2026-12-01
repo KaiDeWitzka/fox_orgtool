@@ -402,7 +402,15 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - Nummer D-37 ist auf `main` frei; sie bleibt für einen offenen Branch reserviert und wird hier
   nicht belegt.
 
-## D-41: Freigegebene Stände sind von der automatischen Löschung ausgenommen (2026-12-01, Kai)
+## D-41: W9 — Nacharbeit Review R5 + R8 (Release-Blocker aus D-40), 2026-12-01
+
+- **R5/1 (pseudonymisiertes PDF):** `GET /pdf?pseudo=1` bettet nur noch die pseudonymisierte Quelldatei ein (`_pseudo_raw`, Attachment `<name>-pseudonymisiert.<ext>`); das Original mit Klarnamen verlässt das Haus nie. Regressionstest via pikepdf auf das Attachment. `/file?pseudo=1` nutzt denselben Pfad.
+- **R5/2–4 (Pseudonymisierung hart):** längste Namen zuerst; Namens-Slug-Varianten (E-Mail, URIs) werden mitersetzt; JSON: alle String-Werte; TTL/RDF: graph-basiert per rdflib (heldBy-Personen: Label → Pseudonym, URI → `example.org/pseudo/...`). Person-N-Nummerierung: sha256-Reihenfolge (stabil pro Dokument, verrät keine alphabetische Sortierung).
+- **R8/1+2 (Aussperren):** `POST /api/users` → 409, wenn der Store danach keinen admin mehr hätte (erster Store-User ohne Admin, letzte-Admin-Herabstufung). Deckt auch den Env-Fallback ab.
+- **R8/3 + Hinweise:** unbekannte Rolle fail-closed (`RANK.get(role, 0)`); `require_role` nach dem Docstring; `users.json` mit `chmod 600`; Dummy-PBKDF2 bei unbekanntem User gegen Timing/User-Enumeration.
+- R4 (Metriken) und R7 (v1 nur lesend) bleiben offen für W10 — keine Release-Blocker laut D-40.
+
+## D-42: Freigegebene Stände sind von der automatischen Löschung ausgenommen (2026-12-01, Kai)
 
 - Anlass: Review-Runde 9. Senken von „Max. Organigramme“ (`max_documents`) oder „Historie löschen
   nach“ (`retention_days`) hat beim nächsten Laden der History sofort gelöscht, auch freigegebene
