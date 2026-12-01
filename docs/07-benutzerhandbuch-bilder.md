@@ -32,13 +32,15 @@ uv run python -m app parse examples/organigramm-beispiel.json --svg karte.svg --
 ## 3. Karte erkunden: Layouts
 
 Über die Werkzeuggruppe **Layout** wechseln: Baum (Default), Indented Tree, Sunburst, Radial —
-dieselben Beispieldaten in drei Ansichten:
+dieselben Beispieldaten in vier Ansichten:
 
 ![Beispieldaten im Layout Baum](screenshots/organigramm-baum.svg)
 
 ![Beispieldaten im Layout Indented Tree: Einrückung statt Verbindungslinien](screenshots/organigramm-indented.svg)
 
 ![Beispieldaten als Sunburst: Kreissegmente von innen (Wurzel) nach außen (Blätter)](screenshots/organigramm-sunburst.svg)
+
+![Beispieldaten als Radial: Knoten-Link-Diagramm im Kreis, Wurzel in der Mitte](screenshots/organigramm-radial.svg)
 
 - **Zoom:** Mausrad über der Karte, Plus/Minus-Tasten oder Zoom-Buttons; die Karte füllt das
   Sichtfenster immer aus (D-28), Verkleinern bis zur Gesamtansicht ist möglich
@@ -56,7 +58,7 @@ Erreichbarkeitsfinder über die Stellvertretungskette (`GET .../reachability?uni
 ## 5. Exportieren (SVG, PDF/A, Originaldatei)
 
 Zweizeilige Export-Gruppe: oben **DIN A4–A0** wählen, darunter **SVG** und **PDF/A** klicken.
-Das PDF ist immer **PDF/A-3b** mit eingebetteter Quelldatei (D-34). Die Originaldatei gibt es
+Das PDF ist immer **PDF/A-3b** mit eingebetteter Quelldatei (D-34) — mit `?pseudo=1` bettet es nur die **pseudonymisierte** Quelle ein (`-pseudonymisiert`, W9/D-41). Die Originaldatei gibt es
 über `GET /api/documents/{uuid}/file`; pseudonymisierte Exporte tragen `?pseudo=1` und den
 Dateinamen-Suffix `-pseudonymisiert`.
 
@@ -70,7 +72,8 @@ Semikolon — öffnet direkt in Excel).
 ## 7. PDF/A und Pseudonymisieren
 
 - **PDF/A-3b:** XMP-Metadaten, sRGB-ICC-Profil, eingebettete Vera-TTF-Fonts, eingebettete
-  Quelldatei als Attachment (`AFRelationship=Source`)
+  Quelldatei als Attachment (`AFRelationship=Source`); bei `?pseudo=1` die pseudonymisierte Kopie
+  (`<name>-pseudonymisiert.<ext>`), nie das Original mit Klarnamen (W9/D-41)
 - **Tab Pseudonymisieren:** Datei aus der History wählen → Aktion **Pseudonymisieren** → im Tab
   entweder exportieren (Quelldatei/SVG/PDF mit `?pseudo=1`) oder als pseudonymisierte Kopie in
   die History laden. Personen werden deterministisch als „Person 1", „Person 2", … ersetzt; das
@@ -90,7 +93,9 @@ Aktions-Buttons, die serverseitig erzwungen werden (`POST /api/documents/{uuid}/
 Tab **Einstellungen** (D-38, wie fox_netmap): gerahmte Gruppen **Allgemein** (Theme, Sprache) und
 **Daten & Limits** (max. Upload-MB, Dateien pro Upload, Retention-Tage, Historie-Cap). Speichern
 sendet `PATCH /api/settings` (nur admin) und persistiert im Daten-Volume — beim Start gewinnt der
-gespeicherte Wert vor der Umgebung. **Container-Betrieb** (Host, Port, Datenverzeichnis, Auth,
+gespeicherte Wert vor der Umgebung. Senken von Retention/Cap fragt vorher nach
+(`PATCH /api/settings?dry_run=1` → `would_delete`, W10) — die Auto-Löschung läuft nur bei Upload/Start;
+`freigegeben` ist **kein** Löschschutz (D-42). Limits: max. 64 MB/Datei, 20 Dateien/Upload. **Container-Betrieb** (Host, Port, Datenverzeichnis, Auth,
 Proxy-Vertrauen) bleibt Umgebungsvariable (`ORGT_*`, siehe `.env.example` und
 [docs/05-betrieb.md](05-betrieb.md)). Darunter die Gruppe **Benutzer & Rollen**.
 
@@ -129,7 +134,9 @@ curl -sS "http://127.0.0.1:8477/api/documents/<uuid>/pdf?paper=A0" -o karte.pdf
 curl -sS "http://127.0.0.1:8477/api/documents/<uuid>/search?q=Referat"
 curl -sS -X POST -H "Content-Type: application/json" \
   -d '{"status":"in_pruefung"}' "http://127.0.0.1:8477/api/documents/<uuid>/status"
-curl -sS http://127.0.0.1:8477/api/v1/health   # versionierte API (D-35)
+curl -sS http://127.0.0.1:8477/api/v1/health   # versionierte API, nur lesend (D-42)
+# mit aktivierter Auth (ORGT_AUTH_ENABLED=true) brauchen schreibende Aufrufe -u user:pass
+# (mindestens Rolle editor, z. B. -u admin:geheim)
 ```
 
 ## 11. Barrierefreiheit

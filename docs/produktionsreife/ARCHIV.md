@@ -46,3 +46,9 @@
 - **R4 (Metriken, PR #33):** Referate/Abteilungen exakt nach D-30-Typ; „pro Ebene" via rank_map() mit Namen; CSV-Label „CSV (für Excel)“. erledigt.
 - **R7 (v1, PR #38):** v1 nur lesend — eigener Router mit expliziter GET-Allowlist, Schreibzugriffe 404/405, Vertrag exakt gepinnt; D-35/Docstring korrigiert. erledigt.
 - **R9 (Settings, PR #41):** dry_run + UI-Bestätigung, Auto-Löschung nur noch bei Upload/Start, Limits 64 MB/20 Dateien, D-38-Notizen. erledigt.
+
+## Review-Runde 10 — erledigt in W11 (2026-12-01, D-43)
+
+- **R10/1:** SVG-Ausgabe reproduzierbar (`sorted(cols)` in `app/layout.py:719`); Regressionstest `tests/test_repro.py` (PYTHONHASHSEED 1 vs. 2, alle 4 Layouts byte-gleich). Screenshots neu generiert, Radial-Bild ergänzt. erledigt.
+- **R10/2:** Handbuch 07 de/en aktualisiert (Pseudo-PDF-Hinweis W9, dry_run + kein Löschschutz W10, curl `-u` bei Auth, v1 read-only). erledigt.
+- **Parität auf Nummern (Kai, D-43):** alle Handbuch-Paare (02, 07) de/en gleiche `## n.`-Nummern, en-Überschriften übersetzt; `test_docs.py` prüft Nummern-Parität + Übersetzung. erledigt.

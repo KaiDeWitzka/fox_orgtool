@@ -4,7 +4,7 @@ fox_orgtool v0.1.0 — internal tool for publishing org charts from JSON/TTL fil
 
 Illustrated introduction with screenshots and examples: [docs/07-benutzerhandbuch-bilder.en.md](07-benutzerhandbuch-bilder.en.md).
 
-## 1. Hochladen (Upload)
+## 1. Upload
 
 In the **Org chart** tab, drag files into the drop zone or click to select. Multiple files
 at once are possible (max. 20 per upload, 25 MB each, configurable). Accepted: JSON exports
@@ -19,7 +19,7 @@ format, units, positions, timestamp and **auto-delete on** (auto-deletion after
 at most `ORGT_MAX_DOCUMENTS` (default 20) org charts are kept — the oldest are deleted
 automatically (including the file) on upload/startup. Actions per row: **View**, **Delete**.
 
-## 3. Karte (Ansicht)
+## 3. Map (view)
 
 The map uses the full screen width.
 
@@ -86,7 +86,7 @@ The map uses the full screen width.
   target PDF; in the interactive map a click is enough for details.
 - Original file: `GET /api/documents/{uuid}/file`.
 
-## 5. Hell/Dunkel (H/D)
+## 5. Light/Dark (L/D)
 
 The **H/D** switch at the top right (icon 🌗, as in fox_netmap) toggles light and dark mode, with `aria-pressed` for
 screen readers. The choice is stored in `localStorage`; without a choice the app follows
@@ -94,7 +94,7 @@ the OS (`prefers-color-scheme`). The org chart map follows the switch (even when
 from the OS); an exported SVG file keeps following the viewer's OS setting. Both modes meet
 WCAG 2.1 AA (contrast ≥ 4.5:1).
 
-## 6. REST-API
+## 6. REST API
 
 | Method | Path                                       | Description                        |
 | ------ | ------------------------------------------ | ---------------------------------- |
@@ -118,20 +118,20 @@ WCAG 2.1 AA (contrast ≥ 4.5:1).
 
 OpenAPI schema: `/api/openapi.json`. **Versioned contract v1:** `/api/v1/...` (own schema `/api/v1/openapi.json`, health public, auth/CSRF apply) — since W10 **read-only** (D-40/D-42): own router with an explicit GET list (health, meta, documents, …/svg, …/pdf, …/file, …/report, …/metrics, …/metrics.csv, …/search, …/reachability, compare); write access returns 404/405. v0 remains the full contract (D-35, corrected in D-42).
 
-## 7. Barrierefreiheit
+## 7. Accessibility
 
 Skip link ("Skip to content"), visible focus (3px outline), all interactive elements
 keyboard reachable, SVG nodes as `role="button"` with `tabindex="0"` and `aria-label`,
 status messages via `aria-live`, `prefers-reduced-motion` respected, text scales to 200 %
 without breaking layout.
 
-## 8. Datenschutz-Hinweis
+## 8. Privacy notice
 
 Uploaded files stay local in the container's data volume (`./data`). No original data ends
 up in the repo or in logs; the samples in `examples/` are pseudonymized. See
 [docs/04-datenschutz.md](docs/04-datenschutz.md).
 
-## 9. Bericht (Konsistenz-Report)
+## 9. Report (consistency report)
 
 In the **Report** tab, choose an uploaded org chart; the report lists findings with
 severity (warning/note), check, unit and detail: **unit of type Referat without a
@@ -147,7 +147,7 @@ CSV (UTF-8 BOM, semicolon — opens directly in Excel; `?sep=comma` optional).
 API: `GET /api/documents/{uuid}/metrics` (JSON), `GET /api/documents/{uuid}/metrics.csv`
 (CSV); the figures are also included in the report under `metrics`.
 
-## 10. Editor (Syntax-Check & Formatieren)
+## 10. Editor (syntax check & format)
 
 In the **Editor** tab (own button in the menu bar) you load a document from the history
 ("Edit" in the history or the select at the top) or edit the content directly in the
@@ -162,7 +162,7 @@ text field:
 - **Load as org chart**: sends the edited content as a new upload (`POST /api/documents`) —
   a **new version appears in the history** and the map switches to it automatically.
 
-## 11. Versionsvergleich
+## 11. Version comparison
 
 In the **Version compare** tab, choose two snapshots from the history (default: the two newest;
 "Old (base)" vs. "New (compare)") and click **Compare**: the change report lists **new/removed
@@ -172,19 +172,19 @@ amber dashed = moved, blue = changed; removed units appear in the report only. A
 `GET /api/compare?a=<uuid>&b=<uuid>`, `GET /api/documents/{uuid}/svg?compare=<old-uuid>`.
 Units are matched by their stable `id`, otherwise by `uri`.
 
-## 12. PDF/A & Pseudonymisieren
+## 12. PDF/A & pseudonymization
 
 - **PDF/A-3b (D-6):** The PDF export is now archival-grade: XMP metadata (`pdfaid:part=3`, `conformance=B`), sRGB ICC output intent, embedded TTF fonts (Vera instead of the standard 14), PDF 1.7, no encryption — and the machine-readable source file (JSON/TTL) is embedded as an attachment with `AFRelationship=Source` (only PDF/A-3 allows arbitrary attachments). Digitally generated PDFs are text-based; OCR is only needed for scans. API: `GET /api/documents/{uuid}/pdf` (returns PDF/A-3b).
 - **Pseudonymize:** flow — in the history (Organigramm tab), click **"Pseudonymize"** on a file; the tab opens with that file preselected (or pick it in the select here). Then choose: download the pseudonymized exports — source file (`/file?pseudo=1`, as `<name>-pseudonymized.<ext>` in the source format), SVG (`/svg?pseudo=1`), PDF/A (`/pdf?pseudo=1`) — or save a pseudonymized copy via **"Load into history"** (`POST /api/documents/{uuid}/pseudonymize`). Persons are replaced deterministically ("Person 1", "Person 2", … in sha256 order of the names — stable per document, but not alphabetical, W9), person URIs are mapped to `example.org/pseudo/...`; the mapping lives server-side in the data volume (`{data_dir}/pseudonym/<uuid>.json`), never in the repo. The pseudonymized source file downloads as `<name>-pseudonymized.<ext>` in the source format (JSON/TTL). **W9 (review R5):** replacement longest names first plus name slugs — email addresses like `erika.beispiel@…` become `person-1@…`, no name residues; TTL/RDF is pseudonymized graph-based (rdflib: person labels and URIs), not only by literal replacement; and a pseudonymized PDF (`/pdf?pseudo=1`) embeds **only the pseudonymized source file** as attachment (`<name>-pseudonymized.<ext>`) — never the original with clear-text names (release blocker, D-40).
 
-## 13. Freigabeprozess
+## 13. Approval process
 
 **Approval** tab (before "Settings"): status per org chart — **draft → in review → approved**,
 enforced server-side (`POST /api/documents/{uuid}/status`; invalid transition → 409).
 "Submit for review" from role **editor**, "Approve" and "Back to draft" **admin** only. The
 table lists all org charts with a status badge. Applies identically to `/api/v1`.
 
-## 14. Einstellungen
+## 14. Settings
 
 The **Settings** tab has two framed groups (like fox_netmap, D-38):
 

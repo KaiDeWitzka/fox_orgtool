@@ -303,7 +303,7 @@ gilt auch für PATCH. Nachgestellt über die API (TestClient, tmp):
 
 # review.md — Review-Runde 10
 
-- **Status:** `offen` (kleine Nacharbeit an Vibe, Doku APPROVED)
+- **Status:** `erledigt` (Nacharbeit in W11, Branch `vibe/orgtool-w11-review-r10-653971`)
 - **Autor (Vibe):** Branch `vibe/orgtool-handbuch-bilder-653971` (PR folgt), Diff `main...vibe/orgtool-handbuch-bilder-653971`
 - **Umfang:** Bebildertes Benutzerhandbuch (Kai 2026-12-01, D-39) — docs/07-benutzerhandbuch-bilder.md/.en.md (11 Abschnitte, gleiche ##-Ueberschriften) + docs/screenshots/: organigramm-baum/indented/sunburst.svg (echte CLI-Exporte des Beispieldokuments) + freigabeprozess.svg (Status-Flow, title/desc, role=img). Alt-Texte fuer alle Bilder (BITV); nur example.org-Daten (Guard test_no_real_data). test_docs.py pinnt jetzt beide Handbuch-Paare. Doku: CHANGELOG, README de/en, Querverweis in 02 de/en, D-39, STAND
 - **Pruefbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_docs.py tests/test_no_real_data.py` (gruen)

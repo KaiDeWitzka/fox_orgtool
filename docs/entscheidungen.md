@@ -417,3 +417,9 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **R4:** Metriken exakt nach D-30: Referate/Abteilungen über `colors.type_rank` (Referatsgruppe/Stabsreferat zählen nicht), „pro Ebene" über `rank_map()` mit Ebenennamen; CSV-Button „CSV (für Excel)“; kein openpyxl.
 - **R9:** `PATCH /api/settings?dry_run=1` → `would_delete`; Auto-Löschung nur noch bei Upload/Start (nicht bei GET /documents) — kein Datenverlust ohne Bestätigung, UI fragt mit der Zahl nach. Kai: **`freigegeben` ist kein Löschschutz** — „das Tool soll ein Tool bleiben und keine Wissensquelle auf Dauer“. Limits: max 64 MB/Datei, 20 Dateien/Upload (mem_limit 512m).
 - **D-38-Notizen (aus R9):** `GET /api/settings` hat bewusst keinen Rollen-Check (nur non-secret Felder sichtbar); 422 statt stillem Ignorieren bei PATCH ist bewusste Abweichung zu fox_netmap (`extra="ignore"`).
+
+## D-43: W11 — Nacharbeit Review R10 + Handbuch-Parität auf Nummern (2026-12-01, Kai)
+
+- **R10/1:** SVG-Ausgabe reproduzierbar — `sorted(cols)` in `app/layout.py` (Set-Iteration war hash-seed-abhängig); Regressionstest `tests/test_repro.py` (PYTHONHASHSEED 1 vs. 2, byte-gleich, alle 4 Layouts); Screenshots regeneriert, Radial ergänzt
+- **R10/2:** Handbuch 07 de/en nach den Fixes aus R5/R9 aktualisiert (Pseudo-PDF einbetten, dry_run, curl-Auth, v1 read-only)
+- **Parität auf Nummern (Kai):** alle Benutzerhandbuch-Paare (02, 07) de/en führen gleiche Abschnitts-Nummern; die en-Überschriften sind in die jeweilige Landessprache übersetzt (nicht mehr byte-gleich). `tests/test_docs.py` pinnt Nummern-Parität + Übersetzung statt identischer Überschriften

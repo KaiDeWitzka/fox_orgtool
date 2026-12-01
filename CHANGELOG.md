@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### W11: Nacharbeit Review R10 + Handbuch-Parität auf Nummern (2026-12-01, D-43)
+
+- **R10/1 reproduzierbare SVG-Ausgabe:** `app/layout.py` — `for parent in sorted(cols)` (Set-Iteration war PYTHONHASHSEED-abhängig); Regressionstest `tests/test_repro.py` rendert alle 4 Layouts in Subprozessen mit `PYTHONHASHSEED=1/2` und fordert byte-gleiche SVGs. Screenshots neu generiert (`organigramm-baum.svg` byte-geändert, `organigramm-radial.svg` ergänzt)
+- **R10/2 Handbuch 07 de/en:** §3 Radial-Bild + „vier Ansichten“; §5/§7: mit `?pseudo=1` bettet das PDF/A nur die pseudonymisierte Quelle ein (W9/D-41); §9: dry_run-Rückfrage, `freigegeben` kein Löschschutz (D-42), Limits 64 MB/20 Dateien; §10: curl-Hinweis `-u user:pass` bei Auth, v1 nur lesend (D-42)
+- **Parität auf Nummern (Kai, D-43):** in allen Handbuch-Paaren (02, 07) de/en gleiche Abschnitts-Nummern (`## 1.` …), en-Überschriften auf Englisch übersetzt; `tests/test_docs.py` prüft Nummern-Parität + dass die en-Überschriften übersetzt sind
+- Gate grün (inkl. neuem Repro-Test), Doku: CHANGELOG, D-43, STAND, review R10 erledigt, ARCHIV
+
 ### W10: Nacharbeit Review R4 + R7 + R9 (2026-12-01, D-42)
 
 - **R4 (Metriken):** `app/metrics.py` — Referate/Abteilungen exakt nach D-30-Typ via `colors.type_rank` (Referatsgruppe/Stabsreferat zählen nicht als Referat); „pro Ebene" über `colors.rank_map()` mit Ebenennamen (Leitung/Staatssekretär*innen/Abteilung/UAL-RG/Referat), Tiefe/Breite bleiben Baum-Kennzahlen; CSV-Button ehrlich „CSV (für Excel)“ (i18n de/en). Fixture `tests/fixtures/metriken.json`

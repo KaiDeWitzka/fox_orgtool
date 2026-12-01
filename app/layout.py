@@ -716,7 +716,8 @@ def column_segments(doc: OrgDocument, layout: Layout) -> list[tuple[str, list[tu
         return bot
 
     out: list[tuple[str, list[tuple[float, float, float]]]] = []
-    for parent in cols:
+    # W11/R10: sorted() — Set-Iteration waere sonst vom PYTHONHASHSEED abhaengig (nicht reproduzierbar)
+    for parent in sorted(cols):
         pb = layout.boxes[parent]
         segs: list[tuple[float, float, float]] = []
         prev_bottom = pb.bottom
