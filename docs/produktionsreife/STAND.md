@@ -45,7 +45,10 @@ Abweichung); eine Teilbogen-Verschiebung wuerde Labels aus der Segmentmitte ruec
 
 ## Naechste Welle
 
-Keine — alle Wellen W0–W8 erledigt. Kampagne produktionsreif; naechster Schritt: Release (Version vom Maintainer bumpen, Tag, Release-Assets).
+Keine — alle Wellen W0–W8 erledigt. **Release gesperrt (Kai 2026-12-01, D-40)**, bis zwei Punkte
+behoben sind: Review-Runde 5, Punkt 1 (pseudonymisiertes PDF bettet die Original-Quelldatei ein)
+und Runde 8, Punkte 1 und 2 (Aussperren aus der Benutzerverwaltung). Danach: Release (Version vom
+Maintainer bumpen, Tag, Release-Assets).
 
 Nach W8 (2026-12-01, Kai): Einstellungen-Tab wie fox_netmap umgebaut (D-38) — gemerged als PR #41
 (c4bc8c7). Laufzeit-Einstellungen (lang, theme, max_upload_mb, max_files_per_request,
@@ -54,14 +57,20 @@ settings-Tabelle im Daten-Volume, gewinnt beim Start vor Umgebung); Container-Be
 (host, port, data_dir, auth-Felder, forwarded_allow_ips) bleibt nur Umgebung und taucht nie in
 GET/PATCH auf.
 
-Bebildertes Handbuch mit Beispielen (Kai 2026-12-01, D-39): Branch
-`vibe/orgtool-handbuch-bilder-653971` — docs/07-benutzerhandbuch-bilder.md/.en.md plus SVG-Bilder
-unter docs/screenshots/ (Beispiel-Exporte + Freigabeprozess-Diagramm).
+Bebildertes Handbuch mit Beispielen (Kai 2026-12-01, D-39): gemerged als PR #42 (08016ad) —
+docs/07-benutzerhandbuch-bilder.md/.en.md plus SVG-Bilder unter docs/screenshots/.
 
 ## Offene Fragen
 
+- **Review-Runden 2–8 (Claude, 2026-12-01):** APPROVED 2, 3, 6. Nacharbeit an Vibe: **R5 kritisch** (pseudonymisiertes PDF bettet die Original-Quelldatei ein; TTL-Pseudonymisierung lässt URIs/Namensreste stehen), **R8 wichtig** (Aussperren: erster Store-User ohne Admin bzw. letzter Admin herabgestuft), R4 (Referate-Zählung, Ebenen nach D-30), R7 (v1 teilt den Router mit v0). Details in `review.md`. Entscheidungen Kai (D-40): R5/1 und R8/1+2 sind Release-Blocker; v1 wird nur lesend.
+- **Backlog: v1 für externe Nutzung einzelner Funktionen** (Kai, 2026-12-01, D-40) — v1 so
+  weiterentwickeln, dass einzelne Funktionen des Orgtools von außen nutzbar werden, z. B.
+  Organigramm erstellen (Upload/Render) oder pseudonymisieren. Jede schreibende Funktion kommt
+  einzeln und bewusst in den v1-Vertrag (eigene Rolle/Token, Vertragstest). v0 bleibt lokal für die
+  eigene Oberfläche, ohne Bedarf für ein externes System.
 - ~~Freigabeprozess (UC 7): Rollen/Status-Flow~~ → erledigt in W8 (D-36): admin/editor/view, entwurf → in Pruefung → freigegeben.
-- **Backlog: Pseudonymisierungs-Prozess grundsaetzlich besprechen** (Kai, 2026-11-30) — aktuell:
+- **Backlog: Pseudonymisierungs-Prozess grundsaetzlich besprechen** (Kai, 2026-11-30; laut D-40
+  erst nach den Fixes aus Review-Runde 5) — aktuell:
   deterministische Ersetzung in Exporte/History-Kopie (W6, D-34), Mapping im Daten-Volume. Offen:
   Wer darf pseudonymisieren? Soll es einen Freigabe-/Vier-Augen-Schritt geben, bevor pseudonymisierte
   Daten das Haus verlassen? Soll das Mapping pro Dokument oder global gelten? Was passiert bei

@@ -384,3 +384,20 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - Bilder liegen als SVG unter `docs/screenshots/` (gitignore-Ausnahme `!docs/screenshots/*.svg`): drei echte Exporte des Beispieldokuments (Baum / Indented Tree / Sunburst, via CLI generiert) + handgezeichnetes `freigabeprozess.svg` (Status-Flow mit Rollen). Ausschliesslich `example.org`-Beispieldaten — Guard `tests/test_no_real_data.py` + gitleaks
 - BITV 2.0 / WCAG 2.1 AA: alle Bilder mit Alt-Text im Markdown; Diagramm-SVG mit `role="img"` + `title`/`desc`
 - Querverweise: README de/en (Doku-Index) und Einleitung von docs/02-benutzerhandbuch(.en).md
+
+## D-40: Release-Sperre nach Review 2–8, v1 nur lesend (2026-12-01, Kai)
+
+- Release erst, wenn diese Punkte behoben sind (Review-Runden in `docs/produktionsreife/review.md`):
+  Runde 5, Punkt 1 (pseudonymisiertes PDF bettet die Original-Quelldatei mit Klarnamen ein) und
+  Runde 8, Punkte 1 und 2 (Aussperren: erster Store-Benutzer ohne Admin, letzter Admin
+  herabgestuft).
+- Der Ablauf der Pseudonymisierung (wer darf pseudonymisieren, Freigabe durch eine zweite Person
+  vor dem Export, Mapping pro Dokument oder global) wird erst nach diesen Fixes festgelegt.
+- `/api/v1` ist vorerst **nur lesend**, mit eigenem Router und expliziter Endpunkt-Liste; das
+  korrigiert D-35, wo v1 denselben Router wie v0 nutzt. `/api` (v0) bleibt für die eigene
+  Oberfläche und den lokalen Einsatz ohne externes System.
+- Backlog: v1 so ausbauen, dass einzelne Funktionen (z. B. Organigramm erstellen,
+  pseudonymisieren) von außen nutzbar werden, jede einzeln und bewusst in den Vertrag
+  aufgenommen.
+- Nummer D-37 ist auf `main` frei; sie bleibt für einen offenen Branch reserviert und wird hier
+  nicht belegt.

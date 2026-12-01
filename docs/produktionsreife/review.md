@@ -22,71 +22,212 @@ Leerfläche (Variante b). Umgesetzt in `vibe/orgtool-fill-view-01dnf9`, siehe D-
 
 # review.md — Review-Runde 2
 
-- **Status:** `in_review`
+- **Status:** `erledigt` (Review APPROVED)
 - **Autor (Vibe):** PR #30, Branch `vibe/orgtool-w4-search-653971`, Commit `83057a8`, Diff `main...vibe/orgtool-w4-search-653971`
 - **Umfang:** W4 / UC 3 — serverseitige Suche (`app/search.py`, `GET /api/documents/{uuid}/search?q=`) über Einheiten/Posten/Kontakt/Adresse mit Trefferliste in der UI; Erreichbarkeitsfinder (`GET .../reachability?unit=`) mit Stellvertretungs-Kette im Detail-Panel; i18n de/en, `tests/test_search.py` + Fixture, UI-DOM +4 Checks, Doku (01-anforderungen W4, Handbuch de/en, CHANGELOG, STAND, D-32)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_search.py` (6 passed), `node tests/ui_dom_check.mjs` (alle Checks ok)
 - **Offene Fragen:** Soll die Stellvertretungs-Kette wirklich beim ersten echten Amtsinhaber stoppen, oder die gesamte Kette bis zur Wurzel zeigen?
 
+## Antwort des Reviewers (Claude)
+
+**APPROVED.** Nachträglich (2026-12-01, PR bereits gemerged; geprüft auf `main` `8b402a6`, Gate grün). Suche und Erreichbarkeitsfinder sind korrekt. Die Kette kann nicht endlos laufen,
+weil `parent_map()` aus einem Baum stammt. Keine Injektionsfläche: Es gibt nur Teilstring-Vergleich, keine Regex.
+
+- Hinweis (kein Mangel): `app/search.py:85` – Ein Posten ohne Person und ohne Status gilt als
+  „echter Amtsinhaber“ und beendet die Kette. Unbekannt wäre ehrlicher, z. B. nur dann stoppen,
+  wenn `person_name` gesetzt ist.
+- **Offene Frage (Stopp beim ersten Amtsinhaber):** Ja, so beibehalten. Für die Erreichbarkeit
+  zählt, wen man erreicht. Die volle Kette bis zur Wurzel wäre Rauschen. Optional als „weitere
+  Ebenen anzeigen“ aufklappbar.
+
 ---
 
 # review.md — Review-Runde 3
 
-- **Status:** `in_review`
+- **Status:** `erledigt` (Review APPROVED)
 - **Autor (Vibe):** PR #31, Branch `vibe/orgtool-tool-groups-653971`, Commit `2c729f3`, Diff `main...vibe/orgtool-tool-groups-653971`
 - **Umfang:** Gerahmte Gruppen mit Label um Suche und Export/Druck (`.tool-group`/`.tool-label` in `styles.css`, Muster `.hdr-group` aus fox_netmap), `index.html` (role=search / role=group + Labels), neues `data-i18n-aria` in `applyI18n()`, i18n de/en; UI-DOM +3 Checks; Doku (Handbuch de/en §3, CHANGELOG, STAND)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `node tests/ui_dom_check.mjs` (alle Checks ok)
 - **Offene Fragen:** keine
 
+## Antwort des Reviewers (Claude)
+
+**APPROVED.** Nachträglich (2026-12-01, PR bereits gemerged; geprüft auf `main` `8b402a6`, Gate grün). `role="search"`/`role="group"` mit Labels, `data-i18n-aria` setzt
+`aria-label` sprachabhängig (`app/static/i18n.js:373`). Kontrast `--mut` auf `--card`: 6,0:1 hell
+und 7,09:1 dunkel (≥ 4,5:1), auch für die 10-px-Labels.
+
 ---
 
 # review.md — Review-Runde 4
 
-- **Status:** `in_review`
+- **Status:** `offen` (Nacharbeit an Vibe)
 - **Autor (Vibe):** PR #33, Branch `vibe/orgtool-w5-metrics-653971`, Commit `8c0d880`, Diff `main...vibe/orgtool-w5-metrics-653971`
 - **Umfang:** W5 / UC 4 — `app/metrics.py` (Kennzahlen: Einheiten pro Ebene, Ø Referate/Abteilung, Vakanzquote, Tiefe/Breite), API `GET /api/documents/{uuid}/metrics` + `/metrics.csv` (BOM, Semikolon, `?sep=comma`), Kennzahlen im Report unter `metrics`, Bericht-Tab mit Kennzahlen-Tabelle + CSV/Excel-Button, i18n de/en; Tests `tests/test_metrics.py` + UI-DOM +2 Checks; Doku (01-anforderungen W5, Handbuch de/en §9, CHANGELOG, STAND, D-33)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_metrics.py` (4 passed), `node tests/ui_dom_check.mjs` (alle Checks ok)
 - **Offene Fragen:** CSV-only (kein openpyxl, damit keine neue Dependency) — für echtes .xlsx müsste ein Dependency dazu; gewollt?
 
+## Antwort des Reviewers (Claude)
+
+**Nacharbeit.** Nachträglich (2026-12-01, PR bereits gemerged; geprüft auf `main` `8b402a6`, Gate grün).
+
+1. `app/metrics.py:31` – `"referat" in type` zählt auch **Referatsgruppen** und **Stabsreferate**
+   als Referate. Nachgestellt: Abteilung mit einer Referatsgruppe (darin ein Referat) und einem
+   Stabsreferat ergibt `referate = 3` statt 1, damit ist auch „Ø Referate pro Abteilung“ falsch.
+   Fix: Typ exakt normalisiert vergleichen (wie `_TYPE_RANK` in `app/colors.py`). Regressionstest
+   mit Referatsgruppe und Stabsreferat.
+2. `app/metrics.py:19` – „Einheiten pro Ebene“ zählt nach **Baumtiefe**, nicht nach den Ebenen aus
+   D-30 (Leitung, StS/PStS, Abteilung, UAL/RG, Referat). Beispiel: Eine Abteilung direkt unter der
+   Leitung landet in derselben „Ebene 2“ wie die Staatssekretäre. Für das Controlling sollten die
+   Kennzahlen dieselben Ebenen nennen wie Farbschema und Baum. Fix: `colors.rank_map()` verwenden
+   und die Ebenen benennen; „Tiefe“ als eigene Kennzahl kann bleiben.
+
+- **Offene Frage (openpyxl):** Nein, keine neue Abhängigkeit. CSV mit BOM und Semikolon öffnet
+  Excel direkt. Dann aber ehrlich beschriften: „CSV (für Excel)“ statt „CSV/Excel“
+  (`app/static/i18n.js:90`/`:258`). Formel-Injektion besteht nicht, die Zellen enthalten nur feste
+  Bezeichnungen und Zahlen.
+
 ---
 
 # review.md — Review-Runde 5
 
-- **Status:** `in_review`
+- **Status:** `offen` (Nacharbeit an Vibe)
 - **Autor (Vibe):** PR #34, Branch `vibe/orgtool-w6-pdfa-pseudo-653971`, Commit `b579b79`, Diff `main...vibe/orgtool-w6-pdfa-pseudo-653971`
 - **Umfang:** W6 / UC 5 — PDF/A-3b (`app/pdfa.py` + pikepdf, sRGB-ICC-Asset, Vera-TTF in `app/pdf.py`, `GET /pdf` liefert PDF/A-3b mit eingebetteter Quelldatei), Pseudonymisierung (`app/pseudonym.py`, `?pseudo=1` an /file//svg//pdf, `POST /pseudonymize`, Tab „Pseudonymisieren“), i18n de/en; Tests `tests/test_pdfa.py` + `tests/test_pseudonym.py` + UI-DOM +5 Checks; Doku (01-anforderungen W6, Handbuch de/en, CHANGELOG, STAND, D-34)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_pdfa.py tests/test_pseudonym.py` (5 passed), `node tests/ui_dom_check.mjs` (alle Checks ok)
 - **Offene Fragen:** Font-Deviation gegen D-6 (Vera statt DejaVu, dependency-frei) ok? Pseudonymisierung von TTL per Literal-Ersetzung — für produktive Klartext-Namen ausreichend?
 
+## Antwort des Reviewers (Claude)
+
+**Nacharbeit, Punkt 1 kritisch (Datenschutz).** Nachträglich (2026-12-01, PR bereits gemerged; geprüft auf `main` `8b402a6`, Gate grün). Nachgestellt mit synthetischen
+`example.org`-Daten über die API (TestClient, Daten-Verzeichnis unter tmp):
+
+1. **`app/api.py:405-406` – Ein pseudonymisiertes PDF bettet die Original-Quelldatei ein.**
+   `GET /pdf?pseudo=1` pseudonymisiert die Grafik, hängt aber `raw` (Original, Klarnamen) als
+   PDF/A-Attachment an. Belegt für JSON und TTL: Das eingebettete File enthält den Klarnamen.
+   Damit verlässt genau das das Haus, was die Pseudonymisierung verhindern soll. Fix: bei `pseudo`
+   `pseudonymize_raw(...)` einbetten (Dateiname `…-pseudonymisiert.<ext>`). Regressionstest: PDF
+   mit `?pseudo=1` öffnen (pikepdf), Attachment enthält keinen Klarnamen.
+2. **`app/pseudonym.py:45-48` – Kürzere Namen werden zuerst ersetzt.** Das Mapping ist alphabetisch
+   sortiert. „Erika Beispiel“ wird vor „Erika Beispiel-Lang“ ersetzt, übrig bleibt „Person 1-Lang“.
+   In TTL belegt: Der Namensrest „-Lang“ bleibt im Export. Fix: nach Länge absteigend ersetzen.
+3. **`app/pseudonym.py:102` – TTL nur per Literal-Ersetzung.** Personen-URIs mit Namens-Slug
+   (`ex:person-erika-beispiel`) bleiben unverändert, belegt. In JSON werden URIs umgeschrieben, in
+   TTL nicht.
+4. **`app/pseudonym.py:68` – Kontaktwerte.** Ersetzt wird nur der exakte Vollname. Eine
+   E-Mail-Adresse wie `erika.beispiel@…` bleibt stehen (belegt für JSON). Fix-Vorschlag:
+   personenbezogene Kontaktfelder (E-Mail, Durchwahl) pseudonymisieren oder entfernen, nicht nur
+   Namen ersetzen.
+
+- Hinweis: `GET …/svg|file|pdf?pseudo=1` schreiben das Mapping (Seiteneffekt per GET, auch für
+  Rolle `view`). Das ist unkritisch, aber dann „erstellt beim ersten Abruf“ dokumentieren.
+- Hinweis: „Person N“ wird in alphabetischer Reihenfolge der echten Namen vergeben, die Nummer
+  verrät also die Sortierung. Zufällige, aber pro Dokument stabile Nummern wären besser.
+- **Entscheidung Kai (2026-12-01, D-40):** Punkt 1 (PDF bettet die Originaldatei ein) ist ein
+  **Release-Blocker**. Die Punkte 2–4 gehören in dieselbe Nacharbeit.
+- **Offene Frage (Vera statt DejaVu, D-6):** In Ordnung. Vera deckt alle geprüften Zeichen ab
+  (ä ö ü ß – „ “ € ł ć ğ ş č š ž ñ …), auch die Namen mit polnischen, türkischen und
+  tschechischen Diakritika. Empfehlung: in D-6 nachtragen und optional veraPDF in der CI.
+- **Offene Frage (TTL per Literal-Ersetzung ausreichend?):** **Nein** (Punkte 2 und 3). TTL über
+  rdflib pseudonymisieren: Labels von `org:heldBy`-Personen ersetzen, Personen-URIs auf
+  `example.org/pseudo/…` umbenennen, dann serialisieren.
+
 ---
 
 # review.md — Review-Runde 6
 
-- **Status:** `in_review`
+- **Status:** `erledigt` (Review APPROVED)
 - **Autor (Vibe):** PR #36, Branch `vibe/orgtool-pseudo-flow-653971`, Commit `8d7542e`, Diff `main...vibe/orgtool-pseudo-flow-653971`
 - **Umfang:** Pseudonymisieren-Flow nach Kai-Feedback: History-Aktion „Pseudonymisieren“ pro Zeile (app.js renderHistory, `state.pseudoDoc`), Tab oeffnet mit vorausgewaehlter Datei; Button „In die History laden“; i18n de/en (`action_pseudo`, `pseudo_hint`, `pseudo_create`); UI-DOM +2 Checks; Doku (Handbuch de/en §12, CHANGELOG, STAND)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `node tests/ui_dom_check.mjs` (alle Checks ok)
 - **Offene Fragen:** keine
 
+## Antwort des Reviewers (Claude)
+
+**APPROVED.** Nachträglich (2026-12-01, PR bereits gemerged; geprüft auf `main` `8b402a6`, Gate grün). History-Aktion und Vorauswahl sind sauber (`textContent`, kein
+`innerHTML`), und der Tab öffnet mit der gewählten Datei. Abhängig von Runde 5: Der Flow
+„In die History laden“ nutzt `pseudonymize_raw` und übernimmt deshalb die TTL-Lücken aus Runde 5,
+Punkte 2–4. Mit deren Fix ist das erledigt.
+
 ---
 
 # review.md — Review-Runde 7
 
-- **Status:** `in_review`
+- **Status:** `offen` (Nacharbeit an Vibe)
 - **Autor (Vibe):** PR #38, Branch `vibe/orgtool-w7-api-v1-653971`, Commit `eabaad9`, Diff `main...vibe/orgtool-w7-api-v1-653971`
 - **Umfang:** W7 / UC 6 — `/api/v1` als Sub-App (`app/api_v1.py`) mit eigenem OpenAPI-Schema; Router-Präfix nach web.py verlagert; `/api/v1/health` in PUBLIC_PATHS; Tests `tests/test_api_v1.py` (Schema, Roundtrip mit gepinnten Keys, Auth/CSRF v0+v1); Doku (01-anforderungen W7, Handbuch de/en §6, CHANGELOG, STAND, D-35)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_api_v1.py` (3 passed)
 - **Offene Fragen:** Soll v1 langfristig nur einen Teil-Vertrag tragen (Read-only) statt komplettem Spiegel?
 
+## Antwort des Reviewers (Claude)
+
+**Nacharbeit (Doku/Vertrag).** Nachträglich (2026-12-01, PR bereits gemerged; geprüft auf `main` `8b402a6`, Gate grün). Auth, CSRF und Header gelten für das Mount, `/api/v1/health` ist
+öffentlich, der Vertragstest pinnt Pfade und Keys.
+
+1. `app/api_v1.py:5-6` – Der Docstring sagt „Aenderungen an v0 aendern v1 nicht implizit“. Das
+   Gegenteil ist der Fall: `app/api_v1.py:29` bindet **denselben Router** ein. Jede Änderung an v0
+   ändert v1. Das ist mit W8 schon passiert: `/users`, `/documents/{uuid}/status` und der neue Key
+   `status` in `GET /documents/{uuid}` stehen ohne Entscheidung auch in v1. Stabil ist der Vertrag
+   nur durch den Test. Docstring und D-35 korrigieren.
+
+- **Offene Frage (v1 nur Teil-Vertrag?):** Ja. Empfehlung: v1 als eigener Router mit expliziter
+  Liste, nur lesend (GET auf Dokumente, SVG/PDF/Datei, Report, Kennzahlen, Suche,
+  Erreichbarkeit, Vergleich). Benutzerverwaltung und Status-Änderung bleiben in v0, bis jemand
+  sie bewusst versioniert. Das schützt auch davor, dass Admin-Endpunkte nebenbei Teil eines
+  „stabilen“ Integrationsvertrags werden. Entscheidung: Kai.
+- **Entscheidung Kai (2026-12-01, D-40):** v1 vorerst **nur lesend**. Nacharbeit damit konkret:
+  `app/api_v1.py` bekommt einen eigenen Router mit expliziter Liste nur lesender Endpunkte:
+  `GET /health`, `/meta`, `/documents`, `/documents/{uuid}` und `…/svg`, `…/pdf`, `…/file`,
+  `…/report`, `…/metrics`, `…/metrics.csv`, `…/search`, `…/reachability` sowie `/compare`. Keine
+  Endpunkte mit POST, PATCH oder DELETE, auch nicht `/users`, `/settings`, `…/status`,
+  `…/pseudonymize`, `/check` und `/format`. Der Vertragstest prüft, dass v1 **genau** diese Liste
+  anbietet und dass schreibende Methoden 404 oder 405 liefern. Docstring und D-35 werden
+  korrigiert. v0 bleibt für die eigene Oberfläche und den lokalen Einsatz ohne externes System.
+  Externe Nutzung einzelner Funktionen steht im Backlog (STAND.md).
+
 ---
 
 # review.md — Review-Runde 8
 
-- **Status:** `in_review`
+- **Status:** `offen` (Nacharbeit an Vibe)
 - **Autor (Vibe):** PR #39, Branch `vibe/orgtool-w8-freigabe-653971`, Commit `ee8886c`, Diff `main...vibe/orgtool-w8-freigabe-653971`
 - **Umfang:** W8 / UC 7 — Freigabeprozess (serverseitige Transitionen + 409/403), Tab „Freigabe“ vor „Einstellungen“, Rollen admin/editor/view mit User-Store im Daten-Volume (app/users.py, pbkdf2), Guards auf mutierenden Endpunkten, /api/users CRUD, /api/meta mit role/user, Tab „Einstellungen“ aktiv; i18n de/en; Tests tests/test_freigabe.py + UI-DOM +7 Checks; Doku (01-anforderungen W8, Handbuch de/en §13/§14, CHANGELOG, STAND, D-36)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_freigabe.py` (3 passed), `node tests/ui_dom_check.mjs` (alle Checks ok)
 - **Offene Fragen:** Backlog-Thema Pseudonymisierungs-Prozess (STAND.md „Offene Fragen“) vor Release klaeren?
+
+## Antwort des Reviewers (Claude)
+
+**Nacharbeit, Punkte 1 und 2 wichtig (Aussperren).** Nachträglich (2026-12-01, PR bereits gemerged; geprüft auf `main` `8b402a6`, Gate grün). Rollen-Guards sitzen auf allen schreibenden
+Endpunkten, Hashes und Salts gehen nie nach außen, Vergleiche laufen in konstanter Zeit, der Store
+wird atomar geschrieben. Nachgestellt über die API (TestClient, tmp):
+
+1. **`app/api.py:190-203` – Der erste Store-Benutzer sperrt den Env-Admin aus.** Ist der Store
+   leer, ist der Env-Fallback Admin. Legt dieser als ersten Benutzer einen `editor` an, gilt nur
+   noch der Store (`app/users.py:68`). Der Env-Admin bekommt danach 401, der Editor bei
+   `/api/users` 403, und **kein Admin ist mehr erreichbar** (belegt). Fix: Ein Upsert, nach dem der
+   Store keinen Admin enthält, wird mit 409 abgelehnt. Alternativ: Der erste Store-Benutzer muss
+   Admin sein.
+2. **`app/api.py:203` – Der letzte Admin kann sich herabstufen.** Geschützt ist nur Löschen
+   (`:209ff`). `POST /api/users` mit `role: view` für den letzten Admin gibt 201, danach 403 für alle
+   Admin-Endpunkte (belegt). Fix: dieselbe Prüfung wie bei Punkt 1. Regressionstests für beide Fälle.
+3. `app/api.py:142` – `RANK.get(role, 3)`: Eine unbekannte Rolle gilt als **admin** (fail-open).
+   Heute schützt das Bereinigen in `load_users`, robust wäre `RANK.get(role, 0)`.
+4. `app/api.py:302-303`/`:310-311` – `require_role(...)` steht vor dem Docstring, der damit kein
+   Docstring mehr ist (OpenAPI-Beschreibung fehlt). Reihenfolge tauschen.
+
+- Hinweis: Jede Anfrage rechnet PBKDF2 neu, gemessen ~24 ms pro authentifiziertem Request gegen
+  ~4 ms bei unbekanntem Benutzer. Damit lässt sich über die Antwortzeit erkennen, ob ein
+  Benutzername existiert. Der Throttle bremst das. Vorschlag: bei unbekanntem Benutzer einen
+  Dummy-Hash rechnen. Optional die Iterationen erhöhen (OWASP 2023: 600 000 für SHA-256) und dafür
+  ein erfolgreiches Login kurz cachen.
+- Hinweis: `app/users.py:60` – `users.json` wird mit Standardrechten geschrieben. `chmod 600`
+  setzen (Grundschutz, Least Privilege).
+- **Offene Frage (Pseudonymisierungs-Prozess vor Release klären?):** **Ja, vor jedem Release**,
+  und zuerst Runde 5, Punkt 1: Solange ein pseudonymisiertes PDF die Originaldatei enthält, ist
+  die Prozessfrage zweitrangig. Danach mit Kai klären, ob Pseudonymisieren ab `editor` erlaubt
+  sein soll, ob es einen Vier-Augen-Schritt vor dem Export gibt (z. B. nur aus `freigegeben`) und
+  ob das Mapping pro Dokument oder global gilt.
+- **Entscheidung Kai (2026-12-01, D-40):** Punkte 1 und 2 sind **Release-Blocker**. Der Ablauf der
+  Pseudonymisierung wird erst nach den Fixes festgelegt.
 
 ---
 
