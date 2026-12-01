@@ -67,3 +67,13 @@ Leerfläche (Variante b). Umgesetzt in `vibe/orgtool-fill-view-01dnf9`, siehe D-
 - **Umfang:** Pseudonymisieren-Flow nach Kai-Feedback: History-Aktion „Pseudonymisieren“ pro Zeile (app.js renderHistory, `state.pseudoDoc`), Tab oeffnet mit vorausgewaehlter Datei; Button „In die History laden“; i18n de/en (`action_pseudo`, `pseudo_hint`, `pseudo_create`); UI-DOM +2 Checks; Doku (Handbuch de/en §12, CHANGELOG, STAND)
 - **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `node tests/ui_dom_check.mjs` (alle Checks ok)
 - **Offene Fragen:** keine
+
+---
+
+# review.md — Review-Runde 7
+
+- **Status:** `in_review`
+- **Autor (Vibe):** PR #38, Branch `vibe/orgtool-w7-api-v1-653971`, Commit `eabaad9`, Diff `main...vibe/orgtool-w7-api-v1-653971`
+- **Umfang:** W7 / UC 6 — `/api/v1` als Sub-App (`app/api_v1.py`) mit eigenem OpenAPI-Schema; Router-Präfix nach web.py verlagert; `/api/v1/health` in PUBLIC_PATHS; Tests `tests/test_api_v1.py` (Schema, Roundtrip mit gepinnten Keys, Auth/CSRF v0+v1); Doku (01-anforderungen W7, Handbuch de/en §6, CHANGELOG, STAND, D-35)
+- **Prüfbefehle:** `bash scripts/gate.sh` (lokal gruen), `uv run pytest -p no:cacheprovider tests/test_api_v1.py` (3 passed)
+- **Offene Fragen:** Soll v1 langfristig nur einen Teil-Vertrag tragen (Read-only) statt komplettem Spiegel?

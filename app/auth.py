@@ -16,7 +16,7 @@ from .security import LoginThrottle
 
 throttle = LoginThrottle()
 
-PUBLIC_PATHS = ("/api/health", "/static/", "/favicon.ico")
+PUBLIC_PATHS = ("/api/health", "/api/v1/health", "/static/", "/favicon.ico")  # v1-Health analog oeffentlich (W7)
 
 
 def _check_basic(header: str, settings: Settings) -> bool:

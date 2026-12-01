@@ -9,7 +9,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import api, db
+from . import api, api_v1, db
 from .auth import auth_middleware
 from .config import Settings
 from .logsetup import get_logger
@@ -78,7 +78,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             response.headers.setdefault(name, value)
         return response
 
-    app.include_router(api.router)
+    app.include_router(api.router, prefix="/api")
+    app.mount("/api/v1", api_v1.create_v1_app(settings, conn))  # versionierter Vertrag (UC6 / W7)
 
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:

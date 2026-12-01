@@ -53,7 +53,7 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
   deterministisch ersetzt (Mapping serverseitig im Daten-Volume, nie im Repo), Export
   als pseudonymisierte JSON/TTL/SVG/PDF
 
-## Welle 7 (W7) — UC 6: Betrieb & Integration
+## Welle 7 (W7) — UC 6: Betrieb & Integration ✅ (erledigt 2026-11-30)
 
 - Versionierte REST-API (`/api/v1/...`) mit stabilem Vertrag für Intranet/Ticketsystem
   (OpenAPI-Schema, Health, Meta); Web-UI und Docker-Build existieren bereits ab W0/W1

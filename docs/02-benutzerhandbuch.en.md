@@ -114,7 +114,7 @@ WCAG 2.1 AA (contrast ≥ 4.5:1).
 
 `svg`, `pdf` and `file` accept `?pseudo=1` for pseudonymized exports (UC 5).
 
-OpenAPI schema: `/api/openapi.json`. A versioned contract `/api/v1/...` follows in wave 7.
+OpenAPI schema: `/api/openapi.json`. **Versioned contract v1:** `/api/v1/...` (own schema `/api/v1/openapi.json`, health public, auth/CSRF apply) — same scope as v0, pinned stable for intranet/ticket systems; v0 remains available (D-35).
 
 ## 7. Barrierefreiheit
 
