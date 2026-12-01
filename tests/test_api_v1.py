@@ -28,6 +28,7 @@ V1_PATHS = [
     "/documents/{uuid}/reachability",
     "/documents/{uuid}/pseudonymize",
     "/compare",
+    "/settings",
 ]
 
 

@@ -25,6 +25,7 @@ from .pdfa import make_pdfa3b
 from .pseudonym import load_mapping, pseudonymize_document, pseudonymize_raw, save_mapping
 from .report import build_report
 from .search import reachability, search_document
+from .settings_schema import FIELDS, exposed_fields, validate_value
 from .svg import render_svg
 from .users import RANK, USERNAME_RE, hash_password, load_users, public_user_list, save_users
 
@@ -123,11 +124,52 @@ def health() -> dict[str, str]:
 @router.get("/meta")
 def meta(request: Request) -> dict[str, str]:
     out: dict[str, str] = {"name": "fox_orgtool", "version": __version__}
+    settings = get_settings(request)
+    out["lang"] = settings.lang  # Server-Default fuer die UI (Einstellungen-Tab, D-38)
+    out["theme"] = settings.theme
     role = getattr(request.state, "role", None)  # von der Auth-Middleware gesetzt (W8)
     if role:
         out["role"] = role
         out["user"] = getattr(request.state, "user", "")
     return out
+
+
+# --- Laufzeit-Einstellungen (Einstellungen-Tab, Vorbild fox_netmap, D-38) ---------
+
+
+@router.get("/settings")
+def get_settings_api(request: Request) -> dict[str, Any]:
+    """Nur Nicht-Container-Einstellungen (exposed) - nie Secrets, nie host/port/data_dir/auth_*."""
+    settings = get_settings(request)
+    return {key: getattr(settings, key) for key in exposed_fields()}
+
+
+@router.patch("/settings")
+def patch_settings(request: Request, payload: dict[str, Any]) -> dict[str, Any]:
+    """Laufzeit-Einstellungen aendern (admin only) + in der settings-Tabelle persistieren."""
+    require_role(request, "admin")
+    if not isinstance(payload, dict) or not payload:
+        raise HTTPException(status_code=422, detail="Body muss ein JSON-Objekt mit Einstellungen sein")
+    settings = get_settings(request)
+    updates: dict[str, Any] = {}
+    for key, value in payload.items():
+        field = FIELDS.get(key)
+        if field is None:
+            raise HTTPException(status_code=422, detail=f"unbekannte Einstellung '{key}'")
+        if not field.patchable:
+            raise HTTPException(
+                status_code=422,
+                detail=f"'{key}' ist Container-Einstellung (nur per ORGT_*-Umgebungsvariable, siehe .env.example)",
+            )
+        error = validate_value(key, value)
+        if error:
+            raise HTTPException(status_code=422, detail=error)
+        updates[key] = value
+    conn = get_conn(request)
+    for key, value in updates.items():
+        db.set_setting(conn, key, str(value).lower() if isinstance(value, bool) else str(value))
+        setattr(settings, key, value)  # Laufzeit sofort wirksam; v0 und v1 teilen das Objekt
+    return {"ok": True, "settings": {k: getattr(settings, k) for k in exposed_fields()}}
 
 
 # --- Rollen & Freigabeprozess (UC7 / W8) ------------------------------------------

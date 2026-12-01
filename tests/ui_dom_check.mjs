@@ -49,7 +49,7 @@ const w0 = (() => {
     calls.push({ url: String(url), method: opts.method || "GET", body: opts.body ? opts.body.constructor.name : null });
     const u = String(url);
     const json = (data, status = 200) => ({ ok: status < 300, status, json: async () => data, text: async () => JSON.stringify(data) });
-    if (u.includes("/api/meta")) return json({ name: "fox_orgtool", version: "0.1.0", role: "admin", user: "admin" });
+    if (u.includes("/api/meta")) return json({ name: "fox_orgtool", version: "0.1.0", lang: "de", theme: "auto", role: "admin", user: "admin" });
     if (u === "/api/documents" && opts.method === "POST")
       return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" }], errors: [] }, 201);
     if (u === "/api/documents" && (!opts.method || opts.method === "GET"))
@@ -80,6 +80,12 @@ const w0 = (() => {
     if (u === "/api/users" && (!opts.method || opts.method === "GET"))
       return json({ users: [{ name: "admin", role: "admin" }] });
     if (u.startsWith("/api/users/") && opts.method === "DELETE") return json({ users: [] });
+    if (u === "/api/settings" && opts.method === "PATCH") {
+      const b = JSON.parse(opts.body);
+      return json({ ok: true, settings: { lang: b.lang, theme: b.theme, max_upload_mb: b.max_upload_mb, max_files_per_request: b.max_files_per_request, retention_days: b.retention_days, max_documents: b.max_documents } });
+    }
+    if (u === "/api/settings" && (!opts.method || opts.method === "GET"))
+      return json({ lang: "de", theme: "auto", max_upload_mb: 25, max_files_per_request: 20, retention_days: 90, max_documents: 20 });
     if (u.startsWith("/api/documents/abc123/status") && opts.method === "POST")
       return json({ uuid: "abc123", status: JSON.parse(opts.body).status, previous: "entwurf" });
     if (u.startsWith("/api/compare"))
@@ -378,6 +384,16 @@ doc.querySelector("#user-pass").value = "pw-editor";
 doc.querySelector("#user-add").click();
 await sleep(40);
 check("User anlegen postet /api/users", calls.some((c) => c.url === "/api/users" && c.method === "POST"));
+// --- Einstellungen-Formular (D-38, Vorbild fox_netmap) ---
+check("Settings-Formular mit 2 gruppierten Fieldsets + Benutzer-Gruppe", doc.querySelectorAll("#settings-form .st-group").length === 2 && doc.querySelectorAll('#tab-einstellungen > .st-group').length === 1);
+check("Settings-Formular gefuellt aus GET /api/settings", doc.querySelector("#st-retention-days").value === "90" && doc.querySelector("#st-theme").value === "auto" && doc.querySelector("#st-lang").value === "de");
+check("Settings-Formular fuer admin freigeschaltet", !doc.querySelector("#settings-save").disabled);
+check("Env-only-Hinweis zu Container-Variablen vorhanden", doc.querySelector("#settings-form .hint").textContent.includes("ORGT_HOST"));
+doc.querySelector("#st-retention-days").value = "7";
+doc.querySelector("#settings-form").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
+await sleep(40);
+check("Settings-Speichern sendet PATCH /api/settings", calls.some((c) => c.url === "/api/settings" && c.method === "PATCH"));
+check("Settings-Meldung ok", doc.querySelector("#settings-msg").className.includes("ok"));
 doc.querySelector('.tab[data-tab="organigramm"]').click();
 await sleep(20);
 

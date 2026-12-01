@@ -52,6 +52,7 @@ an jedem GitHub-Release). Alle Einstellungen als `ORGT_*`-Umgebungsvariablen, si
 - REST-API: `POST/GET/DELETE /api/documents`, `GET /api/documents/{uuid}`,
   `/svg`, `/pdf`, `/file`, `/api/check`, `/api/format`, `/api/health`, `/api/meta` (OpenAPI: `/api/openapi.json`)
 - Hell/Dunkel-Umschalter (H/D), persistiert; Default folgt `prefers-color-scheme`
+- Einstellungen-Tab (wie fox_netmap): Laufzeit-Einstellungen (Theme, Sprache, Upload-/History-Limits, Retention) per `GET/PATCH /api/settings` (admin only), persistiert im Daten-Volume; Container-Betrieb (Host, Port, Auth, Datenverzeichnis) bleibt Umgebungsvariable
 
 Weitere Use Cases (Versionsvergleich, Konsistenz-Reports, Kennzahlen, PDF/A,
 Pseudonymisierung, Freigabeprozess mit Rollen) sind in

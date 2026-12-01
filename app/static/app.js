@@ -19,6 +19,13 @@
         /* ignoriert - Theme/Lang dann nur fuer die Sitzung */
       }
     },
+    remove(k) {
+      try {
+        window.localStorage.removeItem(k);
+      } catch (e) {
+        /* ignoriert */
+      }
+    },
   };
   const state = {
     docs: [],
@@ -40,8 +47,9 @@
   // --- Theme (H/D) -------------------------------------------------------------
   function initTheme() {
     const stored = storage.get("orgtool-theme");
+    const metaTheme = window.__orgtool_meta_theme || "auto"; // Server-Default aus /api/meta (D-38)
     const prefersDark = typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const theme = stored || (prefersDark ? "dunkel" : "hell");
+    const theme = stored || (metaTheme !== "auto" ? metaTheme : prefersDark ? "dunkel" : "hell");
     setTheme(theme);
   }
   function setTheme(theme) {
@@ -822,12 +830,78 @@
     }
   }
 
-  // --- Einstellungen: Benutzer & Rollen (UC7 / Welle 8) ------------------------------
+  // --- Einstellungen: Laufzeit-Einstellungen (D-38, Vorbild fox_netmap) + Benutzer & Rollen (UC7 / W8) ---
+  const SETTINGS_FIELDS = [
+    ["#st-theme", "theme"],
+    ["#st-lang", "lang"],
+    ["#st-max-upload-mb", "max_upload_mb"],
+    ["#st-max-files", "max_files_per_request"],
+    ["#st-retention-days", "retention_days"],
+    ["#st-max-documents", "max_documents"],
+  ];
+
   function wireEinstellungen() {
+    $("#settings-form").addEventListener("submit", saveSettings);
     $("#user-add").addEventListener("click", addUser);
   }
 
+  async function loadSettings() {
+    const msg = $("#settings-msg");
+    const isAdmin = !state.role || state.role === "admin";
+    try {
+      const s = await apiJson("/api/settings");
+      for (const [id, key] of SETTINGS_FIELDS) {
+        const el = $(id);
+        if (el && s[key] !== undefined) el.value = s[key];
+      }
+      msg.textContent = "";
+    } catch (err) {
+      msg.className = "status err";
+      msg.textContent = String(err.message || err);
+    }
+    // nur admin darf aendern (ohne Auth: lokal alles erlaubt)
+    $("#settings-form").querySelectorAll("input, select, button").forEach((el) => {
+      el.disabled = !isAdmin;
+    });
+  }
+
+  async function saveSettings(e) {
+    e.preventDefault();
+    const msg = $("#settings-msg");
+    const body = {};
+    for (const [id, key] of SETTINGS_FIELDS) {
+      const el = $(id);
+      body[key] = el.type === "number" ? Number(el.value) : el.value;
+    }
+    try {
+      await apiJson("/api/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      msg.className = "status ok";
+      msg.textContent = t("st_saved");
+      // Theme + Sprache sofort anwenden
+      if (body.theme === "auto") {
+        storage.remove("orgtool-theme");
+        document.documentElement.setAttribute("data-theme", "auto");
+        applyMapTheme();
+      } else if (body.theme) {
+        setTheme(body.theme);
+      }
+      if (body.lang) {
+        storage.set("orgtool-lang", body.lang);
+        applyI18n();
+        msg.textContent = t("st_saved");
+      }
+    } catch (err) {
+      msg.className = "status err";
+      msg.textContent = String(err.message || err);
+    }
+  }
+
   async function loadEinstellungen() {
+    await loadSettings();
     const status = $("#einst-status");
     const body = $("#user-body");
     body.replaceChildren();
@@ -1163,6 +1237,17 @@
   }
 
   async function bootInner() {
+    try {
+      const meta = await apiJson("/api/meta");
+      window.__orgtool_meta_lang = meta.lang; // Server-Default Sprache (Einstellungen-Tab, D-38)
+      window.__orgtool_meta_theme = meta.theme; // Server-Default Theme
+      $("#brand-ver").textContent = `v${meta.version}`;
+      document.title = `fox_orgtool v${meta.version}`;
+      state.role = meta.role || null; // UC7: Rolle aus der Auth-Middleware (null = Auth aus)
+      state.user = meta.user || null;
+    } catch (e) {
+      /* Meta optional */
+    }
     initTheme();
     applyI18n();
     $("#theme-toggle").addEventListener("click", toggleTheme);
@@ -1177,15 +1262,6 @@
     wireEinstellungen();
     wireEditor();
     wireVergleich();
-    try {
-      const meta = await apiJson("/api/meta");
-      $("#brand-ver").textContent = `v${meta.version}`;
-      document.title = `fox_orgtool v${meta.version}`;
-      state.role = meta.role || null; // UC7: Rolle aus der Auth-Middleware (null = Auth aus)
-      state.user = meta.user || null;
-    } catch (e) {
-      /* Meta optional */
-    }
     try {
       await loadDocs();
     } catch (e) {

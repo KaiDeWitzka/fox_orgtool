@@ -47,6 +47,15 @@ Abweichung); eine Teilbogen-Verschiebung wuerde Labels aus der Segmentmitte ruec
 
 Keine — alle Wellen W0–W8 erledigt. Kampagne produktionsreif; naechster Schritt: Release (Version vom Maintainer bumpen, Tag, Release-Assets).
 
+Nach W8 (2026-12-01, Kai): Einstellungen-Tab wie fox_netmap umgebaut (D-38) — Laufzeit-Einstellungen
+(lang, theme, max_upload_mb, max_files_per_request, retention_days, max_documents) via
+GET/PATCH /api/settings (admin only, persistiert in settings-Tabelle im Daten-Volume, gewinnt beim
+Start vor Umgebung); Container-Betrieb (host/port/data_dir/auth__/forwarded_allow_ips) bleibt nur
+Umgebung und taucht nie in GET/PATCH auf. Branch `vibe/orgtool-einstellungen-653971`.
+Bebildertes Handbuch mit Beispielen (Kai 2026-12-01) liegt vorbereitet auf Branch
+`vibe/orgtool-handbuch-bilder-653971` (docs/screenshots/_.svg aus dem Beispieldokument generiert),
+noch ohne Commit/PR.
+
 ## Offene Fragen
 
 - ~~Freigabeprozess (UC 7): Rollen/Status-Flow~~ → erledigt in W8 (D-36): admin/editor/view, entwurf → in Pruefung → freigegeben.

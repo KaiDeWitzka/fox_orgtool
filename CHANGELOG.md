@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Einstellungen-Tab wie fox_netmap: Laufzeit-Einstellungen via GET/PATCH /api/settings (2026-12-01, D-38)
+
+- **Zentrales Schema** `app/settings_schema.py` (Vorbild fox_netmap): jedes `ORGT_*`-Feld mit Typ/Grenzen/Choices + Flags `exposed`/`patchable`. Container-Betrieb (`data_dir`, `host`, `port`, `auth_*`, `forwarded_allow_ips`) ist `exposed=False, patchable=False` und bleibt reine Umgebungsvariable — Kai: alles, was nicht fuer den Container-Betrieb gebraucht wird, liegt im Einstellungen-Tab
+- **Laufzeit-Einstellungen** (`lang`, `theme`, `max_upload_mb`, `max_files_per_request`, `retention_days`, `max_documents`): `GET /api/settings` liefert nur diese Felder (nie Secrets/Container-Variablen); `PATCH /api/settings` ist admin-only (403), validiert (422 bei Typ/Grenzen/Choices, Container-Felder und unbekannte Keys abgewiesen), wirkt sofort im Laufzeit-Objekt (v0 und v1 teilen es) und persistiert in der neuen `settings`-Tabelle im Daten-Volume (`apply_stored_settings` in `app/config.py`, beim Start gewinnt Gespeichertes vor Umgebung). Auch unter `/api/v1/settings` gespiegelt; `/api/meta` liefert `lang`/`theme` als Server-Defaults
+- **UI:** Tab Einstellungen mit gerahmten Gruppen (`fieldset.st-group`, wie fox_netmap): Allgemein (Theme auto/hell/dunkel, Sprache de/en) + Daten & Limits (Upload-MB, Dateien/Upload, Retention-Tage, Historie-Cap) + Hinweis, dass Container-Variablen nur per Umgebung gesetzt werden; Speichern = PATCH, Theme/Sprache wirken sofort (H/D-Schalter, UI-Sprache, localStorage); Formular fuer Nicht-Admins deaktiviert. Benutzer-Verwaltung (W8) bleibt als eigene Gruppe darunter. i18n de/en (`st_*`)
+- Tests: `tests/test_settings.py` (5, zuerst rot: GET nur app-Felder, PATCH persistiert + sofort wirksam (413 bei > Limit) + Restart-Persistenz, 422-Validierung + Container-Felder abgewiesen, admin-only 403/401 + GET lesend, v1-Spiegel), `/settings` in v1-Pin; UI-DOM +6 Checks (Fieldsets, Befuellung aus GET, Freischaltung admin, Env-only-Hinweis, PATCH on submit, ok-Meldung). Gate gruen. Doku: Handbuch de/en §14, 05-betrieb, .env.example, D-38, STAND, review Runde 9
+
 ### W8 / UC 7: Freigabeprozess + Benutzer/Rollen (2026-11-30)
 
 - **Freigabeprozess pro Organigramm** (serverseitig erzwungen): Status `entwurf` → `in_pruefung` → `freigegeben` via `POST /api/documents/{uuid}/status`; ungueltige Transition → 409. Rollen: einreichen ab `editor`, freigeben/zurueck nur `admin`. Neuer Tab **„Freigabe“** (vor „Einstellungen“) mit Status-Tabelle + Aktions-Buttons; Status auch in History/GET document sichtbar. Gilt auch fuer `/api/v1` (gleiches Mount, gleiche Guards)

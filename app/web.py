@@ -52,6 +52,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     Path(settings.data_dir).mkdir(parents=True, exist_ok=True)
     conn = db.connect(settings.data_dir)
+    # Laufzeit-Einstellungen aus dem Daten-Volume ueber die Umgebung legen (D-38)
+    from .config import apply_stored_settings
+
+    settings = apply_stored_settings(conn, settings)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
