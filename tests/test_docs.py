@@ -19,15 +19,22 @@ def test_readme_version_matches_app() -> None:
         assert __version__ in text, f"{name} nennt nicht die App-Version {__version__}"
 
 
+HANDBUCH_PAIRS = [
+    ("02-benutzerhandbuch.md", "02-benutzerhandbuch.en.md"),
+    ("07-benutzerhandbuch-bilder.md", "07-benutzerhandbuch-bilder.en.md"),
+]
+
+
 def test_handbooks_same_structure() -> None:
     def headings(name: str) -> list[str]:
         text = (REPO / "docs" / name).read_text(encoding="utf-8")
         return [re.sub(r"^#+\s*", "", line) for line in text.splitlines() if line.startswith("## ")]
 
-    de = headings("02-benutzerhandbuch.md")
-    en = headings("02-benutzerhandbuch.en.md")
-    assert de == en, f"Handbuch-Paritaet verletzt:\nde={de}\nen={en}"
-    assert len(de) >= 5
+    for de_name, en_name in HANDBUCH_PAIRS:
+        de = headings(de_name)
+        en = headings(en_name)
+        assert de == en, f"Handbuch-Paritaet verletzt ({de_name} vs {en_name}):\nde={de}\nen={en}"
+        assert len(de) >= 5
 
 
 def test_env_example_covers_settings() -> None:

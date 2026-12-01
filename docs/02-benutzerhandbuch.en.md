@@ -2,6 +2,8 @@
 
 fox_orgtool v0.1.0 — internal tool for publishing org charts from JSON/TTL files.
 
+Illustrated introduction with screenshots and examples: [docs/07-benutzerhandbuch-bilder.en.md](07-benutzerhandbuch-bilder.en.md).
+
 ## 1. Hochladen (Upload)
 
 In the **Org chart** tab, drag files into the drop zone or click to select. Multiple files

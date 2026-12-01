@@ -62,6 +62,7 @@ Pseudonymisierung, Freigabeprozess mit Rollen) sind in
 
 - [Anforderungen & Use Cases](docs/01-anforderungen.md)
 - [Benutzerhandbuch](docs/02-benutzerhandbuch.md) · [User manual (en)](docs/02-benutzerhandbuch.en.md)
+- [Benutzerhandbuch mit Bildern & Beispielen](docs/07-benutzerhandbuch-bilder.md) · [User manual with images (en)](docs/07-benutzerhandbuch-bilder.en.md)
 - [Sicherheit](docs/03-sicherheit.md) · [Datenschutz](docs/04-datenschutz.md)
 - [Betrieb](docs/05-betrieb.md) · [Architektur](docs/06-architektur.md) · [Entscheidungen](docs/entscheidungen.md)
 - [Mitmachen (Contributing)](CONTRIBUTING.md) · [Security Policy](SECURITY.md) · [Changelog](CHANGELOG.md)

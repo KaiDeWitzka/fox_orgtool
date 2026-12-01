@@ -2,6 +2,8 @@
 
 fox_orgtool v0.1.0 — internes Werkzeug zum Publizieren von Organigrammen aus JSON/TTL-Dateien.
 
+Bebilderte Einführung mit Screenshots und Beispielen: [docs/07-benutzerhandbuch-bilder.md](07-benutzerhandbuch-bilder.md).
+
 ## 1. Hochladen (Upload)
 
 Im Tab **Organigramm** Dateien per Drag & Drop in die Dropzone ziehen oder anklicken und

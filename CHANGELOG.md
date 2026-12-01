@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Bebildertes Benutzerhandbuch mit Beispielen (2026-12-01, D-39)
+
+- Neues Doku-Paar `docs/07-benutzerhandbuch-bilder.md` / `.en.md` (identische `##`-Überschriften, per `tests/test_docs.py` gepinnt): bebilderte Führung durch alle Tabs — Schnellstart mit `examples/`, Oberfläche, Layouts, Suche, Export, Bericht/Kennzahlen, PDF/A & Pseudonymisieren, Freigabeprozess, Einstellungen, API/CLI-Beispiele, Barrierefreiheit
+- Bilder als SVG unter `docs/screenshots/` (gitignore-Ausnahme, D-39): `organigramm-baum/indented/sunburst.svg` (echte Exporte des Beispieldokuments via CLI) + handgezeichnetes `freigabeprozess.svg` (Status-Flow mit Rollen, `title`/`desc` für BITV). Alle Bilder mit Alt-Text; ausschließlich `example.org`-Beispieldaten (Guard `tests/test_no_real_data.py`)
+- Querverweise: README de/en Doku-Index, Handbuch de/en §-Einleitung. Doku: CHANGELOG, D-39, STAND, review Runde 10
+
 ### Einstellungen-Tab wie fox_netmap: Laufzeit-Einstellungen via GET/PATCH /api/settings (2026-12-01, D-38)
 
 - **Zentrales Schema** `app/settings_schema.py` (Vorbild fox_netmap): jedes `ORGT_*`-Feld mit Typ/Grenzen/Choices + Flags `exposed`/`patchable`. Container-Betrieb (`data_dir`, `host`, `port`, `auth_*`, `forwarded_allow_ips`) ist `exposed=False, patchable=False` und bleibt reine Umgebungsvariable — Kai: alles, was nicht fuer den Container-Betrieb gebraucht wird, liegt im Einstellungen-Tab

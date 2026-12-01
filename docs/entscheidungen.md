@@ -377,3 +377,10 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - Laufzeit-Einstellungen (exposed + patchable, admin only): `lang` (de/en), `theme` (auto/hell/dunkel), `max_upload_mb` (1–1024), `max_files_per_request` (1–100), `retention_days` (1–3650), `max_documents` (1–1000). PATCH validiert (422), persistiert in der `settings`-Tabelle im Daten-Volume und aendert das gemeinsame Laufzeit-Settings-Objekt sofort (v0 `/api` und v1 `/api/v1` teilen es). Beim Start gewinnt der gespeicherte Wert vor der Umgebung (`apply_stored_settings`, ungueltige gespeicherte Werte werden geloggt und verworfen).
 - `GET /api/settings` liefert ausschliesslich die exposed Felder — nie Secrets, nie Container-Variablen. `/api/meta` ergaenzt `lang`/`theme` als Server-Defaults; die UI nutzt sie als Fallback hinter `?lang=`/localStorage.
 - UI: gerahmte Gruppen (`fieldset.st-group`) wie fox_netmap — Allgemein (Theme, Sprache) + Daten & Limits + env-only-Hinweis; Benutzer-Verwaltung (W8) als eigene Gruppe darunter; Formular fuer Nicht-Admins deaktiviert.
+
+## D-39: Bebildertes Benutzerhandbuch als eigenes Doku-Paar (2026-12-01, Kai)
+
+- Kai-Wunsch: Benutzerhandbuch mit Bildern und Beispielen — umgesetzt als `docs/07-benutzerhandbuch-bilder.md` + `.en.md` (de/en-Parität der `##`-Überschriften per `tests/test_docs.py` gepinnt, wie beim textuellen Handbuch 02)
+- Bilder liegen als SVG unter `docs/screenshots/` (gitignore-Ausnahme `!docs/screenshots/*.svg`): drei echte Exporte des Beispieldokuments (Baum / Indented Tree / Sunburst, via CLI generiert) + handgezeichnetes `freigabeprozess.svg` (Status-Flow mit Rollen). Ausschliesslich `example.org`-Beispieldaten — Guard `tests/test_no_real_data.py` + gitleaks
+- BITV 2.0 / WCAG 2.1 AA: alle Bilder mit Alt-Text im Markdown; Diagramm-SVG mit `role="img"` + `title`/`desc`
+- Querverweise: README de/en (Doku-Index) und Einleitung von docs/02-benutzerhandbuch(.en).md
