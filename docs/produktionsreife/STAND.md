@@ -60,14 +60,14 @@ docs/07-benutzerhandbuch-bilder.md/.en.md plus SVG-Bilder unter docs/screenshots
 
 - **Aktueller Stand (Kai, 2026-12-02, D-48, löst D-42 ab):** je Organigramm bleibt der neueste freigegebene Stand von Aufbewahrung/Obergrenze verschont, alles andere fällt automatisch raus. Umgesetzt von Claude, Branch `vibe/orgtool-aktueller-stand-01dnf9`.
 - **Review-Runde 11 (Claude, 2026-12-02) zu W12:** Nacharbeit an Vibe: verwaiste Mappings von vor W12 gelöschten Dokumenten werden nie entfernt (DSGVO, D-45), alte Mapping-Rechte bleiben `0o644`, Mapping nicht atomar geschrieben. Details in `review.md`.
-- **Logo (Kai, 2026-12-01, D-44):** Variante B „Fuchskopf mit Organigramm“ eingebaut (Kopfzeile, Favicon, README). Offen: dasselbe Logo als Store-Icon im Runtipi-Store (`fox_tmp`/`foxhole`) nachziehen.
+- **Logo (Kai, 2026-12-01, D-44):** Variante B „Fuchskopf mit Organigramm“ eingebaut (Kopfzeile, Favicon, README). Offen: dasselbe Logo als Store-Icon im Runtipi-Store `foxhole` nachziehen.
 - ~~**Review-Runden 2–8 (Claude, 2026-12-01):**~~ → erledigt in W9/W10 (PR #44/#46), Details review.md/ARCHIV.md — ehemals: APPROVED 2, 3, 6. Nacharbeit an Vibe: **R5 kritisch** (pseudonymisiertes PDF bettet die Original-Quelldatei ein; TTL-Pseudonymisierung lässt URIs/Namensreste stehen), **R8 wichtig** (Aussperren: erster Store-User ohne Admin bzw. letzter Admin herabgestuft), R4 (Referate-Zählung, Ebenen nach D-30), R7 (v1 teilt den Router mit v0). Details in `review.md`. Entscheidungen Kai (D-40): R5/1 und R8/1+2 sind Release-Blocker; v1 wird nur lesend.
 - ~~**Review-Runde 9 (Claude, 2026-12-01):**~~ → erledigt in W10 (PR #46) — ehemals: Nacharbeit an Vibe: Senken von Max. Organigramme/Aufbewahrung löscht sofort und ohne Rückfrage (auch freigegebene Stände; Frage an Kai offen), `PATCH /api/v1/settings` widerspricht D-40, `max_upload_mb` bis 1024 bei `mem_limit: 512m`. Entscheidung Kai (D-42): freigegebene Stände sind **kein** Löschschutz („Tool bleibt Tool, keine Wissensquelle auf Dauer“).
 - ~~**Review-Runde 10 (Claude, 2026-12-01):**~~ → erledigt in W11 (PR #47) — ehemals: Doku APPROVED. Kleine Nacharbeit: SVG-Ausgabe nicht reproduzierbar (`app/layout.py:719`, Reihenfolge über ein Set); Handbuch §5/§7/§9 nach den Fixes aus Runde 5 und 9 anpassen.
 - **Release-Blocker (D-40) vom Reviewer bestätigt behoben** (Claude, 2026-12-01, `main` `bad4e7f`): R5/1 und R8/1+2 mit denselben Proben wie in der Review nachgestellt, jetzt grün.
 - **Backlog: UC 11** (Kai, 2026-12-01, D-47) — Assistent „Daten → Orga“ (geführter Wizard baut JSON/TTL-Vorlage). Als W15 in `docs/01-anforderungen.md`, Umsetzung nach Go — ~~UC 10 (PDF barrierefrei)~~ → erledigt in W14 (D-50, Go von Kai 2026-12-02: hochgeladene PDFs werden remediiert)
 - **Backlog: UC 9 PDF2JSON & PDF2TTL** (Kai, 2026-12-01) — PDF-Organigramm (z. B. öffentliches BMDS-PDF, D-46) nach JSON/TTL importieren; in `docs/01-anforderungen.md` als W13 aufgenommen, Umsetzung nach Go
-- **Backlog: Originaldaten (BMDS, öffentlich, D-46)** — Fantasie-Version zum Testen der Pseudonymisierung (`examples/…-fantasie.*`) wird erstellt, sobald die Originaldatei vorliegt (fox_tmp ist hier leer)
+- **Backlog: Originaldaten (BMDS, öffentlich, D-46)** — Fantasie-Version zum Testen der Pseudonymisierung (`examples/…-fantasie.*`) wird erstellt, sobald die Originaldatei vorliegt
 - ~~**Review-Runde 11 (Claude, zu W12):**~~ → Nacharbeit umgesetzt (D-49, Branch `vibe/orgtool-r11-nacharbeit-653971`): verwaiste Mappings entfernt, Rechte repariert, atomares Schreiben — ehemals offen
 - **Backlog: v1 für externe Nutzung einzelner Funktionen** (Kai, 2026-12-01, D-40) — v1 so
   weiterentwickeln, dass einzelne Funktionen des Orgtools von außen nutzbar werden, z. B.
@@ -100,28 +100,29 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 
 ## Wellen-Log (eine Zeile je Welle)
 
-| Welle   | Thema                                                           | Status              | Nachweis                                                      |
-| ------- | --------------------------------------------------------------- | ------------------- | ------------------------------------------------------------- |
-| W0      | Fundament (Stack, CI, Docker, Doku, Parser, Guard)              | erledigt            | `bash scripts/gate.sh` grün, Commit siehe Log                 |
-| W1      | UC 1a Visualisierung (Upload, SVG-Karte, H/D, Exporte, API v0)  | erledigt            | `tests/test_api.py`, `tests/ui_dom_check.mjs`                 |
-| W2      | UC 2 Konsistenz-Reports                                         | erledigt 2026-11-28 | `tests/test_report.py`, UI-DOM Bericht                        |
-| W3      | UC 1b Versionsvergleich                                         | erledigt            | `tests/test_compare.py`, UI-DOM Vergleich                     |
-| W4      | UC 3 Suche & Erreichbarkeit                                     | erledigt            | `tests/test_search.py`, UI-DOM Trefferliste                   |
-| W5      | UC 4 Kennzahlen + CSV/Excel                                     | erledigt            | `tests/test_metrics.py`, UI-DOM Kennzahlen                    |
-| W6      | UC 5 PDF/A-3b + Pseudonymisierung                               | erledigt            | `tests/test_pdfa.py`, `tests/test_pseudonym.py`               |
-| W7      | UC 6 REST-API /api/v1 (versionierter Vertrag)                   | erledigt            | `tests/test_api_v1.py`                                        |
-| W8      | UC 7 Freigabeprozess + Rollen                                   | erledigt            | `tests/test_freigabe.py`, UI-DOM Freigabe                     |
-| W9      | UC 8 Syntax-Check & Editor + Laufzeit-Einstellungen (D-38)      | erledigt            | PR #41, `tests/test_editor.py`, `test_settings.py`            |
-| W10     | Nacharbeit Review R4+R7+R9 (D-42)                               | erledigt            | PR #46, `tests/test_nacharbeit_w10.py`                        |
-| W11     | Nacharbeit Review R10 + Parität auf Nummern (D-43)              | erledigt            | PR #47, `tests/test_repro.py`                                 |
-| W12     | Pseudo-Prozess (D-45) + DSGVO Mapping-Löschung                  | erledigt            | PR #48, `tests/test_nacharbeit_w12.py`                        |
-| —       | Logo Fuchskopf (D-44)                                           | erledigt            | PR #49                                                        |
-| W14     | UC 10: PDF-Upload barrierefrei remediieren (D-50)               | erledigt            | `tests/test_pdfua.py`, Branch `vibe/orgtool-w14-pdfua-8afaf6` |
-| W13–W15 | UC 9 PDF2JSON/TTL, UC 10 PDF barrierefrei, UC 11 Assistent      | Backlog             | `docs/01-anforderungen.md`, D-46/D-47                         |
-| W16     | Organisationsmodell: Kategorien + Hinweise (D-52)               | erledigt            | `tests/test_orgmodell.py`                                     |
-| W17     | Organisationsmodell: Träger, Relationen, Positionsfelder (D-54) | erledigt            | `tests/test_organisationsmodell_w17.py`                       |
-| UX-1    | Bedienung aus Nutzersicht, schnelle Punkte (D-55)               | erledigt            | `tests/test_ui_styles.py`, UI-DOM                             |
-| UX-2    | Bedienung: aktuelles Organigramm, Karte nach oben (D-56)        | erledigt            | `tests/test_bedienung.py`, UI-DOM                             |
+| Welle    | Thema                                                                          | Status              | Nachweis                                                      |
+| -------- | ------------------------------------------------------------------------------ | ------------------- | ------------------------------------------------------------- |
+| W0       | Fundament (Stack, CI, Docker, Doku, Parser, Guard)                             | erledigt            | `bash scripts/gate.sh` grün, Commit siehe Log                 |
+| W1       | UC 1a Visualisierung (Upload, SVG-Karte, H/D, Exporte, API v0)                 | erledigt            | `tests/test_api.py`, `tests/ui_dom_check.mjs`                 |
+| W2       | UC 2 Konsistenz-Reports                                                        | erledigt 2026-11-28 | `tests/test_report.py`, UI-DOM Bericht                        |
+| W3       | UC 1b Versionsvergleich                                                        | erledigt            | `tests/test_compare.py`, UI-DOM Vergleich                     |
+| W4       | UC 3 Suche & Erreichbarkeit                                                    | erledigt            | `tests/test_search.py`, UI-DOM Trefferliste                   |
+| W5       | UC 4 Kennzahlen + CSV/Excel                                                    | erledigt            | `tests/test_metrics.py`, UI-DOM Kennzahlen                    |
+| W6       | UC 5 PDF/A-3b + Pseudonymisierung                                              | erledigt            | `tests/test_pdfa.py`, `tests/test_pseudonym.py`               |
+| W7       | UC 6 REST-API /api/v1 (versionierter Vertrag)                                  | erledigt            | `tests/test_api_v1.py`                                        |
+| W8       | UC 7 Freigabeprozess + Rollen                                                  | erledigt            | `tests/test_freigabe.py`, UI-DOM Freigabe                     |
+| W9       | UC 8 Syntax-Check & Editor + Laufzeit-Einstellungen (D-38)                     | erledigt            | PR #41, `tests/test_editor.py`, `test_settings.py`            |
+| W10      | Nacharbeit Review R4+R7+R9 (D-42)                                              | erledigt            | PR #46, `tests/test_nacharbeit_w10.py`                        |
+| W11      | Nacharbeit Review R10 + Parität auf Nummern (D-43)                             | erledigt            | PR #47, `tests/test_repro.py`                                 |
+| W12      | Pseudo-Prozess (D-45) + DSGVO Mapping-Löschung                                 | erledigt            | PR #48, `tests/test_nacharbeit_w12.py`                        |
+| —        | Logo Fuchskopf (D-44)                                                          | erledigt            | PR #49                                                        |
+| W14      | UC 10: PDF-Upload barrierefrei remediieren (D-50)                              | erledigt            | `tests/test_pdfua.py`, Branch `vibe/orgtool-w14-pdfua-8afaf6` |
+| W13, W15 | UC 9 Organigramm aus PDF, UC 11 Assistent — gemeinsamer Tab „Erstellen“ (D-57) | Backlog             | `docs/01-anforderungen.md`, D-46/D-47                         |
+| W14      | UC 10 PDF barrierefrei (D-50)                                                  | erledigt            | `tests/test_pdfua.py`                                         |
+| W16      | Organisationsmodell: Kategorien + Hinweise (D-52)                              | erledigt            | `tests/test_orgmodell.py`                                     |
+| W17      | Organisationsmodell: Träger, Relationen, Positionsfelder (D-54)                | erledigt            | `tests/test_organisationsmodell_w17.py`                       |
+| UX-1     | Bedienung aus Nutzersicht, schnelle Punkte (D-55)                              | erledigt            | `tests/test_ui_styles.py`, UI-DOM                             |
+| UX-2     | Bedienung: aktuelles Organigramm, Karte nach oben (D-56)                       | erledigt            | `tests/test_bedienung.py`, UI-DOM                             |
 
 Fix (2026-11-28, Screenshots): Titel im Sunburst wird per fit_text() mit Ellipsis auf die
 viewBox-Breite gekuerzt (nicht mehr abgeschnitten); Typ-Zeile im Baum wird gekuerzt (Ellipsis)

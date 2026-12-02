@@ -83,6 +83,14 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
   (Einheiten, Posten, Hierarchie), Zuordnung zu den bestehenden Parsern/Models; Qualität über
   Konsistenz-Report (UC 2) sichtbar machen; nie still raten — unklare Stellen markieren
 - Umsetzung als eigener Wave mit Tests (z. B. öffentliches Beispiel-PDF + erwartetes JSON/TTL)
+- **Oberfläche (D-57):** gemeinsamer Tab **„Erstellen“** mit W15, Einstieg „Aus PDF“. Ablauf:
+  PDF wählen → **Prüfschritt** (Tabelle der erkannten Einheiten, Posten und Ebenen; unsichere
+  Erkennungen markiert und erst nach Bestätigung übernommen, Regel „nie raten“ aus
+  `docs/08-organisationsmodell.md`) → als JSON/TTL in den Verlauf speichern. Zusätzliche Einstiege:
+  nach dem Upload eines PDFs der Hinweis „Organigramm aus diesem PDF auslesen?“ und dieselbe Aktion
+  in der PDF-Zeile des Verlaufs. Der Editor bleibt für vorhandene JSON-/TTL-Dateien zuständig.
+- Danach möglich (bisher bis nach W13 zurückgestellt): vollständiges Tagging des barrierefreien
+  PDFs durch Neu-Rendern aus der Quelle (W14) und Pseudonymisieren von PDFs
 
 ## Welle 14 (W14) — UC 10: PDF nachträglich barrierefrei machen ✅ (erledigt 2026-12-02, D-50)
 
@@ -117,6 +125,8 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Use Case: geführter Assistent, der per Frage-Antwort-Dialog die Datenquelle (JSON oder TTL)
   aufbaut — Behörde, Hierarchie-Ebenen, Einheiten, Posten, Personen/Kontakte — und daraus eine
   valide Organigramm-Vorlage erzeugt (die dann als Organigramm gerendert/exportiert wird)
-- Umsetzung: eigener Tab „Assistent“ (oder CLI) mit Schritt-Dialog, Validierung je Schritt
-  (UC 2/UC 8), Export als JSON/TTL in die History; barrierefrei (Tastatur, aria-live, Labels)
+- Umsetzung: zweiter Einstieg „Mit dem Assistenten“ im gemeinsamen Tab **„Erstellen“** (D-57,
+  zusammen mit W13) mit Schritt-Dialog, Validierung je Schritt (UC 2/UC 8), Export als JSON/TTL in
+  den Verlauf; barrierefrei (Tastatur, aria-live, Labels). Vorgabe für die vorgeschlagenen Ebenen
+  und Typen ist das Organisationsmodell (`docs/08-organisationsmodell.md`, D-52/D-54)
 - Tests: geführter Durchlauf erzeugt valides JSON/TTL, das der Parser akzeptiert und rendert

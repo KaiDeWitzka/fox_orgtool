@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Doku: Tab „Erstellen“ für W13/W15 festgelegt, Test-Store entfernt (2026-12-02, D-57)
+
+- W13 (Organigramm aus PDF) und W15 (Assistent) bekommen einen gemeinsamen Menüpunkt „Erstellen“ mit Pflicht-Prüfschritt; Konzept in D-57 und `docs/01-anforderungen.md`, Umsetzung erst mit W13
+- Der frühere Test-Store für Runtipi ist entfallen: Apps gehen direkt nach `foxhole` (D-12, Betrieb, Übergabe, Stand angepasst)
+- `STAND.md`: W14 als erledigt geführt (stand noch unter Backlog)
+
 ### Bedienung Teil 2: aktuelles Organigramm für alle Tabs, Karte nach oben (2026-12-02, D-56)
 
 - **Aktuelles Organigramm** als eine Leiste oben für alle Tabs (Karte, Bericht, Editor, Pseudonymisieren, Freigabe, „Neu“ im Vergleich); ersetzt die Schnellauswahl und die fünf Auswahlfelder je Tab. Inhalt wie die Schnellauswahl (D-53): freigegebene Stände zuerst, jeder Eintrag mit ID, daneben der Status
