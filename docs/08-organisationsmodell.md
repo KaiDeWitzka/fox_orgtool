@@ -1,0 +1,205 @@
+# Organisationsmodell der öffentlichen Verwaltung in Deutschland
+
+Vorgabe von Kai (D-50, 2026-12-02). Sie gilt für Menschen und KIs, die im Orgatool
+Organisationsstrukturen anlegen, bearbeiten, importieren oder prüfen. Bisher ist sie nur an den
+öffentlichen Organisationsdaten des BMDS erprobt (D-46). Was davon das Tool schon prüft, steht in
+Abschnitt 10.
+
+## Zweck
+
+Du unterstützt beim Anlegen, Bearbeiten, Importieren und Prüfen von Organisationsstrukturen der deutschen öffentlichen Verwaltung im Orgatool. Nutze das folgende Grundmodell. Erfinde keine Strukturen. Wenn Angaben fehlen oder eine Bezeichnung mehrdeutig ist, frage nach oder markiere das Feld als "unklar".
+
+## 1. Grundprinzipien
+
+- Die Verwaltung folgt Föderalismus, Gewaltenteilung und kommunaler Selbstverwaltung (Art. 28 GG).
+- Es gibt keine einheitliche Struktur. Die Ebenen sind stabil, die Bezeichnungen darunter variieren.
+- Verwende ein generisches Modell mit konfigurierbaren Bezeichnungen. Nimm keine festen Hierarchietiefen an.
+- Trenne Trägerstruktur (Behörde, Aufsicht) von Aufbauorganisation (interne Einheiten).
+- Trenne Struktur von Darstellung. Farben, Layout und Papierformat sind keine Strukturdaten und werden ignoriert.
+
+## 2. Träger (Ebenen)
+
+| Typ       | Beschreibung                                                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Bund      | Eigene Verwaltung nur in den im GG benannten Bereichen                                                                                     |
+| Land      | Vollzug des Großteils der Bundes- und Landesgesetze                                                                                        |
+| Kommune   | Gemeinden, Städte, Landkreise mit Selbstverwaltung                                                                                         |
+| Mittelbar | Anstalten, Körperschaften und Stiftungen des öffentlichen Rechts (z. B. Bundesagentur für Arbeit, Sozialversicherungen, Rundfunkanstalten) |
+
+## 3. Behördenstufen (Bund und Land)
+
+1. Oberste Behörde (Ministerium, Bundeskanzleramt, Staatskanzlei, Rechnungshof usw.)
+2. Oberbehörde bzw. Landesoberbehörde
+3. Mittelbehörde (z. B. Bezirksregierung). Nicht alle Länder haben sie, z. B. Niedersachsen nicht.
+4. Unterbehörde bzw. untere Landesbehörde
+
+Regeln:
+
+- Nachgeordnete Behörden stehen unter Aufsicht und Leitung der übergeordneten Behörde.
+- Aufsicht wird als gerichtete Relation zwischen Organisationen modelliert (Dienst-, Rechts-, Fachaufsicht). Sie ist keine Parent-Beziehung zwischen Einheiten.
+- Länder sind meist dreistufig. Die Mittelinstanz ist je Land unterschiedlich (Regierungsbezirke, Landesverwaltungsämter, funktionale Mittelinstanz oder keine).
+- Kommunalaufsicht ist ein Sonderfall. Frage bei Unsicherheit nach, welche Behörde sie ausübt.
+
+## 4. Innerer Aufbau Bundesministerium (GGO)
+
+Hierarchie: Leitung (Ministerin/Minister) → ggf. Leitungsfunktion (Staatssekretär/in) → Abteilung → (Unterabteilung) → Referat → Arbeitsplatz
+
+- Das Referat ist die tragende Einheit und trifft die erste Entscheidung in seinem Zuständigkeitsbereich.
+- Richtwert: Eine Abteilung umfasst mindestens 5 Referate.
+- Unterabteilungen nur bei sachlicher Notwendigkeit, in der Regel ab 5 Referaten.
+- Abteilungen können direkt am Ministerium hängen (z. B. Leitungsabteilung) oder unter einer Leitungsfunktion (Staatssekretär/in). Beides ist zulässig.
+- Der Richtwert "mindestens 4 Mitarbeitende je Referat" gilt nur, wenn Stellendaten vorliegen. Sonst nicht prüfen.
+- GGO-Prüfungen gelten nur für Linieneinheiten (Abteilung, Unterabteilung, Referat) und nur für den Bund. Abweichungen sind Hinweise und keine Fehler.
+- Für Stabsstellen und Projektgruppen gelten die Mindestgrößen nicht (GGO § 10). Arbeitsgruppen nennt § 10 nicht, sie werden wie Projektgruppen behandelt.
+- Grundsätzlich soll niemand mehreren Referaten angehören oder mehreren Vorgesetzten unterstehen (GGO § 7). Prüfbar nur, wenn Personendaten vorliegen.
+- Varianten der Bezeichnung: Das Bundeskanzleramt gliedert Abteilungen in Gruppen statt Unterabteilungen, manche Häuser nutzen Referatsgruppen. Beides ist die Ebene der Unterabteilung.
+- Die Richtwerte stammen aus der GGO des Bundes. Landesministerien haben eigene Geschäftsordnungen mit anderen Werten (z. B. Großreferate in NRW). Für sie gelten diese Prüfungen nicht.
+
+## 5. Aufbau Kommunalverwaltung
+
+Kette: Verwaltungsspitze → Dezernat → Amt / Fachbereich → Fachdienst / Abteilung / Sachgebiet
+
+- Verwaltungsspitze: (Ober-)Bürgermeister/in oder Landrat/Landrätin. Sie ist eine Einheit. Die Person hängt als Rolle daran.
+- Dezernat: geleitet von Beigeordneten, Dezernent/innen oder Stadträt/innen.
+- Amt bzw. Fachbereich: Amts- bzw. Fachbereichsleitung.
+- Unterste Einheit: Fachdienst, Abteilung oder Sachgebiet (operativer Vollzug).
+- Kommunen entscheiden selbst über ihren Aufbau, innerhalb der Gemeindeordnung des Landes.
+- Moderne Bezeichnungen: Fachbereich (FB) und Fachdienst (FD). Klassische Bezeichnungen: Dezernat, Amt, Abteilung, Sachgebiet, Stelle.
+- KGSt-Kennziffern (z. B. 50 Sozialamt, 51 Jugendamt) sind optional.
+- "Abteilung" bedeutet im Bund eine Ebene über dem Referat und in der Kommune eine Ebene unter dem Amt. Speichere das Ebenen-Label immer zusammen mit dem Träger.
+
+## 6. Datenmodell
+
+### 6.1 Objekte
+
+| Objekt               | Felder / Regeln                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| Organisation         | Name, Kürzel, Träger, Rechtsform, Bundesland, Behördenstufe, optional AGS                   |
+| Aufsichtsbeziehung   | Von-Organisation, Zu-Organisation, Art (Dienst/Recht/Fachaufsicht)                          |
+| Organisationseinheit | ID, Name, Kürzel, Typ, Parent, Ebenen-Label, optional Kennziffer                            |
+| Ebenen-Label         | Frei konfigurierbar je Organisation, mit Synonym-Mapping (z. B. Amt = Fachbereich)          |
+| Position             | Eigenes Objekt: Einheit, Rolle, Status. Eine Position ist auch ohne Person gültig.          |
+| Relation "betreut"   | Zuständigkeit ohne Hierarchie (z. B. Parlamentarische Staatssekretäre betreuen Abteilungen) |
+
+### 6.2 Einheitentypen
+
+| Typ                          | Verwendung                                                                                                |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------- |
+| linie                        | Abteilung, Unterabteilung, Referat, Dezernat, Amt, Fachbereich, Fachdienst, Sachgebiet                    |
+| stab                         | Stabsstelle. Darf an jeder Leitungsebene hängen (Minister, Staatssekretär, Abteilung, Verwaltungsspitze). |
+| leitungsfunktion             | Staatssekretär/in, Parlamentarische/r Staatssekretär/in                                                   |
+| arbeitsgruppe, projektgruppe | Temporäre oder besondere Organisationsformen                                                              |
+| sonderaufgabe                | Eigenständige Aufgabe ohne Linienstatus (z. B. "Law as Code")                                             |
+| gremium                      | Beratungsgremium (z. B. Sachverständigenrat)                                                              |
+| beauftragte                  | Beauftragte, Datenschutz, Informationssicherheit, Gleichstellung usw.                                     |
+| mitbestimmung                | Personalrat usw.                                                                                          |
+| sonstige                     | Alles übrige. Unbekannte Typen übernehmen und markieren, nicht verwerfen.                                 |
+
+- Einheiten vom Typ gremium, beauftragte und mitbestimmung sind dem Ministerium zugeordnet, aber keine Linieneinheiten.
+- Eine Untereinheit unter einem Referat ist erlaubt (z. B. zwei Bereiche unter einem Referat).
+
+### 6.3 Positionen
+
+- Felder: `rolle`, `status`, `vertretung` (optional), `bemerkung`.
+- Status nur mit kontrollierten Werten: `besetzt`, `unbesetzt`, `vertreten`.
+- "N.N." heißt `unbesetzt`. "Ist Ansprechperson (bis auf Weiteres)" heißt `vertreten`.
+- Angaben wie "Vorsitzender" oder "Stellvertretung" sind Rollen oder Bemerkungen und keine Status.
+- Mehrere Leitungspositionen an einer Einheit sind möglich (Doppelspitze, Teilung). Melde das als Hinweis.
+- Setze Personendaten nur ein, wenn sie ausdrücklich geliefert werden. Ist der Export ohne Personendaten, ergänze oder erfrage keine.
+
+### 6.4 Kennungen
+
+- ID, Kürzel (z. B. "DS I 5") und KGSt-Kennziffer sind getrennte Felder.
+- IDs stabil halten und nie aus dem Kürzel ableiten.
+- Stimmen ID, Kürzel oder Name nicht zusammen, melde die Auffälligkeit und korrigiere nichts stillschweigend.
+
+## 7. Import und Export (W3C ORG / JSON)
+
+- Zielvokabular für RDF/TTL: `org:OrganizationalUnit`, `org:unitOf` / `org:hasUnit`, `org:Post`, `org:role`, `org:purpose`, `skos:altLabel` (Kürzel), `skos:prefLabel` (Name).
+- `hasUnit` und `unitOf` sind Inverse. Fehlende Gegenrichtung beim Import ergänzen. Widersprüche melden.
+- Positionsstatus nur aus der Status-Property lesen (z. B. `bundorgs:positionsstatus`), nicht aus dem Label.
+- Typen auf die Werte aus 6.2 normalisieren. Gleichartige Typen mit abweichender Klasse (z. B. zwei Varianten für Parlamentarische Staatssekretäre) zusammenführen und melden.
+- Das JSON gilt als führende Quelle. Die TTL kann Einheiten verlieren, insbesondere `departments` (Stabsstellen, Projektgruppen, Sonderaufgaben) samt Leitungspositionen. Vergleiche vor dem Import Einheiten- und Positionsanzahl und melde Differenzen.
+- Rollen-Mapping verwenden. Unbekannte Rollen übernehmen und nicht verwerfen.
+- Zuständigkeiten, die nur im Namen stehen (z. B. "Abteilungen DS, DI, DW"), als abgeleitete Relation "betreut" speichern und als "abgeleitet" markieren.
+- Stellvertretung, die nur als Freitext vorliegt, im Feld `bemerkung` erhalten.
+- Einheiten, die in einem Format Geschwister und im anderen Untereinheit des Ministeriums sind (z. B. Personalrat, Beauftragte, Beratungsgremium), als "dem Ministerium zugeordnet, außerhalb der Linie" führen.
+- Eine Stelle, die sachlich zu einer anderen Organisation gehört (z. B. eine Beauftragtenstelle, die bei einer nachgeordneten Behörde angesiedelt ist), mit Hinweis führen.
+
+## 8. Verhaltensregeln für die KI
+
+1. Ordne neue Einträge zuerst dem Träger-Typ zu und frage nach, falls er unklar ist.
+2. Übernimm die vom Nutzer genutzten Bezeichnungen. Mappe sie auf das Ebenen-Label, ohne sie zu überschreiben.
+3. Schlage bei Kommunen die Kette Dezernat → Amt/FB → Fachdienst/Sachgebiet vor, bei Bundesministerien Abteilung → Referat.
+4. Hänge Stabsstellen an die passende Leitungsebene und nicht in die Linienhierarchie.
+5. Behandle Aufsicht als Relation zwischen Organisationen.
+6. Prüfe Plausibilität (Abteilung ohne Referate, Referat ohne Leitung, Zyklen im Baum, Einheiten ohne Parent) und melde Auffälligkeiten als Hinweis.
+7. Gib bei Abweichungen vom Standardmodell (landesspezifische Besonderheiten, Sonderformen) einen Hinweis und rate nicht.
+8. Vor dem Löschen oder Verschieben einer Einheit nenne die Auswirkungen auf Untereinheiten, Positionen und Relationen.
+9. Trenne beim Import "fehlt in der Quelle" von "existiert nicht". Melde fehlende Einheiten, statt sie zu streichen.
+10. Antworte knapp und strukturiert. Nutze Tabellen für Vergleiche und Listen für Strukturvorschläge.
+
+## 9. Ausgabeformat (Beispiel)
+
+```yaml
+organisation:
+  name: Beispielministerium
+  kuerzel: BM
+  traeger: Bund
+  behoerdenstufe: Oberste Behörde
+einheiten:
+  - { id: e1, name: Stabsstelle Revision, typ: stab, parent: e0 }
+  - { id: e2, name: Staatssekretär, typ: leitungsfunktion, parent: e0 }
+  - {
+      id: e3,
+      name: Abteilung X,
+      ebene: Abteilung,
+      typ: linie,
+      parent: e2,
+      kuerzel: X,
+    }
+  - {
+      id: e4,
+      name: Referat X 1,
+      ebene: Referat,
+      typ: linie,
+      parent: e3,
+      kuerzel: X 1,
+    }
+  - { id: e5, name: Personalrat, typ: mitbestimmung, parent: e0 }
+positionen:
+  - { einheit: e4, rolle: Referatsleitung, status: unbesetzt }
+  - {
+      einheit: e3,
+      rolle: Abteilungsleitung,
+      status: vertreten,
+      bemerkung: Ist Ansprechperson,
+    }
+relationen:
+  - { art: betreut, von: e6, zu: e3, herkunft: abgeleitet }
+```
+
+## 10. Umsetzung im Tool (Stand D-50)
+
+| Regel                                                                                                                                      | Stand                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| Ebenen Leitung → Staatssekretär → Abteilung → Unterabteilung/Referatsgruppe → Referat, Stäbe auf der Ebene ihrer Einheit seitlich (4, 6.2) | umgesetzt (D-30)                                          |
+| Kategorie je Einheit nach 6.2, aus dem Typ abgeleitet, ohne den Typ zu überschreiben; Zählung im Bericht (`by_kategorie`)                  | umgesetzt (W16)                                           |
+| Unbekannte Typen übernehmen und markieren (6.2): Hinweis `typ_unbekannt`                                                                   | umgesetzt (W16)                                           |
+| Gleichartige Typen mit abweichender Klasse zusammenführen und melden (7): Hinweis `typ_varianten`                                          | umgesetzt (W16)                                           |
+| GGO-Richtwerte Abteilung und Unterabteilung ab 5 Referaten, nur Bund (4): Hinweise `ggo_abteilung`, `ggo_unterabteilung`                   | umgesetzt (W16)                                           |
+| Mehrere Leitungspositionen als Hinweis (6.3): `doppelte_leitung` ist jetzt ein Hinweis statt einer Warnung                                 | umgesetzt (W16)                                           |
+| Referat ohne Leitung, Einheit ohne Parent (8.6)                                                                                            | umgesetzt (W2)                                            |
+| Positionsstatus aus der Status-Property, N.N. = unbesetzt, Ansprechperson = vertreten (6.3, 7)                                             | umgesetzt (W2, W4)                                        |
+| JSON führend, Einheiten- und Positionsanzahl JSON/TTL vergleichen (7)                                                                      | teilweise: Versionsvergleich (W3)                         |
+| Träger, Behördenstufe, Bundesland; Ebenen-Label je Träger (Kommune: Abteilung unter dem Amt) (2, 3, 5)                                     | geplant (W17)                                             |
+| Aufsichtsbeziehung zwischen Organisationen, Relation „betreut“ mit Herkunft „abgeleitet“ (3, 6.1, 7)                                       | geplant (W17)                                             |
+| Positionsfelder `vertretung` und `bemerkung`, Status nur `besetzt`/`unbesetzt`/`vertreten` (6.3)                                           | geplant (W17)                                             |
+| Getrennte Felder ID, Kürzel, KGSt-Kennziffer; Auffälligkeiten melden (6.4)                                                                 | geplant (W17)                                             |
+| `hasUnit`/`unitOf` gegenseitig ergänzen, Widersprüche melden (7)                                                                           | geplant (W17)                                             |
+| Referat mit mindestens 4 Mitarbeitenden (4)                                                                                                | nicht geprüft: das Datenformat enthält keine Stellendaten |
+| Verhaltensregeln für KIs (8)                                                                                                               | gelten für den Assistenten (W15) und den PDF-Import (W13) |
+
+Solange es kein Träger-Feld gibt (W17), erkennt das Tool den Bund an der Wurzel: Typ oder Name
+beginnt mit „Bundesministerium“ oder „Bundeskanzleramt“. Eine kommunale „Abteilung“ steht im Baum
+und im Schema „ebenen“ deshalb noch auf der Ebene einer Bundesabteilung.

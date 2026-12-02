@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Organisationsmodell der Verwaltung als Vorgabe (2026-12-02, D-50, W16)
+
+- Neue Vorgabe `docs/08-organisationsmodell.md` (Kais Regelwerk, ergänzt um nachgeprüfte GGO-Stellen). Bisher nur an den öffentlichen BMDS-Daten erprobt
+- `app/orgmodell.py`: Kategorie je Einheit nach Abschnitt 6.2 (Linie, Stab, Leitungsfunktion, Arbeits-/Projektgruppe, Sonderaufgabe, Gremium, Beauftragte, Mitbestimmung, Sonstige), aus dem Typ abgeleitet; der Typ selbst bleibt unverändert
+- Bericht: neue Hinweise `typ_unbekannt`, `typ_varianten`, `ggo_abteilung`, `ggo_unterabteilung` (unter 5 Referaten, nur Bund) und Zählung `by_kategorie`; `doppelte_leitung` ist jetzt ein Hinweis statt einer Warnung
+- Fix: „Referat ohne Leitung“ traf über den Teilstring „referat“ auch die Referatsgruppe
+- Tests: `tests/test_orgmodell.py` (Regressionstest Referatsgruppe vorher rot). Doku: Handbuch de+en, Anforderungen W16/W17, README
+
 ### Aktueller Stand bleibt, der Rest fällt automatisch raus (2026-12-02, D-48)
 
 - Auto-Löschung (Aufbewahrungsfrist `retention_days` und Obergrenze `max_documents`): Je Organigramm (gleicher Titel, ohne Groß/Klein- und Leerraum-Unterschiede) bleibt der **neueste freigegebene** Stand erhalten, auch über die Frist hinaus. Ältere freigegebene Stände, Entwürfe und Stände in Prüfung fallen wie bisher automatisch raus. Löst D-42 („freigegeben ist kein Löschschutz“) ab

@@ -499,3 +499,23 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Rechte-Reparatur:** `pseudonym/` → `0o700`, vorhandene Mappings → `0o600` (`repair_mapping_permissions()`, Start + Cleanup) — Altbestand vor W12 hatte teils `0o644`
 - **Atomares Schreiben:** `save_mapping` per `os.open(..., 0o600)` + tmp + `os.replace` — direkt eingeschränkte Rechte, kein partielles JSON bei Absturz
 - Regressionstests `tests/test_nacharbeit_r11.py` (zuerst rot)
+
+## D-50: Organisationsmodell der öffentlichen Verwaltung als Vorgabe (2026-12-02, Kai)
+
+- Kais Regelwerk zum Aufbau deutscher Behörden ist Vorgabe für Menschen und KIs im Orgatool:
+  `docs/08-organisationsmodell.md`. Bisher nur an den öffentlichen BMDS-Organisationsdaten erprobt
+  (D-46). Ergänzt um die nachgeprüften GGO-Stellen (§ 8 Mindestgrößen, § 10 Ausnahme für Stäbe
+  und Projektgruppen, § 7 ein Referat je Person), die Variante „Gruppe“ und den Hinweis, dass
+  Landes-Geschäftsordnungen andere Richtwerte haben.
+- **W16 (umgesetzt, ohne Änderung am Datenformat):** `app/orgmodell.py` leitet aus dem Typ die
+  Kategorie nach Abschnitt 6.2 ab; der Typ bleibt unverändert. Bericht: neue Hinweise
+  `typ_unbekannt`, `typ_varianten` (Typ als RDF-Klassenname neben der Bezeichnung),
+  `ggo_abteilung`, `ggo_unterabteilung` (unter 5 Referaten, nur Bund) sowie `by_kategorie`.
+  `doppelte_leitung` ist ein Hinweis statt einer Warnung (Doppelspitze ist zulässig). Fix:
+  „Referat ohne Leitung“ traf auch die Referatsgruppe.
+- **Bund erkennen:** Solange es kein Träger-Feld gibt, gilt ein Dokument als Bund, wenn Typ oder
+  Name einer Wurzel mit „Bundesministerium“ oder „Bundeskanzleramt“ beginnt.
+- **W17 (Backlog, braucht Go):** Träger und Behördenstufe, Ebenen-Label je Träger (kommunale
+  Abteilung unter dem Amt), Aufsicht und „betreut“ als Relationen, Positionsfelder `vertretung`
+  und `bemerkung` mit kontrolliertem Status, KGSt-Kennziffer. Erweitert das Datenformat und
+  betrifft JSON, TTL und API v1.

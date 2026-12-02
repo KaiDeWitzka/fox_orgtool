@@ -155,6 +155,14 @@ Schwere (Warnung/Hinweis), Prüfung, Einheit und Detail: **Referat ohne Leitung*
 anzeigen“ springst du direkt zur markierten Einheit in der Karte. API:
 `GET /api/documents/{uuid}/report`.
 
+Dazu kommen Hinweise aus dem [Organisationsmodell](08-organisationsmodell.md) (D-50):
+**Unbekannter Typ** (der Typ passt zu keiner Kategorie und wird trotzdem übernommen),
+**Typvarianten** (gleichartige Typen, einer davon als RDF-Klassenname, typisch nach TTL-Import)
+und, nur für Bundesministerien, **Abteilung bzw. Unterabteilung unter GGO-Richtwert** (weniger
+als 5 Referate). Das sind Hinweise, keine Fehler. Eine doppelte Leitungsrolle ist ebenfalls ein
+Hinweis, weil Doppelspitzen zulässig sind. Unter `by_kategorie` zählt der Report die Einheiten je
+Kategorie (Linie, Stab, Leitungsfunktion, Gremium, Beauftragte usw.).
+
 Der Bericht zeigt zusätzlich einen Block **Kennzahlen** (UC 4): Einheiten gesamt, Posten
 gesamt, Tiefe/Breite des Baums, Einheiten pro **D-30-Ebene mit Namen** (z. B. Leitung, Abteilung, Referat — dieselben Ebenen wie Farbschema und Baum, W10/R4), Abteilungen und Referate **exakt nach Typ** (Referatsgruppe/Stabsreferat zählen nicht als Referat), Ø Referate pro
 Abteilung, vakante Posten und Vakanzquote. Über **„Kennzahlen als CSV (für Excel) exportieren“**

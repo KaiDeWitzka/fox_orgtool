@@ -95,6 +95,23 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Tests: barrierefreies PDF behauptet Title/Lang/StructTreeRoot/Marked; veraPDF-Check in der CI
   (optional, D-34-Hinweis)
 
+## Welle 16 (W16) — Organisationsmodell: Kategorien + Plausibilitätshinweise ✅ (erledigt 2026-12-02, D-50)
+
+- Vorgabe: `docs/08-organisationsmodell.md`
+- Kategorie je Einheit nach Abschnitt 6.2 aus dem Typ, Zählung im Bericht
+- Hinweise: unbekannter Typ, Typvarianten, GGO-Richtwerte Abteilung/Unterabteilung (nur Bund);
+  doppelte Leitung ist ein Hinweis
+- Tests: `tests/test_orgmodell.py`
+
+## Welle 17 (W17) — Organisationsmodell: Träger, Relationen, Positionsfelder ⏳ (Backlog, D-50)
+
+- Organisation mit Träger (Bund/Land/Kommune/mittelbar), Behördenstufe, Bundesland, optional AGS
+- Ebenen-Label je Träger mit Synonymen; Kommune: Dezernat → Amt/Fachbereich → Fachdienst/Abteilung/Sachgebiet
+- Aufsichtsbeziehung (Dienst-/Rechts-/Fachaufsicht) und Relation „betreut“ (Herkunft „abgeleitet“)
+- Positionen: `vertretung`, `bemerkung`, Status nur `besetzt`/`unbesetzt`/`vertreten`
+- Getrennte Felder ID, Kürzel, KGSt-Kennziffer; `hasUnit`/`unitOf` gegenseitig ergänzen
+- Betrifft JSON, TTL, API v1 und Editor; startet erst auf Go von Kai
+
 ## Welle 15 (W15) — UC 11: Assistent „Daten → Orga“ (Guided Wizard) ⏳ (Backlog, Kai 2026-12-01)
 
 - Use Case: geführter Assistent, der per Frage-Antwort-Dialog die Datenquelle (JSON oder TTL)

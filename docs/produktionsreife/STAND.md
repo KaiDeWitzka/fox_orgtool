@@ -1,6 +1,6 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-01, main `c97aa9b` (W12 gemerged als PR #48) + PR #49 (Logo, D-44). Release-PR #50 (v0.4.2) und Doku-PR #51 (UC 10/11) offen, CI jeweils grün.
+Stand: 2026-12-02, main `20afb4a` (D-48/D-49 gemerged, PR #55). W16 Organisationsmodell (D-50) auf `vibe/orgtool-164fb6`, W17 im Backlog.
 
 CI-Monitoring: alle PRs #25–#51 laufend beobachtet — durchgehend grün (gitleaks, codeql ×3, ci mit test 3.12/3.13 + docker, scan ×2). Von Vibe gefixt: PR #40 (Konflikt/D-Nummern nach #41/#42), #45 (prettier + D-42-Kollision), #48 (prettier nach main-Merge + D-44→D-45). Kampagne W0–W12 produktionsreif; alle Review-Runden R2–R10 erledigt; Release-Blocker (D-40) behoben und vom Reviewer bestätigt.
 
@@ -117,6 +117,8 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W12     | Pseudo-Prozess (D-45) + DSGVO Mapping-Löschung                 | erledigt  | PR #48, `tests/test_nacharbeit_w12.py`             |
 | —       | Logo Fuchskopf (D-44)                                          | erledigt  | PR #49                                             |
 | W13–W15 | UC 9 PDF2JSON/TTL, UC 10 PDF barrierefrei, UC 11 Assistent     | Backlog   | `docs/01-anforderungen.md`, D-46/D-47              |
+| W16     | Organisationsmodell: Kategorien + Hinweise (D-50)              | erledigt  | `tests/test_orgmodell.py`                          |
+| W17     | Organisationsmodell: Träger, Relationen, Positionsfelder       | Backlog   | `docs/08-organisationsmodell.md`, D-50             |
 
 Fix (2026-11-28, Screenshots): Titel im Sunburst wird per fit_text() mit Ellipsis auf die
 viewBox-Breite gekuerzt (nicht mehr abgeschnitten); Typ-Zeile im Baum wird gekuerzt (Ellipsis)
