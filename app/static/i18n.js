@@ -115,6 +115,7 @@ const I18N = {
     metrics_title: "Kennzahlen",
     metrics_csv: "Kennzahlen als CSV (für Excel) exportieren",  // W10/R4: ehrlich beschriften, kein xlsx
     m_units: "Einheiten gesamt",
+    metrics_none: "Keine Kennzahlen verfügbar.",
     m_positions: "Posten gesamt",
     m_tiefe: "Tiefe (Ebenen)",
     m_breite: "Breite (max. Einheiten pro Ebene)",
@@ -313,6 +314,7 @@ const I18N = {
     metrics_title: "Key figures",
     metrics_csv: "Export key figures as CSV (for Excel)",  // W10/R4: honest label, no xlsx
     m_units: "Units total",
+    metrics_none: "No metrics available.",
     m_positions: "Positions total",
     m_tiefe: "Depth (levels)",
     m_breite: "Width (max. units per level)",

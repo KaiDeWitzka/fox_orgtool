@@ -425,11 +425,17 @@
     const box = $("#metrics-box");
     const body = $("#metrics-body");
     if (!box || !body) return;
+    // D-53: Box bleibt immer sichtbar, sonst springt das Layout beim Select-Wechsel
+    box.hidden = false;
     if (!m) {
-      box.hidden = true;
+      body.replaceChildren();
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.textContent = t("metrics_none");
+      tr.appendChild(td);
+      body.appendChild(tr);
       return;
     }
-    box.hidden = false;
     $("#metrics-csv").setAttribute("href", `/api/documents/${encodeURIComponent(uuid)}/metrics.csv`);
     const de = currentLang() !== "en";
     const fmtN = (n) => (n === null || n === undefined ? "—" : String(n).replace(".", de ? "," : "."));

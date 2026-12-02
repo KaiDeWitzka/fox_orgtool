@@ -541,4 +541,5 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Oberes Menü gerahmt + beschriftet:** Optionen-Toolbar als `menu-frame` (Rand, Label „Optionen“), Zoom-Gruppe bekommt wie die anderen Gruppen `tool-group` + Label
 - **Tab-Menü im Header ebenso gerahmt + beschriftet** (`tabs-frame`, Label „Menü“, Kai-Nachschlag per Screenshot): Umrandung um die Nav-Tabs wie beim Optionen-Menü
 - Bericht-Tab geprüft: Auswahl im Doc-Select rendert Befunde/Kennzahlen des gewählten Stands (per `textContent`, „In Karte zeigen“ springt hinein) — plus ID im Select
+- **Bericht springt nicht mehr:** Kennzahlen-Box (`#metrics-box`) bleibt beim Select-Wechsel immer sichtbar (statt `hidden` bei fehlenden Metriken jetzt Zeile „Keine Kennzahlen verfügbar“), Inhalt wird erst nach erfolgreichem Fetch ersetzt — kein Layout-Sprung mehr zwischen Ständen mit/ohne Befunde
 - UI-DOM-Checks angepasst/erweitert (9 Spalten, ID-Spalte, Menü-Rahmen, Zoom-Label, Schnellauswahl, Bericht-Select mit ID). Gate grün. Doku: Handbuch 02/2 de+en, CHANGELOG, STAND
