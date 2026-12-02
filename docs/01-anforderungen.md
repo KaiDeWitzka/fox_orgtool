@@ -73,3 +73,23 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
   gleiches Größenlimit wie Upload, Fehlermeldungen sanitizert — nie Dateiinhalt/Stacktrace)
 - Sicherheit: Fehler-Rendering per textContent (kein HTML), CSRF-Middleware gilt für die
   POSTs; Barrierefreiheit: Textarea mit Label, Status via aria-live, Tastatur bedienbar
+
+## Welle 14 (W14) — UC 10: PDF nachträglich barrierefrei machen ⏳ (Backlog, Kai 2026-12-01)
+
+- Use Case: ein bestehendes PDF (z. B. öffentlich veröffentlichtes Organigramm-PDF, D-46 in PR #50)
+  nachträglich barrierefrei machen — BITV 2.0 / PDF/UA: Dokumenttitel, Sprache, Lesereihenfolge,
+  Strukturbaum (Tags), Alt-Texte
+- Ansätze (noch zu wählen): Re-Render aus der maschinenlesbaren Quelle (JSON/TTL), falls
+  vorhanden — sauberste Tagging-Qualität; sonst Tagging des vorhandenen PDFs (pikepdf:
+  Strukturbaum, MarkInfo, Lang, Title). Ausgabe: barrierefreies PDF + Prüfbericht (veraPDF o. ä.)
+- Tests: barrierefreies PDF behauptet Title/Lang/StructTreeRoot/Marked; veraPDF-Check in der CI
+  (optional, D-34-Hinweis)
+
+## Welle 15 (W15) — UC 11: Assistent „Daten → Orga“ (Guided Wizard) ⏳ (Backlog, Kai 2026-12-01)
+
+- Use Case: geführter Assistent, der per Frage-Antwort-Dialog die Datenquelle (JSON oder TTL)
+  aufbaut — Behörde, Hierarchie-Ebenen, Einheiten, Posten, Personen/Kontakte — und daraus eine
+  valide Organigramm-Vorlage erzeugt (die dann als Organigramm gerendert/exportiert wird)
+- Umsetzung: eigener Tab „Assistent“ (oder CLI) mit Schritt-Dialog, Validierung je Schritt
+  (UC 2/UC 8), Export als JSON/TTL in die History; barrierefrei (Tastatur, aria-live, Labels)
+- Tests: geführter Durchlauf erzeugt valides JSON/TTL, das der Parser akzeptiert und rendert
