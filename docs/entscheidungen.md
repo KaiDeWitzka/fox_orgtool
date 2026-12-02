@@ -507,3 +507,9 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Upload:** `detect_format` erkennt `%PDF-`/`.pdf`; `parse_document` liefert ein Dokument mit `source_format="pdf"` (Titel aus den PDF-Metadaten, sonst Dateiname; Organigramm-Parser erst in W13). Die **remediierte** Fassung wird gespeichert; die Upload-Antwort enthält den Prüfbericht (`pdfua`: title/lang/marked/struct_tree/tabs/pages). `GET .../file` liefert `application/pdf`. Ungültige/verschlüsselte PDFs → sanitizierte Fehlermeldung (kein Dateiinhalt)
 - **Pseudonymisieren von PDF** erst nach W13 (409 in `/file?pseudo=1` und `POST .../pseudonymize`)
 - Tests: `tests/test_pdfua.py` (8: Formaterkennung, Remediation-Marker, vorhandene Sprache, verschlüsselt/ungültig abgelehnt, API Upload+Download+Liste, 409). Gate grün. Doku: 01-anforderungen W14, Handbuch 02/12 de+en, CHANGELOG, STAND
+
+## D-51: Einstellungen + Optionen im UI wie fox_netmap sichtbar (2026-12-02, Kai)
+
+- **Zahnrad im Header** (`#btn-settings`, ⚙ neben dem H/D-Toggle) öffnet den Einstellungen-Tab direkt — wie fox_netmap (`btn-settings.hdr-settings`)
+- **Optionen-Toolbar immer sichtbar:** Layout/Farbschema/Suche/Zoom/Export liegt nicht mehr im versteckten `#viewer`, sondern direkt über der Karte; ohne geladenes Dokument sind die Controls deaktiviert (`setToolbarEnabled(false)`), nach Anzeigen wieder aktiv
+- UI-DOM +6 Checks (Toolbar sichtbar/deaktiviert ohne Dokument, Zahnrad vorhanden + aktiviert Tab, Toolbar nach Anzeigen aktiv). Gate grün

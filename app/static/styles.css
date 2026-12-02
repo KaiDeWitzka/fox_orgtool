@@ -150,6 +150,24 @@ body {
   display: flex;
   gap: 8px;
 }
+/* Zahnrad: Einstellungen direkt im Header erreichbar (Vorbild fox_netmap) */
+#btn-settings.hdr-settings {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+#btn-settings.hdr-settings .gear {
+  font-size: 16px;
+  line-height: 1;
+}
+#btn-settings.hdr-settings:hover,
+#btn-settings.hdr-settings:focus-visible {
+  background: var(--accent);
+  color: #fff;
+}
 
 .tab {
   border: 1px solid var(--line);

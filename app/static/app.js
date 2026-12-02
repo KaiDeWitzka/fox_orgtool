@@ -230,6 +230,7 @@
   // --- Viewer ------------------------------------------------------------------
   function hideViewer() {
     $("#viewer").hidden = true;
+    setToolbarEnabled(false);
     state.current = null;
     state.doc = null;
     state.selected = null;
@@ -241,6 +242,7 @@
     const doc = await apiJson(`/api/documents/${encodeURIComponent(uuid)}`);
     state.doc = doc;
     $("#viewer").hidden = false;
+    setToolbarEnabled(true);
     $("#viewer-title").textContent = `${doc.title || "—"} · ${doc.version || "—"}`;
     const ps = $("#paper-select");
     if (ps && doc.paper_size && [...ps.options].some((o) => o.value === doc.paper_size.toUpperCase())) {
@@ -734,6 +736,16 @@
         if (!tab.disabled) activateTab(tab.getAttribute("data-tab"));
       });
     });
+    // Zahnrad im Header oeffnet Einstellungen (wie fox_netmap)
+    $("#btn-settings").addEventListener("click", () => activateTab("einstellungen"));
+  }
+
+  // Optionen (Toolbar) wie fox_netmap immer sichtbar; ohne Dokument deaktiviert
+  function setToolbarEnabled(on) {
+    for (const id of ["layout-select", "scheme-select", "search", "paper-select", "zoom-in", "zoom-out", "zoom-reset", "export-svg", "export-pdf"]) {
+      const el = document.getElementById(id);
+      if (el) el.disabled = !on;
+    }
   }
 
   function activateTab(name) {
@@ -1271,6 +1283,7 @@
     wireSearch();
     wireToolbar();
     wireTabs();
+    setToolbarEnabled(false); // Toolbar sichtbar, aber ohne Dokument deaktiviert
     wireBericht();
     wirePseudo();
     wireFreigabe();
