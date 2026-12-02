@@ -55,3 +55,44 @@ def test_env_example_covers_settings() -> None:
     env = (REPO / ".env.example").read_text(encoding="utf-8")
     for field in cfg.Settings.model_fields:
         assert f"ORGT_{field.upper()}=" in env, f"ORGT_{field.upper()} fehlt in .env.example"
+
+
+def _d_nummern(text: str) -> list[int]:
+    return [int(m) for m in re.findall(r"^## D-(\d+)\b", text, flags=re.M)]
+
+
+def test_entscheidungen_eindeutig_und_neueste_zuletzt() -> None:
+    """UEBERGABE 9.7: parallele PRs haben dieselbe D-Nummer vergeben (#53/#54, #56/#57/#58).
+    Jede Nummer nur einmal; neue Entscheidungen werden hinten angehaengt."""
+    nummern = _d_nummern((REPO / "docs" / "entscheidungen.md").read_text(encoding="utf-8"))
+    doppelt = sorted({n for n in nummern if nummern.count(n) > 1})
+    assert not doppelt, f"D-Nummern mehrfach vergeben: {doppelt}"
+    assert nummern[-1] == max(nummern), f"letzter Eintrag D-{nummern[-1]} ist nicht die hoechste Nummer"
+
+
+def test_entscheidungs_pruefung_erkennt_doppelte_nummer() -> None:
+    text = "## D-1: a\n\n## D-2: b\n\n## D-2: c\n"
+    nummern = _d_nummern(text)
+    assert nummern == [1, 2, 2] and nummern.count(2) == 2
+
+
+# Dateien, die die Regel selbst beschreiben, duerfen den Platzhalter nennen
+_PLATZHALTER_ERLAUBT = {"CLAUDE.md", "docs/produktionsreife/UEBERGABE.md", "tests/test_docs.py"}
+
+
+def test_kein_nummern_platzhalter_vor_dem_push() -> None:
+    """UEBERGABE 9.7: waehrend der Arbeit steht D-NEU, vor dem Push die echte Nummer."""
+    treffer = []
+    for path in [
+        *REPO.glob("*.md"),
+        *REPO.glob("docs/**/*.md"),
+        *REPO.glob("app/**/*.py"),
+        *REPO.glob("app/static/*.js"),
+        *REPO.glob("tests/**/*.py"),
+    ]:
+        rel = path.relative_to(REPO).as_posix()
+        if rel in _PLATZHALTER_ERLAUBT or "node_modules" in rel:
+            continue
+        if "D-NEU" in path.read_text(encoding="utf-8"):
+            treffer.append(rel)
+    assert not treffer, f"Platzhalter D-NEU noch nicht ersetzt in: {treffer}"

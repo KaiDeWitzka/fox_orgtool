@@ -233,6 +233,20 @@ Erst wenn **alle** Writer einer Welle zurück sind, in dieser Reihenfolge:
   Repos (`CONTRIBUTING.md`).
 - Nach dem Merge (durch Kai im UI) löscht Kai den Arbeits-Branch wieder; der Agent löscht keine
   Branches selbst (siehe 9.1).
+- **Laufende Nummern erst direkt vor dem Push vergeben.** Entscheidungen (`D-<n>`), Wellen
+  (`W<n>`) und Review-Runden zählen über alle Agenten und alle offenen PRs. Während der Arbeit
+  steht überall der Platzhalter `D-NEU` (Doku, CHANGELOG, Code-Kommentare, Tests). Direkt vor dem
+  Push: `git fetch`, die höchste Nummer auf `origin/main` ermitteln
+  (`git show origin/main:docs/entscheidungen.md | grep '^## D-'`) und die offenen PRs ansehen
+  (`gh api repos/<owner>/<repo>/pulls --jq '.[].title'`), dann die nächste freie Nummer einsetzen.
+  `grep -rn 'D-NEU'` muss danach leer sein; das Gate prüft das (`tests/test_docs.py`, dort auch
+  eindeutige D-Nummern). Die Nummer steht auch im PR-Titel, damit der nächste Agent sie sieht.
+- **Kollision nach dem Merge:** Wer zuerst auf `main` ist, behält die Nummer; der spätere PR
+  nummeriert um (Doku, Code-Kommentare, PR-Titel). Zwei Entscheidungen werden nie unter einer
+  Nummer zusammengeführt. Bei einem Merge-Konflikt in `entscheidungen.md`, `CHANGELOG.md` oder
+  `STAND.md` bleiben beide Abschnitte vollständig erhalten, der von `main` zuerst. Nach „Update
+  branch“ im UI erst `git diff origin/main` lesen: Git verschiebt bei angehängten Abschnitten gern
+  Zeilen ineinander, ohne einen Konflikt zu melden.
 
 ### 9.8 Kampagnenstand auf Platte, nach jeder Welle
 

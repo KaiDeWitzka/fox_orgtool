@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Arbeitsprotokoll: laufende Nummern erst vor dem Push (2026-12-02)
+
+- `UEBERGABE.md` 9.7 und `CLAUDE.md`: D-, W- und Review-Nummern erst direkt vor dem Push vergeben, bis dahin ein Platzhalter (9.7); bei Kollision nummeriert der spätere PR um, Abschnitte werden nie zusammengeführt
+- Guard in `tests/test_docs.py`: D-Nummern eindeutig, neueste zuletzt, kein übrig gebliebener Platzhalter (hätte die doppelte D-48 aus #53/#54 im Gate gestoppt)
+
 ### Organisationsmodell der Verwaltung als Vorgabe (2026-12-02, D-52, W16)
 
 - Neue Vorgabe `docs/08-organisationsmodell.md` (Kais Regelwerk, ergänzt um nachgeprüfte GGO-Stellen). Bisher nur an den öffentlichen BMDS-Daten erprobt
