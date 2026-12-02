@@ -85,6 +85,6 @@ uv run python -m app parse DATEI [--svg out.svg] [--pdf out.pdf] [--layout tree|
 
 ## Runtipi
 
-Runtipi-Apps werden bis zur Freigabe im privaten Repo `fox_tmp` gepflegt, produktiv in
-`foxhole` (siehe Projektkonvention). Compose-Datei ist runtipi-kompatibel (ein Dienst,
+Runtipi-Apps werden im Store-Repo `foxhole` gepflegt (Weg: fox_orgtool → `foxhole`, siehe
+Projektkonvention). Compose-Datei ist runtipi-kompatibel (ein Dienst,
 Port über `ORGTOOL_PORT`, Volume `./data`).

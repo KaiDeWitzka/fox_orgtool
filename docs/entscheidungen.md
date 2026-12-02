@@ -165,8 +165,8 @@ Knotenradius und Wurzelring werden adaptiv so gewaehlt, dass keine Knoten ueberl
 
 ## D-12: Runtipi-Verteilung und Sichtbarkeit
 
-Runtipi-Apps entstehen bis zur Freigabe in `fox_tmp`, produktiv in `foxhole`
-(Projektkonvention des Auftraggebers). **fox_orgtool ist bewusst public** (beschlossen
+Runtipi-Apps gehen direkt aus dem Projekt-Repo in den Store `foxhole` (Projektkonvention des
+Auftraggebers; ein Test-Store dazwischen entfällt, Kai 2026-12-02). **fox_orgtool ist bewusst public** (beschlossen
 2026-11-28, Kai): Das Repo enthaelt ausschliesslich pseudonymisierte Beispieldaten —
 der Guard `tests/test_no_real_data.py` + gitleaks stellen sicher, dass Originaldaten nie
 eingecheckt werden. Interne Daten liegen nur im Daten-Volume der jeweiligen Instanz.
@@ -606,3 +606,18 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   (nur `example.org`, Guard-Test) werden ins Image kopiert. `POST /api/examples/{name}` nimmt nur
   Namen aus einer festen Liste, nie einen Pfad aus der URL; ab Rolle editor wie ein Upload.
   `/api/meta` nennt die vorhandenen Beispiele; fehlen die Dateien, gibt es keine Knöpfe.
+
+## D-57: Ein Tab „Erstellen“ für W13 und W15 (2026-12-02, Kai)
+
+- W13 (Organigramm aus PDF) und W15 (Assistent) bekommen **einen gemeinsamen Menüpunkt
+  „Erstellen“** statt je eines eigenen Tabs. Beide erzeugen ein Organigramm aus etwas, das noch
+  keines ist, und teilen den Ablauf: Eingabe → Prüfschritt → Speichern in den Verlauf. Das Menü
+  wächst so um einen statt um zwei Einträge.
+- Einstiege: „Aus PDF“ (W13), „Mit dem Assistenten“ (W15, kommt erst mit W15 dazu). Außerdem nach
+  dem Upload eines PDFs ein Hinweis „Organigramm aus diesem PDF auslesen?“ und dieselbe Aktion in
+  der PDF-Zeile des Verlaufs.
+- Der **Prüfschritt** ist Pflicht (Regel „nie raten“, `docs/08-organisationsmodell.md`
+  Abschnitt 8): erkannte Einheiten, Posten und Ebenen als Tabelle, Unsicheres markiert und erst
+  nach Bestätigung übernommen. Er gehört nicht in den Editor, weil er eine Tabelle mit
+  Markierungen braucht und kein Textfeld; der Editor bleibt für vorhandene JSON-/TTL-Dateien.
+- Umsetzung erst mit W13 auf Go von Kai.

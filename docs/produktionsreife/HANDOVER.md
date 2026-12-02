@@ -14,9 +14,7 @@ Konsistenz-Bericht, Versionsvergleich, Syntax-Check/Editor. Lokal first (Daten b
 Container-Volume `./data`), optional Basic-Auth (`ORGT_AUTH_ENABLED`).
 
 Lokaler Pfad in der Sandbox: `/workspace/github__KaiDeWitzka__fox_orgtool`.
-Andere Repos der Session sind geklont, aber `fox_datalyze`/`fox_tmp` sind für das App-Token nicht
-erreichbar. Runtipi-Logik: Apps entstehen bis zur Freigabe im privaten Repo `fox_tmp`, produktiv in
-`foxhole` (D-12).
+Runtipi-Logik: Apps gehen direkt aus diesem Repo in den Store `foxhole` (D-12).
 
 ## 2. Arbeitsweise (wie bisher erfolgreich)
 
@@ -63,7 +61,7 @@ erreichbar. Runtipi-Logik: Apps entstehen bis zur Freigabe im privaten Repo `fox
 ## 4. Entscheidungen
 
 `docs/entscheidungen.md` D-1 … D-27 (Auszug): D-3 Originaldaten nie im Repo; D-6 PDF/A-3b geplant
-(W6); D-12 public + runtipi fox_tmp→foxhole; D-13 serverseitiges SVG; D-19 Sunburst+Radial;
+(W6); D-12 public + runtipi direkt →foxhole; D-13 serverseitiges SVG; D-19 Sunburst+Radial;
 D-21 Export immer mit gewähltem Layout; D-22 PDF fit-to-page vollflächig; D-23 Sunburst-Labels
 entlang der Längsseite (kam über PR #16 von außen); D-24 Schema „typen“; D-25 UC8 Editor;
 D-26 Versionsvergleich; D-27 „ebenen“ nach Typ-Rang + WCAG-Kontrast-Test.
