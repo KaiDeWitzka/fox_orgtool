@@ -75,7 +75,7 @@ class OrgDocument(BaseModel):
     paper_size: str = "A0"
     paper_orientation: str = "landscape"
     schema_version: str = ""
-    source_format: str = ""  # "json" | "ttl"
+    source_format: str = ""  # "json" | "ttl" | "pdf" (W14)
     organisations: list[Unit] = Field(default_factory=list)
 
     def iter_units(self) -> Iterator[Unit]:

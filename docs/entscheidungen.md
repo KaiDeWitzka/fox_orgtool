@@ -499,3 +499,11 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Rechte-Reparatur:** `pseudonym/` → `0o700`, vorhandene Mappings → `0o600` (`repair_mapping_permissions()`, Start + Cleanup) — Altbestand vor W12 hatte teils `0o644`
 - **Atomares Schreiben:** `save_mapping` per `os.open(..., 0o600)` + tmp + `os.replace` — direkt eingeschränkte Rechte, kein partielles JSON bei Absturz
 - Regressionstests `tests/test_nacharbeit_r11.py` (zuerst rot)
+
+## D-50: W14 — PDF-Upload wird barrierefrei remediiert (2026-12-02, Kai: Go für W14, UC 10)
+
+- **Umfang (Kai):** PDFs, die hochgeladen werden, sollen barrierefrei gemacht werden — Ansatz 2 aus W14 (Tagging des vorhandenen PDFs mit pikepdf), nicht Re-Render (der braucht die maschinenlesbare Quelle, das ist W13/UC 9)
+- **Remediation** (`remediate_pdf()` in `app/pdfua.py`, beim Upload in `app/api.py`): Dokumenttitel (DocInfo `/Title` + XMP `dc:title`), Sprache (`/Lang` + `dc:language`, Default `de`, vorhandene Sprache gewinnt), `MarkInfo/Marked=true`, `StructTreeRoot` (minimal, falls fehlend), Lesereihenfolge `/Tabs /S` je Seite; XMP `xmp:CreatorTool`. Vollständiges Inhalts-Tagging bleibt W13 vorbehalten
+- **Upload:** `detect_format` erkennt `%PDF-`/`.pdf`; `parse_document` liefert ein Dokument mit `source_format="pdf"` (Titel aus den PDF-Metadaten, sonst Dateiname; Organigramm-Parser erst in W13). Die **remediierte** Fassung wird gespeichert; die Upload-Antwort enthält den Prüfbericht (`pdfua`: title/lang/marked/struct_tree/tabs/pages). `GET .../file` liefert `application/pdf`. Ungültige/verschlüsselte PDFs → sanitizierte Fehlermeldung (kein Dateiinhalt)
+- **Pseudonymisieren von PDF** erst nach W13 (409 in `/file?pseudo=1` und `POST .../pseudonymize`)
+- Tests: `tests/test_pdfua.py` (8: Formaterkennung, Remediation-Marker, vorhandene Sprache, verschlüsselt/ungültig abgelehnt, API Upload+Download+Liste, 409). Gate grün. Doku: 01-anforderungen W14, Handbuch 02/12 de+en, CHANGELOG, STAND

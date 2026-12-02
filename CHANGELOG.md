@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### W14: PDF-Upload wird barrierefrei remediiert (2026-12-02, D-50)
+
+- **Upload:** `.pdf`-Dateien werden akzeptiert (`detect_format` erkennt `%PDF-`/`.pdf`); `parse_document` liefert ein Dokument mit `source_format="pdf"` (Titel aus den PDF-Metadaten, sonst Dateiname). Organigramm-Parsing von PDFs bleibt W13 (UC 9)
+- **Remediation** (`app/pdfua.py::remediate_pdf`, beim Upload in `app/api.py`): Dokumenttitel (DocInfo `/Title` + XMP `dc:title`), Sprache (`/Lang` + `dc:language`, Default `de`, vorhandene Sprache gewinnt), `MarkInfo/Marked=true`, `StructTreeRoot` (minimal, falls fehlend), Lesereihenfolge `/Tabs /S` je Seite. Die **remediierte Fassung** wird gespeichert; die Upload-Antwort enthält den Prüfbericht (`pdfua`: title/lang/marked/struct_tree/tabs/pages)
+- `GET /api/documents/{uuid}/file` liefert PDFs als `application/pdf`; Datei-Select in der UI akzeptiert `.pdf`; ungültige/verschlüsselte PDFs → sanitizierte Fehlermeldung (kein Dateiinhalt im Client). Pseudonymisieren von PDFs liefert 409 (erst nach W13)
+- Tests: `tests/test_pdfua.py` (8). Gate grün. Doku: D-50, 01-anforderungen W14, Handbuch 02/12 de+en, STAND
+
 ### Aktueller Stand bleibt, der Rest fällt automatisch raus (2026-12-02, D-48)
 
 - Auto-Löschung (Aufbewahrungsfrist `retention_days` und Obergrenze `max_documents`): Je Organigramm (gleicher Titel, ohne Groß/Klein- und Leerraum-Unterschiede) bleibt der **neueste freigegebene** Stand erhalten, auch über die Frist hinaus. Ältere freigegebene Stände, Entwürfe und Stände in Prüfung fallen wie bisher automatisch raus. Löst D-42 („freigegeben ist kein Löschschutz“) ab

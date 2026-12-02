@@ -17,6 +17,7 @@ from rdflib import Graph, Namespace
 from rdflib.namespace import DCTERMS, ORG, RDF, RDFS, SKOS
 
 from .models import OrgDocument, Position, Unit
+from .pdfua import pdf_title
 
 VCARD = Namespace("http://www.w3.org/2006/vcard/ns#")
 
@@ -49,6 +50,8 @@ def detect_format(filename: str, raw: bytes) -> str:
     """Ermittelt das Format anhand von Dateiendung und Inhalt."""
     ext = filename.lower().rsplit(".", 1)[-1] if "." in filename else ""
     head = raw[:4096].lstrip()
+    if ext == "pdf" or head.startswith(b"%PDF-"):  # W14/UC10: PDF-Upload (barrierefrei remediiert)
+        return "pdf"
     if ext in _JSON_EXTS or head.startswith(b"{"):
         return "json"
     if ext in _TTL_EXTS and ext != "txt":
@@ -74,6 +77,8 @@ def parse_document(filename: str, raw: bytes) -> OrgDocument:
     if not raw.strip():
         raise ParseError("Datei ist leer")
     fmt = detect_format(filename, raw)
+    if fmt == "pdf":
+        return _parse_pdf(filename, raw)
     try:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
@@ -89,6 +94,16 @@ def parse_document(filename: str, raw: bytes) -> OrgDocument:
             raise ParseError("JSON enthaelt kein 'organisations'-Array (kein Organigramm-Export?)")
         return order_document(_parse_json(data, source_format="json"))
     return order_document(_parse_ttl(text, source_format="ttl"))
+
+
+def _parse_pdf(filename: str, raw: bytes) -> OrgDocument:
+    """W14/UC10: PDF als Dokument (ohne Organigramm-Parser - der PDF-Import ist W13/UC9).
+    Der Titel kommt aus den PDF-Metadaten, sonst aus dem Dateinamen."""
+    try:
+        title = pdf_title(raw)
+    except ValueError as exc:
+        raise ParseError(str(exc)) from None
+    return OrgDocument(title=title or filename, source_format="pdf")
 
 
 def _natural_key(s: str) -> tuple:
