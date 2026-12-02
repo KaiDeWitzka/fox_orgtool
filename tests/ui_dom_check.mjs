@@ -195,9 +195,10 @@ check("Viewer sichtbar nach Anzeigen", doc.querySelector("#viewer").hidden === f
 check("Toolbar nach Anzeigen aktiv", doc.querySelector("#layout-select").disabled === false && doc.querySelector("#export-pdf").disabled === false);
 doc.querySelector("#btn-settings").click();
 await sleep(20);
-check("Zahnrad aktiviert Einstellungen-Tab", doc.querySelector('.tab[data-tab="einstellungen"]').classList.contains("active") && doc.querySelector("#tab-einstellungen").hidden === false);
-doc.querySelector('.tab[data-tab="organigramm"]').click();
-check("Zurueck zum Organigramm-Tab", doc.querySelector("#tab-organigramm").hidden === false);
+check("Zahnrad oeffnet Einstellungen als Seiten-Panel (Overlay)", doc.querySelector("#tab-einstellungen").hidden === false && doc.querySelector("#tab-einstellungen").classList.contains("settings-panel"));
+check("Hauptansicht bleibt sichtbar (kein Vollseiten-Tab)", doc.querySelector("#tab-organigramm").hidden === false);
+doc.querySelector("#btn-close-settings").click();
+check("Schliessen klappt das Panel zu", doc.querySelector("#tab-einstellungen").hidden === true);
 const svg = doc.querySelector("#svg-zoom svg");
 check("SVG injiziert", !!svg);
 check("SVG hat 2 Knoten", svg ? svg.querySelectorAll(".ot-node").length === 2 : false);

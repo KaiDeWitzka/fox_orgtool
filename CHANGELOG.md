@@ -4,7 +4,7 @@
 
 ### UI: Einstellungen + Optionen wie fox_netmap sichtbar (2026-12-02, D-51)
 
-- Zahnrad-Button (`#btn-settings`) im Header öffnet direkt den Einstellungen-Tab (Vorbild fox_netmap)
+- Zahnrad-Button (`#btn-settings`) im Header öffnet die Einstellungen als Seiten-Panel (Overlay, Vorbild fox_netmap `aside#detail`); Hauptansicht bleibt sichtbar, ✕ schließt das Panel — der Nav-Tab tut dasselbe
 - Optionen-Toolbar (Layout, Farbschema, Suche, Zoom, Export) ist immer sichtbar — nicht mehr erst nach dem Upload im `#viewer`; ohne geladenes Dokument deaktiviert, danach aktiv
 - UI-DOM-Checks +6. Gate grün. Doku: D-51, STAND
 

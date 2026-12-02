@@ -266,8 +266,12 @@
           </table>
         </div>
       </section>
-      <section id="tab-einstellungen" hidden aria-labelledby="h-einstellungen">
-        <h1 id="h-einstellungen" data-i18n="h_einstellungen">Einstellungen</h1>
+    </main>
+    <aside id="tab-einstellungen" class="settings-panel" hidden aria-label="Einstellungen">
+        <div class="panel-head">
+          <h2 id="h-einstellungen" data-i18n="h_einstellungen">Einstellungen</h2>
+          <button type="button" id="btn-close-settings" class="btn icon" data-i18n-title="title_close" title="Schließen" aria-label="Schließen">✕</button>
+        </div>
         <form id="settings-form">
           <fieldset class="st-group">
             <legend data-i18n="st_g_general">Allgemein</legend>
@@ -330,8 +334,7 @@
           </div>
           </div>
         </fieldset>
-      </section>
-    </main>
+    </aside>
     <footer class="footer">
       <span>fox_orgtool</span>
       <span class="mut" data-i18n="footer_note">Internes Werkzeug · Daten bleiben lokal im Daten-Volume</span>

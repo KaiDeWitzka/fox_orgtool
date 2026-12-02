@@ -510,6 +510,6 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 
 ## D-51: Einstellungen + Optionen im UI wie fox_netmap sichtbar (2026-12-02, Kai)
 
-- **Zahnrad im Header** (`#btn-settings`, ⚙ neben dem H/D-Toggle) öffnet den Einstellungen-Tab direkt — wie fox_netmap (`btn-settings.hdr-settings`)
+- **Zahnrad im Header** (`#btn-settings`, ⚙ neben dem H/D-Toggle) öffnet die Einstellungen als **Seiten-Panel (Overlay)** — wie fox_netmap (`btn-settings.hdr-settings` + `aside#detail`); die Hauptansicht bleibt sichtbar, Schließen-Button (✕) klappt das Panel zu. Der Einstellungen-Tab in der Navigation öffnet dasselbe Panel
 - **Optionen-Toolbar immer sichtbar:** Layout/Farbschema/Suche/Zoom/Export liegt nicht mehr im versteckten `#viewer`, sondern direkt über der Karte; ohne geladenes Dokument sind die Controls deaktiviert (`setToolbarEnabled(false)`), nach Anzeigen wieder aktiv
 - UI-DOM +6 Checks (Toolbar sichtbar/deaktiviert ohne Dokument, Zahnrad vorhanden + aktiviert Tab, Toolbar nach Anzeigen aktiv). Gate grün

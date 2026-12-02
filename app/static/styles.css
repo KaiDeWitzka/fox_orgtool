@@ -168,6 +168,30 @@ body {
   background: var(--accent);
   color: #fff;
 }
+/* Einstellungen als Seiten-Panel (Overlay wie fox_netmap), nicht als Vollseite */
+#tab-einstellungen.settings-panel {
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: min(440px, 100%);
+  z-index: 30;
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
+  padding: 16px;
+}
+#tab-einstellungen .panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+#tab-einstellungen .panel-head h2 {
+  margin: 0;
+}
 
 .tab {
   border: 1px solid var(--line);
