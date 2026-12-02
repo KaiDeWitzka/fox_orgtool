@@ -1,6 +1,6 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-02, main `c2b0dc8` (bis #65 gemerged). Bedienung Teil 1 (D-55) auf `vibe/ux-schnell-164fb6`, Teil 2 folgt (Go von Kai).
+Stand: 2026-12-02, main `c2b0dc8` (bis #65 gemerged). Bedienung Teil 1 (D-55, PR #66) und Teil 2 (D-56, Branch `vibe/ux-welle-164fb6`) offen.
 
 CI-Monitoring: alle PRs #25–#51 laufend beobachtet — durchgehend grün (gitleaks, codeql ×3, ci mit test 3.12/3.13 + docker, scan ×2). Von Vibe gefixt: PR #40 (Konflikt/D-Nummern nach #41/#42), #45 (prettier + D-42-Kollision), #48 (prettier nach main-Merge + D-44→D-45). Kampagne W0–W12 produktionsreif; alle Review-Runden R2–R10 erledigt; Release-Blocker (D-40) behoben und vom Reviewer bestätigt.
 
@@ -121,6 +121,7 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W16     | Organisationsmodell: Kategorien + Hinweise (D-52)               | erledigt            | `tests/test_orgmodell.py`                                     |
 | W17     | Organisationsmodell: Träger, Relationen, Positionsfelder (D-54) | erledigt            | `tests/test_organisationsmodell_w17.py`                       |
 | UX-1    | Bedienung aus Nutzersicht, schnelle Punkte (D-55)               | erledigt            | `tests/test_ui_styles.py`, UI-DOM                             |
+| UX-2    | Bedienung: aktuelles Organigramm, Karte nach oben (D-56)        | erledigt            | `tests/test_bedienung.py`, UI-DOM                             |
 
 Fix (2026-11-28, Screenshots): Titel im Sunburst wird per fit_text() mit Ellipsis auf die
 viewBox-Breite gekuerzt (nicht mehr abgeschnitten); Typ-Zeile im Baum wird gekuerzt (Ellipsis)

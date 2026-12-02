@@ -50,7 +50,11 @@ const w0 = (() => {
     calls.push({ url: String(url), method: opts.method || "GET", body: opts.body ? opts.body.constructor.name : null });
     const u = String(url);
     const json = (data, status = 200) => ({ ok: status < 300, status, json: async () => data, text: async () => JSON.stringify(data) });
-    if (u.includes("/api/meta")) return json({ name: "fox_orgtool", version: "0.1.0", lang: "de", theme: "auto", role: "admin", user: "admin" });
+    if (u.includes("/api/meta")) return json({ name: "fox_orgtool", version: "0.1.0", lang: "de", theme: "auto", role: "admin", user: "admin", examples: "bund,kommune" });
+    if (u === "/api/documents" && (!opts.method || opts.method === "GET") && w.__docsEmpty) return json({ documents: [] });
+    if (u === "/api/documents/abc123" && opts.method === "DELETE") return json({ deleted: "abc123" });
+    if (u === "/api/examples/bund" && opts.method === "POST")
+      return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "organigramm-beispiel.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" }], errors: [] }, 201);
     if (u === "/api/documents" && opts.method === "POST")
       return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" }], errors: [] }, 201);
     if (u === "/api/documents" && (!opts.method || opts.method === "GET") && w.__docsTwo)
@@ -114,6 +118,8 @@ const w0 = (() => {
         marks: { neu: ["neu1"], verschoben: ["dep1"], geaendert: [] },
       });
     if (u === "/api/documents/abc123") return json(DOC);
+    if (u.startsWith("/api/documents/pseudo1/svg")) return { ok: true, status: 200, text: async () => SVG };
+    if (u === "/api/documents/pseudo1") return json(DOC);
     if (u.startsWith("/api/documents/abc123/file") && u.includes("pseudo=1"))
       return { ok: true, status: 200, text: async () => '{"organisations":[],"pseudo":true}' };
     if (u === "/api/documents/abc123/pseudonymize" && opts.method === "POST")
@@ -168,7 +174,10 @@ check("History-Tabelle 10 Spalten (inkl. ID, Status, Löschung am)", doc.querySe
 check("History zeigt ID (uuid-Kurzform) in erster Spalte", (() => { const td = doc.querySelector("#history-body tr td"); return td && /^[0-9a-f]{6,8}$/.test(td.textContent); })());
 check("Oberes Menu (Toolbar) gerahmt mit Beschriftung Optionen", (() => { const tb = doc.querySelector(".toolbar.menu-frame"); return !!tb && !!tb.querySelector(".menu-label") && tb.querySelector(".menu-label").textContent === "Optionen"; })());
 check("Zoom-Gruppe mit Label", (() => { const z = doc.querySelector(".zoom-group"); return !!z && z.classList.contains("tool-group") && !!z.querySelector(".tool-label"); })());
-check("Schnellauswahl neben Upload mit Eintrag (Name, Datum, Format, ID)", (() => { const b = doc.querySelector("#quick-list .quick-item"); return !!b && /Beispielbehoerde · \d{4}-\d{2}-\d{2} · \w+ · #[0-9a-f]{6,8}/.test(b.textContent); })());
+// Ein aktuelles Organigramm fuer alle Tabs (ersetzt Schnellauswahl und die Auswahl je Tab)
+check("Aktuelles Organigramm oben, Eintrag mit Name, Version, Datum, Format, ID", (() => { const o = doc.querySelector("#current-doc option"); return !doc.querySelector("#docbar").hidden && !!o && /Beispielbehoerde · 2026-08-15 · \d{4}-\d{2}-\d{2} · \w+ · #[0-9a-f]{6,8}/.test(o.textContent); })());
+check("Keine Schnellauswahl und keine Auswahl je Tab mehr", !doc.querySelector("#quick-list") && !doc.querySelector("#bericht-doc") && !doc.querySelector("#editor-doc") && !doc.querySelector("#pseudo-doc") && !doc.querySelector("#freigabe-doc"));
+check("Upload kompakt, sobald es Organigramme gibt", doc.querySelector("#tab-organigramm").classList.contains("has-docs") && doc.querySelector("#first-steps").hidden);
 check("Historie steht UNTER der Karte", !!(doc.querySelector("#viewer").compareDocumentPosition(doc.querySelector("#history")) & w.Node.DOCUMENT_POSITION_FOLLOWING));
 check("History-Scroll-Container vorhanden (letzte 5, Rest scroll)", !!doc.querySelector(".history-scroll"));
 check("Historie zeigt Löschdatum", doc.querySelector("#history-body").textContent.includes("2027-02-24"));
@@ -177,9 +186,10 @@ check("Version im Header", doc.querySelector("#brand-ver").textContent === "v0.1
 check("History-Render: 1 Zeile", doc.querySelectorAll("#history-body tr").length === 1);
 check("Verlauf zeigt Freigabestatus als Kennzeichen", doc.querySelector("#history-body .badge") && doc.querySelector("#history-body .badge").textContent === "Entwurf");
 check("Zeile enthaelt Titel", doc.querySelector("#history-body").textContent.includes("Beispielbehoerde"));
-check("Viewer initial versteckt", doc.querySelector("#viewer").hidden === true);
-check("Toolbar auch ohne Dokument sichtbar (wie fox_netmap)", (() => { const tb = doc.querySelector(".toolbar"); return !!tb && !tb.closest("[hidden]") && doc.querySelector("#viewer").hidden === true; })());
-check("Toolbar ohne Dokument deaktiviert", doc.querySelector("#layout-select").disabled === true && doc.querySelector("#export-pdf").disabled === true);
+// Regression: beim Aufruf blieb die Karte leer, obwohl Organigramme im Verlauf lagen
+check("Beim Aufruf oeffnet das neueste Organigramm automatisch", doc.querySelector("#viewer").hidden === false && doc.querySelector("#current-doc").value === "abc123");
+check("Toolbar sichtbar und mit Dokument aktiv", (() => { const tb = doc.querySelector(".toolbar"); return !!tb && !tb.closest("[hidden]") && doc.querySelector("#layout-select").disabled === false; })());
+check("Karte hat Randschatten und Text-Hinweis fuer verdeckte Teile", doc.querySelectorAll(".map-frame .map-edge").length === 4 && !!doc.querySelector("#map-more") && doc.querySelector("#svg-wrap").getAttribute("aria-describedby") === "map-more");
 check("Kein extra Zahnrad-Button im Header (nur Nav-Tab oeffnet Einstellungen)", doc.querySelector("#btn-settings") === null);
 check("Layout-Select mit Baum + Indented + Sunburst + Radial", [...doc.querySelectorAll("#layout-select option")].map((o) => o.value).join(",") === "tree,indented,sunburst,radial");
 check("Farbschema-Select mit aus/ebenen/zweige/typen", [...doc.querySelectorAll("#scheme-select option")].map((o) => o.value).join(",") === "aus,ebenen,zweige,typen");
@@ -372,7 +382,7 @@ await sleep(60);
 check("Bericht-Section sichtbar, Organigramm versteckt", doc.querySelector("#tab-bericht").hidden === false && doc.querySelector("#tab-organigramm").hidden === true);
 check("Bericht fetchte /report", calls.some((c) => c.url.includes("/api/documents/abc123/report")));
 check("Bericht rendert 2 Befund-Zeilen", doc.querySelectorAll("#bericht-body tr").length === 2);
-check("Bericht-Select mit ID (#abc123)", (() => { const o = doc.querySelector("#bericht-doc option"); return !!o && o.textContent.includes("#abc123"); })());
+check("Bericht nutzt das aktuelle Organigramm", calls.some((c) => c.url === "/api/documents/abc123/report"));
 check("Bericht zeigt Chips", doc.querySelectorAll("#bericht-summary .chip").length >= 2);
 check("Kennzahlen im Bericht gerendert", !doc.querySelector("#metrics-box").hidden && doc.querySelectorAll("#metrics-body tr").length >= 8);
 check("CSV/Excel-Export-Link im Bericht", (doc.querySelector("#metrics-csv").getAttribute("href") || "").includes("/metrics.csv"));
@@ -391,7 +401,8 @@ const pseudoAct = [...doc.querySelectorAll("#history-body .btn")].find((b) => b.
 check("History-Aktion Pseudonymisieren vorhanden", !!pseudoAct);
 pseudoAct.click();
 await sleep(30);
-check("Klick oeffnet Pseudonym-Tab mit ausgewaehlter Datei", doc.querySelector("#tab-pseudonym").hidden === false && doc.querySelector("#pseudo-doc").value === "abc123");
+check("Klick oeffnet Pseudonym-Tab mit dieser Datei als aktuellem Organigramm", doc.querySelector("#tab-pseudonym").hidden === false && doc.querySelector("#current-doc").value === "abc123" && doc.querySelector("#pseudo-current").textContent.includes("#abc123"));
+check("Pseudonymisieren in drei nummerierten Schritten", doc.querySelectorAll("#tab-pseudonym ol.steps > li").length === 3);
 
 // --- Pseudonym-Tab (UC5 / W6) ------------------------------------------------------
 const pseudoTab = doc.querySelector('.tab[data-tab="pseudonym"]');
@@ -404,6 +415,11 @@ doc.querySelector("#pseudo-create").click();
 await sleep(50);
 check("Pseudo-Create postet /pseudonymize", calls.some((c) => c.url.includes("/pseudonymize") && c.method === "POST"));
 check("Pseudo-Status gesetzt", doc.querySelector("#pseudo-status").textContent.length > 0);
+check("Schritt 2 zeigt die pseudonymisierte Fassung in der Karte", calls.some((c) => c.url === "/api/documents/pseudo1") && doc.querySelector("#tab-organigramm").hidden === false);
+// zurueck auf das Original ueber die Auswahl oben (gilt fuer alle Tabs)
+doc.querySelector("#current-doc").value = "abc123";
+doc.querySelector("#current-doc").dispatchEvent(new w.Event("change", { bubbles: true }));
+await sleep(50);
 doc.querySelector('.tab[data-tab="organigramm"]').click();
 await sleep(20);
 
@@ -523,6 +539,20 @@ w.__docsKept = true;
 input.dispatchEvent(new w.Event("change", { bubbles: true })); // Upload -> loadDocs
 await sleep(60);
 check("Historie: aktueller Stand zeigt 'bleibt (aktueller Stand)'", doc.querySelector("#history-body").textContent.includes("bleibt (aktueller Stand)"));
+
+// --- Leerer Verlauf nach dem Loeschen: Beispiel-Knoepfe statt leerer Seite ----------------
+w.__docsKept = false;
+w.__docsEmpty = true;
+w.confirm = () => true;
+const delBtn = [...doc.querySelectorAll("#history-body .btn")].find((b) => b.textContent === "Löschen");
+delBtn.click();
+await sleep(80);
+check("Nach dem Loeschen: Karte weg, Toolbar gesperrt, Auswahl oben ausgeblendet", doc.querySelector("#viewer").hidden === true && doc.querySelector("#layout-select").disabled === true && doc.querySelector("#docbar").hidden === true);
+check("Leerer Verlauf: Upload gross, Beispiel-Knoepfe sichtbar", !doc.querySelector("#tab-organigramm").classList.contains("has-docs") && doc.querySelector("#first-steps").hidden === false && !doc.querySelector("#example-bund").hidden);
+w.__docsEmpty = false;
+doc.querySelector("#example-bund").click();
+await sleep(100);
+check("Beispiel ansehen laedt das Beispiel und zeigt es", calls.some((c) => c.url === "/api/examples/bund" && c.method === "POST") && doc.querySelector("#viewer").hidden === false);
 
 console.log(failures === 0 ? "UI-DOM-Check: alle Pruefungen bestanden" : `UI-DOM-Check: ${failures} Fehler`);
 process.exit(failures === 0 ? 0 : 1);

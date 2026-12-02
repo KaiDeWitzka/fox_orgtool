@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Bedienung Teil 2: aktuelles Organigramm für alle Tabs, Karte nach oben (2026-12-02, D-56)
+
+- **Aktuelles Organigramm** als eine Leiste oben für alle Tabs (Karte, Bericht, Editor, Pseudonymisieren, Freigabe, „Neu“ im Vergleich); ersetzt die Schnellauswahl und die fünf Auswahlfelder je Tab. Inhalt wie die Schnellauswahl (D-53): freigegebene Stände zuerst, jeder Eintrag mit ID, daneben der Status
+- **Fix:** beim Aufruf blieb die Karte leer, obwohl Organigramme im Verlauf lagen. Jetzt öffnet sich das Organigramm aus dem Link, sonst das zuletzt angesehene, sonst der neueste freigegebene Stand
+- **Karte nach oben:** Upload schrumpft auf eine Zeile, sobald es Organigramme gibt; Überschrift und Kartentitel nur noch für Screenreader (stehen in der Leiste). Bei 1366 px beginnt die Karte bei 432 statt rund 650 px, bei 1920 px bei 339; Optionen ab 1500 px in einer Zeile, Export ab 900 px einzeilig
+- **Verdeckte Kartenteile** zeigt ein Schatten am Rand und ein Satz, wo es weitergeht. Neu: Verschieben mit den Pfeiltasten (vorher nur mit der Maus, WCAG 2.1.1)
+- **Pseudonymisieren** in drei Schritten (wählen, ansehen, exportieren); „In den Verlauf laden und ansehen“ zeigt die neue Fassung gleich in der Karte
+- **Beispiel ansehen** bei leerem Verlauf: pseudonymes Bundesministerium oder Beispielstadt (`POST /api/examples/{bund|kommune}`, ab Rolle editor). Die beiden Beispieldateien kommen dafür ins Image (`Dockerfile`, `.dockerignore`)
+- Editor lädt beim Tabwechsel nur neu, wenn ein anderes Organigramm aktuell ist (ungespeicherte Änderungen bleiben)
+- Tests: `tests/test_bedienung.py` (Beispiele, Pfade, Image), UI-DOM +11 (Start, Leiste, leerer Verlauf, Beispiel, Schritte, Kartenhinweis)
+
 ### Bedienung: schnelle Verbesserungen aus der Nutzersicht (2026-12-02, D-55)
 
 - **Fix:** gesperrte Knöpfe sind jetzt als gesperrt erkennbar (blass, Cursor „nicht erlaubt“). Vorher sah ein gesperrtes „Freigeben“ aus wie der aktive Hauptknopf

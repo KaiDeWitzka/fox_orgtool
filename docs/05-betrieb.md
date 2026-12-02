@@ -45,6 +45,9 @@ Felder — nie Secrets oder Container-Variablen (D-38).
 - Backup: `./data` sichern (SQLite im WAL-Modus → konsistent kopieren bei laufendem
   Betrieb via `sqlite3 .backup` oder Container stoppen); Restore = Volume zurückspielen
 - Löschen: `DELETE /api/documents/{uuid}` oder Datei + DB-Eintrag entfernen
+- Beispiele: Das Image enthält unter `/app/examples/` die beiden pseudonymen Beispiele
+  (`organigramm-beispiel.json`, `kommune-beispiel.json`, nur `example.org`) für „Beispiel ansehen“
+  bei leerem Verlauf (D-56). Ein geladenes Beispiel landet wie ein Upload als Entwurf in `./data`.
 
 ## Updates
 
