@@ -44,8 +44,8 @@
         <div class="upload-row">
           <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-describedby="drop-hint">
             <p data-i18n="drop_text">Dateien hierher ziehen oder klicken zum Auswählen</p>
-            <input type="file" id="file-input" multiple accept=".json,.ttl,.rdf,.n3,.txt,.pdf" aria-label="Organigramm-Dateien auswählen" />
-            <button type="button" id="upload-btn" class="btn primary" data-i18n="upload">Hochladen</button>
+            <input type="file" id="file-input" class="visually-hidden" tabindex="-1" multiple accept=".json,.ttl,.rdf,.n3,.txt,.pdf" aria-hidden="true" />
+            <span class="btn primary file-pick" aria-hidden="true" data-i18n="file_pick">Dateien auswählen</span>
           </div>
           <aside id="quick-pick" class="tool-group" aria-label="Schnellauswahl">
             <span class="tool-label" data-i18n="quick_title">Schnellauswahl</span>
@@ -53,9 +53,7 @@
             <p id="quick-empty" class="hint" data-i18n="quick_empty" hidden>Noch keine Organigramme hochgeladen.</p>
           </aside>
         </div>
-        <p class="hint" id="drop-hint" data-i18n="drop_hint">
-          Akzeptiert werden JSON-Exporte und TTL/RDF-Dateien (auch mehrere auf einmal, Drag &amp; Drop möglich).
-        </p>
+        <p class="hint" id="drop-hint" data-i18n="drop_hint">Akzeptiert werden JSON-Exporte und TTL/RDF-Dateien (auch mehrere auf einmal, Drag &amp; Drop möglich).</p>
         <p id="upload-status" class="status" role="status" aria-live="polite"></p>
 
 
@@ -112,7 +110,7 @@
         <p id="search-count" class="hint" aria-live="polite"></p>
         <ul id="search-results" class="search-results"></ul>
         <div id="viewer" hidden>
-          <h2 id="viewer-title"></h2>
+          <h2 id="viewer-heading"><span id="viewer-title"></span> <span id="viewer-status" class="badge"></span></h2>
           <p class="hint" data-i18n="viewer_hint">Einheit in der Karte anklicken oder mit Tab fokussieren und Eingabe drücken.</p>
           <div class="viewer-grid">
             <div id="svg-wrap" class="svg-wrap" tabindex="0" aria-label="Organigramm-Karte, zoomen mit Mausrad oder Plus/Minus-Tasten">
@@ -125,7 +123,7 @@
           </div>
         </div>
 
-        <h2 data-i18n="h_history">Hochgeladene Organigramme</h2>
+        <h2 data-i18n="h_history">Verlauf: hochgeladene Organigramme</h2>
         <p class="hint" id="history-note" data-i18n="history_note">Die letzten 5 Einträge werden angezeigt, der Rest per Scroll. Älteste Einträge werden automatisch gelöscht.</p>
         <div class="table-wrap history-scroll">
           <table id="history">
@@ -134,6 +132,7 @@
                 <th data-i18n="col_id">ID</th>
                 <th data-i18n="col_titel">Titel</th>
                 <th data-i18n="col_version">Version</th>
+                <th data-i18n="freigabe_status_col">Status</th>
                 <th data-i18n="col_format">Format</th>
                 <th class="num" data-i18n="col_einheiten">Einheiten</th>
                 <th class="num" data-i18n="col_posten">Posten</th>
@@ -149,7 +148,7 @@
       </section>
       <section id="tab-bericht" hidden aria-labelledby="h-bericht">
         <h1 id="h-bericht" data-i18n="h_bericht">Bericht (Konsistenz-Report)</h1>
-        <p class="hint" data-i18n="bericht_hint">Prüfung pro Organigramm: Referat ohne Leitung, doppelte Leitungsrollen, N.N.-Markierungen, fehlende Elterndaten.</p>
+        <p class="hint" data-i18n="bericht_hint">Prüft ein Organigramm auf Lücken und Widersprüche, etwa Referate ohne Leitung, unbesetzte Stellen, doppelte IDs, Zyklen, Beziehungen ins Leere und Abweichungen vom Organisationsmodell. Warnungen sollten behoben werden, Hinweise sind zu prüfen.</p>
         <label class="inline">
           <span data-i18n="bericht_doc">Organigramm</span>
           <select id="bericht-doc"></select>
@@ -183,9 +182,9 @@
       </section>
       <section id="tab-editor" hidden aria-labelledby="h-editor">
         <h1 id="h-editor" data-i18n="h_editor">Editor (Syntax-Check &amp; Formatieren)</h1>
-        <p class="hint" data-i18n="editor_hint">JSON- oder TTL-Datei prüfen, sauber formatieren und bearbeitet als neues Organigramm laden. Beim Speichern landet eine neue Version in der History; Originaldaten bleiben lokal.</p>
+        <p class="hint" data-i18n="editor_hint">JSON- oder TTL-Datei prüfen, sauber formatieren und als neues Organigramm laden. Dabei entsteht eine neue Version im Verlauf; die Daten bleiben auf diesem Server.</p>
         <label class="inline">
-          <span data-i18n="editor_doc">Dokument aus der History laden</span>
+          <span data-i18n="editor_doc">Dokument aus dem Verlauf laden</span>
           <select id="editor-doc"></select>
         </label>
         <label class="block">
@@ -202,7 +201,7 @@
       </section>
       <section id="tab-vergleich" hidden aria-labelledby="h-vergleich">
         <h1 id="h-vergleich" data-i18n="h_vergleich">Versionsvergleich</h1>
-        <p class="hint" data-i18n="cmp_hint">Zwei Stände aus der History vergleichen: neue/entfernte Einheiten, Verschiebungen, Rollenwechsel — als Bericht und farblich markierte Karte.</p>
+        <p class="hint" data-i18n="cmp_hint">Zwei Stände aus dem Verlauf vergleichen: neue und entfernte Einheiten, Verschiebungen, Rollenwechsel — als Liste und farbig in der Karte.</p>
         <label class="inline">
           <span data-i18n="cmp_a">Alt (Basis)</span>
           <select id="cmp-a"></select>
@@ -233,25 +232,25 @@
       </section>
       <section id="tab-pseudonym" hidden aria-labelledby="h-pseudo">
         <h1 id="h-pseudo" data-i18n="h_pseudo">Pseudonymisieren</h1>
-        <p class="hint" data-i18n="pseudo_hint">Personen werden deterministisch ersetzt („Person 1“, „Person 2“, …); das Mapping liegt serverseitig im Daten-Volume und nie im Repo. Exporte (Quelldatei, SVG, PDF/A) sind pseudonymisiert.</p>
+        <p class="hint" data-i18n="pseudo_hint">Personen werden gleichbleibend ersetzt („Person 1“, „Person 2“, …). Die Zuordnung bleibt auf diesem Server und wird mit dem Dokument gelöscht. Alle Exporte hier sind pseudonymisiert.</p>
         <label class="tool-group">
           <span class="tool-label" data-i18n="bericht_doc">Organigramm</span>
           <select id="pseudo-doc"></select>
         </label>
         <p id="pseudo-status" class="status" role="status" aria-live="polite"></p>
         <div class="btn-row">
-          <button type="button" id="pseudo-create" class="btn primary" data-i18n="pseudo_create">Pseudonymisierte Version in die History laden</button>
+          <button type="button" id="pseudo-create" class="btn primary" data-i18n="pseudo_create">In den Verlauf laden</button>
         </div>
         <span class="export-group tool-group" role="group" aria-label="Export">
           <span class="tool-label" data-i18n="group_export">Export</span>
           <a id="pseudo-file" class="btn" download data-i18n="pseudo_src">Quelldatei</a>
           <a id="pseudo-svg" class="btn" download data-i18n="export_svg">SVG</a>
-          <a id="pseudo-pdf" class="btn" download data-i18n="export_pdf">PDF/A</a>
+          <a id="pseudo-pdf" class="btn" download data-i18n="export_pdf">PDF</a>
         </span>
       </section>
       <section id="tab-freigabe" hidden aria-labelledby="h-freigabe">
         <h1 id="h-freigabe" data-i18n="h_freigabe">Freigabeprozess</h1>
-        <p class="hint" data-i18n="freigabe_hint">Status pro Organigramm: Entwurf → in Prüfung → freigegeben (serverseitig erzwungen). „In Prüfung einreichen“ ab Rolle editor, „Freigeben“/„Zurück auf Entwurf“ nur admin.</p>
+        <p class="hint" data-i18n="freigabe_hint">Jedes Organigramm durchläuft Entwurf → in Prüfung → freigegeben. Einreichen dürfen Bearbeiter, freigeben und zurücksetzen nur Administratoren. Der neueste freigegebene Stand wird nicht automatisch gelöscht.</p>
         <label class="tool-group">
           <span class="tool-label" data-i18n="bericht_doc">Organigramm</span>
           <select id="freigabe-doc"></select>
@@ -302,10 +301,10 @@
             <legend data-i18n="st_g_data">Daten &amp; Limits</legend>
             <label><span data-i18n="st_max_upload_mb">Max. Upload-Größe (MB)</span> <input id="st-max-upload-mb" type="number" min="1" max="64" /></label>
             <label><span data-i18n="st_max_files">Max. Dateien pro Upload</span> <input id="st-max-files" type="number" min="1" max="20" /></label>
-            <label><span data-i18n="st_retention_days">Historie löschen nach (Tagen)</span> <input id="st-retention-days" type="number" min="1" max="3650" /></label>
-            <label><span data-i18n="st_max_documents">Max. Organigramme in der Historie</span> <input id="st-max-documents" type="number" min="1" max="1000" /></label>
+            <label><span data-i18n="st_retention_days">Verlauf löschen nach (Tagen)</span> <input id="st-retention-days" type="number" min="1" max="3650" /></label>
+            <label><span data-i18n="st_max_documents">Max. Organigramme im Verlauf</span> <input id="st-max-documents" type="number" min="1" max="1000" /></label>
           </fieldset>
-          <p class="hint" data-i18n="st_env_only">Host, Port, Datenverzeichnis, Authentifizierung und Proxy-Vertrauen (ORGT_HOST, ORGT_PORT, ORGT_DATA_DIR, ORGT_AUTH_*, ORGT_FORWARDED_ALLOW_IPS) sind Container-Einstellungen und bleiben Umgebungsvariablen — siehe .env.example und docs/05-betrieb.md.</p>
+          <p class="hint" data-i18n="st_env_only">Adresse, Port, Datenverzeichnis und Anmeldung legt der Betrieb beim Start des Containers fest; sie lassen sich hier nicht ändern (Betriebshandbuch).</p>
           <div class="btn-row">
             <button type="submit" id="settings-save" class="btn primary" data-i18n="st_save">Speichern</button>
           </div>
@@ -313,7 +312,7 @@
         <p id="settings-msg" class="status" role="alert" aria-live="polite"></p>
         <fieldset class="st-group">
           <legend data-i18n="st_g_users">Benutzer &amp; Rollen</legend>
-          <p class="hint" data-i18n="einst_hint">Benutzer mit Rollen (admin/editor/view) — nur wirksam bei ORGT_AUTH_ENABLED=true und nur fuer admin sichtbar. Der User-Store liegt im Daten-Volume, nie im Repo.</p>
+          <p class="hint" data-i18n="einst_hint">Benutzer und Rollen (Lesen, Bearbeiten, Administration). Wirksam nur, wenn die Anmeldung im Betrieb eingeschaltet ist; sichtbar nur für Administratoren.</p>
           <p id="einst-status" class="status" role="status" aria-live="polite"></p>
           <div id="einst-body">
           <div class="table-wrap">

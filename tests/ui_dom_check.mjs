@@ -53,6 +53,13 @@ const w0 = (() => {
     if (u.includes("/api/meta")) return json({ name: "fox_orgtool", version: "0.1.0", lang: "de", theme: "auto", role: "admin", user: "admin" });
     if (u === "/api/documents" && opts.method === "POST")
       return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" }], errors: [] }, 201);
+    if (u === "/api/documents" && (!opts.method || opts.method === "GET") && w.__docsTwo)
+      // Zwei Staende desselben Organigramms (neu -> alt), fuer die Vorbelegung im Vergleich
+      return json({ documents: [
+        { uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" },
+        { uuid: "fff999", title: "Anderes Organigramm", version: "2026-07-01", format: "json", filename: "c.json", sha256: "z", size: 1, uploaded_at: "2026-11-20T10:00:00+00:00", expires_at: "2027-02-18T10:00:00+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" },
+        { uuid: "abc000", title: "Beispielbehoerde ", version: "2026-06-01", format: "json", filename: "a.json", sha256: "y", size: 1, uploaded_at: "2026-11-01T10:00:00+00:00", expires_at: "2027-01-30T10:00:00+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "freigegeben" },
+      ] });
     if (u === "/api/documents" && (!opts.method || opts.method === "GET") && w.__docsKept)
       // D-48: aktueller freigegebener Stand -> expires_at null
       return json({ documents: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: null, retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "freigegeben" }] });
@@ -157,7 +164,7 @@ check("Tab-Menü gerahmt mit Beschriftung Menü", (() => { const f = doc.querySe
 check("Editor-Tab vorhanden und aktivierbar", (() => { const tb = doc.querySelector('.tab[data-tab="editor"]'); return tb && !tb.disabled && tb.textContent === "Editor"; })());
 check("Editor-Section mit Textarea + 3 Buttons", !!doc.querySelector("#tab-editor textarea#editor") && !!doc.querySelector("#editor-check") && !!doc.querySelector("#editor-format") && !!doc.querySelector("#editor-load"));
 check("Datei-Input multiple + accept ttl", (() => { const i = doc.querySelector("#file-input"); return i.multiple && i.accept.includes(".ttl") && i.accept.includes(".json"); })());
-check("History-Tabelle 9 Spalten (inkl. ID + Löschung am)", doc.querySelectorAll("#history thead th").length === 9);
+check("History-Tabelle 10 Spalten (inkl. ID, Status, Löschung am)", doc.querySelectorAll("#history thead th").length === 10);
 check("History zeigt ID (uuid-Kurzform) in erster Spalte", (() => { const td = doc.querySelector("#history-body tr td"); return td && /^[0-9a-f]{6,8}$/.test(td.textContent); })());
 check("Oberes Menu (Toolbar) gerahmt mit Beschriftung Optionen", (() => { const tb = doc.querySelector(".toolbar.menu-frame"); return !!tb && !!tb.querySelector(".menu-label") && tb.querySelector(".menu-label").textContent === "Optionen"; })());
 check("Zoom-Gruppe mit Label", (() => { const z = doc.querySelector(".zoom-group"); return !!z && z.classList.contains("tool-group") && !!z.querySelector(".tool-label"); })());
@@ -168,6 +175,7 @@ check("Historie zeigt Löschdatum", doc.querySelector("#history-body").textConte
 check("Papier-Select mit DIN A4..A0", [...doc.querySelectorAll("#paper-select option")].map((o) => o.textContent).join(",") === "DIN A4,DIN A3,DIN A2,DIN A1,DIN A0");
 check("Version im Header", doc.querySelector("#brand-ver").textContent === "v0.1.0");
 check("History-Render: 1 Zeile", doc.querySelectorAll("#history-body tr").length === 1);
+check("Verlauf zeigt Freigabestatus als Kennzeichen", doc.querySelector("#history-body .badge") && doc.querySelector("#history-body .badge").textContent === "Entwurf");
 check("Zeile enthaelt Titel", doc.querySelector("#history-body").textContent.includes("Beispielbehoerde"));
 check("Viewer initial versteckt", doc.querySelector("#viewer").hidden === true);
 check("Toolbar auch ohne Dokument sichtbar (wie fox_netmap)", (() => { const tb = doc.querySelector(".toolbar"); return !!tb && !tb.closest("[hidden]") && doc.querySelector("#viewer").hidden === true; })());
@@ -210,6 +218,7 @@ check("SVG injiziert", !!svg);
 check("SVG hat 2 Knoten", svg ? svg.querySelectorAll(".ot-node").length === 2 : false);
 check("Knoten fokussierbar (tabindex)", svg && svg.querySelector(".ot-node").getAttribute("tabindex") === "0");
 check("Viewer-Titel gesetzt", doc.querySelector("#viewer-title").textContent.includes("Beispielbehoerde"));
+check("Kartentitel zeigt Freigabestatus", doc.querySelector("#viewer-status").textContent === "Entwurf" && doc.querySelector("#viewer-status").classList.contains("badge"));
 check("Papier-Select auf Dokument-Format (A0) vorbelegt", doc.querySelector("#paper-select").value === "A0");
 
 // Sichtfenster ausfuellen (D-28): Groesse vorgeben (jsdom hat kein Layout) und neu rendern.
@@ -327,7 +336,9 @@ check("Leere Suche raeumt Trefferliste", doc.querySelectorAll("#search-results .
 
 // Upload-Button existiert und Dropzone ist Tastatur-bedienbar
 check("Dropzone role=button", doc.querySelector("#dropzone").getAttribute("role") === "button");
-check("Upload-Button vorhanden", !!doc.querySelector("#upload-btn"));
+// Upload startet beim Auswaehlen; kein zweiter "Hochladen"-Knopf, deutscher Dateiknopf statt "Choose Files"
+check("Kein separater Hochladen-Knopf", !doc.querySelector("#upload-btn"));
+check("Dateiknopf deutsch beschriftet, natives Feld versteckt", doc.querySelector("#dropzone .file-pick").textContent === "Dateien auswählen" && doc.querySelector("#file-input").classList.contains("visually-hidden"));
 
 // XSS-Check: Titel landet als Text, nicht als HTML
 const row = doc.querySelector("#history-body tr");
@@ -367,6 +378,8 @@ check("Kennzahlen im Bericht gerendert", !doc.querySelector("#metrics-box").hidd
 check("CSV/Excel-Export-Link im Bericht", (doc.querySelector("#metrics-csv").getAttribute("href") || "").includes("/metrics.csv"));
 check("CSV-Button ehrlich beschriftet (CSV für Excel, W10/R4)", doc.querySelector("#metrics-csv").textContent.includes("CSV (für Excel)"));
 check("Kennzahlen zeigen D-30-Ebenennamen (W10/R4)", [...doc.querySelectorAll("#metrics-body tr")].some((tr) => tr.textContent.includes("Leitung")));
+// Ebene und Typ getrennt benannt (vorher "Abteilung 7" neben "Abteilungen 6")
+check("Kennzahlen: Ebene und Typ eindeutig benannt", [...doc.querySelectorAll("#metrics-body tr")].some((tr) => tr.textContent.startsWith("Einheiten auf Ebene Abteilung")) && [...doc.querySelectorAll("#metrics-body tr")].some((tr) => tr.textContent.startsWith("Einheiten vom Typ Abteilung")));
 const showBtn = doc.querySelector("#bericht-body .btn");
 showBtn.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
 await sleep(80);
@@ -402,6 +415,7 @@ doc.querySelector('.tab[data-tab="freigabe"]').click();
 await sleep(40);
 check("Freigabe-Section sichtbar mit Status-Tabelle", doc.querySelector("#tab-freigabe").hidden === false && doc.querySelectorAll("#freigabe-body tr").length === 1);
 check("Freigabe zeigt Status-Badge Entwurf", doc.querySelector("#freigabe-body .badge").textContent === "Entwurf");
+check("Freigabe: im Entwurf nur Einreichen moeglich", !doc.querySelector("#freigabe-einreichen").disabled && doc.querySelector("#freigabe-freigeben").disabled && doc.querySelector("#freigabe-zurueck").disabled);
 doc.querySelector("#freigabe-einreichen").click();
 await sleep(40);
 check("Freigabe-Einreichen postet /status", calls.some((c) => c.url.includes("/api/documents/abc123/status") && c.method === "POST"));
@@ -417,7 +431,7 @@ check("User anlegen postet /api/users", calls.some((c) => c.url === "/api/users"
 check("Settings-Formular mit 2 gruppierten Fieldsets + Benutzer-Gruppe", doc.querySelectorAll("#settings-form .st-group").length === 2 && doc.querySelectorAll('#tab-einstellungen > .st-group').length === 1);
 check("Settings-Formular gefuellt aus GET /api/settings", doc.querySelector("#st-retention-days").value === "90" && doc.querySelector("#st-theme").value === "auto" && doc.querySelector("#st-lang").value === "de");
 check("Settings-Formular fuer admin freigeschaltet", !doc.querySelector("#settings-save").disabled);
-check("Env-only-Hinweis zu Container-Variablen vorhanden", doc.querySelector("#settings-form .hint").textContent.includes("ORGT_HOST"));
+check("Betriebs-Hinweis ohne Variablennamen", doc.querySelector("#settings-form .hint").textContent.includes("Container") && !doc.querySelector("#settings-form .hint").textContent.includes("ORGT_"));
 w.confirm = () => true; // W10/R9: dry_run -> Bestaetigung
 doc.querySelector("#st-retention-days").value = "7";
 doc.querySelector("#settings-form").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
@@ -461,6 +475,14 @@ check("Vergleich-Tab aktiv (nicht disabled)", cmpTab && !cmpTab.disabled);
 cmpTab.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
 await sleep(30);
 check("Vergleich-Section sichtbar mit 2 Selects", doc.querySelector("#tab-vergleich").hidden === false && !!doc.querySelector("#cmp-a") && !!doc.querySelector("#cmp-b"));
+// Nur ein Stand im Verlauf: Vergleichen gesperrt, Hinweis statt leerer Tabelle
+check("Vergleich mit nur einem Stand: gesperrt + Hinweis", doc.querySelector("#cmp-run").disabled && doc.querySelector("#cmp-status").textContent.includes("mindestens zwei"));
+w.__docsTwo = true;
+input.dispatchEvent(new w.Event("change", { bubbles: true })); // Upload -> loadDocs mit zwei Staenden
+await sleep(80);
+cmpTab.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+await sleep(30);
+check("Vergleich vorbelegt: Neu = angesehen, Alt = voriger Stand desselben Organigramms", doc.querySelector("#cmp-b").value === "abc123" && doc.querySelector("#cmp-a").value === "abc000" && !doc.querySelector("#cmp-run").disabled);
 doc.querySelector("#cmp-run").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
 await sleep(60);
 check("Vergleich ruft /api/compare", calls.some((c) => c.url.startsWith("/api/compare?a=") && c.url.includes("b=")));
@@ -469,7 +491,8 @@ check("Vergleich: Name per textContent (kein HTML/XSS)", doc.querySelector("#cmp
 check("In-Karte-Button nach Vergleich aktiv", doc.querySelector("#cmp-show").disabled === false);
 doc.querySelector("#cmp-show").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
 await sleep(80);
-check("In Karte markieren fetcht SVG mit compare=", calls.some((c) => c.url.includes("/svg?") && c.url.includes("compare=abc123")));
+check("In Karte markieren fetcht SVG mit compare=", calls.some((c) => c.url.includes("/svg?") && c.url.includes("compare=abc000")));
+w.__docsTwo = false;
 check("Zurueck im Organigramm-Tab", doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
 
 // Storage blockiert -> Theme-Wechsel muss trotzdem funktionieren (boot darf nicht sterben)

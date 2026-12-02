@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Bedienung: schnelle Verbesserungen aus der Nutzersicht (2026-12-02, D-55)
+
+- **Fix:** gesperrte Knöpfe sind jetzt als gesperrt erkennbar (blass, Cursor „nicht erlaubt“). Vorher sah ein gesperrtes „Freigeben“ aus wie der aktive Hauptknopf
+- Freigabestatus als Spalte im Verlauf und als Kennzeichen neben dem Kartentitel
+- Upload: kein separater „Hochladen“-Knopf mehr (der Upload startet beim Auswählen), deutscher Dateiknopf „Dateien auswählen“ statt des Browser-Knopfs „Choose Files“
+- Kennzahlen: Ebene und Typ eindeutig benannt („Einheiten auf Ebene Abteilung“ vs. „Einheiten vom Typ Abteilung“); Einheiten unterhalb des Referats heißen „unter Referat“ statt „Ebene 5“. CSV entsprechend
+- Versionsvergleich: vorbelegt mit dem angesehenen Organigramm und seinem vorigen Stand; mit nur einem Stand gesperrt und mit Hinweis
+- Texte: Erklärtext im Bericht auf die heutigen Prüfungen gebracht; einheitlich „Verlauf“ statt „History/Historie“; Fachjargon (Variablennamen, „serverseitig“, „Repo“) aus den Hinweisen entfernt
+- Tests: `tests/test_ui_styles.py` (vorher rot), `tests/test_metrics.py` (vorher rot), UI-DOM +8
+
 ### Organisationsmodell Teil 2: Träger, Ebenen je Träger, Aufsicht, Positionsfelder + Arbeitsprotokoll: laufende Nummern erst vor dem Push (2026-12-02, D-54, W17)
 
 - **Neue optionale Felder** in JSON und TTL (`docs/08-organisationsmodell.md` Abschnitt 11): Träger, Behördenstufe, Bundesland, AGS, Rechtsform, Ebenen-Label, KGSt-Kennziffer, Vertretung, Bemerkung und Relationen (betreut, Dienst-, Rechts-, Fachaufsicht; Aufsicht auch nach außen). Beispiel `examples/kommune-beispiel.json`

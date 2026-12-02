@@ -74,3 +74,16 @@ def test_api_metrics_csv_und_report(client) -> None:
     assert "Kennzahl,Wert" in c2.text
     rep = client.get(f"/api/documents/{uuid}/report").json()
     assert rep["metrics"]["unit_count"] == 5  # Kennzahlen auch im Report
+
+
+def test_ebene_unter_referat_ist_benannt() -> None:
+    """Regression: Einheiten unterhalb des Referats erschienen als nacktes "Ebene 5"."""
+    from conftest import EXAMPLE_JSON
+
+    from app.metrics import compute_metrics
+    from app.parsers import parse_document
+
+    m = compute_metrics(parse_document(EXAMPLE_JSON.name, EXAMPLE_JSON.read_bytes()))
+    namen = [row["name"] for row in m["pro_ebene"]]
+    assert "unter Referat" in namen
+    assert not any(n.startswith("Ebene ") for n in namen)

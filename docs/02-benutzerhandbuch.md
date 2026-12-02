@@ -6,18 +6,19 @@ Bebilderte Einführung mit Screenshots und Beispielen: [docs/07-benutzerhandbuch
 
 ## 1. Hochladen (Upload)
 
-Im Tab **Organigramm** Dateien per Drag & Drop in die Dropzone ziehen oder anklicken und
-auswählen. Mehrere Dateien auf einmal sind möglich (max. 20 pro Upload, je max. 25 MB,
+Im Tab **Organigramm** Dateien per Drag & Drop in die Dropzone ziehen oder auf **Dateien
+auswählen** klicken. Der Upload startet sofort nach der Auswahl, einen eigenen „Hochladen“-Knopf
+gibt es nicht mehr. Mehrere Dateien auf einmal sind möglich (max. 20 pro Upload, je max. 25 MB,
 konfigurierbar). Akzeptiert werden JSON-Exporte und TTL/RDF-Dateien (`.json`, `.ttl`,
 `.rdf`, `.n3`, `.txt`). Ungültige Dateien werden mit Fehlermeldung gemeldet, gültige
 werden trotzdem gespeichert.
 
-## 2. History
+## 2. Verlauf
 
 Neben dem Upload-Bereich steht die **Schnellauswahl**: zuerst der letzte **freigegebene** Stand, darunter die zwei neuesten Einträge der Historie — jeweils mit Name, Datum, Format und **ID** (Kurzform der UUID; die ID steht auch in der ersten Spalte der Tabelle und in allen Dokument-Selects).
 
-Die Tabelle **Hochgeladene Organigramme** steht unterhalb der Karte und listet Uploads mit
-ID, Titel, Version, Format, Einheiten, Posten, Zeitpunkt und **Löschung am** (Auto-Löschung nach
+Die Tabelle **Verlauf: hochgeladene Organigramme** steht unterhalb der Karte und listet Uploads mit
+ID, Titel, Version, **Freigabestatus** (Entwurf, in Prüfung, freigegeben), Format, Einheiten, Posten, Zeitpunkt und **Löschung am** (Auto-Löschung nach
 `ORGT_RETENTION_DAYS`, Default 90 Tage). Es werden immer die letzten 5 Einträge angezeigt,
 der Rest ist per Scroll erreichbar; insgesamt werden maximal `ORGT_MAX_DOCUMENTS` (Default 20) Organigramme vorgehalten — älteste werden beim Upload/Start automatisch inkl. Datei
 gelöscht. Aktionen pro Zeile: **Anzeigen** (lädt die Karte), **Löschen**.
@@ -166,7 +167,7 @@ Hinweis, weil Doppelspitzen zulässig sind. Unter `by_kategorie` zählt der Repo
 Kategorie (Linie, Stab, Leitungsfunktion, Gremium, Beauftragte usw.).
 
 Der Bericht zeigt zusätzlich einen Block **Kennzahlen** (UC 4): Einheiten gesamt, Posten
-gesamt, Tiefe/Breite des Baums, Einheiten pro **D-30-Ebene mit Namen** (z. B. Leitung, Abteilung, Referat — dieselben Ebenen wie Farbschema und Baum, W10/R4), Abteilungen und Referate **exakt nach Typ** (Referatsgruppe/Stabsreferat zählen nicht als Referat), Ø Referate pro
+gesamt, Tiefe/Breite des Baums, **Einheiten auf Ebene …** je D-30-Ebene mit Namen (z. B. Leitung, Abteilung, Referat — dieselben Ebenen wie Farbschema und Baum, W10/R4; tiefer liegende Einheiten heißen „unter Referat“), dazu **Einheiten vom Typ Abteilung** bzw. **vom Typ Referat** exakt nach Typ. Beide Zahlen können verschieden sein: Auf der Abteilungsebene stehen auch Einheiten anderer Typen (Referatsgruppe/Stabsreferat zählen nicht als Referat), Ø Referate pro
 Abteilung, vakante Posten und Vakanzquote. Über **„Kennzahlen als CSV (für Excel) exportieren“**
 lädtst du sie als CSV (UTF-8-BOM, Semikolon — öffnet direkt in Excel; `?sep=comma` optional).
 API: `GET /api/documents/{uuid}/metrics` (JSON), `GET /api/documents/{uuid}/metrics.csv`
@@ -189,8 +190,9 @@ Im Tab **Editor** (eigener Button in der Menüleiste) lädst du ein Dokument aus
 
 ## 11. Versionsvergleich
 
-Im Tab **Versionsvergleich** wählst du zwei Stände aus der History (Default: die zwei neuesten;
-„Alt (Basis)“ vs. „Neu (Vergleich)“) und klickst **Vergleichen**: Der Änderungsbericht listet
+Im Tab **Versionsvergleich** wählst du zwei Stände aus dem Verlauf („Alt (Basis)“ vs. „Neu
+(Vergleich)“). Vorbelegt sind das gerade angesehene Organigramm als „Neu“ und der vorige Stand
+desselben Organigramms als „Alt“; gibt es nur einen Stand, ist **Vergleichen** gesperrt. Dann und klickst **Vergleichen**: Der Änderungsbericht listet
 **neue/entfernte Einheiten, Verschiebungen, Umbenennungen, Typ- und Postenwechsel** (Rolle/Person/
 Status) mit Detail. **In Karte markieren** zeigt den neuen Stand in der Karte mit farbigen
 Rahmen: grün = neu, amber gestrichelt = verschoben, blau = geändert; entfernte Einheiten
@@ -212,7 +214,9 @@ verglichen, sonst über die `uri`.
 Tab **Freigabe** (vor „Einstellungen“): Status pro Organigramm — **Entwurf → in Prüfung →
 freigegeben**, serverseitig erzwungen (`POST /api/documents/{uuid}/status`; ungueltige
 Transition → 409). „In Prüfung einreichen“ ab Rolle **editor**, „Freigeben“ und „Zurück auf
-Entwurf“ nur **admin**. Die Tabelle listet alle Organigramme mit Status-Badge. Gilt identisch
+Entwurf“ nur **admin**. Nur die Knöpfe, die im aktuellen Status und mit deiner Rolle möglich
+sind, sind aktiv; gesperrte Knöpfe sind blass dargestellt. Die Tabelle listet alle Organigramme
+mit Status-Badge; der Status steht außerdem im Verlauf und neben dem Titel der Karte. Gilt identisch
 fuer `/api/v1`.
 
 ## 14. Einstellungen

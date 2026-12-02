@@ -572,3 +572,17 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Offen:** Stelle, die sachlich zu einer anderen Organisation gehört (Abschnitt 7) braucht ein
   eigenes Feld; Mindestgröße Referat braucht Stellendaten. Editor-Prüfung und API v1 liefern die
   Felder mit, ohne neue Endpunkte (v1 bleibt read-only, D-40).
+
+## D-55: Bedienung aus Nutzersicht, Teil 1 (2026-12-02, Kai: „Setz beides nacheinander um“)
+
+- Anlass: Durchgang durch die Oberfläche aus Sicht eines neuen Nutzers (Kai, 2026-12-02). Teil 1
+  sind die schnellen Punkte, Teil 2 der Umbau (aktuelles Organigramm für alle Tabs, Karte nach
+  oben).
+- Gesperrte Knöpfe sind sichtbar gesperrt, auch der Hauptknopf (`.btn.primary:disabled`), und
+  reagieren nicht auf Hover. Gilt für alle Tabs.
+- Der Freigabestatus steht im Verlauf und am Kartentitel, nicht nur im Tab Freigabe.
+- Der Upload startet beim Auswählen; der „Hochladen“-Knopf entfällt. Das native Dateifeld ist
+  versteckt (nicht fokussierbar), die Dropzone bleibt der eine Bedienknopf.
+- Kennzahlen trennen Ebene (D-30, `rank_map`) und Typ; die Bezeichnungen sagen das ausdrücklich.
+- Oberflächentexte nutzen „Verlauf“ und keine Variablennamen oder Entwicklerbegriffe; die
+  Betriebsdetails stehen im Betriebshandbuch.

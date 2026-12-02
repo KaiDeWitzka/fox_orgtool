@@ -6,7 +6,8 @@ Illustrated introduction with screenshots and examples: [docs/07-benutzerhandbuc
 
 ## 1. Upload
 
-In the **Org chart** tab, drag files into the drop zone or click to select. Multiple files
+In the **Org chart** tab, drag files into the drop zone or click **Choose files**. The upload
+starts right after selecting; there is no separate "Upload" button any more. Multiple files
 at once are possible (max. 20 per upload, 25 MB each, configurable). Accepted: JSON exports
 and TTL/RDF files (`.json`, `.ttl`, `.rdf`, `.n3`, `.txt`). Invalid files are reported
 with an error message; valid ones are still stored.
@@ -15,8 +16,8 @@ with an error message; valid ones are still stored.
 
 Next to the upload area is the **quick pick**: first the latest **approved** version, then the two newest history entries — each with name, date, format and **ID** (short form of the UUID; the ID is also in the first column of the table and in all document selects).
 
-The **Uploaded org charts** table sits below the map and lists uploads with ID, title, version,
-format, units, positions, timestamp and **auto-delete on** (auto-deletion after
+The **History: uploaded org charts** table sits below the map and lists uploads with ID, title,
+version, **approval status** (draft, in review, approved), format, units, positions, timestamp and **auto-delete on** (auto-deletion after
 `ORGT_RETENTION_DAYS`, default 90 days). The last 5 entries are shown, the rest via scroll;
 at most `ORGT_MAX_DOCUMENTS` (default 20) org charts are kept — the oldest are deleted
 automatically (including the file) on upload/startup. Actions per row: **View**, **Delete**.
@@ -151,7 +152,7 @@ allowed. `by_kategorie` counts the units per category (line, staff, leadership f
 commissioner etc.).
 
 The report also shows a **Key figures** block (UC 4): total units, total positions,
-depth/width of the tree, units per **D-30 level with name** (e.g. Leitung/Abteilung/Referat — the same levels as the color scheme and tree, W10/R4), departments and Referate **exactly by type** (Referatsgruppe/Stabsreferat do not count as Referat), Ø Referate per department,
+depth/width of the tree, **units at level …** per D-30 level with name (e.g. Leitung/Abteilung/Referat — the same levels as the color scheme and tree, W10/R4; deeper units are labelled "unter Referat"), plus **units of type Abteilung** and **of type Referat** exactly by type. The two numbers can differ because the Abteilung level also holds units of other types (Referatsgruppe/Stabsreferat do not count as Referat), Ø Referate per department,
 vacant positions and vacancy rate. **"Export key figures as CSV (for Excel)"** downloads them as
 CSV (UTF-8 BOM, semicolon — opens directly in Excel; `?sep=comma` optional).
 API: `GET /api/documents/{uuid}/metrics` (JSON), `GET /api/documents/{uuid}/metrics.csv`
@@ -174,8 +175,9 @@ text field:
 
 ## 11. Version comparison
 
-In the **Version compare** tab, choose two snapshots from the history (default: the two newest;
-"Old (base)" vs. "New (compare)") and click **Compare**: the change report lists **new/removed
+In the **Version compare** tab, choose two snapshots from the history ("Old (base)" vs. "New
+(compare)"). The org chart you are viewing is preselected as "New" and the previous version of the
+same org chart as "Old"; with only one version, **Compare** is disabled. Then click **Compare**: the change report lists **new/removed
 units, moves, renames, type and position changes** (role/person/status) with details.
 **Mark in map** shows the new snapshot in the map with colored frames: green = new,
 amber dashed = moved, blue = changed; removed units appear in the report only. API:
@@ -196,8 +198,10 @@ Units are matched by their stable `id`, otherwise by `uri`.
 
 **Approval** tab (before "Settings"): status per org chart — **draft → in review → approved**,
 enforced server-side (`POST /api/documents/{uuid}/status`; invalid transition → 409).
-"Submit for review" from role **editor**, "Approve" and "Back to draft" **admin** only. The
-table lists all org charts with a status badge. Applies identically to `/api/v1`.
+"Submit for review" from role **editor**, "Approve" and "Back to draft" **admin** only. Only
+the buttons possible for the current status and your role are active; disabled buttons are shown
+faded. The table lists all org charts with a status badge; the status also appears in the history
+and next to the map title. Applies identically to `/api/v1`.
 
 ## 14. Settings
 

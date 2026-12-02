@@ -69,8 +69,11 @@ def compute_metrics(doc: OrgDocument) -> dict[str, Any]:
     rank_counts: dict[int, int] = {}
     for rank in rank_map(doc).values():
         rank_counts[rank] = rank_counts.get(rank, 0) + 1
+    # Tiefer als die unterste benannte Ebene: "unter Referat" statt eines nackten "Ebene 5"
+    tiefste = labels[max(labels)]
     pro_ebene = [
-        {"ebene": r, "name": labels.get(r, f"Ebene {r}"), "einheiten": rank_counts[r]} for r in sorted(rank_counts)
+        {"ebene": r, "name": labels.get(r, f"unter {tiefste}"), "einheiten": rank_counts[r]}
+        for r in sorted(rank_counts)
     ]
     positions = [p for u in units for p in u.positions]
     vacant = sum(1 for p in positions if p.is_vacant)
@@ -103,8 +106,9 @@ def metrics_csv(metrics: dict[str, Any], sep: str = ";") -> str:
     for row in metrics["pro_ebene"]:
         label = row.get("name") or f"Ebene {row['ebene']}"
         w.writerow([f"Einheiten in Ebene {row['ebene']} ({label})", row["einheiten"]])
-    w.writerow(["Abteilungen", "-" if metrics["abteilungen"] is None else metrics["abteilungen"]])
-    w.writerow(["Referate", "-" if metrics["referate"] is None else metrics["referate"]])
+    # Ebene (oben) und Typ (hier) sind verschieden: auf Abteilungsebene stehen auch andere Typen
+    w.writerow(["Einheiten vom Typ Abteilung", "-" if metrics["abteilungen"] is None else metrics["abteilungen"]])
+    w.writerow(["Einheiten vom Typ Referat", "-" if metrics["referate"] is None else metrics["referate"]])
     rpa = metrics["referate_pro_abteilung"]
     w.writerow(["Ø Referate pro Abteilung", _fmt_de(rpa, 2) if rpa is not None else "-"])
     w.writerow(["Vakante Posten (N.N./unbesetzt)", metrics["posten_vakant"]])
