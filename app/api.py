@@ -22,6 +22,7 @@ from .models import OrgDocument
 from .parsers import ParseError, parse_document, slugify
 from .pdf import render_pdf
 from .pdfa import make_pdfa3b
+from .pdfua import PdfRemediationError, remediate_pdf
 from .pseudonym import (
     cleanup_orphan_mappings,
     delete_mapping,
@@ -381,6 +382,18 @@ async def upload_documents(
             public = exc.public if isinstance(exc, ParseError) else "Parse-Fehler (Details im Server-Log)"
             errors.append({"filename": name, "error": public})
             continue
+        pdfua_report: dict[str, object] | None = None
+        if doc.source_format == "pdf":  # W14/UC10: hochgeladenes PDF barrierefrei remediieren
+            try:
+                raw, pdfua_report = remediate_pdf(raw, title=doc.title or name)
+            except ValueError as exc:
+                # CodeQL py/stack-trace-exposure: nur die sanitizierte Meldung geht an den Client
+                logger.warning("PDF-Remediation fehlgeschlagen: %s, %d Bytes", type(exc).__name__, len(raw))
+                public = (
+                    exc.public if isinstance(exc, PdfRemediationError) else "Remediation-Fehler (Details im Server-Log)"
+                )
+                errors.append({"filename": name, "error": public})
+                continue
         saved = storage.save_upload(settings.data_dir, name, raw)
         row = {
             "uuid": saved.uuid,
@@ -397,7 +410,10 @@ async def upload_documents(
             "storage_path": saved.storage_path,
         }
         db.insert_document(get_conn(request), row)
-        created.append(_summary(row, settings))
+        entry = _summary(row, settings)
+        if pdfua_report is not None:
+            entry["pdfua"] = pdfua_report  # W14: Pruefbericht der Barrierefrei-Remediation
+        created.append(entry)
     cleanup_storage(request)  # Cap 20: aelteste Uploads (inkl. Datei) fallen automatisch raus
     return JSONResponse(status_code=201, content={"created": created, "errors": errors})
 
@@ -461,6 +477,9 @@ def _mapping_or_404(request: Request, row: dict[str, Any]) -> dict[str, str]:
 def _pseudo_raw(request: Request, row: dict[str, Any], doc: OrgDocument) -> tuple[bytes, str]:
     """Pseudonymisierte Quelldatei + Dateiname mit -pseudonymisiert (W9/R5: ein pseudonymisiertes
     PDF bettet nie die Original-Quelldatei ein). Erweitert und speichert das Mapping serverseitig."""
+    if row["format"] == "pdf":
+        # W14: PDF-Text-Pseudonymisierung erst mit W13 (UC 9, PDF2JSON) sinnvoll
+        raise HTTPException(status_code=409, detail="Pseudonymisieren von PDF erst nach W13 (UC 9)")
     settings: Settings = request.app.state.settings
     mapping = _mapping_or_404(request, row)
     pseudonymize_document(doc, mapping)  # Mapping um alle Personen des Dokuments erweitern
@@ -622,7 +641,7 @@ def get_file(request: Request, uuid: str, pseudo: bool = Query(False)) -> Respon
     fname = row["filename"]
     if pseudo:
         raw, fname = _pseudo_raw(request, row, doc)  # Quellformat bleibt erhalten, Name mit -pseudonymisiert
-    media = "application/json" if row["format"] == "json" else "text/turtle"
+    media = {"json": "application/json", "ttl": "text/turtle"}.get(row["format"], "application/pdf")
     return Response(
         content=raw,
         media_type=media,
@@ -636,6 +655,8 @@ def pseudonymize_stored(request: Request, uuid: str) -> JSONResponse:
     require_role(request, "editor")  # UC7
     settings = get_settings(request)
     row, doc = _load_doc(request, uuid)
+    if row["format"] == "pdf":  # W14: PDF-Text-Pseudonymisierung erst mit W13 (UC 9)
+        raise HTTPException(status_code=409, detail="Pseudonymisieren von PDF erst nach W13 (UC 9)")
     mapping = _mapping_or_404(request, row)
     pseudonymize_document(doc, mapping)  # Mapping erweitern
     try:
