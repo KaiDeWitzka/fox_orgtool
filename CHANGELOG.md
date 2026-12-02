@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.4.2] — 2026-12-01
+
+Release nach der Produktionsreife-Kampagne (W0–W12, Review-Runden R2–R10 erledigt, Release-Blocker D-40 behoben und bestätigt). Highlights: Suche & Erreichbarkeit, Kennzahlen, PDF/A-3b + gehärtete Pseudonymisierung, versionierte read-only API v1, Freigabeprozess mit Rollen, Laufzeit-Einstellungen, DSGVO-Mapping-Löschung, reproduzierbare SVG, bebildertes Handbuch.
+
 ### W12: Pseudonymisierungs-Prozess festgelegt (D-45) + DSGVO-Fix Mapping-Löschung (2026-12-01)
 
 - **Prozess (Kai, D-45):** `editor` darf pseudonymisieren (kein Vier-Augen-Schritt — seit W9 keine Klarnamen mehr in pseudonymisierten Exporten); Mapping **pro Dokument**; externe Nutzung via v1 bleibt Backlog (D-40)
