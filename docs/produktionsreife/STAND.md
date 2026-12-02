@@ -1,6 +1,6 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-02, main `20afb4a` (PR #50 v0.4.2, #51 UC 10/11 als Backlog, #52 Review R11, #53 R11-Nacharbeit D-49, #54 D-48, #55 D-48/D-49-Doku alle gemerged). W14 (UC 10, D-50) auf Go von Kai gestartet, Branch `vibe/orgtool-w14-pdfua-8afaf6`.
+Stand: 2026-12-02, main `20afb4a` (PR #50 v0.4.2, #51 UC 10/11 als Backlog, #52 Review R11, #53 R11-Nacharbeit D-49, #54 D-48, #55 D-48/D-49-Doku alle gemerged). W14 (UC 10, D-50) auf Go von Kai gestartet, Branch `vibe/orgtool-w14-pdfua-8afaf6`. UI (D-51, Kai 2026-12-02): Zahnrad im Header oeffnet Einstellungen, Optionen-Toolbar immer sichtbar wie fox_netmap.
 
 CI-Monitoring: alle PRs #25–#51 laufend beobachtet — durchgehend grün (gitleaks, codeql ×3, ci mit test 3.12/3.13 + docker, scan ×2). Von Vibe gefixt: PR #40 (Konflikt/D-Nummern nach #41/#42), #45 (prettier + D-42-Kollision), #48 (prettier nach main-Merge + D-44→D-45). Kampagne W0–W12 produktionsreif; alle Review-Runden R2–R10 erledigt; Release-Blocker (D-40) behoben und vom Reviewer bestätigt.
 

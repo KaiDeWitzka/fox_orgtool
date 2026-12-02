@@ -230,6 +230,7 @@
   // --- Viewer ------------------------------------------------------------------
   function hideViewer() {
     $("#viewer").hidden = true;
+    setToolbarEnabled(false);
     state.current = null;
     state.doc = null;
     state.selected = null;
@@ -241,6 +242,7 @@
     const doc = await apiJson(`/api/documents/${encodeURIComponent(uuid)}`);
     state.doc = doc;
     $("#viewer").hidden = false;
+    setToolbarEnabled(true);
     $("#viewer-title").textContent = `${doc.title || "—"} · ${doc.version || "—"}`;
     const ps = $("#paper-select");
     if (ps && doc.paper_size && [...ps.options].some((o) => o.value === doc.paper_size.toUpperCase())) {
@@ -731,9 +733,29 @@
   function wireTabs() {
     document.querySelectorAll(".tab").forEach((tab) => {
       tab.addEventListener("click", () => {
-        if (!tab.disabled) activateTab(tab.getAttribute("data-tab"));
+        if (tab.disabled) return;
+        const name = tab.getAttribute("data-tab");
+        if (name === "einstellungen") toggleSettingsPanel(); // wie fox_netmap: Seiten-Panel statt Vollseite
+        else activateTab(name);
       });
     });
+    // Zahnrad im Header oeffnet/schliesst das Einstellungen-Panel (wie fox_netmap)
+    $("#btn-settings").addEventListener("click", toggleSettingsPanel);
+    $("#btn-close-settings").addEventListener("click", () => { $("#tab-einstellungen").hidden = true; });
+  }
+
+  function toggleSettingsPanel() {
+    const panel = $("#tab-einstellungen");
+    panel.hidden = !panel.hidden;
+    if (!panel.hidden) loadEinstellungen();
+  }
+
+  // Optionen (Toolbar) wie fox_netmap immer sichtbar; ohne Dokument deaktiviert
+  function setToolbarEnabled(on) {
+    for (const id of ["layout-select", "scheme-select", "search", "paper-select", "zoom-in", "zoom-out", "zoom-reset", "export-svg", "export-pdf"]) {
+      const el = document.getElementById(id);
+      if (el) el.disabled = !on;
+    }
   }
 
   function activateTab(name) {
@@ -751,7 +773,6 @@
     if (name === "vergleich") loadVergleich();
     if (name === "pseudonym") loadPseudo();
     if (name === "freigabe") loadFreigabe();
-    if (name === "einstellungen") loadEinstellungen();
   }
 
   // --- Bericht (UC2) ---------------------------------------------------------------
@@ -1271,6 +1292,7 @@
     wireSearch();
     wireToolbar();
     wireTabs();
+    setToolbarEnabled(false); // Toolbar sichtbar, aber ohne Dokument deaktiviert
     wireBericht();
     wirePseudo();
     wireFreigabe();

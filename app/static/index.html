@@ -28,6 +28,10 @@
         <button type="button" class="tab" data-tab="einstellungen" data-i18n="tab_einstellungen">Einstellungen</button>
       </nav>
       <div class="top-actions">
+        <button type="button" id="btn-settings" class="btn hdr-settings" data-i18n-title="title_settings" title="Einstellungen öffnen">
+          <span class="gear" aria-hidden="true">⚙</span>
+          <span data-i18n="tab_einstellungen">Einstellungen</span>
+        </button>
         <button type="button" id="theme-toggle" class="btn icon" aria-pressed="false" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel umschalten">
           <span aria-hidden="true">🌗</span>
           <span class="visually-hidden">H/D</span>
@@ -49,9 +53,7 @@
         <p id="upload-status" class="status" role="status" aria-live="polite"></p>
 
 
-        <div id="viewer" hidden>
-          <h2 id="viewer-title"></h2>
-          <div class="toolbar" role="toolbar" aria-label="Ansicht und Export">
+        <div class="toolbar" role="toolbar" aria-label="Ansicht und Export">
             <label class="tool-group">
               <span class="tool-label" data-i18n="layout">Layout</span>
               <select id="layout-select">
@@ -99,8 +101,10 @@
               </span>
             </span>
           </div>
-          <p id="search-count" class="hint" aria-live="polite"></p>
-          <ul id="search-results" class="search-results"></ul>
+        <p id="search-count" class="hint" aria-live="polite"></p>
+        <ul id="search-results" class="search-results"></ul>
+        <div id="viewer" hidden>
+          <h2 id="viewer-title"></h2>
           <p class="hint" data-i18n="viewer_hint">Einheit in der Karte anklicken oder mit Tab fokussieren und Eingabe drücken.</p>
           <div class="viewer-grid">
             <div id="svg-wrap" class="svg-wrap" tabindex="0" aria-label="Organigramm-Karte, zoomen mit Mausrad oder Plus/Minus-Tasten">
@@ -262,8 +266,12 @@
           </table>
         </div>
       </section>
-      <section id="tab-einstellungen" hidden aria-labelledby="h-einstellungen">
-        <h1 id="h-einstellungen" data-i18n="h_einstellungen">Einstellungen</h1>
+    </main>
+    <aside id="tab-einstellungen" class="settings-panel" hidden aria-label="Einstellungen">
+        <div class="panel-head">
+          <h2 id="h-einstellungen" data-i18n="h_einstellungen">Einstellungen</h2>
+          <button type="button" id="btn-close-settings" class="btn icon" data-i18n-title="title_close" title="Schließen" aria-label="Schließen">✕</button>
+        </div>
         <form id="settings-form">
           <fieldset class="st-group">
             <legend data-i18n="st_g_general">Allgemein</legend>
@@ -326,8 +334,7 @@
           </div>
           </div>
         </fieldset>
-      </section>
-    </main>
+    </aside>
     <footer class="footer">
       <span>fox_orgtool</span>
       <span class="mut" data-i18n="footer_note">Internes Werkzeug · Daten bleiben lokal im Daten-Volume</span>
