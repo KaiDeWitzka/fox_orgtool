@@ -171,7 +171,7 @@ check("Zeile enthaelt Titel", doc.querySelector("#history-body").textContent.inc
 check("Viewer initial versteckt", doc.querySelector("#viewer").hidden === true);
 check("Toolbar auch ohne Dokument sichtbar (wie fox_netmap)", (() => { const tb = doc.querySelector(".toolbar"); return !!tb && !tb.closest("[hidden]") && doc.querySelector("#viewer").hidden === true; })());
 check("Toolbar ohne Dokument deaktiviert", doc.querySelector("#layout-select").disabled === true && doc.querySelector("#export-pdf").disabled === true);
-check("Einstellungen-Zahnrad im Header vorhanden", (() => { const b = doc.querySelector("#btn-settings"); return !!b && !!b.querySelector(".gear") && !b.closest("[hidden]"); })());
+check("Einstellungen-Zahnrad im Header vorhanden (nur Icon, kein sichtbarer Text)", (() => { const b = doc.querySelector("#btn-settings"); const spans = b ? [...b.querySelectorAll("span")] : []; return !!b && !!b.querySelector(".gear") && !b.closest("[hidden]") && spans.every((s) => s.classList.contains("visually-hidden") || s.getAttribute("aria-hidden") === "true") && b.getAttribute("aria-label") === "Einstellungen öffnen"; })());
 check("Layout-Select mit Baum + Indented + Sunburst + Radial", [...doc.querySelectorAll("#layout-select option")].map((o) => o.value).join(",") === "tree,indented,sunburst,radial");
 check("Farbschema-Select mit aus/ebenen/zweige/typen", [...doc.querySelectorAll("#scheme-select option")].map((o) => o.value).join(",") === "aus,ebenen,zweige,typen");
 check("Suche vorhanden", !!doc.querySelector("#search"));
