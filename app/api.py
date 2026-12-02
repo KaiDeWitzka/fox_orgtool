@@ -22,7 +22,7 @@ from .models import OrgDocument
 from .parsers import ParseError, parse_document, slugify
 from .pdf import render_pdf
 from .pdfa import make_pdfa3b
-from .pdfua import remediate_pdf
+from .pdfua import PdfRemediationError, remediate_pdf
 from .pseudonym import (
     cleanup_orphan_mappings,
     delete_mapping,
@@ -387,7 +387,12 @@ async def upload_documents(
             try:
                 raw, pdfua_report = remediate_pdf(raw, title=doc.title or name)
             except ValueError as exc:
-                errors.append({"filename": name, "error": str(exc)})
+                # CodeQL py/stack-trace-exposure: nur die sanitizierte Meldung geht an den Client
+                logger.warning("PDF-Remediation fehlgeschlagen: %s, %d Bytes", type(exc).__name__, len(raw))
+                public = (
+                    exc.public if isinstance(exc, PdfRemediationError) else "Remediation-Fehler (Details im Server-Log)"
+                )
+                errors.append({"filename": name, "error": public})
                 continue
         saved = storage.save_upload(settings.data_dir, name, raw)
         row = {

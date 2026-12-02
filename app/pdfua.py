@@ -16,14 +16,25 @@ from pikepdf import Array, Dictionary, Name, String
 DEFAULT_LANG = "de"
 
 
+class PdfRemediationError(ValueError):
+    """Fehler mit oeffentlich weitergebbarer Meldung (wie ParseError in parsers).
+
+    `public` enthaelt weder Dateiinhalt noch Exception-/Stacktrace-Text
+    (CodeQL py/stack-trace-exposure): nur feste Texte."""
+
+    def __init__(self, public: str) -> None:
+        super().__init__(public)
+        self.public = public
+
+
 def pdf_title(raw: bytes) -> str:
     """Titel aus DocInfo/XMP; leer wenn keiner gesetzt. ValueError bei ungueltigem/verschluesseltem PDF."""
     try:
         pdf = pikepdf.open(BytesIO(raw))
     except pikepdf.PasswordError:
-        raise ValueError("PDF ist verschluesselt") from None
+        raise PdfRemediationError("PDF ist verschluesselt") from None
     except pikepdf.PdfError:
-        raise ValueError("keine gueltige PDF-Datei") from None
+        raise PdfRemediationError("keine gueltige PDF-Datei") from None
     with pdf:
         title = str(pdf.docinfo.get("/Title") or "").strip()
         if title.lower() == "untitled":  # reportlab-Default, kein echter Titel
@@ -42,9 +53,9 @@ def remediate_pdf(raw: bytes, title: str = "") -> tuple[bytes, dict[str, object]
     try:
         pdf = pikepdf.open(BytesIO(raw))
     except pikepdf.PasswordError:
-        raise ValueError("PDF ist verschluesselt") from None
+        raise PdfRemediationError("PDF ist verschluesselt") from None
     except pikepdf.PdfError:
-        raise ValueError("keine gueltige PDF-Datei") from None
+        raise PdfRemediationError("keine gueltige PDF-Datei") from None
     with pdf:
         root = pdf.Root
         lang = str(root.get("/Lang") or "").strip() or DEFAULT_LANG

@@ -17,7 +17,7 @@ from rdflib import Graph, Namespace
 from rdflib.namespace import DCTERMS, ORG, RDF, RDFS, SKOS
 
 from .models import OrgDocument, Position, Unit
-from .pdfua import pdf_title
+from .pdfua import PdfRemediationError, pdf_title
 
 VCARD = Namespace("http://www.w3.org/2006/vcard/ns#")
 
@@ -102,7 +102,8 @@ def _parse_pdf(filename: str, raw: bytes) -> OrgDocument:
     try:
         title = pdf_title(raw)
     except ValueError as exc:
-        raise ParseError(str(exc)) from None
+        public = exc.public if isinstance(exc, PdfRemediationError) else "keine gueltige PDF-Datei"
+        raise ParseError(public) from None
     return OrgDocument(title=title or filename, source_format="pdf")
 
 
