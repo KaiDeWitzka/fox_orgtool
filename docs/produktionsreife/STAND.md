@@ -68,7 +68,7 @@ docs/07-benutzerhandbuch-bilder.md/.en.md plus SVG-Bilder unter docs/screenshots
 - **Backlog: UC 10 + UC 11** (Kai, 2026-12-01, D-47) — UC 10: PDF nachträglich barrierefrei machen (BITV 2.0/PDF/UA); UC 11: Assistent „Daten → Orga“ (geführter Wizard baut JSON/TTL-Vorlage). Als W14/W15 in `docs/01-anforderungen.md`, Umsetzung nach Go
 - **Backlog: UC 9 PDF2JSON & PDF2TTL** (Kai, 2026-12-01) — PDF-Organigramm (z. B. öffentliches BMDS-PDF, D-46) nach JSON/TTL importieren; in `docs/01-anforderungen.md` als W13 aufgenommen, Umsetzung nach Go
 - **Backlog: Originaldaten (BMDS, öffentlich, D-46)** — Fantasie-Version zum Testen der Pseudonymisierung (`examples/…-fantasie.*`) wird erstellt, sobald die Originaldatei vorliegt (fox_tmp ist hier leer)
-- ~~**Review-Runde 11 (Claude, zu W12):**~~ → Nacharbeit umgesetzt (D-48, Branch `vibe/orgtool-r11-nacharbeit-653971`): verwaiste Mappings entfernt, Rechte repariert, atomares Schreiben — ehemals offen
+- ~~**Review-Runde 11 (Claude, zu W12):**~~ → Nacharbeit umgesetzt (D-49, Branch `vibe/orgtool-r11-nacharbeit-653971`): verwaiste Mappings entfernt, Rechte repariert, atomares Schreiben — ehemals offen
 - **Backlog: v1 für externe Nutzung einzelner Funktionen** (Kai, 2026-12-01, D-40) — v1 so
   weiterentwickeln, dass einzelne Funktionen des Orgtools von außen nutzbar werden, z. B.
   Organigramm erstellen (Upload/Render) oder pseudonymisieren. Jede schreibende Funktion kommt
