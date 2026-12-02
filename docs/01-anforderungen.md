@@ -73,3 +73,13 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
   gleiches Größenlimit wie Upload, Fehlermeldungen sanitizert — nie Dateiinhalt/Stacktrace)
 - Sicherheit: Fehler-Rendering per textContent (kein HTML), CSRF-Middleware gilt für die
   POSTs; Barrierefreiheit: Textarea mit Label, Status via aria-live, Tastatur bedienbar
+
+## Welle 13 (W13) — UC 9: PDF2JSON & PDF2TTL ⏳ (Backlog, Kai 2026-12-01)
+
+- Use Case: ein als PDF vorliegendes Organigramm (z. B. öffentlich verfügbares BMDS-Organigramm,
+  siehe D-46) wieder in das maschinenlesbare Quellformat (JSON/TTL) zurückführen — PDF2JSON und
+  PDF2TTL als Import-Richtung neben JSON/TTL → SVG/PDF
+- Anforderungen (noch zu schärfen): Textextraktion aus dem PDF, Struktur-Erkennung
+  (Einheiten, Posten, Hierarchie), Zuordnung zu den bestehenden Parsern/Models; Qualität über
+  Konsistenz-Report (UC 2) sichtbar machen; nie still raten — unklare Stellen markieren
+- Umsetzung als eigener Wave mit Tests (z. B. öffentliches Beispiel-PDF + erwartetes JSON/TTL)
