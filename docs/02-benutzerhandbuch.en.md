@@ -140,7 +140,7 @@ leadership role**, **duplicate leadership role**, **N.N. marker**, **missing par
 chart" jumps straight to the highlighted unit in the map. API:
 `GET /api/documents/{uuid}/report`.
 
-Notes from the [organisation model](08-organisationsmodell.md) (D-51, German) are added:
+Notes from the [organisation model](08-organisationsmodell.md) (D-52, German) are added:
 **unknown type** (the type fits no category and is kept anyway), **type variants** (similar
 types, one of them an RDF class name, typically after a TTL import) and, for federal ministries
 only, **Abteilung or Unterabteilung below the GGO guideline** (fewer than 5 Referate). These are

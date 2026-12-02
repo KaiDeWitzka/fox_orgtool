@@ -1,6 +1,6 @@
 # Organisationsmodell der öffentlichen Verwaltung in Deutschland
 
-Vorgabe von Kai (D-51, 2026-12-02). Sie gilt für Menschen und KIs, die im Orgatool
+Vorgabe von Kai (D-52, 2026-12-02). Sie gilt für Menschen und KIs, die im Orgatool
 Organisationsstrukturen anlegen, bearbeiten, importieren oder prüfen. Bisher ist sie nur an den
 öffentlichen Organisationsdaten des BMDS erprobt (D-46). Was davon das Tool schon prüft, steht in
 Abschnitt 10.
@@ -179,7 +179,7 @@ relationen:
   - { art: betreut, von: e6, zu: e3, herkunft: abgeleitet }
 ```
 
-## 10. Umsetzung im Tool (Stand D-51)
+## 10. Umsetzung im Tool (Stand D-52)
 
 | Regel                                                                                                                                      | Stand                                                     |
 | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |

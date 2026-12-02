@@ -508,7 +508,13 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Pseudonymisieren von PDF** erst nach W13 (409 in `/file?pseudo=1` und `POST .../pseudonymize`)
 - Tests: `tests/test_pdfua.py` (8: Formaterkennung, Remediation-Marker, vorhandene Sprache, verschlüsselt/ungültig abgelehnt, API Upload+Download+Liste, 409). Gate grün. Doku: 01-anforderungen W14, Handbuch 02/12 de+en, CHANGELOG, STAND
 
-## D-51: Organisationsmodell der öffentlichen Verwaltung als Vorgabe (2026-12-02, Kai)
+## D-51: Einstellungen + Optionen im UI wie fox_netmap sichtbar (2026-12-02, Kai)
+
+- **Zahnrad im Header** (`#btn-settings`, ⚙ neben dem H/D-Toggle) öffnet die Einstellungen als **Seiten-Panel (Overlay)** — wie fox_netmap (`btn-settings.hdr-settings` + `aside#detail`); die Hauptansicht bleibt sichtbar, Schließen-Button (✕) klappt das Panel zu. Der Einstellungen-Tab in der Navigation öffnet dasselbe Panel
+- **Optionen-Toolbar immer sichtbar:** Layout/Farbschema/Suche/Zoom/Export liegt nicht mehr im versteckten `#viewer`, sondern direkt über der Karte; ohne geladenes Dokument sind die Controls deaktiviert (`setToolbarEnabled(false)`), nach Anzeigen wieder aktiv
+- UI-DOM +6 Checks (Toolbar sichtbar/deaktiviert ohne Dokument, Zahnrad vorhanden + aktiviert Tab, Toolbar nach Anzeigen aktiv). Gate grün
+
+## D-52: Organisationsmodell der öffentlichen Verwaltung als Vorgabe (2026-12-02, Kai)
 
 - Kais Regelwerk zum Aufbau deutscher Behörden ist Vorgabe für Menschen und KIs im Orgatool:
   `docs/08-organisationsmodell.md`. Bisher nur an den öffentlichen BMDS-Organisationsdaten erprobt

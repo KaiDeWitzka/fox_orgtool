@@ -1,4 +1,4 @@
-"""Organisationsmodell (D-51): Kategorien nach Abschnitt 6.2 und die neuen Hinweise im Bericht."""
+"""Organisationsmodell (D-52): Kategorien nach Abschnitt 6.2 und die neuen Hinweise im Bericht."""
 
 import pytest
 from conftest import EXAMPLE_JSON, EXAMPLE_TTL

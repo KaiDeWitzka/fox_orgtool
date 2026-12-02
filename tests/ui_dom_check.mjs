@@ -164,6 +164,9 @@ check("Version im Header", doc.querySelector("#brand-ver").textContent === "v0.1
 check("History-Render: 1 Zeile", doc.querySelectorAll("#history-body tr").length === 1);
 check("Zeile enthaelt Titel", doc.querySelector("#history-body").textContent.includes("Beispielbehoerde"));
 check("Viewer initial versteckt", doc.querySelector("#viewer").hidden === true);
+check("Toolbar auch ohne Dokument sichtbar (wie fox_netmap)", (() => { const tb = doc.querySelector(".toolbar"); return !!tb && !tb.closest("[hidden]") && doc.querySelector("#viewer").hidden === true; })());
+check("Toolbar ohne Dokument deaktiviert", doc.querySelector("#layout-select").disabled === true && doc.querySelector("#export-pdf").disabled === true);
+check("Einstellungen-Zahnrad im Header vorhanden", (() => { const b = doc.querySelector("#btn-settings"); return !!b && !!b.querySelector(".gear") && !b.closest("[hidden]"); })());
 check("Layout-Select mit Baum + Indented + Sunburst + Radial", [...doc.querySelectorAll("#layout-select option")].map((o) => o.value).join(",") === "tree,indented,sunburst,radial");
 check("Farbschema-Select mit aus/ebenen/zweige/typen", [...doc.querySelectorAll("#scheme-select option")].map((o) => o.value).join(",") === "aus,ebenen,zweige,typen");
 check("Suche vorhanden", !!doc.querySelector("#search"));
@@ -189,6 +192,13 @@ check("Toggle zurueck auf hell", doc.documentElement.getAttribute("data-theme") 
 doc.querySelector("#history-body .btn").click();
 await sleep(50);
 check("Viewer sichtbar nach Anzeigen", doc.querySelector("#viewer").hidden === false);
+check("Toolbar nach Anzeigen aktiv", doc.querySelector("#layout-select").disabled === false && doc.querySelector("#export-pdf").disabled === false);
+doc.querySelector("#btn-settings").click();
+await sleep(20);
+check("Zahnrad oeffnet Einstellungen als Seiten-Panel (Overlay)", doc.querySelector("#tab-einstellungen").hidden === false && doc.querySelector("#tab-einstellungen").classList.contains("settings-panel"));
+check("Hauptansicht bleibt sichtbar (kein Vollseiten-Tab)", doc.querySelector("#tab-organigramm").hidden === false);
+doc.querySelector("#btn-close-settings").click();
+check("Schliessen klappt das Panel zu", doc.querySelector("#tab-einstellungen").hidden === true);
 const svg = doc.querySelector("#svg-zoom svg");
 check("SVG injiziert", !!svg);
 check("SVG hat 2 Knoten", svg ? svg.querySelectorAll(".ot-node").length === 2 : false);
