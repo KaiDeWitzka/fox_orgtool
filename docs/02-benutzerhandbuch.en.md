@@ -13,7 +13,9 @@ with an error message; valid ones are still stored.
 
 ## 2. History
 
-The **Uploaded org charts** table sits below the map and lists uploads with title, version,
+Next to the upload area is the **quick pick**: first the latest **approved** version, then the two newest history entries — each with name, date, format and **ID** (short form of the UUID; the ID is also in the first column of the table and in all document selects).
+
+The **Uploaded org charts** table sits below the map and lists uploads with ID, title, version,
 format, units, positions, timestamp and **auto-delete on** (auto-deletion after
 `ORGT_RETENTION_DAYS`, default 90 days). The last 5 entries are shown, the rest via scroll;
 at most `ORGT_MAX_DOCUMENTS` (default 20) org charts are kept — the oldest are deleted

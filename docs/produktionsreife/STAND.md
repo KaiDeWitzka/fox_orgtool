@@ -1,6 +1,6 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-02, main `d6d240e` (PR #50–#55, #57 W14 PDF/UA D-50, #58 UI Einstellungen D-51 gemerged). W16 Organisationsmodell (D-52) auf `vibe/orgtool-164fb6` (PR #56), W17 im Backlog.
+Stand: 2026-12-02, main `d6d240e` (PR #50-#55, #57 W14 PDF/UA D-50, #58 UI Einstellungen D-51, #56 W16 Organisationsmodell D-52 gemerged). W17 im Backlog. UI (D-53, Kai 2026-12-02): Schnellauswahl (letzter freigegebener Stand + 2 neueste Eintraege) neben Upload, Datei-IDs (UUID-Kurzform) in Historie + Selects, oberes Menu gerahmt mit Beschriftung.
 
 CI-Monitoring: alle PRs #25–#51 laufend beobachtet — durchgehend grün (gitleaks, codeql ×3, ci mit test 3.12/3.13 + docker, scan ×2). Von Vibe gefixt: PR #40 (Konflikt/D-Nummern nach #41/#42), #45 (prettier + D-42-Kollision), #48 (prettier nach main-Merge + D-44→D-45). Kampagne W0–W12 produktionsreif; alle Review-Runden R2–R10 erledigt; Release-Blocker (D-40) behoben und vom Reviewer bestätigt.
 

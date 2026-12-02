@@ -14,8 +14,10 @@ werden trotzdem gespeichert.
 
 ## 2. History
 
+Neben dem Upload-Bereich steht die **Schnellauswahl**: zuerst der letzte **freigegebene** Stand, darunter die zwei neuesten Einträge der Historie — jeweils mit Name, Datum, Format und **ID** (Kurzform der UUID; die ID steht auch in der ersten Spalte der Tabelle und in allen Dokument-Selects).
+
 Die Tabelle **Hochgeladene Organigramme** steht unterhalb der Karte und listet Uploads mit
-Titel, Version, Format, Einheiten, Posten, Zeitpunkt und **Löschung am** (Auto-Löschung nach
+ID, Titel, Version, Format, Einheiten, Posten, Zeitpunkt und **Löschung am** (Auto-Löschung nach
 `ORGT_RETENTION_DAYS`, Default 90 Tage). Es werden immer die letzten 5 Einträge angezeigt,
 der Rest ist per Scroll erreichbar; insgesamt werden maximal `ORGT_MAX_DOCUMENTS` (Default 20) Organigramme vorgehalten — älteste werden beim Upload/Start automatisch inkl. Datei
 gelöscht. Aktionen pro Zeile: **Anzeigen** (lädt die Karte), **Löschen**.

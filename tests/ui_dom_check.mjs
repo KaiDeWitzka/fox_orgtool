@@ -155,7 +155,11 @@ check("7 Tabs, erster aktiv", doc.querySelectorAll(".tab").length === 7 && doc.q
 check("Editor-Tab vorhanden und aktivierbar", (() => { const tb = doc.querySelector('.tab[data-tab="editor"]'); return tb && !tb.disabled && tb.textContent === "Editor"; })());
 check("Editor-Section mit Textarea + 3 Buttons", !!doc.querySelector("#tab-editor textarea#editor") && !!doc.querySelector("#editor-check") && !!doc.querySelector("#editor-format") && !!doc.querySelector("#editor-load"));
 check("Datei-Input multiple + accept ttl", (() => { const i = doc.querySelector("#file-input"); return i.multiple && i.accept.includes(".ttl") && i.accept.includes(".json"); })());
-check("History-Tabelle 8 Spalten (inkl. Löschung am)", doc.querySelectorAll("#history thead th").length === 8);
+check("History-Tabelle 9 Spalten (inkl. ID + Löschung am)", doc.querySelectorAll("#history thead th").length === 9);
+check("History zeigt ID (uuid-Kurzform) in erster Spalte", (() => { const td = doc.querySelector("#history-body tr td"); return td && /^[0-9a-f]{6,8}$/.test(td.textContent); })());
+check("Oberes Menu (Toolbar) gerahmt mit Beschriftung Optionen", (() => { const tb = doc.querySelector(".toolbar.menu-frame"); return !!tb && !!tb.querySelector(".menu-label") && tb.querySelector(".menu-label").textContent === "Optionen"; })());
+check("Zoom-Gruppe mit Label", (() => { const z = doc.querySelector(".zoom-group"); return !!z && z.classList.contains("tool-group") && !!z.querySelector(".tool-label"); })());
+check("Schnellauswahl neben Upload mit Eintrag (Name, Datum, Format, ID)", (() => { const b = doc.querySelector("#quick-list .quick-item"); return !!b && /Beispielbehoerde · \d{4}-\d{2}-\d{2} · \w+ · #[0-9a-f]{6,8}/.test(b.textContent); })());
 check("Historie steht UNTER der Karte", !!(doc.querySelector("#viewer").compareDocumentPosition(doc.querySelector("#history")) & w.Node.DOCUMENT_POSITION_FOLLOWING));
 check("History-Scroll-Container vorhanden (letzte 5, Rest scroll)", !!doc.querySelector(".history-scroll"));
 check("Historie zeigt Löschdatum", doc.querySelector("#history-body").textContent.includes("2027-02-24"));
@@ -320,7 +324,7 @@ check("Upload-Button vorhanden", !!doc.querySelector("#upload-btn"));
 
 // XSS-Check: Titel landet als Text, nicht als HTML
 const row = doc.querySelector("#history-body tr");
-check("History rendert per textContent (kein innerHTML mit Rohdaten)", row.querySelector("td").textContent === "Beispielbehoerde" && row.querySelector("td script") === null);
+check("History rendert per textContent (kein innerHTML mit Rohdaten)", row.querySelectorAll("td")[1].textContent === "Beispielbehoerde" && row.querySelector("td script") === null);
 
 // --- Upload-Regression (Bug: Auswahl -> nichts passiert) -------------------------
 const input = doc.querySelector("#file-input");
@@ -350,6 +354,7 @@ await sleep(60);
 check("Bericht-Section sichtbar, Organigramm versteckt", doc.querySelector("#tab-bericht").hidden === false && doc.querySelector("#tab-organigramm").hidden === true);
 check("Bericht fetchte /report", calls.some((c) => c.url.includes("/api/documents/abc123/report")));
 check("Bericht rendert 2 Befund-Zeilen", doc.querySelectorAll("#bericht-body tr").length === 2);
+check("Bericht-Select mit ID (#abc123)", (() => { const o = doc.querySelector("#bericht-doc option"); return !!o && o.textContent.includes("#abc123"); })());
 check("Bericht zeigt Chips", doc.querySelectorAll("#bericht-summary .chip").length >= 2);
 check("Kennzahlen im Bericht gerendert", !doc.querySelector("#metrics-box").hidden && doc.querySelectorAll("#metrics-body tr").length >= 8);
 check("CSV/Excel-Export-Link im Bericht", (doc.querySelector("#metrics-csv").getAttribute("href") || "").includes("/metrics.csv"));

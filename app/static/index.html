@@ -42,10 +42,17 @@
       <section id="tab-organigramm" aria-labelledby="h-organigramm">
         <h1 id="h-organigramm" data-i18n="h_organigramm">Organigramm</h1>
 
-        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-describedby="drop-hint">
-          <p data-i18n="drop_text">Dateien hierher ziehen oder klicken zum Auswählen</p>
-          <input type="file" id="file-input" multiple accept=".json,.ttl,.rdf,.n3,.txt,.pdf" aria-label="Organigramm-Dateien auswählen" />
-          <button type="button" id="upload-btn" class="btn primary" data-i18n="upload">Hochladen</button>
+        <div class="upload-row">
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-describedby="drop-hint">
+            <p data-i18n="drop_text">Dateien hierher ziehen oder klicken zum Auswählen</p>
+            <input type="file" id="file-input" multiple accept=".json,.ttl,.rdf,.n3,.txt,.pdf" aria-label="Organigramm-Dateien auswählen" />
+            <button type="button" id="upload-btn" class="btn primary" data-i18n="upload">Hochladen</button>
+          </div>
+          <aside id="quick-pick" class="tool-group" aria-label="Schnellauswahl">
+            <span class="tool-label" data-i18n="quick_title">Schnellauswahl</span>
+            <ul id="quick-list"></ul>
+            <p id="quick-empty" class="hint" data-i18n="quick_empty" hidden>Noch keine Organigramme hochgeladen.</p>
+          </aside>
         </div>
         <p class="hint" id="drop-hint" data-i18n="drop_hint">
           Akzeptiert werden JSON-Exporte und TTL/RDF-Dateien (auch mehrere auf einmal, Drag &amp; Drop möglich).
@@ -53,7 +60,8 @@
         <p id="upload-status" class="status" role="status" aria-live="polite"></p>
 
 
-        <div class="toolbar" role="toolbar" aria-label="Ansicht und Export">
+        <div class="toolbar menu-frame" role="toolbar" aria-label="Ansicht und Export">
+            <span class="tool-label menu-label" data-i18n="group_options">Optionen</span>
             <label class="tool-group">
               <span class="tool-label" data-i18n="layout">Layout</span>
               <select id="layout-select">
@@ -76,7 +84,8 @@
               <span class="tool-label" data-i18n="group_search">Suche</span>
               <input type="search" id="search" data-i18n-ph="search_ph" data-i18n-aria="search_label" aria-label="Suche in Einheiten, Rollen, Zwecken" placeholder="Suche in Einheiten, Rollen, Zwecken" autocomplete="off" />
             </span>
-            <span class="zoom-group" role="group" aria-label="Zoom">
+            <span class="zoom-group tool-group" role="group" aria-label="Zoom">
+              <span class="tool-label" data-i18n="group_zoom">Zoom</span>
               <button type="button" id="zoom-out" class="btn icon" aria-label="Verkleinern">−</button>
               <button type="button" id="zoom-reset" class="btn" aria-label="Ansicht an das Fenster anpassen">100 %</button>
               <button type="button" id="zoom-in" class="btn icon" aria-label="Vergrößern">+</button>
@@ -123,6 +132,7 @@
           <table id="history">
             <thead>
               <tr>
+                <th data-i18n="col_id">ID</th>
                 <th data-i18n="col_titel">Titel</th>
                 <th data-i18n="col_version">Version</th>
                 <th data-i18n="col_format">Format</th>

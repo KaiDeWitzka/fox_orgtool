@@ -111,7 +111,7 @@
       const tr = document.createElement("tr");
       // D-48: aktueller freigegebener Stand laeuft nicht ab (expires_at null)
       const expiry = d.expires_at ? d.expires_at.slice(0, 10) : d.status === "freigegeben" ? t("hist_kept") : "—";
-      const cells = [d.title, d.version || "—", d.format, String(d.unit_count), String(d.position_count), d.uploaded_at.slice(0, 19).replace("T", " "), expiry];
+      const cells = [d.uuid.slice(0, 8), d.title, d.version || "—", d.format, String(d.unit_count), String(d.position_count), d.uploaded_at.slice(0, 19).replace("T", " "), expiry];
       for (const c of cells) {
         const td = document.createElement("td");
         td.textContent = c;
@@ -145,6 +145,38 @@
       actions.append(view, edit, pseudo, del);
       tr.appendChild(actions);
       body.appendChild(tr);
+    }
+    renderQuickPick();
+  }
+
+  // Schnellauswahl neben dem Upload: letzter freigegebener Stand, dann die 2 neuesten Eintraege
+  function renderQuickPick() {
+    const ul = $("#quick-list");
+    if (!ul) return;
+    ul.replaceChildren();
+    $("#quick-empty").hidden = state.docs.length > 0;
+    const picked = [];
+    const fr = [...state.docs].find((d) => d.status === "freigegeben");
+    if (fr) picked.push(fr);
+    for (const d of state.docs.slice(0, 2)) {
+      if (!picked.includes(d)) picked.push(d);
+    }
+    for (const d of picked) {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn quick-item";
+      const date = (d.uploaded_at || "").slice(0, 10);
+      btn.textContent = `${d.title || d.filename} · ${date} · ${d.format} · #${d.uuid.slice(0, 8)}`;
+      if (d.status === "freigegeben") {
+        const badge = document.createElement("span");
+        badge.className = "badge ok";
+        badge.textContent = t("status_freigegeben");
+        btn.append(" ", badge);
+      }
+      btn.addEventListener("click", () => viewDoc(d.uuid));
+      li.appendChild(btn);
+      ul.appendChild(li);
     }
   }
 
@@ -679,7 +711,7 @@
     for (const d of state.docs) {
       const o = document.createElement("option");
       o.value = d.uuid;
-      o.textContent = `${d.title || d.filename} · ${d.version || "—"}`;
+      o.textContent = `${d.title || d.filename} · ${d.version || "—"} · #${d.uuid.slice(0, 8)}`;
       sel.appendChild(o);
     }
     if (preferUuid && state.docs.some((d) => d.uuid === preferUuid)) sel.value = preferUuid;
@@ -796,7 +828,7 @@
     for (const d of state.docs) {
       const o = document.createElement("option");
       o.value = d.uuid;
-      o.textContent = `${d.title || d.filename} · ${d.version || "—"} [${t("status_" + (d.status || "entwurf"))}]`;
+      o.textContent = `${d.title || d.filename} · ${d.version || "—"} [${t("status_" + (d.status || "entwurf"))}] · #${d.uuid.slice(0, 8)}`;
       sel.appendChild(o);
     }
     if (state.current && state.docs.some((d) => d.uuid === state.current)) sel.value = state.current;
@@ -1030,7 +1062,7 @@
     for (const d of state.docs) {
       const o = document.createElement("option");
       o.value = d.uuid;
-      o.textContent = `${d.title || d.filename} · ${d.version || "—"}`;
+      o.textContent = `${d.title || d.filename} · ${d.version || "—"} · #${d.uuid.slice(0, 8)}`;
       sel.appendChild(o);
     }
     if (state.pseudoDoc && state.docs.some((d) => d.uuid === state.pseudoDoc)) sel.value = state.pseudoDoc;
@@ -1073,7 +1105,7 @@
     for (const d of state.docs) {
       const o = document.createElement("option");
       o.value = d.uuid;
-      o.textContent = `${d.title || d.filename} · ${d.version || "—"}`;
+      o.textContent = `${d.title || d.filename} · ${d.version || "—"} · #${d.uuid.slice(0, 8)}`;
       sel.appendChild(o);
     }
     if (state.current && state.docs.some((d) => d.uuid === state.current)) sel.value = state.current;
@@ -1184,7 +1216,7 @@
     for (const d of state.docs) {
       const o = document.createElement("option");
       o.value = d.uuid;
-      o.textContent = `${d.title || d.filename} · ${d.version || "—"}`;
+      o.textContent = `${d.title || d.filename} · ${d.version || "—"} · #${d.uuid.slice(0, 8)}`;
       sel.appendChild(o);
     }
     if (state.current && state.docs.some((d) => d.uuid === state.current)) sel.value = state.current;

@@ -10,6 +10,13 @@
 - Fix: „Referat ohne Leitung“ traf über den Teilstring „referat“ auch die Referatsgruppe
 - Tests: `tests/test_orgmodell.py` (Regressionstest Referatsgruppe vorher rot). Doku: Handbuch de+en, Anforderungen W16/W17, README
 
+### UI: Schnellauswahl, Datei-IDs und gerahmtes oberes Menü (2026-12-02, D-53)
+
+- **Schnellauswahl** neben dem Upload: letzter freigegebener Stand (Badge) + 2 neueste Historie-Einträge als Buttons mit Name, Datum, Format und `#ID`; Klick lädt die Karte
+- **IDs** (UUID-Kurzform) als erste Spalte der Historie und in allen Dokument-Selects (Bericht, Vergleich, Pseudonymisieren, Freigabe)
+- **Oberes Menü** (Optionen-Toolbar) mit Umrandung und Beschriftung „Optionen“; Zoom-Gruppe mit Label wie die übrigen Gruppen
+- UI-DOM-Checks erweitert. Gate grün. Doku: D-53, Handbuch 02/2 de+en, STAND
+
 ### UI: Einstellungen + Optionen wie fox_netmap sichtbar (2026-12-02, D-51)
 
 - Zahnrad-Button (`#btn-settings`) im Header öffnet die Einstellungen als Seiten-Panel (Overlay, Vorbild fox_netmap `aside#detail`); Hauptansicht bleibt sichtbar, ✕ schließt das Panel — der Nav-Tab tut dasselbe
