@@ -539,5 +539,6 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Schnellauswahl** neben dem Upload-Bereich: zuerst der letzte freigegebene Stand (Badge), darunter die 2 neuesten Historie-Einträge — je Button Name, Datum, Format, `#ID`; Klick lädt die Karte
 - **IDs für alle hochgeladenen Dateien:** Kurzform der UUID (`uuid.slice(0,8)`) als erste Spalte der Historie und in allen Dokument-Selects (Bericht, Vergleich, Pseudonymisieren, Freigabe) — „dann lässt es sich besser unterscheiden"
 - **Oberes Menü gerahmt + beschriftet:** Optionen-Toolbar als `menu-frame` (Rand, Label „Optionen“), Zoom-Gruppe bekommt wie die anderen Gruppen `tool-group` + Label
+- **Tab-Menü im Header ebenso gerahmt + beschriftet** (`tabs-frame`, Label „Menü“, Kai-Nachschlag per Screenshot): Umrandung um die Nav-Tabs wie beim Optionen-Menü
 - Bericht-Tab geprüft: Auswahl im Doc-Select rendert Befunde/Kennzahlen des gewählten Stands (per `textContent`, „In Karte zeigen“ springt hinein) — plus ID im Select
 - UI-DOM-Checks angepasst/erweitert (9 Spalten, ID-Spalte, Menü-Rahmen, Zoom-Label, Schnellauswahl, Bericht-Select mit ID). Gate grün. Doku: Handbuch 02/2 de+en, CHANGELOG, STAND

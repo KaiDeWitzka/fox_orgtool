@@ -15,6 +15,7 @@
 - **Schnellauswahl** neben dem Upload: letzter freigegebener Stand (Badge) + 2 neueste Historie-Einträge als Buttons mit Name, Datum, Format und `#ID`; Klick lädt die Karte
 - **IDs** (UUID-Kurzform) als erste Spalte der Historie und in allen Dokument-Selects (Bericht, Vergleich, Pseudonymisieren, Freigabe)
 - **Oberes Menü** (Optionen-Toolbar) mit Umrandung und Beschriftung „Optionen“; Zoom-Gruppe mit Label wie die übrigen Gruppen
+- **Tab-Menü im Header** (Organigramm, Bericht, …) ebenfalls mit Umrandung und Beschriftung „Menü“ (`tabs-frame`)
 - UI-DOM-Checks erweitert. Gate grün. Doku: D-53, Handbuch 02/2 de+en, STAND
 
 ### UI: Einstellungen + Optionen wie fox_netmap sichtbar (2026-12-02, D-51)
