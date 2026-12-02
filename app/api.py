@@ -22,7 +22,15 @@ from .models import OrgDocument
 from .parsers import ParseError, parse_document, slugify
 from .pdf import render_pdf
 from .pdfa import make_pdfa3b
-from .pseudonym import delete_mapping, load_mapping, pseudonymize_document, pseudonymize_raw, save_mapping
+from .pseudonym import (
+    cleanup_orphan_mappings,
+    delete_mapping,
+    load_mapping,
+    pseudonymize_document,
+    pseudonymize_raw,
+    repair_mapping_permissions,
+    save_mapping,
+)
 from .report import build_report
 from .search import reachability, search_document
 from .settings_schema import FIELDS, exposed_fields, validate_value
@@ -132,6 +140,11 @@ def cleanup_storage_conn(conn: sqlite3.Connection, settings: Settings) -> list[s
         db.delete_document(conn, row["uuid"])
         storage.delete_raw(settings.data_dir, row["storage_path"])
         delete_mapping(settings.data_dir, row["uuid"])  # W12/D-45: Mapping mitloeschen (DSGVO)
+    # R11: Rechte reparieren + verwaiste Mappings (Dokument weg) entfernen
+    repair_mapping_permissions(settings.data_dir)
+    orphaned = cleanup_orphan_mappings(settings.data_dir, {r["uuid"] for r in db.list_documents(conn)})
+    if orphaned:
+        logger.info("Verwaiste Pseudonym-Mappings entfernt: %d", len(orphaned))
     if doomed:
         logger.info(
             "Auto-Loeschung: %d Dokument(e) entfernt (Retention %d Tage, Cap %d)",
