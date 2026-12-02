@@ -513,3 +513,11 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Zahnrad im Header** (`#btn-settings`, ⚙ neben dem H/D-Toggle) öffnet die Einstellungen als **Seiten-Panel (Overlay)** — wie fox_netmap (`btn-settings.hdr-settings` + `aside#detail`); die Hauptansicht bleibt sichtbar, Schließen-Button (✕) klappt das Panel zu. Der Einstellungen-Tab in der Navigation öffnet dasselbe Panel
 - **Optionen-Toolbar immer sichtbar:** Layout/Farbschema/Suche/Zoom/Export liegt nicht mehr im versteckten `#viewer`, sondern direkt über der Karte; ohne geladenes Dokument sind die Controls deaktiviert (`setToolbarEnabled(false)`), nach Anzeigen wieder aktiv
 - UI-DOM +6 Checks (Toolbar sichtbar/deaktiviert ohne Dokument, Zahnrad vorhanden + aktiviert Tab, Toolbar nach Anzeigen aktiv). Gate grün
+
+## D-52: UI (2026-12-02, Kai): Schnellauswahl + IDs + gerahmtes oberes Menü
+
+- **Schnellauswahl** neben dem Upload-Bereich: zuerst der letzte freigegebene Stand (Badge), darunter die 2 neuesten Historie-Einträge — je Button Name, Datum, Format, `#ID`; Klick lädt die Karte
+- **IDs für alle hochgeladenen Dateien:** Kurzform der UUID (`uuid.slice(0,8)`) als erste Spalte der Historie und in allen Dokument-Selects (Bericht, Vergleich, Pseudonymisieren, Freigabe) — „dann lässt es sich besser unterscheiden"
+- **Oberes Menü gerahmt + beschriftet:** Optionen-Toolbar als `menu-frame` (Rand, Label „Optionen“), Zoom-Gruppe bekommt wie die anderen Gruppen `tool-group` + Label
+- Bericht-Tab geprüft: Auswahl im Doc-Select rendert Befunde/Kennzahlen des gewählten Stands (per `textContent`, „In Karte zeigen“ springt hinein) — plus ID im Select
+- UI-DOM-Checks angepasst/erweitert (9 Spalten, ID-Spalte, Menü-Rahmen, Zoom-Label, Schnellauswahl, Bericht-Select mit ID). Gate grün. Doku: Handbuch 02/2 de+en, CHANGELOG, STAND
