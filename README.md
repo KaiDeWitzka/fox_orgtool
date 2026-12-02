@@ -67,6 +67,7 @@ Pseudonymisierung, Freigabeprozess mit Rollen) sind in
 - [Benutzerhandbuch mit Bildern & Beispielen](docs/07-benutzerhandbuch-bilder.md) · [User manual with images (en)](docs/07-benutzerhandbuch-bilder.en.md)
 - [Sicherheit](docs/03-sicherheit.md) · [Datenschutz](docs/04-datenschutz.md)
 - [Betrieb](docs/05-betrieb.md) · [Architektur](docs/06-architektur.md) · [Entscheidungen](docs/entscheidungen.md)
+- [Organisationsmodell der Verwaltung](docs/08-organisationsmodell.md)
 - [Mitmachen (Contributing)](CONTRIBUTING.md) · [Security Policy](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 ## Lizenz

@@ -63,6 +63,7 @@ pseudonymization, approval workflow with roles) are planned as waves W2–W8 in
 - [User manual with images & examples (de)](docs/07-benutzerhandbuch-bilder.md) · [Illustrated manual (en)](docs/07-benutzerhandbuch-bilder.en.md)
 - [Security](docs/03-sicherheit.md) · [Privacy](docs/04-datenschutz.md)
 - [Operations](docs/05-betrieb.md) · [Architecture](docs/06-architektur.md) · [Decisions](docs/entscheidungen.md)
+- [Organisation model of German public administration (de)](docs/08-organisationsmodell.md)
 - [Contributing](CONTRIBUTING.md) · [Security Policy](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 ## License
