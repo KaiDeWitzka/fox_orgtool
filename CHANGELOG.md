@@ -2,8 +2,13 @@
 
 ## [Unreleased]
 
-### Nacharbeit Review-Runde 11 zu W12 — DSGVO-Hygiene Pseudonym-Mappings (2026-12-02, D-48)
+### Aktueller Stand bleibt, der Rest fällt automatisch raus + Nacharbeit Review-Runde 11 zu W12 — DSGVO-Hygiene Pseudonym-Mappings (2026-12-02, D-48)
 
+- Auto-Löschung (Aufbewahrungsfrist `retention_days` und Obergrenze `max_documents`): Je Organigramm (gleicher Titel, ohne Groß/Klein- und Leerraum-Unterschiede) bleibt der **neueste freigegebene** Stand erhalten, auch über die Frist hinaus. Ältere freigegebene Stände, Entwürfe und Stände in Prüfung fallen wie bisher automatisch raus. Löst D-42 („freigegeben ist kein Löschschutz“) ab
+- Die Obergrenze gilt nur für die übrigen Stände, geschützte zählen nicht mit (sonst würde ein neuer Upload sofort wieder gelöscht, sobald so viele Organigramme geschützt sind wie die Obergrenze erlaubt). In der Historie steht beim geschützten Stand „bleibt (aktueller Stand)“ statt eines Löschdatums (`expires_at: null`)
+- Vorschau (`PATCH /api/settings?dry_run=1` → `would_delete`) und Löschung nutzen dieselbe Funktion (`_doomed` in `app/api.py`); die Rückfrage in den Einstellungen nennt die Ausnahme
+- `expires_at` in `GET /documents` (v0 und v1) ist beim geschützten Stand `null`. `ORGT_MAX_DOCUMENTS` per Umgebung braucht jetzt mindestens 1 wie im Einstellungen-Tab (mit 0 wurde jeder Upload sofort gelöscht)
+- Tests: `tests/test_aktueller_stand.py` (Cap, Retention, je Organigramm, ohne Freigabe kein Schutz, Vorschau = Löschung; vor der Änderung 4 von 5 rot), `tests/test_nacharbeit_w10.py` an D-48 angepasst. Doku: Handbuch 02/07 de+en, Betrieb, Datenschutz
 - **Verwaiste Mappings entfernt:** beim Start und im Cleanup werden `pseudonym/<uuid>.json`-Dateien gelöscht, deren UUID nicht mehr in der Dokument-Tabelle steht (`cleanup_orphan_mappings` in `app/pseudonym.py`, aufgerufen in `web.py`-Lifespan und `cleanup_storage_conn`) — Dokumente, die vor W12 gelöscht wurden, hinterließen sonst Re-Identifikations-Mappings (D-45)
 - **Rechte repariert:** `pseudonym/` auf `0o700`, vorhandene Mapping-Dateien auf `0o600` (`repair_mapping_permissions`, ebenfalls Start + Cleanup)
 - **Atomar + direkt 0o600:** `save_mapping` schreibt per `os.open(..., 0o600)` in eine tmp-Datei und `os.replace` (wie `users.json`) — nie Umask-Rechte, kein halbes JSON bei Absturz

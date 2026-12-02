@@ -95,7 +95,7 @@ Tab **Einstellungen** (D-38, wie fox_netmap): gerahmte Gruppen **Allgemein** (Th
 sendet `PATCH /api/settings` (nur admin) und persistiert im Daten-Volume — beim Start gewinnt der
 gespeicherte Wert vor der Umgebung. Senken von Retention/Cap fragt vorher nach
 (`PATCH /api/settings?dry_run=1` → `would_delete`, W10) — die Auto-Löschung läuft nur bei Upload/Start;
-`freigegeben` ist **kein** Löschschutz (D-42). Limits: max. 64 MB/Datei, 20 Dateien/Upload. **Container-Betrieb** (Host, Port, Datenverzeichnis, Auth,
+je Organigramm bleibt der **neueste freigegebene** Stand erhalten, alles andere fällt automatisch raus (D-48). Limits: max. 64 MB/Datei, 20 Dateien/Upload. **Container-Betrieb** (Host, Port, Datenverzeichnis, Auth,
 Proxy-Vertrauen) bleibt Umgebungsvariable (`ORGT_*`, siehe `.env.example` und
 [docs/05-betrieb.md](05-betrieb.md)). Darunter die Gruppe **Benutzer & Rollen**.
 

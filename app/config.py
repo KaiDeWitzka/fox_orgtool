@@ -4,6 +4,7 @@ import logging
 import sqlite3
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 log = logging.getLogger("fox_orgtool")
@@ -29,7 +30,9 @@ class Settings(BaseSettings):
     max_upload_mb: int = 25
     max_files_per_request: int = 20
     retention_days: int = 90  # Auto-Loeschung der Historie nach dieser Frist
-    max_documents: int = 20  # Historie wird auf diese Anzahl beschraenkt (aelteste zuerst weg)
+    # Historie wird auf diese Anzahl beschraenkt (aelteste zuerst weg). Mindestens 1 wie im
+    # Settings-Tab: mit 0 wuerde jeder Upload sofort wieder geloescht (D-48, Advisor-Fund)
+    max_documents: int = Field(default=20, ge=1)
     forwarded_allow_ips: str = ""
 
 

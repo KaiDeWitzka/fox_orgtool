@@ -29,6 +29,10 @@
 - Zugriffsschutz: Default loopback-only (`ORGT_HOST=127.0.0.1`); im Container-Betrieb
   hinter dem eigenen Reverse-Proxy optional `ORGT_AUTH_ENABLED=true` (Basic-Auth +
   Drosselung). Feinere Rollen + Freigabeprozess in Welle 8
+- Speicherbegrenzung (Art. 5 Abs. 1 lit. e DSGVO): Aufbewahrungsfrist und Obergrenze löschen
+  automatisch, inklusive Originaldatei und Pseudonym-Mapping. Ausgenommen ist je Organigramm nur
+  der **neueste freigegebene** Stand (D-48); er wird abgelöst, sobald ein neuerer freigegeben ist.
+  Aufbewahrt wird damit nur, was als gültiger Stand gebraucht wird.
 - Datenlöschung: `DELETE /api/documents/{uuid}` entfernt DB-Eintrag und Originaldatei;
   Backups des Daten-Volumes liegen in der Verantwortung des Betreibers (siehe
   docs/05-betrieb.md)

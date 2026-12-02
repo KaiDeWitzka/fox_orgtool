@@ -24,8 +24,8 @@ Healthcheck: `GET /api/health` bzw. `python -m app health` (nur 127.0.0.1).
 | `ORGT_THEME`                 | `auto`      | `auto`/`hell`/`dunkel` (Default; H/D-Schalter lokal)                          |
 | `ORGT_MAX_UPLOAD_MB`         | `25`        | Größenlimit pro Datei, max. 64 (W10/R9: mem_limit 512m; auch änderbar, s. u.) |
 | `ORGT_MAX_FILES_PER_REQUEST` | `20`        | Anzahl Dateien pro Upload, max. 20 (auch änderbar, s. u.)                     |
-| `ORGT_RETENTION_DAYS`        | `90`        | Auto-Löschung der Historie nach dieser Frist (auch änderbar)                  |
-| `ORGT_MAX_DOCUMENTS`         | `20`        | Historie-Cap, älteste zuerst (auch änderbar)                                  |
+| `ORGT_RETENTION_DAYS`        | `90`        | Auto-Löschung der Historie nach dieser Frist (auch änderbar; D-48)            |
+| `ORGT_MAX_DOCUMENTS`         | `20`        | Historie-Cap, älteste zuerst, mindestens 1 (auch änderbar; D-48)              |
 | `ORGT_FORWARDED_ALLOW_IPS`   | leer        | Proxy-IPs für `X-Forwarded-*` (nur hinter eigenem Proxy setzen)               |
 
 **Nur Umgebung (Container-Betrieb), nicht im Tab änderbar:** `ORGT_DATA_DIR`, `ORGT_HOST`,
@@ -34,7 +34,8 @@ Healthcheck: `GET /api/health` bzw. `python -m app health` (nur 127.0.0.1).
 **Zur Laufzeit im Tab „Einstellungen" änderbar** (admin only, `PATCH /api/settings`, persistiert
 in der `settings`-Tabelle im Daten-Volume; gespeicherter Wert gewinnt beim Start gegenüber der
 Umgebung): `ORGT_LANG`, `ORGT_THEME`, `ORGT_MAX_UPLOAD_MB`, `ORGT_MAX_FILES_PER_REQUEST`,
-`ORGT_RETENTION_DAYS`, `ORGT_MAX_DOCUMENTS`. `GET /api/settings` liefert ausschließlich diese
+`ORGT_RETENTION_DAYS`, `ORGT_MAX_DOCUMENTS` (ausgenommen ist je Organigramm der neueste
+freigegebene Stand, D-48). `GET /api/settings` liefert ausschließlich diese
 Felder — nie Secrets oder Container-Variablen (D-38).
 
 ## Daten & Backup

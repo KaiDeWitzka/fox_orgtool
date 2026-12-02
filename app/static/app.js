@@ -109,7 +109,8 @@
     }
     for (const d of state.docs) {
       const tr = document.createElement("tr");
-      const expiry = d.expires_at ? d.expires_at.slice(0, 10) : "—";
+      // D-48: aktueller freigegebener Stand laeuft nicht ab (expires_at null)
+      const expiry = d.expires_at ? d.expires_at.slice(0, 10) : d.status === "freigegeben" ? t("hist_kept") : "—";
       const cells = [d.title, d.version || "—", d.format, String(d.unit_count), String(d.position_count), d.uploaded_at.slice(0, 19).replace("T", " "), expiry];
       for (const c of cells) {
         const td = document.createElement("td");

@@ -55,7 +55,9 @@ def get_conn(request: Request) -> sqlite3.Connection:
     return cast(sqlite3.Connection, request.app.state.conn)
 
 
-def _summary(row: dict[str, Any], settings: Settings | None = None) -> dict[str, Any]:
+def _summary(
+    row: dict[str, Any], settings: Settings | None = None, protected: set[str] | None = None
+) -> dict[str, Any]:
     out = {
         k: row[k]
         for k in (
@@ -74,42 +76,66 @@ def _summary(row: dict[str, Any], settings: Settings | None = None) -> dict[str,
     }
     retention = settings.retention_days if settings else 90
     uploaded = datetime.fromisoformat(row["uploaded_at"])
-    out["expires_at"] = (uploaded + timedelta(days=retention)).isoformat(timespec="seconds")
+    # D-48: der aktuelle Stand je Organigramm laeuft nicht ab -> kein Loeschdatum (null)
+    keep = protected is not None and row["uuid"] in protected
+    out["expires_at"] = None if keep else (uploaded + timedelta(days=retention)).isoformat(timespec="seconds")
     out["retention_days"] = retention
     out["max_documents"] = settings.max_documents if settings else 20
     return out
 
 
-def _would_delete_count(conn: sqlite3.Connection, settings: Settings) -> int:
-    """Wie viele Dokumente Retention/Cap aktuell entfernen wuerden (W10/R9: dry_run)."""
-    doomed: set[str] = set()
+def _organigramm_key(title: str) -> str:
+    """Welche Staende zum selben Organigramm gehoeren: gleicher Titel, ohne Gross/Klein und
+    Leerraum-Unterschiede (D-48)."""
+    return " ".join(str(title).split()).casefold()
+
+
+def aktuelle_staende(rows: list[dict[str, Any]]) -> set[str]:
+    """UUIDs der aktuellen Staende: je Organigramm der neueste `freigegeben`-Stand (D-48).
+    Er ist von der Auto-Loeschung ausgenommen; alles andere faellt unter Retention/Cap."""
+    newest: dict[str, dict[str, Any]] = {}
+    for r in rows:  # rows aufsteigend nach Upload: spaetere ueberschreiben fruehere
+        if r["status"] == "freigegeben":
+            newest[_organigramm_key(r["title"])] = r
+    return {r["uuid"] for r in newest.values()}
+
+
+def _doomed(conn: sqlite3.Connection, settings: Settings) -> list[dict[str, Any]]:
+    """Welche Staende Retention + Cap jetzt entfernen wuerden — EINE Quelle fuer Vorschau
+    (dry_run) und Loeschung, damit beide nie auseinanderlaufen (D-48)."""
+    rows = db.oldest_documents(conn, 10_000)  # aufsteigend nach Upload
+    keep = aktuelle_staende(rows)
+    candidates = [r for r in rows if r["uuid"] not in keep]
+    doomed: dict[str, dict[str, Any]] = {}
     if settings.retention_days >= 0:
         cutoff = (datetime.now(UTC) - timedelta(days=settings.retention_days)).isoformat(
             timespec="microseconds"
         )  # Mikrosekunden: Sekunden-Timestamps sind sonst nie < cutoff
-        doomed.update(r["uuid"] for r in db.oldest_documents(conn, 10_000) if r["uploaded_at"] < cutoff)
-    count = db.count_documents(conn)
-    if count > settings.max_documents:
-        doomed.update(r["uuid"] for r in db.oldest_documents(conn, count - settings.max_documents))
-    return len(doomed)
+        doomed.update((r["uuid"], r) for r in candidates if r["uploaded_at"] < cutoff)
+    # Cap gilt nur fuer die nicht geschuetzten Staende: geschuetzte zaehlen nicht mit, sonst
+    # loeschte das Aufraeumen den gerade hochgeladenen Stand, sobald so viele Organigramme
+    # geschuetzt sind wie der Cap erlaubt (Advisor-Fund D-48; Cap >= 1 laesst den neuesten Upload stehen)
+    over = len(candidates) - len(doomed) - settings.max_documents
+    for r in candidates:  # aelteste nicht geschuetzte zuerst
+        if over <= 0:
+            break
+        if r["uuid"] not in doomed:
+            doomed[r["uuid"]] = r
+            over -= 1
+    return list(doomed.values())
+
+
+def _would_delete_count(conn: sqlite3.Connection, settings: Settings) -> int:
+    """Wie viele Dokumente Retention/Cap aktuell entfernen wuerden (W10/R9: dry_run)."""
+    return len(_doomed(conn, settings))
 
 
 def cleanup_storage_conn(conn: sqlite3.Connection, settings: Settings) -> list[str]:
     """Retention + Cap durchsetzen: abgelaufene und ueberzaehlige Eintraege inkl. Datei loeschen.
-    W10/R9: nicht mehr bei jedem GET /documents (sonst loescht ein gesenktes Limit sofort und
-    ohne Bestaetigung — Datenverlust), sondern nur bei Upload/Start. `freigegeben` ist kein
-    Loeschschutz (Kai, D-42)."""
-    rows = db.oldest_documents(conn, 10_000)
-    cutoff = None
-    if settings.retention_days >= 0:
-        cutoff = (datetime.now(UTC) - timedelta(days=settings.retention_days)).isoformat(timespec="microseconds")
-    doomed: list[dict[str, Any]] = []
-    if cutoff:
-        doomed += [r for r in rows if r["uploaded_at"] < cutoff]
-    count = db.count_documents(conn)
-    if count > settings.max_documents:
-        already = {r["uuid"] for r in doomed}
-        doomed += [r for r in db.oldest_documents(conn, count - settings.max_documents) if r["uuid"] not in already]
+    W10/R9: nicht bei jedem GET /documents, sondern nur bei Upload/Start. D-48 (Kai): der
+    jeweils neueste freigegebene Stand je Organigramm bleibt, alles andere faellt automatisch
+    raus (aeltere freigegebene Staende, Entwuerfe, Staende in Pruefung)."""
+    doomed = _doomed(conn, settings)
     for row in doomed:
         db.delete_document(conn, row["uuid"])
         storage.delete_raw(settings.data_dir, row["storage_path"])
@@ -321,7 +347,9 @@ def list_documents(request: Request) -> dict[str, Any]:
     settings = get_settings(request)
     # W10/R9: KEIN cleanup_storage hier — sonst loescht ein per Settings gesenktes Limit sofort
     # und ohne Bestaetigung (Datenverlust). Cleanup laeuft bei Upload und Start (web.py).
-    return {"documents": [_summary(r, settings) for r in db.list_documents(get_conn(request))]}
+    conn = get_conn(request)
+    protected = aktuelle_staende(db.oldest_documents(conn, 10_000))
+    return {"documents": [_summary(r, settings, protected) for r in db.list_documents(conn)]}
 
 
 @router.post("/documents", status_code=201)

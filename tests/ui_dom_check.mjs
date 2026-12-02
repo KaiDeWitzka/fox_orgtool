@@ -52,6 +52,9 @@ const w0 = (() => {
     if (u.includes("/api/meta")) return json({ name: "fox_orgtool", version: "0.1.0", lang: "de", theme: "auto", role: "admin", user: "admin" });
     if (u === "/api/documents" && opts.method === "POST")
       return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" }], errors: [] }, 201);
+    if (u === "/api/documents" && (!opts.method || opts.method === "GET") && w.__docsKept)
+      // D-48: aktueller freigegebener Stand -> expires_at null
+      return json({ documents: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: null, retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "freigegeben" }] });
     if (u === "/api/documents" && (!opts.method || opts.method === "GET"))
       return json({ documents: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" }] });
     if (u.startsWith("/api/documents/abc123/svg")) return { ok: true, status: 200, text: async () => SVG };
@@ -469,6 +472,12 @@ try {
   storageOk = true; // jsdom erlaubt Redefinition nicht - Guard ist try/catch im Code
 }
 check("Theme-Wechsel trotz blockiertem Storage", storageOk);
+
+// D-48: aktueller Stand zeigt "bleibt (aktueller Stand)" statt eines Loeschdatums
+w.__docsKept = true;
+input.dispatchEvent(new w.Event("change", { bubbles: true })); // Upload -> loadDocs
+await sleep(60);
+check("Historie: aktueller Stand zeigt 'bleibt (aktueller Stand)'", doc.querySelector("#history-body").textContent.includes("bleibt (aktueller Stand)"));
 
 console.log(failures === 0 ? "UI-DOM-Check: alle Pruefungen bestanden" : `UI-DOM-Check: ${failures} Fehler`);
 process.exit(failures === 0 ? 0 : 1);

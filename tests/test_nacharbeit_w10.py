@@ -7,7 +7,8 @@ OpenAPI enthaelt genau diese Liste (kein /users, /settings, /status, /pseudonymi
 /format, keine POST/PATCH/DELETE).
 R9: PATCH /api/settings?dry_run=1 liefert would_delete ohne etwas zu aendern; normale PATCH
 loescht nichts sofort (Cleanup nur noch bei Upload/Start, nicht bei GET /documents);
-freigegeben ist NICHT von der Auto-Loeschung ausgenommen (Kai, D-42); Limits gedeckelt
+nur der jeweils neueste freigegebene Stand ist von der Auto-Loeschung ausgenommen (Kai, D-48,
+loest D-42 ab; Details in tests/test_aktueller_stand.py); Limits gedeckelt
 (max_upload_mb <= 64, max_files_per_request <= 20 — mem_limit 512m).
 """
 
@@ -121,20 +122,21 @@ def test_settings_dry_run_und_keine_sofortloeschung(tmp_path) -> None:
     assert (len(docs) == 1 and docs[0]["uuid"] not in uuids[:2]) or len(docs) == 1
 
 
-def test_freigegebene_duerfen_automatisch_geloescht_werden(tmp_path) -> None:
-    # Kai (D-42): freigegeben ist KEIN Loeschschutz — das Tool bleibt Tool, keine Wissensquelle
+def test_aeltere_freigegebene_duerfen_automatisch_geloescht_werden(tmp_path) -> None:
+    # Kai (D-48, loest D-42 ab): nur der NEUESTE freigegebene Stand je Organigramm bleibt;
+    # aeltere freigegebene Staende fallen wie alles andere automatisch raus
     c = make_client(tmp_path)
     u1 = _upload(c)  # aeltestes Dokument
-    _upload(c)
-    r = c.post(f"/api/documents/{u1}/status", json={"status": "in_pruefung"})
-    assert r.status_code == 200, r.text
-    r = c.post(f"/api/documents/{u1}/status", json={"status": "freigegeben"})
-    assert r.status_code == 200, r.text
+    u2 = _upload(c)  # gleicher Titel, neuer
+    for u in (u1, u2):
+        for status in ("in_pruefung", "freigegeben"):
+            r = c.post(f"/api/documents/{u}/status", json={"status": status})
+            assert r.status_code == 200, r.text
     c.patch("/api/settings", json={"max_documents": 1})
     _upload(c)  # triggert Cleanup
-    docs = c.get("/api/documents").json()["documents"]
-    assert len(docs) == 1
-    assert u1 not in {d["uuid"] for d in docs}  # das freigegebene aeltestes Dokument wurde geloescht
+    left = {d["uuid"] for d in c.get("/api/documents").json()["documents"]}
+    assert u1 not in left  # aelterer freigegebener Stand wurde geloescht
+    assert u2 in left  # aktueller freigegebener Stand bleibt
 
 
 def test_settings_limits_gedeckelt(client) -> None:

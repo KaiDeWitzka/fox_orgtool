@@ -95,7 +95,7 @@ back/delete/user management).
 `PATCH /api/settings` (admin only) and persists in the data volume — on startup the stored value
 wins over the environment. Lowering retention/cap asks first
 (`PATCH /api/settings?dry_run=1` → `would_delete`, W10) — auto-deletion runs only on upload/startup;
-`approved` status is **not** deletion-proof (D-42). Limits: max. 64 MB/file, 20 files/upload. **Container operation** (host, port, data directory, auth, proxy
+per org chart the **newest approved** version is kept, everything else is removed automatically (D-48). Limits: max. 64 MB/file, 20 files/upload. **Container operation** (host, port, data directory, auth, proxy
 trust) stays environment variables (`ORGT_*`, see `.env.example` and
 [docs/05-betrieb.md](05-betrieb.md)). Below: the **Benutzer & Rollen** group.
 

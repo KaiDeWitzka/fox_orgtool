@@ -131,7 +131,7 @@ weiter der Systemeinstellung des Betrachters. Beide Modi erfüllen WCAG 2.1 AA
 
 `svg`, `pdf` und `file` akzeptieren `?pseudo=1` für pseudonymisierte Exporte (UC 5).
 
-OpenAPI-Schema: `/api/openapi.json`. **Versionierter Vertrag v1:** `/api/v1/...` (eigenes Schema `/api/v1/openapi.json`, Health oeffentlich, Auth/CSRF gelten) — seit W10 **nur lesend** (D-40/D-42): eigener Router mit expliziter GET-Liste (health, meta, documents, …/svg, …/pdf, …/file, …/report, …/metrics, …/metrics.csv, …/search, …/reachability, compare); Schreibzugriffe liefern 404/405. v0 bleibt der volle Vertrag (D-35, korrigiert in D-42).
+OpenAPI-Schema: `/api/openapi.json`. **Versionierter Vertrag v1:** `/api/v1/...` (eigenes Schema `/api/v1/openapi.json`, Health oeffentlich, Auth/CSRF gelten) — seit W10 **nur lesend** (D-40/D-42): eigener Router mit expliziter GET-Liste (health, meta, documents, …/svg, …/pdf, …/file, …/report, …/metrics, …/metrics.csv, …/search, …/reachability, compare); Schreibzugriffe liefern 404/405. v0 bleibt der volle Vertrag (D-35, korrigiert in D-42). In `GET /documents` (v0 und v1) ist `expires_at` beim aktuellen freigegebenen Stand je Organigramm `null`, sonst ein Zeitstempel (D-48).
 
 ## 7. Barrierefreiheit
 
@@ -218,8 +218,13 @@ Tab **Einstellungen** hat zwei gerahmte Gruppen (wie fox_netmap, D-38):
   **W10/R9:** Senken von Retention/Cap fragt vorher nach — `PATCH /api/settings?dry_run=1`
   liefert `would_delete`, die UI bestätigt mit der Zahl; die Auto-Löschung läuft nur noch bei
   Upload und Start, nicht bei jedem Listenaufruf (kein Datenverlust ohne Bestätigung).
-  `freigegeben` ist **kein** Löschschutz (Kai, D-42: „das Tool soll ein Tool bleiben und keine
-  Wissensquelle auf Dauer“). Limits gedeckelt: max. 64 MB pro Datei, 20 Dateien pro Upload
+  **Aktueller Stand (D-48):** Je Organigramm (gleicher Titel) bleibt der **neueste
+  freigegebene** Stand von Aufbewahrungsfrist und Obergrenze verschont, auch über die Frist
+  hinaus. Alles andere fällt automatisch raus: ältere freigegebene Stände, Entwürfe und Stände
+  in Prüfung. Wird ein neuerer Stand freigegeben, rückt er nach, und der bisherige fällt unter
+  die normale Frist. Die Obergrenze gilt nur für die übrigen Stände; geschützte zählen nicht mit.
+  In der Historie steht beim geschützten Stand „bleibt (aktueller Stand)“ statt eines
+  Löschdatums. Von Hand löschen kann ein Admin jeden Stand. Limits gedeckelt: max. 64 MB pro Datei, 20 Dateien pro Upload
   (Container `mem_limit: 512m`).
   **Container-Einstellungen** (Host, Port, Datenverzeichnis, Auth, Proxy-Vertrauen:
   `ORGT_HOST`, `ORGT_PORT`, `ORGT_DATA_DIR`, `ORGT_AUTH_*`, `ORGT_FORWARDED_ALLOW_IPS`) bleiben
