@@ -22,6 +22,12 @@ Bezug IT-Grundschutz: APP.3.1 (Webanwendungen), APP.3.2 (Webserver), ORP.4
   abgefangen und nur als bereinigte Meldung gezeigt; die eingebettete Quelldatei wird beim Speichern
   serverseitig neu gelesen (nie vom Client übernommen); unsichere Erkennungen müssen bestätigt sein
   (serverseitig erzwungen)
+- Assistent (W15): Body-Größe wird vor dem Parsen geprüft (Limit wie beim Upload), höchstens 2000
+  Einheiten, 50 Posten je Einheit und 300 Zeichen je Feld; Schlüssel nur `[A-Za-z0-9_-]`,
+  kontrollierte Werte (Träger, Behördenstufe, Status), Webadressen nur `http(s)://`, Zyklen und
+  fehlende Eltern werden abgelehnt. Ab Rolle editor. Eingaben bleiben bis zum Speichern im
+  Arbeitsspeicher des Browsers (kein localStorage, DSGVO), Personen nur, wenn der Nutzer sie
+  einträgt. Die Vorschau ist ein serverseitig erzeugtes SVG, inert per DOMParser eingefügt
 - Uploads: Größenlimit (`ORGT_MAX_UPLOAD_MB`), Dateianzahl-Limit, Ablage unter
   `uploads/<uuid><endung>` (Originalname nur in der Datenbank, Endung aus fester Liste,
   seit D-58); Pfad-Zugriff nur innerhalb von

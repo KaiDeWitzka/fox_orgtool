@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### W15: Assistent „Daten → Orga“ im Tab „Erstellen“ (2026-12-02, D-59)
+
+- **Zweiter Einstieg im Tab „Erstellen“** (D-57): Umschalter „Aus PDF“ / „Mit dem Assistenten“
+- **Fünf Schritte:** Organisation (Name, Träger, je nach Träger Behördenstufe, Bundesland, Gemeindeschlüssel oder Rechtsform), Ebenen, Einheiten als Baum, Posten und Kontakt, Prüfen und speichern
+- **Vorschläge aus dem Organisationsmodell:** Ebenen, Bezeichnungen und Leitungsrollen je Träger (Bund/Land, Kommune, mittelbar); „+ Untereinheit“ wählt den Typ der nächsten Ebene vor; Ebenen-Label für Synonyme (Fachbereich = Amt); Unterabteilung zunächst abgewählt
+- **Prüfung je Schritt:** Pflichtfelder im Browser, danach der Server (kontrollierte Werte, eindeutige Schlüssel und Kürzel, Eltern, Zyklen, Längen); Fehler oben gesammelt, Fokus ins Feld. Im letzten Schritt Hinweise aus dem Konsistenz-Bericht und eine SVG-Vorschau
+- **Speichern** als JSON oder TTL in den Verlauf (Entwurf), danach öffnet sich die Karte. Nichts wird ergänzt, Personen nur, wenn eingetragen; keine Ablage im Browser
+- **Writer:** schreibt jetzt auch Personen, Kontakt, Anschrift und den Gemeindeschlüssel (JSON und TTL), Round-Trip getestet
+- API: `GET /api/create/vorlagen`, `POST /api/create/check`, `POST /api/create/save` (ab Rolle editor; Body-Größe vor dem Parsen geprüft)
+- Barrierefreiheit: Schrittliste mit `aria-current="step"`, Fehlerkasten `role="alert"`, `aria-invalid`, Beschriftungen per `aria-labelledby` aus dem Namensfeld, Vorschau ohne Tabstopps; Animation nur ohne `prefers-reduced-motion`
+- Tests: `tests/test_wizard.py` (9), UI-DOM +16. Doku: Handbuch Abschnitt 17 de+en, Sicherheit, Architektur, Anforderungen, Organisationsmodell, README
+
 ### W13: Organigramm aus PDF auslesen, Tab „Erstellen“ (2026-12-02, D-58)
 
 - **Neuer Tab „Erstellen“** (D-57) mit dem Einstieg „Aus PDF“; zusätzlich nach dem Upload eines PDFs „Organigramm aus diesem PDF auslesen“ und die Aktion „Auslesen“ in jeder PDF-Zeile des Verlaufs

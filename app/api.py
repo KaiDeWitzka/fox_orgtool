@@ -4,6 +4,7 @@ Versionierung folgt in Welle 7 (/api/v1/...) mit stabilem Vertrag fuer Intranet/
 Alle Antworten sind JSON; Fehler als {"detail": ...} mit passendem Statuscode.
 """
 
+import json
 import re
 import sqlite3
 from datetime import UTC, datetime, timedelta
@@ -40,6 +41,7 @@ from .search import reachability, search_document
 from .settings_schema import FIELDS, exposed_fields, validate_value
 from .svg import render_svg
 from .users import RANK, USERNAME_RE, hash_password, load_users, public_user_list, save_users
+from .wizard import WizardError, build_wizard_document, vorlagen
 from .writer import serialize
 
 logger = get_logger("api")
@@ -463,6 +465,71 @@ def import_pdf_save(request: Request, uuid: str, payload: ImportSaveIn) -> JSONR
             raise HTTPException(status_code=422, detail="Vorschlag laesst sich nicht speichern") from None
         base = storage.sanitize_filename(Path(row["filename"]).stem or "organigramm")
         entry = _store(request, settings, f"{base}.{payload.format}", data, doc)
+    cleanup_storage(request)
+    return JSONResponse(status_code=201, content={"created": [entry], "errors": []})
+
+
+# --- W15: Assistent "Daten -> Orga" (UC 11) ------------------------------------------------
+
+
+@router.get("/create/vorlagen")
+def create_vorlagen(request: Request) -> dict[str, Any]:
+    """Ebenen, Typen und Rollen je Traeger aus dem Organisationsmodell (D-52/D-54)."""
+    require_role(request, "editor")
+    return vorlagen()
+
+
+async def _wizard_payload(request: Request) -> dict[str, Any]:
+    """JSON-Body lesen; Groesse vor dem Parsen pruefen (Limit wie beim Upload)."""
+    settings = get_settings(request)
+    body = await request.body()
+    if len(body) > settings.max_upload_mb * 1024 * 1024:
+        raise HTTPException(status_code=413, detail=f"Eingabe groesser als {settings.max_upload_mb} MB")
+    try:
+        payload = json.loads(body)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="ungueltiger JSON-Body") from None
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=400, detail="Body muss ein JSON-Objekt sein")
+    return payload
+
+
+def _wizard_build(payload: dict[str, Any], fmt: str) -> tuple[bytes, OrgDocument]:
+    """Aufbauen, schreiben und wieder einlesen (Round-Trip: der Parser muss es lesen)."""
+    if fmt not in ("json", "ttl"):
+        raise HTTPException(status_code=422, detail="Format muss json oder ttl sein")
+    try:
+        data = serialize(build_wizard_document(payload), fmt)
+        return data, parse_document(f"assistent.{fmt}", data)
+    except WizardError as exc:
+        raise HTTPException(status_code=422, detail=exc.public) from None
+    except ValueError:
+        raise HTTPException(status_code=422, detail="Eingabe laesst sich nicht speichern") from None
+
+
+@router.post("/create/check")
+async def create_check(request: Request) -> dict[str, Any]:
+    """Pruefung je Schritt: Fehler (422) blockieren, Befunde des Konsistenz-Berichts (UC 2) sind
+    Hinweise. Mit {"preview": true} kommt eine SVG-Vorschau dazu. Speichert nichts."""
+    require_role(request, "editor")
+    payload = await _wizard_payload(request)
+    _data, doc = _wizard_build(payload, "json")
+    out: dict[str, Any] = {"ok": True, "report": build_report(doc).as_dict()}
+    if payload.get("preview") is True:
+        out["svg"] = render_svg(doc, make_layout(doc, "tree"))
+    return out
+
+
+@router.post("/create/save", status_code=201)
+async def create_save(request: Request) -> JSONResponse:
+    """Ergebnis des Assistenten als JSON oder TTL in den Verlauf legen (Entwurf)."""
+    require_role(request, "editor")
+    settings = get_settings(request)
+    payload = await _wizard_payload(request)
+    fmt = str(payload.get("format") or "json")
+    data, doc = _wizard_build(payload, fmt)
+    base = slugify(doc.title or "organigramm")[:80]
+    entry = _store(request, settings, f"{base}.{fmt}", data, doc)
     cleanup_storage(request)
     return JSONResponse(status_code=201, content={"created": [entry], "errors": []})
 

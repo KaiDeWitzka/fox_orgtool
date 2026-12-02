@@ -977,3 +977,177 @@ input[type="search"] {
 .import-meta input[type="text"] {
   min-width: 220px;
 }
+
+/* --- W15: Assistent im Tab Erstellen (D-59) ------------------------------------------------ */
+.create-modes {
+  margin-top: 4px;
+}
+.wiz-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  list-style: none;
+  counter-reset: wiz;
+  padding: 0;
+  margin: 12px 0;
+}
+.wiz-steps li {
+  counter-increment: wiz;
+  color: var(--mut);
+}
+.wiz-steps li::before {
+  content: counter(wiz) ". ";
+}
+.wiz-steps li.current {
+  color: var(--fg);
+  font-weight: 700;
+}
+.wiz-steps li.done {
+  color: var(--fg);
+}
+.linklike {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.wiz-errors {
+  border: 1px solid var(--bad);
+  border-left-width: 4px;
+  border-radius: 8px;
+  padding: 6px 12px;
+  margin: 8px 0;
+  max-width: 70ch;
+}
+.wiz-errors p {
+  margin: 4px 0;
+  font-weight: 700;
+}
+#wiz-form [aria-invalid="true"] {
+  border-color: var(--bad);
+  box-shadow: 0 0 0 1px var(--bad);
+}
+.wiz-step:focus {
+  outline: none;
+}
+.wiz-level {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.wiz-level .hint {
+  margin: 0;
+}
+.wiz-tree,
+.wiz-tree ul {
+  list-style: none;
+  margin: 0;
+  padding-left: 0;
+}
+.wiz-tree ul {
+  margin-left: 14px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+.wiz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+.wiz-tree input[type="text"],
+.wiz-tree select,
+.wiz-level select,
+.wiz-post input,
+.wiz-post select,
+.wiz-contact input {
+  font: inherit;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.wiz-tree input[type="text"] {
+  min-width: 220px;
+}
+.wiz-tree input.wiz-code {
+  min-width: 0;
+  width: 9ch;
+}
+.wiz-unit {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 10px;
+  margin: 6px 0;
+  background: var(--bg);
+}
+.wiz-unit summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+.st-group .wiz-post label,
+.st-group .wiz-contact label {
+  display: inline-block;
+  margin: 4px 8px 4px 0;
+  vertical-align: bottom;
+}
+.wiz-post {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 4px;
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 6px;
+}
+.wiz-contact {
+  border: 0;
+  padding: 0;
+  margin: 6px 0;
+}
+.wiz-contact legend {
+  font-weight: 600;
+  font-size: 13px;
+  padding: 0;
+}
+.wiz-findings {
+  padding-left: 18px;
+  max-width: 80ch;
+}
+.wiz-findings .badge {
+  margin-left: 0;
+}
+.wiz-preview {
+  max-height: 60vh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.wiz-preview svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wiz-step:not([hidden]) {
+    animation: wiz-in 180ms var(--ease-out);
+  }
+  @keyframes wiz-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}
+/* hidden muss auch gegen ".st-group label { display: block }" gewinnen */
+#create-wiz [hidden] {
+  display: none !important;
+}

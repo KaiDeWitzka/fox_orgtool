@@ -1,0 +1,311 @@
+"""Assistent "Daten -> Orga" (W15, UC 11).
+
+Baut aus den Antworten des Schritt-Dialogs im Tab "Erstellen" ein Organigramm. Die
+vorgeschlagenen Ebenen, Typen und Leitungsrollen folgen dem Organisationsmodell
+(docs/08-organisationsmodell.md, D-52/D-54). Was der Nutzer nicht eintraegt, wird nicht ergaenzt
+(Regel "nie raten", Abschnitt 8); Personendaten nur, wenn er sie selbst eingibt (6.3).
+
+Geprueft wird serverseitig, nicht nur im Browser: Pflichtangaben, kontrollierte Werte (Traeger,
+Behoerdenstufe, Status), eindeutige Schluessel, vorhandene Eltern, keine Zyklen, Laengen.
+"""
+
+import re
+from typing import Any
+
+from .models import STATUS_WERTE, OrgDocument, Position, Unit
+from .orgmodell import BEHOERDENSTUFEN, TRAEGER
+from .parsers import ParseError
+
+MAX_UNITS = 2000
+MAX_POSITIONS = 50  # je Einheit
+MAX_TEXT = 300  # Zeichen je Feld
+_KEY = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+_AGS = re.compile(r"^\d{8}$|^\d{12}$")
+_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+_URL = re.compile(r"^https?://\S+$")
+CONTACT_KEYS = ("email", "tel", "url")
+
+
+class WizardError(ParseError):
+    """Eingabe des Assistenten ist unvollstaendig oder widerspruechlich (Meldung fuer die UI)."""
+
+
+# Sondertypen (Organisationsmodell 6.2): duerfen an jeder Einheit haengen, legen keine Ebene fest.
+_SONDERTYPEN: list[dict[str, str]] = [
+    {"type": "Stabsstelle", "role": "Leitung"},
+    {"type": "Projektgruppe", "role": "Leitung der Organisationseinheit"},
+    {"type": "Arbeitsgruppe", "role": "Leitung der Organisationseinheit"},
+    {"type": "Sonderaufgabe", "role": "Leitung der Organisationseinheit"},
+    {"type": "Beauftragte", "role": ""},
+    {"type": "Beratungsgremium", "role": "Vorsitz"},
+    {"type": "Personalrat", "role": "Vorsitz"},
+]
+
+# Ebenen je Traeger. "types": erlaubte Bezeichnungen (erste = Vorschlag), "role": vorgeschlagene
+# Leitungsrolle, "label": Ebenen-Label (Synonyme wie Fachbereich = Amt, Organisationsmodell 6.1),
+# "optional": darf im Schritt "Ebenen" abgewaehlt werden, "preset": vorab angehakt.
+_BUND_LAND: list[dict[str, Any]] = [
+    {
+        "id": "leitungsfunktion",
+        "label": "Leitungsfunktion",
+        "types": ["Staatssekretär", "Parlamentarischer Staatssekretär", "Parlamentarische Staatssekretärin"],
+        "role": "Staatssekretär:in",
+        "optional": True,
+        "preset": True,
+    },
+    {
+        "id": "abteilung",
+        "label": "Abteilung",
+        "types": ["Abteilung"],
+        "role": "Abteilungsleitung",
+        "optional": False,
+        "preset": True,
+    },
+    {
+        "id": "unterabteilung",
+        "label": "Unterabteilung",
+        "types": ["Unterabteilung", "Referatsgruppe", "Gruppe"],
+        "role": "Unterabteilungsleitung",
+        "optional": True,
+        "preset": False,  # nur bei sachlicher Notwendigkeit (Organisationsmodell 4)
+    },
+    {
+        "id": "referat",
+        "label": "Referat",
+        "types": ["Referat"],
+        "role": "Referatsleitung",
+        "optional": False,
+        "preset": True,
+    },
+]
+
+VORLAGEN: dict[str, dict[str, Any]] = {
+    "bund": {
+        "root_types": ["Bundesministerium", "Bundesbehörde", "Bundeskanzleramt"],
+        "root_role": "Bundesminister:in",
+        "authority_levels": True,
+        "levels": _BUND_LAND,
+    },
+    "land": {
+        "root_types": ["Ministerium", "Landesbehörde", "Staatskanzlei"],
+        "root_role": "Minister:in",
+        "authority_levels": True,
+        "levels": _BUND_LAND,
+    },
+    "kommune": {
+        "root_types": ["Stadtverwaltung", "Gemeindeverwaltung", "Kreisverwaltung"],
+        "root_role": "Oberbürgermeister:in",
+        "authority_levels": False,
+        "levels": [
+            {
+                "id": "dezernat",
+                "label": "Dezernat",
+                "types": ["Dezernat"],
+                "role": "Beigeordnete:r",
+                "optional": True,
+                "preset": True,
+            },
+            {
+                "id": "amt",
+                "label": "Amt",
+                "types": ["Amt", "Fachbereich"],
+                "role": "Amtsleitung",
+                "optional": False,
+                "preset": True,
+            },
+            {
+                "id": "sachgebiet",
+                "label": "Sachgebiet",
+                "types": ["Abteilung", "Sachgebiet", "Fachdienst"],
+                "role": "Abteilungsleitung",
+                "optional": True,
+                "preset": True,
+            },
+        ],
+    },
+    "mittelbar": {
+        "root_types": ["Anstalt des öffentlichen Rechts", "Körperschaft des öffentlichen Rechts", "Stiftung"],
+        "root_role": "Präsident:in",
+        "authority_levels": False,
+        "levels": [
+            {
+                "id": "abteilung",
+                "label": "Abteilung",
+                "types": ["Abteilung", "Bereich"],
+                "role": "Abteilungsleitung",
+                "optional": False,
+                "preset": True,
+            },
+            {
+                "id": "referat",
+                "label": "Referat",
+                "types": ["Referat", "Team"],
+                "role": "Referatsleitung",
+                "optional": True,
+                "preset": True,
+            },
+        ],
+    },
+}
+
+
+def vorlagen() -> dict[str, Any]:
+    """Vorschlaege fuer die UI: Ebenen je Traeger, Sondertypen, kontrollierte Werte."""
+    return {
+        "carriers": list(TRAEGER),
+        "authority_levels": list(BEHOERDENSTUFEN),
+        "status": list(STATUS_WERTE),
+        "special": _SONDERTYPEN,
+        "templates": VORLAGEN,
+    }
+
+
+def _text(raw: Any, field: str, *, required: bool = False) -> str:
+    if raw is None:
+        raw = ""
+    if not isinstance(raw, (str, int, float)):
+        raise WizardError(f"{field}: Text erwartet")
+    value = " ".join(str(raw).split())
+    if required and not value:
+        raise WizardError(f"{field} fehlt")
+    if len(value) > MAX_TEXT:
+        raise WizardError(f"{field} ist zu lang (höchstens {MAX_TEXT} Zeichen)")
+    return value
+
+
+def _contact(raw: Any, name: str) -> tuple[dict[str, object], dict[str, object]]:
+    data = raw if isinstance(raw, dict) else {}
+    contact: dict[str, object] = {}
+    for key in CONTACT_KEYS:
+        value = _text(data.get(key), f"Kontakt ({key}) bei „{name}“")
+        if not value:
+            continue
+        if key == "email" and not _EMAIL.match(value):
+            raise WizardError(f"E-Mail bei „{name}“ ist ungültig")
+        if key == "url" and not _URL.match(value):
+            raise WizardError(f"Webadresse bei „{name}“ muss mit http:// oder https:// beginnen")
+        contact[key] = value
+    adr = _text(data.get("adr"), f"Anschrift bei „{name}“")
+    return contact, ({"adr": adr} if adr else {})
+
+
+def _positions(raw: Any, name: str) -> list[Position]:
+    items = raw if isinstance(raw, list) else []
+    if len(items) > MAX_POSITIONS:
+        raise WizardError(f"zu viele Posten bei „{name}“ (höchstens {MAX_POSITIONS})")
+    out = []
+    for p in items:
+        if not isinstance(p, dict):
+            continue
+        role = _text(p.get("role"), f"Rolle bei „{name}“")
+        person = _text(p.get("person"), f"Person bei „{name}“")
+        status = _text(p.get("status"), f"Status bei „{name}“")
+        if status and status not in STATUS_WERTE:
+            raise WizardError(f"Status bei „{name}“ muss besetzt, unbesetzt oder vertreten sein")
+        deputy = _text(p.get("deputy"), f"Vertretung bei „{name}“")
+        remark = _text(p.get("remark"), f"Bemerkung bei „{name}“")
+        if not role:
+            if person or status or deputy or remark:
+                raise WizardError(f"ein Posten bei „{name}“ hat Angaben, aber keine Rolle")
+            continue  # leere Zeile
+        out.append(Position(role=role, status=status, person_name=person, deputy=deputy, remark=remark))
+    return out
+
+
+def _org_unit(raw: Any) -> Unit:
+    org = raw if isinstance(raw, dict) else {}
+    name = _text(org.get("name"), "Name der Organisation", required=True)
+    carrier = _text(org.get("carrier"), "Träger", required=True).lower()
+    if carrier not in TRAEGER:
+        raise WizardError("Träger muss Bund, Land, Kommune oder mittelbar sein")
+    level = _text(org.get("authority_level"), "Behördenstufe").lower()
+    if level and level not in BEHOERDENSTUFEN:
+        raise WizardError("Behördenstufe muss oberste, obere, mittlere oder untere sein")
+    if level and not VORLAGEN[carrier]["authority_levels"]:
+        raise WizardError("eine Behördenstufe gibt es nur bei Bund und Land")
+    ags = _text(org.get("ags"), "Gemeindeschlüssel")
+    if ags and (carrier != "kommune" or not _AGS.match(ags)):
+        raise WizardError("Gemeindeschlüssel: 8 oder 12 Ziffern, nur bei einer Kommune")
+    contact, address = _contact(org.get("contact"), name)
+    return Unit(
+        id="org",
+        name=name,
+        alt_name=_text(org.get("alt_name"), "Kürzel der Organisation"),
+        type=_text(org.get("type"), "Art der Organisation") or VORLAGEN[carrier]["root_types"][0],
+        is_main=True,
+        carrier=carrier,
+        authority_level=level,
+        federal_state=_text(org.get("federal_state"), "Bundesland"),
+        ags=ags,
+        legal_form=_text(org.get("legal_form"), "Rechtsform"),
+        purpose=_text(org.get("purpose"), "Aufgabe"),
+        contact=contact,
+        address=address,
+        positions=_positions(org.get("positions"), name),
+    )
+
+
+def _units(raw: Any) -> tuple[list[str], dict[str, Unit], dict[str, str]]:
+    items = [u for u in (raw if isinstance(raw, list) else []) if isinstance(u, dict)]
+    if len(items) > MAX_UNITS:
+        raise WizardError(f"zu viele Einheiten (höchstens {MAX_UNITS})")
+    keys: list[str] = []
+    nodes: dict[str, Unit] = {}
+    parent_of: dict[str, str] = {}
+    for u in items:
+        key = str(u.get("key") or "")
+        if not _KEY.match(key) or key == "org":
+            raise WizardError("jede Einheit braucht einen gültigen Schlüssel")
+        if key in nodes:
+            raise WizardError(f"Schlüssel doppelt: {key}")
+        name = _text(u.get("name"), "Name einer Einheit", required=True)
+        utype = _text(u.get("type"), f"Typ bei „{name}“", required=True)
+        contact, address = _contact(u.get("contact"), name)
+        nodes[key] = Unit(
+            id=key,
+            name=name,
+            alt_name=_text(u.get("alt_name"), f"Kürzel bei „{name}“"),
+            type=utype,
+            level_label=_text(u.get("level_label"), f"Ebene bei „{name}“"),
+            purpose=_text(u.get("purpose"), f"Aufgabe bei „{name}“"),
+            contact=contact,
+            address=address,
+            positions=_positions(u.get("positions"), name),
+        )
+        keys.append(key)
+        parent_of[key] = str(u.get("parent") or "org")
+    return keys, nodes, parent_of
+
+
+def build_wizard_document(payload: dict[str, Any]) -> OrgDocument:
+    """Antworten des Assistenten in ein Organigramm uebersetzen; WizardError bei Fehlern."""
+    root = _org_unit(payload.get("org"))
+    keys, nodes, parent_of = _units(payload.get("units"))
+    alt_codes: dict[str, str] = {}
+    for key in keys:
+        code = nodes[key].alt_name.lower()
+        if code and code in alt_codes:
+            raise WizardError(f"Kürzel „{nodes[key].alt_name}“ kommt doppelt vor")
+        if code:
+            alt_codes[code] = key
+    for key in keys:
+        p = parent_of[key]
+        if p != "org" and p not in nodes:
+            raise WizardError(f"übergeordnete Einheit von „{nodes[key].name}“ fehlt")
+    for key in keys:  # Zyklen ablehnen
+        seen, cur = {key}, parent_of[key]
+        while cur != "org":
+            if cur in seen:
+                raise WizardError(f"Zyklus in der Hierarchie bei „{nodes[key].name}“")
+            seen.add(cur)
+            cur = parent_of[cur]
+    for key in keys:
+        parent = root if parent_of[key] == "org" else nodes[parent_of[key]]
+        parent.children.append(nodes[key])
+    title = _text(payload.get("title"), "Titel") or f"Organigramm {root.name}"
+    return OrgDocument(
+        title=title,
+        version=_text(payload.get("version"), "Version"),
+        note="Mit dem Assistenten erstellt (W15)",
+        organisations=[root],
+    )

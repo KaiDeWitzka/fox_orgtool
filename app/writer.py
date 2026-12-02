@@ -2,7 +2,8 @@
 
 Gegenstueck zu `app/parsers.py`: Was hier entsteht, liest der Parser verlustfrei wieder ein
 (Einheiten, Typen, Kuerzel, Hierarchie, Posten mit Rolle/Status/Vertretung/Bemerkung, Angaben des
-Organisationsmodells). Personen werden nicht geschrieben - der PDF-Import erkennt keine.
+Organisationsmodells, Personen, Kontakt und Anschrift). Personen stehen nur drin, wenn die Quelle
+sie liefert: der PDF-Import erkennt keine, im Assistenten (W15) traegt sie der Nutzer selbst ein.
 """
 
 import json
@@ -15,6 +16,7 @@ from rdflib.namespace import DCTERMS
 from .models import OrgDocument, Position, Unit
 
 ORG = Namespace("http://www.w3.org/ns/org#")
+VCARD = Namespace("http://www.w3.org/2006/vcard/ns#")
 BUNDORGS = Namespace("https://example.org/vokabular/bundorgs/")
 ORGT = Namespace("https://example.org/vokabular/orgt#")
 BASE = "https://example.org/import/"
@@ -31,7 +33,7 @@ def _slug(text: str) -> str:
 
 
 def _json_position(p: Position) -> dict[str, Any]:
-    out: dict[str, Any] = {"positionType": p.role, "person": {}}
+    out: dict[str, Any] = {"positionType": p.role, "person": {"name": p.person_name} if p.person_name else {}}
     if p.status:
         out["positionStatus"] = p.status
     if p.deputy:
@@ -51,6 +53,10 @@ def _json_unit(u: Unit) -> dict[str, Any]:
         "departments": [],
         "organisations": [_json_unit(c) for c in u.children],
     }
+    if u.contact:
+        out["contact"] = dict(u.contact)
+    if u.address:
+        out["address"] = dict(u.address)
     if u.is_main:
         out["isMainOrganisation"] = True
     for key, value in (
@@ -58,6 +64,7 @@ def _json_unit(u: Unit) -> dict[str, Any]:
         ("carrier", u.carrier),
         ("authorityLevel", u.authority_level),
         ("federalState", u.federal_state),
+        ("ags", u.ags),
         ("legalForm", u.legal_form),
         ("levelLabel", u.level_label),
         ("kgstCode", u.kgst_code),
@@ -105,12 +112,18 @@ def _ttl_unit_triples(g: Graph, s: URIRef, u: Unit) -> None:
         ("traeger", u.carrier),
         ("behoerdenstufe", u.authority_level),
         ("bundesland", u.federal_state),
+        ("ags", u.ags),
         ("rechtsform", u.legal_form),
         ("ebenenLabel", u.level_label),
         ("kgstKennziffer", u.kgst_code),
     ):
         if value:
             g.add((s, ORGT[pred], Literal(value)))
+    for key, cvalue in u.contact.items():
+        if key in ("email", "tel", "url"):
+            g.add((s, VCARD[key], Literal(str(cvalue))))
+    if u.address.get("adr"):
+        g.add((s, VCARD.adr, Literal(str(u.address["adr"]))))
 
 
 def _ttl_posts(g: Graph, s: URIRef, u: Unit) -> None:
@@ -123,6 +136,10 @@ def _ttl_posts(g: Graph, s: URIRef, u: Unit) -> None:
             st = ORGT["status-" + _slug(p.status)]
             g.add((post, BUNDORGS.positionsstatus, st))
             g.add((st, RDFS.label, Literal(p.status, lang="de")))
+        if p.person_name:
+            person = URIRef(f"{post}/person")
+            g.add((person, RDFS.label, Literal(p.person_name)))
+            g.add((post, ORG.heldBy, person))
         if p.deputy:
             g.add((post, ORGT.vertretung, Literal(p.deputy)))
         if p.remark:
@@ -134,6 +151,7 @@ def to_ttl(doc: OrgDocument) -> bytes:
     g.bind("org", ORG)
     g.bind("bundorgs", BUNDORGS)
     g.bind("orgt", ORGT)
+    g.bind("vcard", VCARD)
     g.bind("skos", SKOS)
     g.bind("dcterms", DCTERMS)
     base = BASE + _slug(doc.title or "organigramm") + "/"

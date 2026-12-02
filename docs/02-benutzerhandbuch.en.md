@@ -300,3 +300,35 @@ The tool does not read person names; lines below name and type become positions 
 most 20 pages and 2000 units per PDF. API: `POST /api/import/pdf/{uuid}/analyse` (proposal, saves
 nothing) and `POST /api/import/pdf/{uuid}/save` (`{format, title, version, units}` or
 `{embedded: true}`), both from role editor.
+
+## 17. Create: org chart with the assistant (W15)
+
+In the **Create** tab, **With the assistant** leads in five steps to a new org chart without needing
+a file. Suggested levels, names and head roles come from the organisation model (section 15). The
+assistant adds nothing you do not enter. Every step is checked before you can continue; errors
+appear in the **Please check** box at the top and the cursor jumps to the affected field.
+
+1. **Organisation.** Name and level of government are required (federal, state, municipality,
+   indirect administration). Depending on that, the authority tier (federal, state), federal state
+   (state, municipality), municipality key (municipality) or legal form (indirect) are added. Title
+   and version are prefilled.
+2. **Levels.** The levels below the leadership, for example Leitungsfunktion, Abteilung,
+   Unterabteilung and Referat for federal bodies, Dezernat, Amt and Sachgebiet for municipalities.
+   Required levels are fixed; Unterabteilung starts unticked because it is only intended where
+   needed. Where several names exist (Amt or Fachbereich), you choose one.
+3. **Units.** **+ Sub-unit** adds a unit directly below, with the type of the next level
+   preselected. Staff units, project groups, officers, committees and staff council can be added to
+   any unit. **Remove** takes out the unit with all sub-units and can be undone. Abbreviations must
+   be unique.
+4. **Posts and contact.** Each unit has the usual head role suggested (for example
+   Referatsleitung). Status is only filled, vacant or covered by deputy. Only enter people if the
+   information may be published; a post without a person is valid. Optionally email, phone, web
+   address and postal address.
+5. **Review and save.** Summary, notes from the consistency report (for example fewer than five
+   Referate per Abteilung for federal bodies) and a preview. **Save to history** stores the org
+   chart as JSON or TTL as a draft and opens it in the map.
+
+Entries are only kept in the browser's memory, not in local storage; reloading the page discards
+them. **Start over** asks once. Relations outside the line (supervision, "betreut") are not created
+by the assistant; use the editor for those. API: `GET /api/create/vorlagen`, `POST
+/api/create/check` (checks, saves nothing) and `POST /api/create/save`, all from role editor.

@@ -124,7 +124,7 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Getrennte Felder ID, Kürzel, KGSt-Kennziffer; `hasUnit`/`unitOf` gegenseitig ergänzen, Zyklen auflösen
 - Tests: `tests/test_organisationsmodell_w17.py`, UI-DOM Detail-Panel
 
-## Welle 15 (W15) — UC 11: Assistent „Daten → Orga“ (Guided Wizard) ⏳ (Backlog, Kai 2026-12-01)
+## Welle 15 (W15) — UC 11: Assistent „Daten → Orga“ (Guided Wizard) ✅ (erledigt 2026-12-02, D-59)
 
 - Use Case: geführter Assistent, der per Frage-Antwort-Dialog die Datenquelle (JSON oder TTL)
   aufbaut — Behörde, Hierarchie-Ebenen, Einheiten, Posten, Personen/Kontakte — und daraus eine
@@ -134,3 +134,7 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
   den Verlauf; barrierefrei (Tastatur, aria-live, Labels). Vorgabe für die vorgeschlagenen Ebenen
   und Typen ist das Organisationsmodell (`docs/08-organisationsmodell.md`, D-52/D-54)
 - Tests: geführter Durchlauf erzeugt valides JSON/TTL, das der Parser akzeptiert und rendert
+- **Umgesetzt (D-59):** `app/wizard.py` (Vorlagen je Träger, Aufbau und Prüfung), Writer um
+  Personen/Kontakt/AGS erweitert, `GET /api/create/vorlagen`, `POST /api/create/check` und
+  `/save`, fünf Schritte im Tab „Erstellen“ (Organisation, Ebenen, Einheiten, Posten und Kontakt,
+  Prüfen und speichern) mit Vorschau. Tests: `tests/test_wizard.py`, UI-DOM
