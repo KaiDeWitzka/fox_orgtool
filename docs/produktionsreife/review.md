@@ -339,3 +339,42 @@ in `examples/`. Keine Skripte in den SVGs, nur `example.org`-Daten.
   finden sich so schlechter zurecht. Vorschlag: Parität über die Nummern (`## 1.`, `## 2.`, …) und
   die Anzahl prüfen und die Überschriften übersetzen. Entscheidung: Kai.
 - **Offene Fragen:** keine.
+
+---
+
+# review.md — Review-Runde 11
+
+- **Status:** `offen` (Nacharbeit an Vibe)
+- **Autor (Vibe):** W12 Pseudonymisierungs-Prozess (D-45), PR #48 (`c97aa9b`, bereits gemerged)
+- **Umfang:** Mapping wird mit dem Dokument gelöscht (manuell und Auto-Löschung),
+  `pseudonym/` mit `chmod 700`, Mapping-Datei mit `chmod 600`; Handbuch de/en, Datenschutz-Doku,
+  D-45. Nachträglich angelegt vom Reviewer auf Kais Wunsch (2026-12-02), weil die Welle den
+  Datenschutz betrifft.
+- **Offene Fragen:** keine
+
+## Antwort des Reviewers (Claude)
+
+**Nacharbeit, Punkt 1 wichtig (DSGVO).** Geprüft auf `main` `8b52281`, Gate grün. Für neue
+Dokumente stimmt alles: Nachgestellt über die API (TestClient, tmp, nur `example.org`-Daten)
+entsteht das Mapping mit `0o600` in einem Verzeichnis mit `0o700`, und `DELETE` entfernt es.
+`delete_mapping` ignoriert ungültige UUIDs, der Pfad bleibt durch `mapping_path` gegen
+Path-Injection geschützt.
+
+1. **Altbestand bleibt liegen (`app/pseudonym.py:53`, `app/api.py` Cleanup).** Mappings von
+   Dokumenten, die **vor** W12 gelöscht wurden, werden nie entfernt. Belegt: Eine verwaiste
+   `pseudonym/<uuid>.json` (Dokument existiert nicht) ist nach Start, Upload und Auto-Löschung
+   weiterhin da. Genau diese verwaisten Dateien sind laut D-45 die Re-Identifikationsquelle, die
+   W12 verhindern soll. Fix: Beim Start (und im Cleanup) jede Mapping-Datei löschen, deren UUID
+   nicht in der Dokument-Tabelle steht. Regressionstest mit verwaister Datei.
+2. **Alte Rechte bleiben (`app/pseudonym.py:47-50`).** `chmod` läuft nur beim Schreiben. Vor W12
+   angelegte Mappings und das Verzeichnis behalten ihre alten Rechte (belegt: verwaistes Mapping
+   weiterhin `0o644`). Fix: beim Start `pseudonym/` auf `0o700` und vorhandene Dateien auf `0o600`
+   setzen. Regressionstest.
+3. Kleinigkeit `app/pseudonym.py:49-50`: Die Datei wird erst mit Standardrechten geschrieben, dann
+   per `chmod` eingeschränkt, und nicht atomar. Kurz liegt sie mit Umask-Rechten da, und bei einem
+   Absturz mitten im Schreiben bleibt ein halbes JSON. `load_mapping` gibt dann `{}` zurück, und
+   die „Person N“-Nummern ändern sich zwischen zwei Exporten. Fix: `os.open(..., 0o600)` in eine
+   temporäre Datei schreiben, danach `os.replace` (wie `users.json` atomar).
+- Hinweis: Im Container läuft nur die App-UID. Die Rechte sind deshalb Grundschutz-Hygiene
+  (Least Privilege, auch bei Backups des Volumes), keine akute Lücke. Punkt 1 dagegen betrifft
+  direkt die DSGVO-Zusage aus D-45.
