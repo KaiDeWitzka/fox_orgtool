@@ -540,7 +540,7 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **IDs für alle hochgeladenen Dateien:** Kurzform der UUID (`uuid.slice(0,8)`) als erste Spalte der Historie und in allen Dokument-Selects (Bericht, Vergleich, Pseudonymisieren, Freigabe) — „dann lässt es sich besser unterscheiden"
 - **Oberes Menü gerahmt + beschriftet:** Optionen-Toolbar als `menu-frame` (Rand, Label „Optionen“), Zoom-Gruppe bekommt wie die anderen Gruppen `tool-group` + Label
 - **Tab-Menü im Header ebenso gerahmt + beschriftet** (`tabs-frame`, Label „Menü“, Kai-Nachschlag per Screenshot): Umrandung um die Nav-Tabs wie beim Optionen-Menü
-- **Zahnrad nur als Icon:** Der Header-Button zeigt nur noch ⚙ (kein sichtbarer Text „Einstellungen“ mehr — Kai: doppelte Beschriftung nach PR #60; a11y über `aria-label`/`title`)
+- **Zahnrad entfernt (Kai nach PR #62):** Es gab weiterhin zwei Einstellungen-Einstiege — der Header-Button `#btn-settings` ist ganz entfernt; einziger Einstieg ist der Nav-Tab „Einstellungen“, der das Seiten-Panel öffnet
 - Bericht-Tab geprüft: Auswahl im Doc-Select rendert Befunde/Kennzahlen des gewählten Stands (per `textContent`, „In Karte zeigen“ springt hinein) — plus ID im Select
 - **Bericht springt nicht mehr:** Kennzahlen-Box (`#metrics-box`) bleibt beim Select-Wechsel immer sichtbar (statt `hidden` bei fehlenden Metriken jetzt Zeile „Keine Kennzahlen verfügbar“), Inhalt wird erst nach erfolgreichem Fetch ersetzt — kein Layout-Sprung mehr zwischen Ständen mit/ohne Befunde
 - UI-DOM-Checks angepasst/erweitert (9 Spalten, ID-Spalte, Menü-Rahmen, Zoom-Label, Schnellauswahl, Bericht-Select mit ID). Gate grün. Doku: Handbuch 02/2 de+en, CHANGELOG, STAND
