@@ -229,3 +229,29 @@ The **Settings** tab has two framed groups (like fox_netmap, D-38):
   cannot be deleted). The user store with pbkdf2 hashes lives in the data volume
   (`{data_dir}/users.json`), never in the repo and never plaintext in API/logs. Without a store
   the env fallback applies (`ORGT_AUTH_USER`/`ORGT_AUTH_PASS`, role admin).
+
+## 15. Organisation model (authority, municipality, supervision)
+
+The rules are in [docs/08-organisationsmodell.md](08-organisationsmodell.md) (German, D-52,
+D-54). Source files may carry additional, optional fields:
+
+- **On the organisation:** administrative level (federal, state, municipal, indirect), authority
+  tier, federal state, municipality key (AGS) and legal form. For a **municipality** the tool
+  uses Verwaltungsspitze → Dezernat → Amt/Fachbereich → Fachdienst/Abteilung/Sachgebiet, so a
+  municipal Abteilung sits below the Amt in the tree, the "levels" colour scheme and the key
+  figures. Federal Abteilung/Referat counts are then shown as "—".
+- **On the unit:** level label (wins over the type) and KGSt code.
+- **On the position:** deputy and remark. A status text such as "Stellvertretung" or
+  "Vorsitzender" is not a status; it is kept and also used as the remark.
+- **Relations outside the hierarchy:** service, legal and technical supervision and "oversees".
+  Supervision may point to an organisation outside the document, e.g. the district supervising
+  a town. If a responsibility is only part of a leadership unit's name ("Parlamentarische
+  Staatssekretärin (Abteilungen A und B)"), the tool creates the relation and marks it as
+  derived.
+
+The map's detail panel shows these fields when the source provides them, plus the relations of
+the selected unit. Search also covers deputy and remark; the version comparison reports a change
+of deputy. The report checks the fields (duplicate IDs, cycles, dangling relations, `org:unitOf`
+vs. `org:hasUnit` conflicts, differing abbreviations, among others); in TTL a missing direction
+of `org:unitOf`/`org:hasUnit` is filled in. Example: `examples/kommune-beispiel.json`. When
+pseudonymising, the deputy is replaced like a person's name.

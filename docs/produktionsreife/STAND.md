@@ -1,6 +1,6 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-02, main `d6d240e` (PR #50-#55, #57 W14 PDF/UA D-50, #58 UI Einstellungen D-51, #56 W16 Organisationsmodell D-52 gemerged). W17 im Backlog. UI (D-53, Kai 2026-12-02): Schnellauswahl (letzter freigegebener Stand + 2 neueste Eintraege) neben Upload, Datei-IDs (UUID-Kurzform) in Historie + Selects, oberes Menu gerahmt mit Beschriftung.
+Stand: 2026-12-02, main `43b48ef` (bis #62 gemerged). W17 Organisationsmodell Teil 2 (D-54) auf Go von Kai, Branch `vibe/orgtool-164fb6`.
 
 CI-Monitoring: alle PRs #25–#51 laufend beobachtet — durchgehend grün (gitleaks, codeql ×3, ci mit test 3.12/3.13 + docker, scan ×2). Von Vibe gefixt: PR #40 (Konflikt/D-Nummern nach #41/#42), #45 (prettier + D-42-Kollision), #48 (prettier nach main-Merge + D-44→D-45). Kampagne W0–W12 produktionsreif; alle Review-Runden R2–R10 erledigt; Release-Blocker (D-40) behoben und vom Reviewer bestätigt.
 
@@ -100,26 +100,26 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 
 ## Wellen-Log (eine Zeile je Welle)
 
-| Welle   | Thema                                                          | Status              | Nachweis                                                      |
-| ------- | -------------------------------------------------------------- | ------------------- | ------------------------------------------------------------- |
-| W0      | Fundament (Stack, CI, Docker, Doku, Parser, Guard)             | erledigt            | `bash scripts/gate.sh` grün, Commit siehe Log                 |
-| W1      | UC 1a Visualisierung (Upload, SVG-Karte, H/D, Exporte, API v0) | erledigt            | `tests/test_api.py`, `tests/ui_dom_check.mjs`                 |
-| W2      | UC 2 Konsistenz-Reports                                        | erledigt 2026-11-28 | `tests/test_report.py`, UI-DOM Bericht                        |
-| W3      | UC 1b Versionsvergleich                                        | erledigt            | `tests/test_compare.py`, UI-DOM Vergleich                     |
-| W4      | UC 3 Suche & Erreichbarkeit                                    | erledigt            | `tests/test_search.py`, UI-DOM Trefferliste                   |
-| W5      | UC 4 Kennzahlen + CSV/Excel                                    | erledigt            | `tests/test_metrics.py`, UI-DOM Kennzahlen                    |
-| W6      | UC 5 PDF/A-3b + Pseudonymisierung                              | erledigt            | `tests/test_pdfa.py`, `tests/test_pseudonym.py`               |
-| W7      | UC 6 REST-API /api/v1 (versionierter Vertrag)                  | erledigt            | `tests/test_api_v1.py`                                        |
-| W8      | UC 7 Freigabeprozess + Rollen                                  | erledigt            | `tests/test_freigabe.py`, UI-DOM Freigabe                     |
-| W9      | UC 8 Syntax-Check & Editor + Laufzeit-Einstellungen (D-38)     | erledigt            | PR #41, `tests/test_editor.py`, `test_settings.py`            |
-| W10     | Nacharbeit Review R4+R7+R9 (D-42)                              | erledigt            | PR #46, `tests/test_nacharbeit_w10.py`                        |
-| W11     | Nacharbeit Review R10 + Parität auf Nummern (D-43)             | erledigt            | PR #47, `tests/test_repro.py`                                 |
-| W12     | Pseudo-Prozess (D-45) + DSGVO Mapping-Löschung                 | erledigt            | PR #48, `tests/test_nacharbeit_w12.py`                        |
-| —       | Logo Fuchskopf (D-44)                                          | erledigt            | PR #49                                                        |
-| W14     | UC 10: PDF-Upload barrierefrei remediieren (D-50)              | erledigt            | `tests/test_pdfua.py`, Branch `vibe/orgtool-w14-pdfua-8afaf6` |
-| W13–W15 | UC 9 PDF2JSON/TTL, UC 10 PDF barrierefrei, UC 11 Assistent     | Backlog             | `docs/01-anforderungen.md`, D-46/D-47                         |
-| W16     | Organisationsmodell: Kategorien + Hinweise (D-52)              | erledigt            | `tests/test_orgmodell.py`                                     |
-| W17     | Organisationsmodell: Träger, Relationen, Positionsfelder       | Backlog             | `docs/08-organisationsmodell.md`, D-52                        |
+| Welle   | Thema                                                           | Status              | Nachweis                                                      |
+| ------- | --------------------------------------------------------------- | ------------------- | ------------------------------------------------------------- |
+| W0      | Fundament (Stack, CI, Docker, Doku, Parser, Guard)              | erledigt            | `bash scripts/gate.sh` grün, Commit siehe Log                 |
+| W1      | UC 1a Visualisierung (Upload, SVG-Karte, H/D, Exporte, API v0)  | erledigt            | `tests/test_api.py`, `tests/ui_dom_check.mjs`                 |
+| W2      | UC 2 Konsistenz-Reports                                         | erledigt 2026-11-28 | `tests/test_report.py`, UI-DOM Bericht                        |
+| W3      | UC 1b Versionsvergleich                                         | erledigt            | `tests/test_compare.py`, UI-DOM Vergleich                     |
+| W4      | UC 3 Suche & Erreichbarkeit                                     | erledigt            | `tests/test_search.py`, UI-DOM Trefferliste                   |
+| W5      | UC 4 Kennzahlen + CSV/Excel                                     | erledigt            | `tests/test_metrics.py`, UI-DOM Kennzahlen                    |
+| W6      | UC 5 PDF/A-3b + Pseudonymisierung                               | erledigt            | `tests/test_pdfa.py`, `tests/test_pseudonym.py`               |
+| W7      | UC 6 REST-API /api/v1 (versionierter Vertrag)                   | erledigt            | `tests/test_api_v1.py`                                        |
+| W8      | UC 7 Freigabeprozess + Rollen                                   | erledigt            | `tests/test_freigabe.py`, UI-DOM Freigabe                     |
+| W9      | UC 8 Syntax-Check & Editor + Laufzeit-Einstellungen (D-38)      | erledigt            | PR #41, `tests/test_editor.py`, `test_settings.py`            |
+| W10     | Nacharbeit Review R4+R7+R9 (D-42)                               | erledigt            | PR #46, `tests/test_nacharbeit_w10.py`                        |
+| W11     | Nacharbeit Review R10 + Parität auf Nummern (D-43)              | erledigt            | PR #47, `tests/test_repro.py`                                 |
+| W12     | Pseudo-Prozess (D-45) + DSGVO Mapping-Löschung                  | erledigt            | PR #48, `tests/test_nacharbeit_w12.py`                        |
+| —       | Logo Fuchskopf (D-44)                                           | erledigt            | PR #49                                                        |
+| W14     | UC 10: PDF-Upload barrierefrei remediieren (D-50)               | erledigt            | `tests/test_pdfua.py`, Branch `vibe/orgtool-w14-pdfua-8afaf6` |
+| W13–W15 | UC 9 PDF2JSON/TTL, UC 10 PDF barrierefrei, UC 11 Assistent      | Backlog             | `docs/01-anforderungen.md`, D-46/D-47                         |
+| W16     | Organisationsmodell: Kategorien + Hinweise (D-52)               | erledigt            | `tests/test_orgmodell.py`                                     |
+| W17     | Organisationsmodell: Träger, Relationen, Positionsfelder (D-54) | erledigt            | `tests/test_organisationsmodell_w17.py`                       |
 
 Fix (2026-11-28, Screenshots): Titel im Sunburst wird per fit_text() mit Ellipsis auf die
 viewBox-Breite gekuerzt (nicht mehr abgeschnitten); Typ-Zeile im Baum wird gekuerzt (Ellipsis)

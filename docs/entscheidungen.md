@@ -544,3 +544,31 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - Bericht-Tab geprüft: Auswahl im Doc-Select rendert Befunde/Kennzahlen des gewählten Stands (per `textContent`, „In Karte zeigen“ springt hinein) — plus ID im Select
 - **Bericht springt nicht mehr:** Kennzahlen-Box (`#metrics-box`) bleibt beim Select-Wechsel immer sichtbar (statt `hidden` bei fehlenden Metriken jetzt Zeile „Keine Kennzahlen verfügbar“), Inhalt wird erst nach erfolgreichem Fetch ersetzt — kein Layout-Sprung mehr zwischen Ständen mit/ohne Befunde
 - UI-DOM-Checks angepasst/erweitert (9 Spalten, ID-Spalte, Menü-Rahmen, Zoom-Label, Schnellauswahl, Bericht-Select mit ID). Gate grün. Doku: Handbuch 02/2 de+en, CHANGELOG, STAND
+
+## D-54: Organisationsmodell Teil 2 — Träger, Ebenen je Träger, Aufsicht, Positionsfelder (2026-12-02, Kai: Go für W17)
+
+- **Datenformat** (alle Felder optional, `docs/08-organisationsmodell.md` Abschnitt 11): an der
+  Organisation Träger, Behördenstufe, Bundesland, AGS, Rechtsform; an der Einheit Ebenen-Label und
+  KGSt-Kennziffer; am Posten Vertretung und Bemerkung; im Dokument Relationen (betreut, Dienst-,
+  Rechts-, Fachaufsicht). JSON mit englischen Schlüsseln und deutschen Aliassen, TTL über lokale
+  Prädikatsnamen. Werte bleiben wie geliefert, normiert wird nur zum Prüfen.
+- **Ebenen je Träger:** Kommune Verwaltungsspitze (0) → Dezernat (1) → Amt/Fachbereich (2) →
+  Fachdienst/Abteilung/Sachgebiet (3), gleiche Zeilen- und Farbnummern wie im Bund, eigene Namen
+  in den Kennzahlen. Bund, Land und mittelbar nutzen D-30. Ein Ebenen-Label der Quelle gewinnt vor
+  dem Typ. GGO-Hinweise nur für Träger Bund mit Stufe oberste (bzw. ohne Angabe wie D-52).
+- **Status:** kontrolliert `besetzt`/`unbesetzt`/`vertreten` als abgeleiteter Wert
+  (`status_norm`); der Quelltext bleibt in `status`. Ein Statustext, der eine Rolle oder Bemerkung
+  ist, wird zusätzlich `remark`. `is_deputy` (Erreichbarkeit, W4) bleibt unverändert.
+- **TTL:** `org:hasUnit` ergänzt fehlendes `org:unitOf`; bei Widerspruch gilt `org:unitOf`. Eine
+  Elternangabe, die einen Zyklus schließt, wird verworfen und die Einheit zur Wurzel — vorher
+  verschwanden Einheiten im Zyklus aus dem Dokument.
+- **„betreut“ abgeleitet** aus dem Namen einer Leitungsfunktion über die Kürzel der Abteilungen;
+  eine gleiche explizite Angabe hat Vorrang.
+- **Bericht:** `doppelte_id`, `zyklus`, `ttl_widerspruch`, `relation_unbekannt` (Warnungen);
+  `relation_art`, `betreut_abgeleitet`, `angabe_unbekannt`, `traeger_unklar`,
+  `status_als_bemerkung`, `kuerzel_abweichung`, `person_mehrfach` (Hinweise).
+- **Datenschutz:** `deputy` wird wie ein Personenname pseudonymisiert, Namen in `remark` und
+  `status` ebenfalls ersetzt.
+- **Offen:** Stelle, die sachlich zu einer anderen Organisation gehört (Abschnitt 7) braucht ein
+  eigenes Feld; Mindestgröße Referat braucht Stellendaten. Editor-Prüfung und API v1 liefern die
+  Felder mit, ohne neue Endpunkte (v1 bleibt read-only, D-40).

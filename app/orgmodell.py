@@ -35,8 +35,29 @@ _LINIE = (
     "fachdienst",
     "sachgebiet",
 )
-_ORGANISATION = ("ministerium", "bundesministerium", "bundeskanzleramt", "staatskanzlei", "behoerde", "organisation")
-_ORGANISATION_PREFIX = ("minister", "direktor", "praesident")
+_ORGANISATION = (
+    "ministerium",
+    "bundesministerium",
+    "bundeskanzleramt",
+    "staatskanzlei",
+    "behoerde",
+    "organisation",
+    # D-54 Kommune: Verwaltungsspitze bzw. die Verwaltung selbst
+    "verwaltungsspitze",
+    "stadtverwaltung",
+    "gemeindeverwaltung",
+    "kreisverwaltung",
+    "landratsamt",
+)
+_ORGANISATION_PREFIX = (
+    "minister",
+    "direktor",
+    "praesident",
+    "oberbuergermeister",
+    "buergermeister",
+    "landrat",
+    "landraetin",
+)
 _MITBESTIMMUNG = (
     "personalrat",
     "gesamtpersonalrat",
@@ -116,8 +137,13 @@ def ist_klassenname(typ: str | None) -> bool:
 
 
 def ist_bund(doc: OrgDocument) -> bool:
-    """GGO-Richtwerte gelten nur fuer Bundesministerien (Abschnitt 4). Ohne Traeger-Feld
-    (W17) wird das an der Wurzel erkannt."""
+    """GGO-Richtwerte gelten nur fuer Bundesministerien (Abschnitt 4). Mit Traeger-Angabe
+    (D-54) entscheidet sie; ohne wird der Bund an der Wurzel erkannt (D-52)."""
+    t = traeger_von(doc)
+    if t:
+        return t == "bund" and all(
+            norm_behoerdenstufe(r.authority_level) in ("", "oberste") for r in doc.organisations if r.carrier
+        )
     for root in doc.organisations:
         k = schluessel(root.type)
         name = schluessel(root.name)
@@ -137,4 +163,82 @@ def kategorien(doc: OrgDocument) -> dict[str, str]:
         if u.id in roots and (k == "linie" or not schluessel(u.type)):
             k = "organisation"
         out[u.id] = k
+    return out
+
+
+# --- D-54: Traeger, Behoerdenstufe, Relationen ---------------------------------------------
+
+TRAEGER = ("bund", "land", "kommune", "mittelbar")
+BEHOERDENSTUFEN = ("oberste", "obere", "mittlere", "untere")
+
+
+def norm_traeger(value: str | None) -> str:
+    """Traeger auf bund/land/kommune/mittelbar, sonst "" (unbekannt)."""
+    k = schluessel(value)
+    if not k:
+        return ""
+    if k.startswith("bund"):
+        return "bund"
+    if k in ("freistaat", "stadtstaat"):
+        return "land"
+    if k.startswith(("kommun", "gemeinde", "stadt", "kreis", "landkreis")):
+        return "kommune"
+    if k.startswith("land"):
+        return "land"
+    if k.startswith(("mittelbar", "anstalt", "koerperschaft", "stiftung")):
+        return "mittelbar"
+    return ""
+
+
+def norm_behoerdenstufe(value: str | None) -> str:
+    """Behoerdenstufe auf oberste/obere/mittlere/untere, sonst ""."""
+    k = schluessel(value)
+    if not k:
+        return ""
+    for stufe, praefixe in (
+        ("oberste", ("oberste",)),
+        ("obere", ("obere", "oberbehoerde", "landesoberbehoerde", "bundesoberbehoerde")),
+        ("mittlere", ("mittel", "bezirksregierung", "regierungspraesidium")),
+        ("untere", ("untere", "unterbehoerde")),
+    ):
+        if k.startswith(praefixe):
+            return stufe
+    return ""
+
+
+def traeger_von(doc: OrgDocument) -> str:
+    """Traeger des Dokuments: Angabe an der Hauptorganisation (bzw. der ersten Wurzel mit
+    Angabe); "" wenn keine. Ein Dokument beschreibt eine Organisation (Abschnitt 6.1)."""
+    roots = sorted(doc.organisations, key=lambda r: not r.is_main)
+    for root in roots:
+        t = norm_traeger(root.carrier)
+        if t:
+            return t
+    return ""
+
+
+_ABTEILUNGS_LISTE = re.compile(r"Abteilung(?:en)?\s+(.+)$", re.IGNORECASE)
+
+
+def abgeleitete_betreuung(doc: OrgDocument) -> list[tuple[str, str]]:
+    """Zustaendigkeiten, die nur im Namen einer Leitungsfunktion stehen (Abschnitt 7), z. B.
+    "Parlamentarische Staatssekretaerin (Abteilungen DS, DI und DW)" -> (PStS, Abteilung DS) ...
+    Treffer nur ueber das Kuerzel (alt_name) einer Einheit mit Ebene Abteilung."""
+    by_code: dict[str, str] = {}
+    for u in doc.iter_units():
+        if u.alt_name and schluessel(u.type).endswith("abteilung") and not schluessel(u.type).startswith("unter"):
+            by_code.setdefault(u.alt_name.strip(), u.id)
+    out: list[tuple[str, str]] = []
+    for u in doc.iter_units():
+        if kategorie(u) != "leitungsfunktion":
+            continue
+        m = _ABTEILUNGS_LISTE.search(u.name.replace("(", " ").replace(")", " ").strip())
+        if not m:
+            continue
+        teile = re.split(r",|/|\bund\b|&", m.group(1))
+        for teil in teile:
+            code = teil.strip()
+            target = by_code.get(code)
+            if target and target != u.id:
+                out.append((u.id, target))
     return out

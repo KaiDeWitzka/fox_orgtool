@@ -14,13 +14,37 @@ Organisationsmodell (D-52, docs/08-organisationsmodell.md), alles Hinweise:
 - ggo_unterabteilung: Bund: Unterabteilung/Referatsgruppe mit weniger als 5 Referaten (GGO § 8)
 
 doppelte_leitung ist seit D-52 ein Hinweis (Doppelspitze und Teilung sind zulaessig).
+
+Organisationsmodell Teil 2 (D-54):
+- doppelte_id (Warnung):        dieselbe Einheiten-ID mehrfach im Dokument
+- zyklus (Warnung):             Elternangabe haette einen Zyklus geschlossen, Einheit steht als Wurzel
+- ttl_widerspruch (Warnung):    org:hasUnit eines anderen Elternteils widerspricht org:unitOf
+- relation_unbekannt (Warnung): Beziehung verweist auf eine Einheit, die es nicht gibt
+- relation_art (Hinweis):       Art der Beziehung ist weder betreut noch Dienst-/Rechts-/Fachaufsicht
+- betreut_abgeleitet (Hinweis): Zustaendigkeit aus dem Namen einer Leitungsfunktion abgeleitet
+- angabe_unbekannt (Hinweis):   Traeger, Behoerdenstufe oder AGS nicht erkannt
+- traeger_unklar (Hinweis):     kein Traeger angegeben und nicht als Bund erkennbar
+- status_als_bemerkung (Hinweis): Statustext ist eine Rolle/Bemerkung, kein Status
+- kuerzel_abweichung (Hinweis): Name enthaelt ein anderes Kuerzel als das Kuerzel-Feld
+- person_mehrfach (Hinweis):    Bund: dieselbe Person in mehreren Referaten (GGO § 7)
 """
 
+import re
 from dataclasses import dataclass, field
 
 from .colors import RANK_ABTEILUNG, RANK_REFERAT, RANK_UNTERABTEILUNG, is_staff, type_rank
-from .models import OrgDocument, Unit
-from .orgmodell import ist_bund, ist_klassenname, ist_unbekannt, kategorien, typ_familie
+from .models import RELATION_ARTEN, OrgDocument, Unit
+from .orgmodell import (
+    ist_bund,
+    ist_klassenname,
+    ist_unbekannt,
+    kategorien,
+    norm_behoerdenstufe,
+    norm_traeger,
+    schluessel,
+    traeger_von,
+    typ_familie,
+)
 
 GGO_MIN_REFERATE = 5
 
@@ -140,6 +164,118 @@ def _modell_findings(doc: OrgDocument) -> list[Finding]:
     return out
 
 
+_AGS = re.compile(r"^\d{8}$|^\d{12}$")  # Gemeindeschluessel (8) bzw. Regionalschluessel (12)
+_AUFSICHT = ("dienstaufsicht", "rechtsaufsicht", "fachaufsicht")
+
+
+def _id_findings(units: list[Unit]) -> tuple[dict[str, Unit], list[Finding]]:
+    by_id: dict[str, Unit] = {}
+    out: list[Finding] = []
+    for u in units:
+        if u.id in by_id:
+            out.append(Finding("doppelte_id", "warnung", u.id, u.name, f"ID „{u.id}“ ist mehrfach vergeben"))
+        else:
+            by_id[u.id] = u
+    return by_id, out
+
+
+def _baum_findings(u: Unit) -> list[Finding]:
+    out: list[Finding] = []
+    if u.cycle_parent:
+        detail = f"Elternangabe „{u.cycle_parent}“ würde einen Zyklus schließen; Einheit steht als Wurzel"
+        out.append(Finding("zyklus", "warnung", u.id, u.name, detail))
+    if u.parent_conflict:
+        detail = f"org:hasUnit von „{u.parent_conflict}“ widerspricht org:unitOf; org:unitOf gilt"
+        out.append(Finding("ttl_widerspruch", "warnung", u.id, u.name, detail))
+    return out
+
+
+def _angaben_findings(u: Unit) -> list[Finding]:
+    out: list[Finding] = []
+    for label, raw, ok in (
+        ("Träger", u.carrier, norm_traeger(u.carrier)),
+        ("Behördenstufe", u.authority_level, norm_behoerdenstufe(u.authority_level)),
+        ("AGS", u.ags, u.ags if _AGS.match(u.ags.strip()) else ""),
+    ):
+        if raw.strip() and not ok:
+            out.append(Finding("angabe_unbekannt", "hinweis", u.id, u.name, f"{label} „{raw}“ nicht erkannt"))
+    for p in u.positions:
+        if p.status_is_remark:
+            detail = f"„{p.status.strip()}“ ist kein Status (besetzt/unbesetzt/vertreten), als Bemerkung geführt"
+            out.append(Finding("status_als_bemerkung", "hinweis", u.id, u.name, detail))
+    if u.alt_name and u.type and u.name.lower().startswith(u.type.lower() + " "):
+        rest = u.name[len(u.type) + 1 :].strip()
+        if rest and len(rest) <= 16 and any(c.isdigit() for c in rest) and rest != u.alt_name.strip():
+            detail = f"Name nennt „{rest}“, Kürzel ist „{u.alt_name}“; nichts geändert"
+            out.append(Finding("kuerzel_abweichung", "hinweis", u.id, u.name, detail))
+    return out
+
+
+def _relation_findings(doc: OrgDocument, by_id: dict[str, Unit]) -> list[Finding]:
+    out: list[Finding] = []
+    for r in doc.relations:
+        art = schluessel(r.kind)
+        src = by_id.get(r.source)
+        src_name = src.name if src else (r.source_label or r.source)
+        if art not in RELATION_ARTEN:
+            out.append(
+                Finding(
+                    "relation_art", "hinweis", r.source, src_name, f"Beziehungsart „{r.kind}“ unbekannt; übernommen"
+                )
+            )
+        fehlt = [x for x in (r.source, r.target) if x not in by_id]
+        if art in _AUFSICHT and len(fehlt) == 1:
+            # Aufsicht: eine Seite darf ausserhalb des Dokuments liegen, wenn sie benannt ist
+            label = r.source_label if fehlt[0] == r.source else r.target_label
+            if label:
+                fehlt = []
+        if fehlt:
+            detail = f"{r.kind} → {r.target}: Einheit(en) {', '.join(fehlt)} gibt es im Dokument nicht"
+            out.append(Finding("relation_unbekannt", "warnung", r.source, src_name, detail))
+        elif r.origin == "abgeleitet" and src:
+            detail = f"betreut „{by_id[r.target].name}“ (aus dem Namen abgeleitet, bitte bestätigen)"
+            out.append(Finding("betreut_abgeleitet", "hinweis", src.id, src.name, detail))
+    return out
+
+
+def _traeger_findings(doc: OrgDocument) -> list[Finding]:
+    if not doc.organisations or traeger_von(doc) or ist_bund(doc):
+        return []
+    main = next((r for r in doc.organisations if r.is_main), doc.organisations[0])
+    detail = "kein Träger (Bund/Land/Kommune/mittelbar) angegeben; Ebenen nach Bundes-Gliederung"
+    return [Finding("traeger_unklar", "hinweis", main.id, main.name, detail)]
+
+
+def _person_findings(units: list[Unit], by_id: dict[str, Unit]) -> list[Finding]:
+    """GGO § 7 (nur Bund, nur mit Personendaten): eine Person in mehreren Referaten."""
+    referate_je_person: dict[str, set[str]] = {}
+    for u in units:
+        if type_rank(u) == RANK_REFERAT:
+            for p in u.positions:
+                if p.person_name.strip():
+                    referate_je_person.setdefault(p.person_name.strip(), set()).add(u.id)
+    out: list[Finding] = []
+    for ids in referate_je_person.values():
+        if len(ids) > 1:
+            first = by_id[sorted(ids)[0]]
+            detail = f"eine Person ist in {len(ids)} Referaten eingetragen (GGO § 7: in der Regel nur eines)"
+            out.append(Finding("person_mehrfach", "hinweis", first.id, first.name, detail))
+    return out
+
+
+def _modell2_findings(doc: OrgDocument) -> list[Finding]:
+    """Organisationsmodell Teil 2 (D-54)."""
+    units = list(doc.iter_units())
+    by_id, out = _id_findings(units)
+    for u in units:
+        out += _baum_findings(u) + _angaben_findings(u)
+    out += _relation_findings(doc, by_id)
+    out += _traeger_findings(doc)
+    if ist_bund(doc):
+        out += _person_findings(units, by_id)
+    return out
+
+
 def build_report(doc: OrgDocument) -> Report:
     findings: list[Finding] = []
     for unit in doc.iter_units():
@@ -183,6 +319,7 @@ def build_report(doc: OrgDocument) -> Report:
                 )
             )
     findings.extend(_modell_findings(doc))
+    findings.extend(_modell2_findings(doc))
     findings.sort(key=lambda f: (SEVERITY_ORDER.get(f.severity, 9), f.kind, f.unit_name.lower()))
     by_kat: dict[str, int] = {}
     for k in kategorien(doc).values():

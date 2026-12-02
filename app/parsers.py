@@ -13,10 +13,10 @@ import json
 import re
 from typing import Any
 
-from rdflib import Graph, Namespace
+from rdflib import Graph, Literal, Namespace
 from rdflib.namespace import DCTERMS, ORG, RDF, RDFS, SKOS
 
-from .models import OrgDocument, Position, Unit
+from .models import OrgDocument, Position, Relation, Unit
 from .pdfua import PdfRemediationError, pdf_title
 
 VCARD = Namespace("http://www.w3.org/2006/vcard/ns#")
@@ -92,8 +92,20 @@ def parse_document(filename: str, raw: bytes) -> OrgDocument:
             raise ParseError("Ungueltiges JSON") from None
         if not isinstance(data, dict) or "organisations" not in data:
             raise ParseError("JSON enthaelt kein 'organisations'-Array (kein Organigramm-Export?)")
-        return order_document(_parse_json(data, source_format="json"))
-    return order_document(_parse_ttl(text, source_format="ttl"))
+        return _derive_relations(order_document(_parse_json(data, source_format="json")))
+    return _derive_relations(order_document(_parse_ttl(text, source_format="ttl")))
+
+
+def _derive_relations(doc: OrgDocument) -> OrgDocument:
+    """D-54: "betreut" aus dem Namen einer Leitungsfunktion ableiten, markiert als abgeleitet;
+    eine gleiche explizite Angabe der Quelle hat Vorrang."""
+    from .orgmodell import abgeleitete_betreuung, schluessel
+
+    vorhanden = {(schluessel(r.kind), r.source, r.target) for r in doc.relations}
+    for source, target in abgeleitete_betreuung(doc):
+        if ("betreut", source, target) not in vorhanden:
+            doc.relations.append(Relation(kind="betreut", source=source, target=target, origin="abgeleitet"))
+    return doc
 
 
 def _parse_pdf(filename: str, raw: bytes) -> OrgDocument:
@@ -135,6 +147,10 @@ def order_document(doc: OrgDocument) -> OrgDocument:
             u.orientation = "vertical" if leaves / len(u.children) >= 0.75 else "horizontal"
     for root in doc.organisations:
         _order_unit(root)
+    for u in doc.iter_units():  # D-54: Statustext, der Rolle/Bemerkung ist, als Bemerkung erhalten
+        for p in u.positions:
+            if not p.remark and p.status_is_remark:
+                p.remark = p.status.strip()
     doc.organisations.sort(key=lambda u: (not u.is_main, _natural_key(u.name or u.uri or u.id)))
     return doc
 
@@ -163,6 +179,16 @@ def _as_dict(value: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
+def _pick(raw: dict[str, Any], *keys: str) -> str:
+    """Erster nicht-leerer Wert; englische Export-Schluessel zuerst, deutsche aus dem
+    Organisationsmodell (docs/08) als Alias."""
+    for k in keys:
+        v = raw.get(k)
+        if v not in (None, ""):
+            return _str(v)
+    return ""
+
+
 def _json_position(raw: dict[str, Any]) -> Position:
     person = _as_dict(raw.get("person"))
     person_name = _str(person.get("name") or person.get("label") or person.get("fn"))
@@ -173,6 +199,8 @@ def _json_position(raw: dict[str, Any]) -> Position:
         status=_str(raw.get("positionStatus")),
         person_name=person_name,
         person_uri=person_uri,
+        deputy=_pick(raw, "deputy", "vertretung"),
+        remark=_pick(raw, "remark", "bemerkung"),
     )
 
 
@@ -200,7 +228,37 @@ def _json_unit(raw: dict[str, Any], index: int, is_main: bool = False) -> Unit:
         contact=_flat(raw.get("contact")),
         positions=[_json_position(p) for p in raw.get("positions") or [] if isinstance(p, dict)],
         children=children,
+        carrier=_pick(raw, "carrier", "traeger"),
+        authority_level=_pick(raw, "authorityLevel", "behoerdenstufe"),
+        federal_state=_pick(raw, "federalState", "bundesland"),
+        ags=_pick(raw, "ags"),
+        legal_form=_pick(raw, "legalForm", "rechtsform"),
+        level_label=_pick(raw, "levelLabel", "ebenenLabel", "ebene"),
+        kgst_code=_pick(raw, "kgstCode", "kennziffer"),
     )
+
+
+def _json_relations(data: dict[str, Any]) -> list[Relation]:
+    out: list[Relation] = []
+    for raw in data.get("relations") or data.get("relationen") or []:
+        if not isinstance(raw, dict):
+            continue
+        kind = _pick(raw, "type", "kind", "art")
+        source = _pick(raw, "from", "source", "von")
+        target = _pick(raw, "to", "target", "zu")
+        if not (kind and source and target):
+            continue
+        out.append(
+            Relation(
+                kind=kind,
+                source=source,
+                target=target,
+                origin=_pick(raw, "origin", "herkunft") or "explizit",
+                source_label=_pick(raw, "fromLabel", "sourceLabel", "vonLabel"),
+                target_label=_pick(raw, "toLabel", "targetLabel", "zuLabel"),
+            )
+        )
+    return out
 
 
 def _parse_json(data: dict[str, Any], source_format: str) -> OrgDocument:
@@ -224,6 +282,7 @@ def _parse_json(data: dict[str, Any], source_format: str) -> OrgDocument:
         schema_version=_str(doc.get("schemaVersion")),
         source_format=source_format,
         organisations=roots,
+        relations=_json_relations(data),
     )
 
 
@@ -272,6 +331,18 @@ def _all_subjects(g: Graph) -> list[Any]:
     return out
 
 
+def _value(g: Graph, o: Any) -> str:
+    """Literal als Text, Ressource ueber ihr Label (z. B. bundorgs:Bund -> "Bund")."""
+    return str(o) if isinstance(o, Literal) else _label(g, o)
+
+
+def _first(g: Graph, s: Any, *local_names: str) -> str:
+    for name in local_names:
+        for o in _predicate(g, s, name):
+            return _value(g, o)
+    return ""
+
+
 def _ttl_post(g: Graph, post: Any) -> Position:
     role = ""
     for r in g.objects(post, ORG.role):
@@ -289,6 +360,8 @@ def _ttl_post(g: Graph, post: Any) -> Position:
         status=_status_label(g, post),
         person_name=person_name,
         person_uri=person_uri,
+        deputy=_first(g, post, "vertretung", "deputy"),
+        remark=_first(g, post, "bemerkung", "remark"),
     )
 
 
@@ -317,33 +390,109 @@ def _ttl_unit(g: Graph, s: Any) -> Unit:
         address=address,
         contact=contact,
         positions=posts,
+        carrier=_first(g, s, "traeger", "carrier"),
+        authority_level=_first(g, s, "behoerdenstufe", "authorityLevel"),
+        federal_state=_first(g, s, "bundesland", "federalState"),
+        ags=_first(g, s, "ags"),
+        legal_form=_first(g, s, "rechtsform", "legalForm"),
+        level_label=_first(g, s, "ebenenLabel", "levelLabel"),
+        kgst_code=_first(g, s, "kgstKennziffer", "kgstCode"),
     )
 
 
+def _choose_parent(g: Graph, s: Any, nodes: dict[str, Unit], inverse_all: list[str]) -> str | None:
+    """Elternteil aus org:unitOf, sonst aus org:hasUnit; vermerkt Widerspruch bzw. fehlende
+    Elterndaten an der Einheit. None = Einheit wird Wurzel."""
+    key = str(s)
+    declared = [str(p) for p in g.objects(s, ORG.unitOf)]
+    known = [p for p in declared if p in nodes]
+    inverse = [p for p in inverse_all if p in nodes]
+    if known:
+        other = next((p for p in inverse if p != known[0]), "")
+        if other:
+            nodes[key].parent_conflict = nodes[other].id
+        return known[0]
+    if inverse:
+        return inverse[0]
+    if declared:
+        nodes[key].orphan_parent = declared[0]  # fehlende Elterndaten -> Report (UC2)
+    return None
+
+
+def _closes_cycle(parent_of: dict[str, str], key: str, parent: str) -> bool:
+    """Fuehrt die Kette der bereits gesetzten Eltern von `parent` nach oben zu `key` zurueck?
+    (auch Selbstbezug)"""
+    cur, seen = parent, {key}
+    while cur in parent_of and cur not in seen:
+        seen.add(cur)
+        cur = parent_of[cur]
+    return cur == key
+
+
 def _assemble_tree(g: Graph, unit_subjects: list[Any], organogram: Any, nodes: dict[str, Unit]) -> list[Unit]:
+    """Baum aus org:unitOf (Kind -> Eltern) und org:hasUnit (Eltern -> Kind). Beide sind
+    Inverse; fehlt eine Richtung, wird sie aus der anderen ergaenzt (D-54). Widersprechen sie
+    sich, gewinnt org:unitOf und der Widerspruch landet im Bericht. Eine Elternangabe, die
+    einen Zyklus schliessen wuerde, wird verworfen und die Einheit zur Wurzel (sonst waeren
+    alle Einheiten im Zyklus unsichtbar)."""
     roots: list[Unit] = []
-    seen_children: set[str] = set()
+    top: set[str] = set()
     if organogram is not None:
         for c in _predicate(g, organogram, "contains"):
-            if str(c) in nodes:
+            if str(c) in nodes and str(c) not in top:
                 roots.append(nodes[str(c)])
-                seen_children.add(str(c))
+                top.add(str(c))
+    has_unit: dict[str, list[str]] = {}
+    for s in unit_subjects:
+        for child in g.objects(s, ORG.hasUnit):
+            has_unit.setdefault(str(child), []).append(str(s))
+    parent_of: dict[str, str] = {}
     for s in unit_subjects:
         key = str(s)
-        if key in seen_children:
+        if key in top:
             continue
-        parents = list(g.objects(s, ORG.unitOf))
-        parent = str(parents[0]) if parents else None
-        if parent is not None and parent in nodes:
-            nodes[parent].children.append(nodes[key])
-            seen_children.add(key)
+        parent = _choose_parent(g, s, nodes, has_unit.get(key, []))
+        if parent is None:
+            continue
+        if _closes_cycle(parent_of, key, parent):
+            nodes[key].cycle_parent = nodes[parent].id
+            continue
+        parent_of[key] = parent
+    for s in unit_subjects:
+        key = str(s)
+        if key in top:
+            continue
+        if key in parent_of:
+            nodes[parent_of[key]].children.append(nodes[key])
         else:
-            if parent is not None:
-                nodes[key].orphan_parent = parent  # fehlende Elterndaten -> Report (UC2)
-            roots.append(nodes[key])  # fehlende/unbekannte Elternangabe -> eigene Wurzel
+            roots.append(nodes[key])  # fehlende/unbekannte Elternangabe oder Zyklus -> Wurzel
     if not roots:
         raise ParseError("TTL enthaelt keine Wurzel-Einheit (bundorgs:contains fehlt?)")
     return roots
+
+
+_RELATION_PREDICATES = ("betreut", "dienstaufsicht", "rechtsaufsicht", "fachaufsicht")
+
+
+def _ttl_relations(g: Graph, nodes: dict[str, Unit]) -> list[Relation]:
+    """Relationen per lokalem Praedikatsnamen; Subjekt oder Objekt darf eine Organisation
+    ausserhalb des Dokuments sein (dann mit ihrem Label)."""
+    out: list[Relation] = []
+
+    def side(node: Any) -> tuple[str, str]:
+        if str(node) in nodes:
+            return nodes[str(node)].id, ""
+        return _local(node), _value(g, node)
+
+    for s, p, o in g:
+        kind = _local(p)
+        if kind not in _RELATION_PREDICATES:
+            continue
+        src, src_label = side(s)
+        tgt, tgt_label = side(o)
+        out.append(Relation(kind=kind, source=src, target=tgt, source_label=src_label, target_label=tgt_label))
+    out.sort(key=lambda r: (r.kind, r.source, r.target))
+    return out
 
 
 def _parse_ttl(text: str, source_format: str) -> OrgDocument:
@@ -381,6 +530,7 @@ def _parse_ttl(text: str, source_format: str) -> OrgDocument:
         uri=uri,
         source_format=source_format,
         organisations=roots,
+        relations=_ttl_relations(g, nodes),
     )
 
 

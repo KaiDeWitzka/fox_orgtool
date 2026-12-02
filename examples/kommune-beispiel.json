@@ -1,0 +1,283 @@
+{
+  "export": {
+    "saveExport": "export",
+    "includeLogo": false,
+    "exportType": "json",
+    "excludePersonalData": true,
+    "rdfType": "json-ld",
+    "baseUri": "",
+    "pdfType": "print",
+    "filename": "kommune-beispiel"
+  },
+  "document": {
+    "paperSize": "A3",
+    "paperOrientation": "landscape",
+    "uri": {
+      "sameAsUris": [],
+      "uri": "https://example.org/kommune/organigramm"
+    },
+    "title": "Beispielstadt – Verwaltungsgliederung",
+    "version": "2026-12-02",
+    "creator": "",
+    "logo": "",
+    "note": "Pseudonymes Beispiel (D-54), keine echte Kommune"
+  },
+  "organisations": [
+    {
+      "id": "stadt",
+      "type": "Stadtverwaltung",
+      "name": "Beispielstadt",
+      "altName": "BS",
+      "uri": {
+        "sameAsUris": [],
+        "uri": "https://example.org/kommune/stadt"
+      },
+      "positions": [
+        {
+          "uri": {
+            "uri": "https://example.org/kommune/position-ob"
+          },
+          "person": {},
+          "positionType": "Oberbürgermeisterin"
+        }
+      ],
+      "departments": [],
+      "organisations": [
+        {
+          "id": "ps",
+          "type": "Stabsstelle",
+          "name": "Stabsstelle Steuerung",
+          "altName": "OB-S",
+          "uri": {
+            "sameAsUris": [],
+            "uri": "https://example.org/kommune/ps"
+          },
+          "positions": [
+            {
+              "uri": {
+                "uri": "https://example.org/kommune/position-ps"
+              },
+              "person": {},
+              "positionType": "Leitung"
+            }
+          ],
+          "departments": [],
+          "organisations": []
+        },
+        {
+          "id": "d1",
+          "type": "Dezernat",
+          "name": "Dezernat I – Allgemeine Verwaltung",
+          "altName": "I",
+          "uri": {
+            "sameAsUris": [],
+            "uri": "https://example.org/kommune/d1"
+          },
+          "positions": [
+            {
+              "uri": {
+                "uri": "https://example.org/kommune/position-d1"
+              },
+              "person": {},
+              "positionType": "Beigeordnete"
+            }
+          ],
+          "departments": [],
+          "organisations": [
+            {
+              "id": "a10",
+              "type": "Amt",
+              "name": "Hauptamt",
+              "altName": "10",
+              "uri": {
+                "sameAsUris": [],
+                "uri": "https://example.org/kommune/a10"
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/kommune/position-a10"
+                  },
+                  "person": {},
+                  "positionType": "Amtsleitung"
+                }
+              ],
+              "departments": [],
+              "organisations": [
+                {
+                  "id": "a10-1",
+                  "type": "Sachgebiet",
+                  "name": "Sachgebiet Organisation",
+                  "altName": "10.1",
+                  "uri": {
+                    "sameAsUris": [],
+                    "uri": "https://example.org/kommune/a10-1"
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/kommune/position-a10-1"
+                      },
+                      "person": {},
+                      "positionType": "Sachgebietsleitung",
+                      "positionStatus": "N.N."
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": []
+                },
+                {
+                  "id": "a10-2",
+                  "type": "Sachgebiet",
+                  "name": "Sachgebiet IT",
+                  "altName": "10.2",
+                  "uri": {
+                    "sameAsUris": [],
+                    "uri": "https://example.org/kommune/a10-2"
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/kommune/position-a10-2"
+                      },
+                      "person": {},
+                      "positionType": "Sachgebietsleitung",
+                      "positionStatus": "Ist Ansprechperson",
+                      "deputy": "Amtsleitung Hauptamt"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": []
+                }
+              ],
+              "kgstCode": "10"
+            }
+          ]
+        },
+        {
+          "id": "d3",
+          "type": "Dezernat",
+          "name": "Dezernat III – Jugend und Soziales",
+          "altName": "III",
+          "uri": {
+            "sameAsUris": [],
+            "uri": "https://example.org/kommune/d3"
+          },
+          "positions": [
+            {
+              "uri": {
+                "uri": "https://example.org/kommune/position-d3"
+              },
+              "person": {},
+              "positionType": "Beigeordneter"
+            }
+          ],
+          "departments": [],
+          "organisations": [
+            {
+              "id": "a51",
+              "type": "Amt",
+              "name": "Jugendamt",
+              "altName": "51",
+              "uri": {
+                "sameAsUris": [],
+                "uri": "https://example.org/kommune/a51"
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/kommune/position-a51"
+                  },
+                  "person": {},
+                  "positionType": "Amtsleitung",
+                  "remark": "Doppelspitze bis auf Weiteres"
+                }
+              ],
+              "departments": [],
+              "organisations": [
+                {
+                  "id": "a51-1",
+                  "type": "Abteilung",
+                  "name": "Abteilung Kindertagesbetreuung",
+                  "altName": "51.1",
+                  "uri": {
+                    "sameAsUris": [],
+                    "uri": "https://example.org/kommune/a51-1"
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/kommune/position-a51-1"
+                      },
+                      "person": {},
+                      "positionType": "Abteilungsleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": []
+                },
+                {
+                  "id": "a51-2",
+                  "type": "Abteilung",
+                  "name": "Abteilung Soziale Dienste",
+                  "altName": "51.2",
+                  "uri": {
+                    "sameAsUris": [],
+                    "uri": "https://example.org/kommune/a51-2"
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/kommune/position-a51-2"
+                      },
+                      "person": {},
+                      "positionType": "Abteilungsleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": []
+                }
+              ],
+              "kgstCode": "51"
+            }
+          ]
+        }
+      ],
+      "isMainOrganisation": true,
+      "carrier": "Kommune",
+      "authorityLevel": "untere",
+      "federalState": "Beispielland",
+      "ags": "01234567",
+      "legalForm": "Gebietskörperschaft"
+    },
+    {
+      "id": "pr",
+      "type": "Personalrat",
+      "name": "Personalrat",
+      "altName": "PR",
+      "uri": {
+        "sameAsUris": [],
+        "uri": "https://example.org/kommune/pr"
+      },
+      "positions": [
+        {
+          "uri": {
+            "uri": "https://example.org/kommune/position-pr"
+          },
+          "person": {},
+          "positionType": "Vorsitz"
+        }
+      ],
+      "departments": [],
+      "organisations": []
+    }
+  ],
+  "relations": [
+    {
+      "type": "rechtsaufsicht",
+      "from": "kreis",
+      "fromLabel": "Beispielkreis (Kommunalaufsicht)",
+      "to": "stadt"
+    }
+  ]
+}

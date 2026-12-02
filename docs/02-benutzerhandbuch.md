@@ -247,3 +247,30 @@ Tab **Einstellungen** hat zwei gerahmte Gruppen (wie fox_netmap, D-38):
   only; letzter admin nicht löschbar). User-Store mit pbkdf2-Hashes liegt im Daten-Volume
   (`{data_dir}/users.json`), nie im Repo und nie Klartext in API/Logs. Ohne Store greift der
   Env-Fallback (`ORGT_AUTH_USER`/`ORGT_AUTH_PASS`, Rolle admin).
+
+## 15. Organisationsmodell (Behörde, Kommune, Aufsicht)
+
+Die Vorgabe dazu steht in [docs/08-organisationsmodell.md](08-organisationsmodell.md) (D-52,
+D-54). Quelldateien dürfen zusätzliche Angaben enthalten, alle optional:
+
+- **An der Organisation:** Träger (Bund, Land, Kommune, mittelbar), Behördenstufe, Bundesland,
+  Gemeindeschlüssel (AGS) und Rechtsform. Bei einer **Kommune** gliedert das Tool nach
+  Verwaltungsspitze → Dezernat → Amt/Fachbereich → Fachdienst/Abteilung/Sachgebiet. Eine
+  kommunale Abteilung steht damit im Baum, im Farbschema „Ebenen“ und in den Kennzahlen unter dem
+  Amt. Abteilungs- und Referatszahlen des Bundes zeigen die Kennzahlen dann als „—“.
+- **An der Einheit:** Ebenen-Label (gewinnt vor dem Typ) und KGSt-Kennziffer.
+- **Am Posten:** Vertretung und Bemerkung. Ein Statustext wie „Stellvertretung“ oder
+  „Vorsitzender“ ist kein Status; er bleibt stehen und wird zusätzlich als Bemerkung geführt.
+- **Beziehungen außerhalb der Linie:** Dienst-, Rechts- und Fachaufsicht sowie „betreut“. Eine
+  Aufsicht darf auf eine Organisation außerhalb des Dokuments zeigen, etwa die Kommunalaufsicht
+  durch den Kreis. Steht eine Zuständigkeit nur im Namen einer Leitungsfunktion („Parlamentarische
+  Staatssekretärin (Abteilungen A und B)“), legt das Tool die Beziehung an und markiert sie als
+  abgeleitet.
+
+Im Detail-Panel der Karte erscheinen diese Angaben, wenn die Quelle sie liefert, dazu die
+Beziehungen der gewählten Einheit. Die Suche findet auch Vertretung und Bemerkung, der
+Versionsvergleich meldet einen Wechsel der Vertretung. Der Bericht prüft die Angaben (unter
+anderem doppelte IDs, Zyklen, Beziehungen ins Leere, Widerspruch zwischen `org:unitOf` und
+`org:hasUnit`, abweichende Kürzel); in TTL wird eine fehlende Richtung von `org:unitOf` bzw.
+`org:hasUnit` ergänzt. Beispiel: `examples/kommune-beispiel.json`. Beim Pseudonymisieren wird
+die Vertretung wie ein Personenname ersetzt.
