@@ -152,6 +152,7 @@ check("html lang=de", doc.documentElement.getAttribute("lang") === "de");
 check("skip-link vorhanden", !!doc.querySelector(".skip-link"));
 check("H/D-Toggle vorhanden mit aria-pressed", (() => { const b = doc.querySelector("#theme-toggle"); return b && b.getAttribute("aria-pressed") === "false"; })());
 check("7 Tabs, erster aktiv", doc.querySelectorAll(".tab").length === 7 && doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
+check("Tab-Menü gerahmt mit Beschriftung Menü", (() => { const f = doc.querySelector(".tabs-frame.menu-frame"); return !!f && !!f.querySelector(".menu-label") && f.querySelector(".menu-label").textContent === "Menü" && f.querySelectorAll(".tab").length === 7; })());
 check("Editor-Tab vorhanden und aktivierbar", (() => { const tb = doc.querySelector('.tab[data-tab="editor"]'); return tb && !tb.disabled && tb.textContent === "Editor"; })());
 check("Editor-Section mit Textarea + 3 Buttons", !!doc.querySelector("#tab-editor textarea#editor") && !!doc.querySelector("#editor-check") && !!doc.querySelector("#editor-format") && !!doc.querySelector("#editor-load"));
 check("Datei-Input multiple + accept ttl", (() => { const i = doc.querySelector("#file-input"); return i.multiple && i.accept.includes(".ttl") && i.accept.includes(".json"); })());

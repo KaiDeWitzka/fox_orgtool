@@ -144,7 +144,22 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+}
+/* Tab-Menue im Header: Umrandung + Beschriftung (wie das Optionen-Menue) */
+.tabs-frame {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-left: auto;
+  padding: 4px 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.tabs-frame .menu-label {
+  font-weight: 600;
+  color: var(--muted, inherit);
 }
 .top-actions {
   display: flex;
