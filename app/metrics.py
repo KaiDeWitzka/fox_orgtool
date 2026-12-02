@@ -19,6 +19,7 @@ from .colors import (
     type_rank,
 )
 from .models import OrgDocument
+from .orgmodell import traeger_von
 
 # W10/R4: Ebenen-Namen nach D-30 (gleiche Logik wie Farbschema 'ebenen' und Baum)
 RANK_LABELS = {
@@ -28,6 +29,17 @@ RANK_LABELS = {
     RANK_UNTERABTEILUNG: "Unterabteilung / Referatsgruppe",
     RANK_REFERAT: "Referat",
 }
+# D-54: Kommune (Organisationsmodell 5) - gleiche Ebenen-Nummern, andere Bezeichnungen
+KOMMUNE_RANK_LABELS = {
+    RANK_LEITUNG: "Verwaltungsspitze",
+    RANK_STS: "Dezernat",
+    RANK_ABTEILUNG: "Amt / Fachbereich",
+    RANK_UNTERABTEILUNG: "Fachdienst / Abteilung / Sachgebiet",
+}
+
+
+def rank_labels(carrier: str) -> dict[int, str]:
+    return KOMMUNE_RANK_LABELS if carrier == "kommune" else RANK_LABELS
 
 
 def compute_metrics(doc: OrgDocument) -> dict[str, Any]:
@@ -47,14 +59,18 @@ def compute_metrics(doc: OrgDocument) -> dict[str, Any]:
     tiefe = (max(depth_counts) + 1) if depth_counts else 0
     breite = max(depth_counts.values()) if depth_counts else 0
     # W10/R4: exakt nach D-30-Typ — Referatsgruppe/Stabsreferat zaehlen nicht als Referat
-    referate = sum(1 for u in units if type_rank(u) == RANK_REFERAT)
-    abteilungen = sum(1 for u in units if type_rank(u) == RANK_ABTEILUNG)
+    carrier = traeger_von(doc)
+    labels = rank_labels(carrier)
+    referate: int | None = sum(1 for u in units if type_rank(u) == RANK_REFERAT)
+    abteilungen: int | None = sum(1 for u in units if type_rank(u) == RANK_ABTEILUNG)
+    if carrier == "kommune":  # D-54: Bundes-Kennzahlen ergeben in der Kommune keinen Sinn
+        referate = abteilungen = None
     # W10/R4: "pro Ebene" nach D-30-Ebene (rank_map), nicht nach Baumtiefe
     rank_counts: dict[int, int] = {}
     for rank in rank_map(doc).values():
         rank_counts[rank] = rank_counts.get(rank, 0) + 1
     pro_ebene = [
-        {"ebene": r, "name": RANK_LABELS.get(r, f"Ebene {r}"), "einheiten": rank_counts[r]} for r in sorted(rank_counts)
+        {"ebene": r, "name": labels.get(r, f"Ebene {r}"), "einheiten": rank_counts[r]} for r in sorted(rank_counts)
     ]
     positions = [p for u in units for p in u.positions]
     vacant = sum(1 for p in positions if p.is_vacant)
@@ -66,7 +82,7 @@ def compute_metrics(doc: OrgDocument) -> dict[str, Any]:
         "pro_ebene": pro_ebene,
         "abteilungen": abteilungen,
         "referate": referate,
-        "referate_pro_abteilung": round(referate / abteilungen, 2) if abteilungen else None,
+        "referate_pro_abteilung": round(referate / abteilungen, 2) if abteilungen and referate is not None else None,
         "posten_vakant": vacant,
         "vakanz_quote": round(vacant / len(positions), 4) if positions else 0.0,
     }
@@ -87,8 +103,8 @@ def metrics_csv(metrics: dict[str, Any], sep: str = ";") -> str:
     for row in metrics["pro_ebene"]:
         label = row.get("name") or f"Ebene {row['ebene']}"
         w.writerow([f"Einheiten in Ebene {row['ebene']} ({label})", row["einheiten"]])
-    w.writerow(["Abteilungen", metrics["abteilungen"]])
-    w.writerow(["Referate", metrics["referate"]])
+    w.writerow(["Abteilungen", "-" if metrics["abteilungen"] is None else metrics["abteilungen"]])
+    w.writerow(["Referate", "-" if metrics["referate"] is None else metrics["referate"]])
     rpa = metrics["referate_pro_abteilung"]
     w.writerow(["Ø Referate pro Abteilung", _fmt_de(rpa, 2) if rpa is not None else "-"])
     w.writerow(["Vakante Posten (N.N./unbesetzt)", metrics["posten_vakant"]])

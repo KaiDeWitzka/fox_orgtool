@@ -179,27 +179,83 @@ relationen:
   - { art: betreut, von: e6, zu: e3, herkunft: abgeleitet }
 ```
 
-## 10. Umsetzung im Tool (Stand D-52)
+## 10. Umsetzung im Tool (Stand D-54)
 
-| Regel                                                                                                                                      | Stand                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
-| Ebenen Leitung → Staatssekretär → Abteilung → Unterabteilung/Referatsgruppe → Referat, Stäbe auf der Ebene ihrer Einheit seitlich (4, 6.2) | umgesetzt (D-30)                                          |
-| Kategorie je Einheit nach 6.2, aus dem Typ abgeleitet, ohne den Typ zu überschreiben; Zählung im Bericht (`by_kategorie`)                  | umgesetzt (W16)                                           |
-| Unbekannte Typen übernehmen und markieren (6.2): Hinweis `typ_unbekannt`                                                                   | umgesetzt (W16)                                           |
-| Gleichartige Typen mit abweichender Klasse zusammenführen und melden (7): Hinweis `typ_varianten`                                          | umgesetzt (W16)                                           |
-| GGO-Richtwerte Abteilung und Unterabteilung ab 5 Referaten, nur Bund (4): Hinweise `ggo_abteilung`, `ggo_unterabteilung`                   | umgesetzt (W16)                                           |
-| Mehrere Leitungspositionen als Hinweis (6.3): `doppelte_leitung` ist jetzt ein Hinweis statt einer Warnung                                 | umgesetzt (W16)                                           |
-| Referat ohne Leitung, Einheit ohne Parent (8.6)                                                                                            | umgesetzt (W2)                                            |
-| Positionsstatus aus der Status-Property, N.N. = unbesetzt, Ansprechperson = vertreten (6.3, 7)                                             | umgesetzt (W2, W4)                                        |
-| JSON führend, Einheiten- und Positionsanzahl JSON/TTL vergleichen (7)                                                                      | teilweise: Versionsvergleich (W3)                         |
-| Träger, Behördenstufe, Bundesland; Ebenen-Label je Träger (Kommune: Abteilung unter dem Amt) (2, 3, 5)                                     | geplant (W17)                                             |
-| Aufsichtsbeziehung zwischen Organisationen, Relation „betreut“ mit Herkunft „abgeleitet“ (3, 6.1, 7)                                       | geplant (W17)                                             |
-| Positionsfelder `vertretung` und `bemerkung`, Status nur `besetzt`/`unbesetzt`/`vertreten` (6.3)                                           | geplant (W17)                                             |
-| Getrennte Felder ID, Kürzel, KGSt-Kennziffer; Auffälligkeiten melden (6.4)                                                                 | geplant (W17)                                             |
-| `hasUnit`/`unitOf` gegenseitig ergänzen, Widersprüche melden (7)                                                                           | geplant (W17)                                             |
-| Referat mit mindestens 4 Mitarbeitenden (4)                                                                                                | nicht geprüft: das Datenformat enthält keine Stellendaten |
-| Verhaltensregeln für KIs (8)                                                                                                               | gelten für den Assistenten (W15) und den PDF-Import (W13) |
+| Regel                                                                                                                                                                                          | Stand                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Ebenen Leitung → Staatssekretär → Abteilung → Unterabteilung/Referatsgruppe → Referat, Stäbe auf der Ebene ihrer Einheit seitlich (4, 6.2)                                                     | umgesetzt (D-30)                                          |
+| Kategorie je Einheit nach 6.2, aus dem Typ abgeleitet, ohne den Typ zu überschreiben; Zählung im Bericht (`by_kategorie`)                                                                      | umgesetzt (W16)                                           |
+| Unbekannte Typen übernehmen und markieren (6.2): Hinweis `typ_unbekannt`                                                                                                                       | umgesetzt (W16)                                           |
+| Gleichartige Typen mit abweichender Klasse zusammenführen und melden (7): Hinweis `typ_varianten`                                                                                              | umgesetzt (W16)                                           |
+| GGO-Richtwerte Abteilung und Unterabteilung ab 5 Referaten, nur oberste Bundesbehörden (4): `ggo_abteilung`, `ggo_unterabteilung`                                                              | umgesetzt (W16, W17)                                      |
+| Mehrere Leitungspositionen als Hinweis (6.3): `doppelte_leitung`                                                                                                                               | umgesetzt (W16)                                           |
+| Referat ohne Leitung, Einheit ohne Parent (8.6)                                                                                                                                                | umgesetzt (W2)                                            |
+| Zyklen im Baum (8.6): Einheit wird Wurzel statt zu verschwinden, Warnung `zyklus`                                                                                                              | umgesetzt (W17)                                           |
+| Träger, Behördenstufe, Bundesland, AGS, Rechtsform an der Organisation (2, 3, 6.1); nicht erkannte Werte `angabe_unbekannt`, fehlender Träger `traeger_unklar`                                 | umgesetzt (W17)                                           |
+| Ebenen je Träger: Kommune Verwaltungsspitze → Dezernat → Amt/Fachbereich → Fachdienst/Abteilung/Sachgebiet (5); Ebenen-Label der Quelle gewinnt vor dem Typ                                    | umgesetzt (W17)                                           |
+| Aufsicht als gerichtete Relation zwischen Organisationen, eine Seite darf außerhalb des Dokuments liegen (3, 6.1)                                                                              | umgesetzt (W17)                                           |
+| Relation „betreut“, aus dem Namen einer Leitungsfunktion abgeleitet und als „abgeleitet“ markiert (6.1, 7): `betreut_abgeleitet`                                                               | umgesetzt (W17)                                           |
+| Positionsfelder `vertretung` und `bemerkung`; Status kontrolliert (`besetzt`/`unbesetzt`/`vertreten`), Statustext, der eine Rolle ist, als Bemerkung erhalten: `status_als_bemerkung` (6.3, 7) | umgesetzt (W17)                                           |
+| Getrennte Felder ID, Kürzel, KGSt-Kennziffer; doppelte ID, abweichendes Kürzel im Namen melden, nichts korrigieren (6.4)                                                                       | umgesetzt (W17)                                           |
+| `hasUnit`/`unitOf` gegenseitig ergänzen, Widersprüche melden (7): `ttl_widerspruch`                                                                                                            | umgesetzt (W17)                                           |
+| Eine Person nur in einem Referat (GGO § 7), nur wenn Personendaten vorliegen: `person_mehrfach`                                                                                                | umgesetzt (W17)                                           |
+| JSON führend, Einheiten- und Positionsanzahl JSON/TTL vergleichen (7)                                                                                                                          | teilweise: Versionsvergleich (W3)                         |
+| Referat mit mindestens 4 Mitarbeitenden (4)                                                                                                                                                    | nicht geprüft: das Datenformat enthält keine Stellendaten |
+| Stelle, die sachlich zu einer anderen Organisation gehört (7)                                                                                                                                  | offen: braucht ein eigenes Feld                           |
+| Verhaltensregeln für KIs (8)                                                                                                                                                                   | gelten für den Assistenten (W15) und den PDF-Import (W13) |
 
-Solange es kein Träger-Feld gibt (W17), erkennt das Tool den Bund an der Wurzel: Typ oder Name
-beginnt mit „Bundesministerium“ oder „Bundeskanzleramt“. Eine kommunale „Abteilung“ steht im Baum
-und im Schema „ebenen“ deshalb noch auf der Ebene einer Bundesabteilung.
+Ohne Träger-Angabe erkennt das Tool den Bund an der Wurzel: Typ oder Name beginnt mit
+„Bundesministerium“ oder „Bundeskanzleramt“. Alles andere ohne Angabe wird wie der Bund gegliedert
+und im Bericht mit `traeger_unklar` markiert.
+
+## 11. Datenformat (D-54)
+
+Alle Felder sind optional. Dateien ohne sie bleiben gültig und sehen aus wie bisher. Die Werte
+werden so gespeichert, wie die Quelle sie liefert. Das Tool normiert sie nur zum Prüfen und für
+die Ebenen.
+
+### JSON
+
+Englische Schlüssel wie im Export, die deutschen Namen aus Abschnitt 9 gelten als Alias.
+
+| Wo                    | Schlüssel        | Alias                  | Werte                                                                               |
+| --------------------- | ---------------- | ---------------------- | ----------------------------------------------------------------------------------- |
+| Organisation (Wurzel) | `carrier`        | `traeger`              | Bund, Land, Kommune, Mittelbar                                                      |
+| Organisation          | `authorityLevel` | `behoerdenstufe`       | oberste, obere, mittlere, untere (auch „Oberste Behörde“, „Bundesoberbehörde“ usw.) |
+| Organisation          | `federalState`   | `bundesland`           | Freitext                                                                            |
+| Organisation          | `ags`            | –                      | 8 Ziffern (Gemeindeschlüssel) oder 12 (Regionalschlüssel)                           |
+| Organisation          | `legalForm`      | `rechtsform`           | Freitext                                                                            |
+| Einheit               | `levelLabel`     | `ebenenLabel`, `ebene` | z. B. Amt, Fachbereich, Referat                                                     |
+| Einheit               | `kgstCode`       | `kennziffer`           | z. B. 51                                                                            |
+| Position              | `deputy`         | `vertretung`           | Person oder Stelle                                                                  |
+| Position              | `remark`         | `bemerkung`            | Freitext                                                                            |
+| Dokument              | `relations`      | `relationen`           | Liste, siehe unten                                                                  |
+
+Eine Relation hat `type` (`art`): `betreut`, `dienstaufsicht`, `rechtsaufsicht` oder
+`fachaufsicht`; `from` (`von`) und `to` (`zu`) mit Einheiten-IDs; optional `origin` (`herkunft`)
+und, für eine Organisation außerhalb des Dokuments, `fromLabel` bzw. `toLabel`. Richtung: `from`
+übt die Aufsicht über `to` aus bzw. betreut `to`.
+
+```json
+"relations": [
+  { "type": "rechtsaufsicht", "from": "kreis", "fromLabel": "Beispielkreis", "to": "stadt" },
+  { "type": "betreut", "from": "psts", "to": "abt-z" }
+]
+```
+
+Ein vollständiges Beispiel steht in `examples/kommune-beispiel.json`.
+
+### TTL
+
+Das Tool liest Prädikate über ihren lokalen Namen, der Namensraum ist frei wählbar
+(Beispiel: `orgt:` in `tests/fixtures/w17.ttl`). An der Einheit: `traeger`, `behoerdenstufe`,
+`bundesland`, `ags`, `rechtsform`, `ebenenLabel`, `kgstKennziffer`. Am Posten: `vertretung`,
+`bemerkung`. Relationen sind Prädikate zwischen zwei Ressourcen: `betreut`, `dienstaufsicht`,
+`rechtsaufsicht`, `fachaufsicht`. Eine Ressource, die keine Einheit des Dokuments ist, gilt als
+Organisation außerhalb und wird mit ihrem `rdfs:label` geführt. Ein Wert darf ein Literal oder
+eine Ressource mit Label sein (`orgt:traeger bundorgs:Bund`).
+
+### Datenschutz
+
+`vertretung` kann eine Person nennen. Beim Pseudonymisieren wird das Feld wie ein Personenname
+ersetzt, Namen in `bemerkung` werden ebenfalls ersetzt (D-45).

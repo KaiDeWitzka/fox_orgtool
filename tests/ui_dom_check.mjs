@@ -23,12 +23,13 @@ const DOC = {
   paper_orientation: "landscape",
   organisations: [
     {
-      id: "root", name: "Ministerium", type: "Bundesministerium", children: [
-        { id: "dep1", name: "Abteilung A", type: "Abteilung", children: [], positions: [{ role: "Leitung", status: "N.N." }] },
+      id: "root", name: "Ministerium", type: "Bundesministerium", carrier: "Bund", authority_level: "Oberste Behörde", children: [
+        { id: "dep1", name: "Abteilung A", type: "Abteilung", children: [], positions: [{ role: "Leitung", status: "N.N.", deputy: "Vertretung <i>X</i>" }] },
       ],
       positions: [{ role: "Leitung", status: "" }],
     },
   ],
+  relations: [{ kind: "betreut", source: "root", target: "dep1", origin: "abgeleitet" }],
 };
 const SVG =
   '<svg class="ot" data-kind="tree" role="img" aria-labelledby="ot-title ot-desc" viewBox="0 0 100 100">' +
@@ -284,11 +285,16 @@ svg.querySelector('.ot-node[data-id="dep1"]').dispatchEvent(new w.MouseEvent("cl
 await sleep(10);
 check("Detail zeigt Einheitenname", doc.querySelector("#detail h3").textContent === "Abteilung A");
 check("Detail zeigt N.N.-Badge", doc.querySelector("#detail .badge.warn") !== null);
+// D-54: Vertretung und Beziehungen ausserhalb der Linie (als Text, nie als HTML)
+check("Detail zeigt Vertretung als Text", doc.querySelector("#detail").textContent.includes("Vertretung: Vertretung <i>X</i>") && !doc.querySelector("#detail i"));
+check("Detail zeigt eingehende Beziehung", doc.querySelector("#detail").textContent.includes("Ministerium → betreut"));
 
 // Tastatur: Enter auf Knoten oeffnet Detail
 svg.querySelector('.ot-node[data-id="root"]').dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
 await sleep(10);
 check("Enter auf Knoten oeffnet Detail", doc.querySelector("#detail h3").textContent === "Ministerium");
+check("Detail zeigt Traeger und Behoerdenstufe", doc.querySelector("#detail").textContent.includes("Bund") && doc.querySelector("#detail").textContent.includes("Oberste Behörde"));
+check("Detail zeigt abgeleitete betreut-Beziehung", doc.querySelector("#detail").textContent.includes("betreut → Abteilung A (aus dem Namen abgeleitet)"));
 
 // Layout-Wechsel ruft API mit layout=indented
 doc.querySelector("#layout-select").value = "indented";

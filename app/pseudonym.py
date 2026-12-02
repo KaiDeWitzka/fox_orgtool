@@ -132,8 +132,9 @@ def pseudonymize_document(doc: OrgDocument, mapping: dict[str, str]) -> OrgDocum
     """Gibt eine pseudonymisierte Kopie zurueck; `mapping` wird dabei ggf. erweitert.
     Nummerierung: sha256-Reihenfolge (stabil pro Dokument, nicht alphabetisch)."""
     out = doc.model_copy(deep=True)
+    # D-54: `deputy` (Vertretung) nennt eine Person -> wie person_name pseudonymisieren
     reals = sorted(
-        {p.person_name for u in out.iter_units() for p in u.positions if p.person_name},
+        {n for u in out.iter_units() for p in u.positions for n in (p.person_name, p.deputy) if n.strip()},
         key=lambda n: hashlib.sha256(n.encode("utf-8")).hexdigest(),
     )
     for real in reals:
@@ -146,6 +147,10 @@ def pseudonymize_document(doc: OrgDocument, mapping: dict[str, str]) -> OrgDocum
                 p.person_name = pseudo
                 if p.person_uri:
                     p.person_uri = _pseudo_uri(pseudo)
+            if p.deputy.strip():
+                p.deputy = mapping[p.deputy]
+            p.remark = _apply_text(p.remark, mapping)
+            p.status = _apply_text(p.status, mapping)
         for obj in (u.contact, u.address):
             for k in list(obj.keys()):
                 obj[k] = _apply_text(str(obj[k]), mapping)

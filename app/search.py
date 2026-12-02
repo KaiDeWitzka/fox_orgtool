@@ -56,6 +56,7 @@ def search_document(doc: OrgDocument, q: str) -> dict[str, object]:
             ]
             for p in unit.positions:
                 hay += [("role", p.role), ("person", p.person_name), ("status", p.status)]
+                hay += [("deputy", p.deputy), ("remark", p.remark)]  # D-54
             for k, v in unit.contact.items():
                 hay.append(("contact", f"{k} {v}"))
             for k, v in unit.address.items():

@@ -343,6 +343,18 @@
       [t("detail_alt"), unit.alt_name],
       [t("detail_purpose"), unit.purpose],
     ];
+    // D-54: Angaben aus dem Organisationsmodell nur zeigen, wenn die Quelle sie liefert
+    for (const [key, field] of [
+      ["detail_carrier", "carrier"],
+      ["detail_authority_level", "authority_level"],
+      ["detail_federal_state", "federal_state"],
+      ["detail_ags", "ags"],
+      ["detail_legal_form", "legal_form"],
+      ["detail_level_label", "level_label"],
+      ["detail_kgst", "kgst_code"],
+    ]) {
+      if (unit[field]) rows.push([t(key), unit[field]]);
+    }
     const parents = state.doc ? parentMap(state.doc) : {};
     const parent = parents[id] ? findUnit(state.doc, parents[id]) : null;
     rows.push([t("detail_parent"), parent ? parent.name : ""]);
@@ -364,12 +376,38 @@
         const li = document.createElement("li");
         li.textContent = p.role || "—";
         if (p.person_name) li.textContent += ` (${p.person_name})`;
+        if (p.deputy) li.textContent += ` · ${t("detail_deputy")}: ${p.deputy}`;
+        if (p.remark && p.remark !== p.status) li.textContent += ` · ${p.remark}`;
         if (p.status) {
           const b = document.createElement("span");
           b.className = "badge " + (isVacant(p.status) ? "warn" : "ok");
           b.textContent = p.status;
           li.appendChild(b);
         }
+        ul.appendChild(li);
+      }
+      aside.appendChild(ul);
+    }
+    const rels = (state.doc && state.doc.relations) || [];
+    const mine = rels.filter((r) => r.source === unit.id || r.target === unit.id);
+    if (mine.length) {
+      const h4 = document.createElement("h4");
+      h4.textContent = t("detail_relations");
+      aside.appendChild(h4);
+      const ul = document.createElement("ul");
+      const nameOf = (uid, label) => {
+        const u = findUnit(state.doc, uid);
+        return u ? u.name : label || uid;
+      };
+      for (const r of mine) {
+        const li = document.createElement("li");
+        const kk = "rel_" + String(r.kind).toLowerCase();
+        const kind = t(kk) !== kk ? t(kk) : r.kind;
+        li.textContent =
+          r.source === unit.id
+            ? `${kind} → ${nameOf(r.target, r.target_label)}`
+            : `${nameOf(r.source, r.source_label)} → ${kind}`;
+        if (r.origin === "abgeleitet") li.textContent += ` (${t("rel_abgeleitet")})`;
         ul.appendChild(li);
       }
       aside.appendChild(ul);
@@ -448,8 +486,9 @@
     ];
     // W10/R4: Ebenen tragen den D-30-Namen (rank_map), Anzeige nutzt ihn wenn vorhanden
     for (const pe of m.pro_ebene || []) rows.push([pe.name || t("m_pro_ebene").replace("{n}", String(pe.ebene)), pe.einheiten]);
-    rows.push([t("m_abteilungen"), m.abteilungen]);
-    rows.push([t("m_referate"), m.referate]);
+    // D-54: in der Kommune gibt es keine Bundes-Abteilungen/-Referate (null -> "—")
+    rows.push([t("m_abteilungen"), fmtN(m.abteilungen)]);
+    rows.push([t("m_referate"), fmtN(m.referate)]);
     rows.push([t("m_referate_pro_abteilung"), fmtN(m.referate_pro_abteilung)]);
     rows.push([t("m_vacant"), m.posten_vakant]);
     rows.push([t("m_vakanz_quote"), fmtQ(m.vakanz_quote)]);

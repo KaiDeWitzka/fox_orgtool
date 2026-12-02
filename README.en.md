@@ -8,7 +8,7 @@ including an upload history and a REST API for other systems.
 
 - **Source formats:** JSON export and TTL/RDF (W3C ORG + bundorgs vocabulary) of the
   open-source organigram tool — both are normalized into one common model.
-- **Sample data:** `examples/` contains pseudonymized sample data only (base URI
+- **Sample data:** `examples/` contains pseudonymized sample data only (a federal ministry and, since D-54, a sample town) (base URI
   `example.org`). **Original data never belongs in the repo** — a guard test
   (`tests/test_no_real_data.py`) and gitleaks in CI prevent that.
 - **Accessibility:** WCAG 2.1 AA / BITV 2.0 — keyboard operation, visible focus, aria

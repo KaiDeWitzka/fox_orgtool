@@ -9,15 +9,43 @@ from collections.abc import Iterator
 
 from pydantic import BaseModel, Field
 
+STATUS_WERTE = ("besetzt", "unbesetzt", "vertreten")  # D-54, Organisationsmodell 6.3
+
 
 class Position(BaseModel):
-    """Ein Posten (org:Post) mit Rolle, Status und ggf. Person."""
+    """Ein Posten (org:Post) mit Rolle, Status und ggf. Person.
+
+    `status` ist der Text aus der Quelle (unveraendert). `deputy` (Vertretung) und `remark`
+    (Bemerkung) kommen aus dem Organisationsmodell (D-54); ein Statustext, der eigentlich eine
+    Rolle oder Bemerkung ist (z. B. "Stellvertretung", "Vorsitzender"), landet zusaetzlich in
+    `remark`, wenn die Quelle keine Bemerkung hat."""
 
     uri: str = ""
     role: str = ""
     status: str = ""
     person_name: str = ""
     person_uri: str = ""
+    deputy: str = ""
+    remark: str = ""
+
+    @property
+    def status_norm(self) -> str:
+        """Kontrollierter Status besetzt/unbesetzt/vertreten, "" wenn unbekannt oder keiner."""
+        s = " ".join(self.status.strip().lower().split())
+        if not s:
+            return ""
+        if self.is_vacant:
+            return "unbesetzt"
+        if "ansprechperson" in s or s.startswith("vertreten") or s == "vertretendurchansprechperson":
+            return "vertreten"
+        if s == "besetzt":
+            return "besetzt"
+        return ""
+
+    @property
+    def status_is_remark(self) -> bool:
+        """Statustext vorhanden, aber kein kontrollierter Status (Rolle/Bemerkung, 6.3)."""
+        return bool(self.status.strip()) and not self.status_norm
 
     @property
     def is_vacant(self) -> bool:
@@ -50,6 +78,16 @@ class Unit(BaseModel):
     positions: list[Position] = Field(default_factory=list)
     children: list["Unit"] = Field(default_factory=list)
     orphan_parent: str = ""  # TTL: org:unitOf auf unbekannte Einheit (fehlende Elterndaten)
+    # D-54 Organisationsmodell: Angaben zur Organisation (an der Wurzel) und zur Ebene
+    carrier: str = ""  # Traeger: bund | land | kommune | mittelbar (Rohwert, wenn unbekannt)
+    authority_level: str = ""  # Behoerdenstufe: oberste | obere | mittlere | untere
+    federal_state: str = ""
+    ags: str = ""  # Amtlicher Gemeindeschluessel (Kommune)
+    legal_form: str = ""
+    level_label: str = ""  # Ebenen-Label aus der Quelle (z. B. "Amt", "Fachbereich")
+    kgst_code: str = ""  # KGSt-Kennziffer (z. B. "51")
+    parent_conflict: str = ""  # TTL: org:hasUnit eines anderen Elternteils widerspricht org:unitOf
+    cycle_parent: str = ""  # Elternangabe, die einen Zyklus erzeugt haette (Einheit wird Wurzel)
 
     def iter_units(self) -> Iterator["Unit"]:
         yield self
@@ -65,6 +103,24 @@ class Unit(BaseModel):
 
 Unit.model_rebuild()
 
+RELATION_ARTEN = ("betreut", "dienstaufsicht", "rechtsaufsicht", "fachaufsicht")
+
+
+class Relation(BaseModel):
+    """Beziehung ausserhalb der Linie (D-54): Aufsicht zwischen Organisationen oder
+    "betreut" (Zustaendigkeit ohne Hierarchie). `source`/`target` sind Einheiten-IDs dieses
+    Dokuments. Bei Aufsicht darf eine Seite eine Organisation ausserhalb des Dokuments sein
+    (Kommunalaufsicht durch den Kreis, Fachaufsicht ueber eine nachgeordnete Behoerde); sie
+    traegt dann ein Label. Richtung: `source` uebt die Aufsicht ueber `target` aus bzw.
+    `source` betreut `target`."""
+
+    kind: str
+    source: str
+    target: str
+    origin: str = "explizit"  # explizit | abgeleitet
+    source_label: str = ""
+    target_label: str = ""
+
 
 class OrgDocument(BaseModel):
     title: str = ""
@@ -77,6 +133,7 @@ class OrgDocument(BaseModel):
     schema_version: str = ""
     source_format: str = ""  # "json" | "ttl" | "pdf" (W14)
     organisations: list[Unit] = Field(default_factory=list)
+    relations: list[Relation] = Field(default_factory=list)
 
     def iter_units(self) -> Iterator[Unit]:
         for root in self.organisations:

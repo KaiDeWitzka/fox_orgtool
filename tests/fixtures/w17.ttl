@@ -1,0 +1,57 @@
+@prefix org: <http://www.w3.org/ns/org#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix bundorgs: <https://example.org/vokabular/bundorgs/> .
+@prefix orgt: <https://example.org/vokabular/orgt#> .
+@prefix ds: <https://example.org/datensatz/> .
+
+ds:organigram-w17 a bundorgs:Organogram ;
+    rdfs:label "W17-Testbehoerde"@de ;
+    bundorgs:contains ds:root .
+
+bundorgs:Bund rdfs:label "Bund"@de .
+
+ds:root a org:Organization, bundorgs:Bundesministerium ;
+    rdfs:label "Testministerium"@de ;
+    orgt:traeger bundorgs:Bund ;
+    orgt:behoerdenstufe "Oberste Behörde" ;
+    org:hasUnit ds:abt-a, ds:abt-b ;
+    orgt:fachaufsicht ds:extern-amt .
+
+ds:extern-amt rdfs:label "Nachgeordnetes Bundesamt"@de .
+
+# Nur org:hasUnit vom Elternteil, kein org:unitOf: muss trotzdem unter root haengen
+ds:abt-a a org:OrganizationalUnit, bundorgs:Abteilung ;
+    rdfs:label "Abteilung A"@de ;
+    skos:altLabel "A" ;
+    org:hasPost ds:post-a .
+
+ds:abt-b a org:OrganizationalUnit, bundorgs:Abteilung ;
+    rdfs:label "Abteilung B"@de ;
+    skos:altLabel "B" ;
+    org:unitOf ds:root .
+
+# Widerspruch: unitOf sagt abt-a, hasUnit von abt-b sagt abt-b
+ds:ref-1 a org:OrganizationalUnit, bundorgs:Referat ;
+    rdfs:label "Referat A 1"@de ;
+    skos:altLabel "A 1" ;
+    org:unitOf ds:abt-a .
+ds:abt-b org:hasUnit ds:ref-1 .
+
+# Zyklus zwischen zwei Referaten (ohne Bezug zur Wurzel)
+ds:ref-x a org:OrganizationalUnit, bundorgs:Referat ;
+    rdfs:label "Referat X"@de ;
+    org:unitOf ds:ref-y .
+ds:ref-y a org:OrganizationalUnit, bundorgs:Referat ;
+    rdfs:label "Referat Y"@de ;
+    org:unitOf ds:ref-x .
+
+ds:pst a org:OrganizationalUnit, bundorgs:ParlamentarischeRStaatssekretaerInOrgUnit ;
+    rdfs:label "Parlamentarischer Staatssekretär (Abteilungen A und B)"@de ;
+    org:unitOf ds:root .
+
+ds:post-a a org:Post ;
+    rdfs:label "Abteilungsleitung" ;
+    bundorgs:positionsstatus bundorgs:VertretenDurchAnsprechperson ;
+    orgt:vertretung "Unterabteilungsleitung A1" ;
+    orgt:bemerkung "bis auf Weiteres" .

@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Organisationsmodell Teil 2: Träger, Ebenen je Träger, Aufsicht, Positionsfelder (2026-12-02, D-54, W17)
+
+- **Neue optionale Felder** in JSON und TTL (`docs/08-organisationsmodell.md` Abschnitt 11): Träger, Behördenstufe, Bundesland, AGS, Rechtsform, Ebenen-Label, KGSt-Kennziffer, Vertretung, Bemerkung und Relationen (betreut, Dienst-, Rechts-, Fachaufsicht; Aufsicht auch nach außen). Beispiel `examples/kommune-beispiel.json`
+- **Kommune:** Verwaltungsspitze → Dezernat → Amt/Fachbereich → Fachdienst/Abteilung/Sachgebiet in Baum, Farbschema „Ebenen“ und Kennzahlen. Fix: eine kommunale Abteilung stand auf der Ebene des Amts darüber
+- **TTL:** `org:hasUnit` wird ausgewertet (vorher ignoriert, die Einheit stand als eigene Wurzel); Widerspruch zu `org:unitOf` wird gemeldet. Fix: Einheiten in einem `org:unitOf`-Zyklus verschwanden aus dem Dokument, jetzt stehen sie als Wurzel mit Warnung
+- „betreut“ wird aus dem Namen einer Leitungsfunktion abgeleitet und als abgeleitet markiert; ein Statustext wie „Stellvertretung“ wird zusätzlich als Bemerkung geführt
+- **Bericht:** neue Prüfungen `doppelte_id`, `zyklus`, `ttl_widerspruch`, `relation_unbekannt`, `relation_art`, `betreut_abgeleitet`, `angabe_unbekannt`, `traeger_unklar`, `status_als_bemerkung`, `kuerzel_abweichung`, `person_mehrfach`; GGO-Hinweise nur bei oberster Bundesbehörde
+- Detail-Panel zeigt die neuen Angaben und die Beziehungen der Einheit; Suche findet Vertretung/Bemerkung; Versionsvergleich meldet einen Wechsel der Vertretung
+- **Datenschutz:** die Vertretung wird beim Pseudonymisieren wie ein Personenname ersetzt
+- Tests: `tests/test_organisationsmodell_w17.py` (23, drei Regressionstests vorher rot), UI-DOM +4. Doku: D-54, Handbuch Abschnitt 15 de+en, 08-organisationsmodell, Anforderungen, STAND
+
 ### Organisationsmodell der Verwaltung als Vorgabe (2026-12-02, D-52, W16)
 
 - Neue Vorgabe `docs/08-organisationsmodell.md` (Kais Regelwerk, ergänzt um nachgeprüfte GGO-Stellen). Bisher nur an den öffentlichen BMDS-Daten erprobt

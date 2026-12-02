@@ -32,8 +32,14 @@ class Change:
         return {"kind": self.kind, "unit_id": self.unit_id, "name": self.name, "detail": self.detail}
 
 
-def _pos_sig(u: Unit) -> list[tuple[str, str, str]]:
-    return sorted((p.role, p.person_name, p.status) for p in u.positions)
+def _pos_sig(u: Unit) -> list[tuple[str, str, str, str]]:
+    # D-54: Vertretung gehoert zur Stelle; ein Wechsel ist eine Aenderung des Postens
+    return sorted((p.role, p.person_name, p.status, p.deputy) for p in u.positions)
+
+
+def _pos_label(r: str, p: str, s: str, d: str) -> str:
+    base = f"{r} ({p or s or '—'})"
+    return f"{base} [Vertretung: {d}]" if d else base
 
 
 def _pos_detail(ua: Unit, ub: Unit) -> str:
@@ -42,9 +48,9 @@ def _pos_detail(ua: Unit, ub: Unit) -> str:
     removed = sorted(sa - sb)
     parts = []
     if added:
-        parts.append("+ " + ", ".join(f"{r} ({p or s or '—'})" for r, p, s in added))
+        parts.append("+ " + ", ".join(_pos_label(*x) for x in added))
     if removed:
-        parts.append("- " + ", ".join(f"{r} ({p or s or '—'})" for r, p, s in removed))
+        parts.append("- " + ", ".join(_pos_label(*x) for x in removed))
     return "; ".join(parts) if parts else "Posten geaendert"
 
 

@@ -9,6 +9,7 @@ Kontrast zum Text in beiden Themes stimmt (BITV/WCAG)."""
 import zlib
 
 from .models import OrgDocument, Unit
+from .orgmodell import traeger_von
 
 SCHEMES = {"aus", "ebenen", "zweige", "typen"}
 
@@ -135,9 +136,54 @@ def is_staff(unit: Unit) -> bool:
     return _norm_type(unit).startswith("stab")
 
 
-def type_rank(unit: Unit) -> int | None:
-    """Ebene allein aus dem Typ, None wenn der Typ keine Ebene festlegt (Stab, Projektgruppe,
-    Beauftragte, ...)."""
+# D-54: In der Kommune bedeutet "Abteilung" eine Ebene unter dem Amt (Organisationsmodell 5).
+# Gleiche Zeilen-/Farbnummern, andere Bezeichnungen (KOMMUNE_RANK_LABELS in app/metrics.py).
+_KOMMUNE_RANK = {
+    "verwaltungsspitze": RANK_LEITUNG,
+    "buergermeister": RANK_LEITUNG,
+    "buergermeisterin": RANK_LEITUNG,
+    "oberbuergermeister": RANK_LEITUNG,
+    "oberbuergermeisterin": RANK_LEITUNG,
+    "landrat": RANK_LEITUNG,
+    "landraetin": RANK_LEITUNG,
+    "stadtverwaltung": RANK_LEITUNG,
+    "gemeindeverwaltung": RANK_LEITUNG,
+    "kreisverwaltung": RANK_LEITUNG,
+    "dezernat": RANK_STS,
+    "amt": RANK_ABTEILUNG,
+    "fachbereich": RANK_ABTEILUNG,
+    "fachdienst": RANK_UNTERABTEILUNG,
+    "abteilung": RANK_UNTERABTEILUNG,
+    "sachgebiet": RANK_UNTERABTEILUNG,
+}
+
+
+def _kommune_rank(t: str) -> int | None:
+    if t in _KOMMUNE_RANK:
+        return _KOMMUNE_RANK[t]
+    if t.startswith(("buergermeister", "oberbuergermeister", "landraetin", "landrat", "verwaltungsspitze")):
+        return RANK_LEITUNG
+    for suffix in ("amt", "fachbereich", "fachdienst", "sachgebiet", "dezernat"):
+        if t.endswith(suffix):  # Sozialamt, Jugendamt, ...
+            return _KOMMUNE_RANK[suffix]
+    return None
+
+
+def type_rank(unit: Unit, carrier: str = "") -> int | None:
+    """Ebene allein aus dem Typ (bzw. dem Ebenen-Label der Quelle), None wenn der Typ keine
+    Ebene festlegt (Stab, Projektgruppe, Beauftragte, ...). `carrier` = normierter Traeger
+    (D-54); ohne Angabe gilt die Bundes-Gliederung (D-30)."""
+    if carrier == "kommune":
+        for raw in (unit.level_label, unit.type):
+            t = _norm_type(Unit(id="", name="", type=raw)).replace(" ", "")
+            r = _kommune_rank(t)
+            if r is not None:
+                return r
+        return None
+    if unit.level_label:
+        r = type_rank(Unit(id="", name="", type=unit.level_label))
+        if r is not None:
+            return r
     t = _norm_type(unit)
     if t in _TYPE_RANK:
         return _TYPE_RANK[t]
@@ -153,10 +199,11 @@ def rank_map(doc: OrgDocument) -> dict[str, int]:
     """unit.id -> Ebene. Bekannter Typ: feste Ebene. Stab: Ebene der Einheit, der er
     zugeordnet ist. Sonst (Projektgruppe, Arbeitsgruppe, Sonstige, ...): eine Ebene unter
     der uebergeordneten Einheit; Wurzeln ohne bekannten Typ: Leitungsebene."""
+    carrier = traeger_von(doc)
     out: dict[str, int] = {}
 
     def walk(u: Unit, parent_rank: int | None) -> None:
-        r = type_rank(u)
+        r = type_rank(u, carrier)
         if r is None:
             if parent_rank is None:
                 r = RANK_LEITUNG
