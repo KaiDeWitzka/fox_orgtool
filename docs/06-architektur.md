@@ -9,6 +9,8 @@ Browser (Vanilla-JS, i18n de/en, H/D-Theme)
 app/web.py ── Security-Header, optionale Basic-Auth, CSRF-Origin-Check
 app/api.py ─── Upload/History/SVG/PDF/File/Health/Meta
 app/parsers.py ─ JSON-Export + TTL/RDF (rdflib) → OrgDocument   ← beide Formate, eine Modell
+app/writer.py ── OrgDocument → JSON/TTL (Gegenstück zu parsers.py, verlustfrei, W13)
+app/pdfimport.py ─ PDF → Vorschlag (eingebettete Quelle oder Layout via pdfminer.six), Prüfregeln
 app/models.py ─ Unit/Position/OrgDocument (pydantic)
 app/layout.py ─ tidy Tree + Indented Tree → Boxen
 app/svg.py ───── barrierefreies SVG (eigene Theme-CSS-Variablen)
@@ -19,7 +21,7 @@ app/db.py + app/storage.py ─ SQLite (Metadaten) + uploads/ (Originaldateien) i
 ## Datenfluss
 
 1. Upload (multipart) → `parsers.parse_document` (Format per Endung/Inhalt) → `OrgDocument`
-2. Originaldatei → `data/uploads/{uuid}_{name}`, Metadaten (Titel, Version, sha256,
+2. Originaldatei → `data/uploads/{uuid}{endung}` (Originalname nur in der DB; ältere Einträge behalten `{uuid}_{name}`), Metadaten (Titel, Version, sha256,
    Counts, Status) → SQLite `documents`
 3. Ansicht → `GET /api/documents/{uuid}/svg?layout=...` rendert serverseitig; das Frontend
    injiziert die SVG inline (damit Theme + Tastatur-Events greifen), Zoom/Pan/Detail

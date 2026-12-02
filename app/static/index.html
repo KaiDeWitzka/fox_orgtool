@@ -22,6 +22,7 @@
         <span class="tool-label menu-label" data-i18n="group_menu">Menü</span>
         <nav class="tabs" aria-label="Hauptnavigation">
         <button type="button" class="tab active" data-tab="organigramm" aria-current="page" data-i18n="tab_organigramm">Organigramm</button>
+        <button type="button" class="tab" data-tab="erstellen" data-i18n="tab_erstellen">Erstellen</button>
         <button type="button" class="tab" data-tab="bericht" data-i18n="tab_bericht">Bericht</button>
         <button type="button" class="tab" data-tab="editor" data-i18n="tab_editor">Editor</button>
         <button type="button" class="tab" data-tab="vergleich" data-i18n="tab_vergleich">Versionsvergleich</button>
@@ -160,6 +161,62 @@
           </table>
         </div>
         <p id="history-empty" class="hint" data-i18n="history_empty" hidden>Noch keine Organigramme hochgeladen.</p>
+      </section>
+      <section id="tab-erstellen" hidden aria-labelledby="h-erstellen">
+        <h1 id="h-erstellen" data-i18n="h_erstellen">Erstellen</h1>
+        <p class="hint" data-i18n="erstellen_hint">Ein Organigramm aus etwas erzeugen, das noch keines ist. Was das Werkzeug nicht sicher erkennt, ist markiert und wird erst nach deiner Bestätigung übernommen.</p>
+        <h2 data-i18n="import_h">Aus PDF</h2>
+        <div class="btn-row">
+          <label class="inline">
+            <span data-i18n="import_pdf_label">PDF aus dem Verlauf</span>
+            <select id="import-pdf"></select>
+          </label>
+          <button type="button" id="import-run" class="btn primary" data-i18n="import_run">Auslesen</button>
+        </div>
+        <p id="import-none" class="hint" data-i18n="import_none" hidden>Im Verlauf liegt noch kein PDF. Lade es im Tab Organigramm hoch.</p>
+        <p id="import-status" class="status" role="status" aria-live="polite"></p>
+        <div id="import-result" hidden>
+          <p id="import-summary" class="import-summary" aria-live="polite"></p>
+          <div id="import-embedded" hidden>
+            <p data-i18n="import_embedded_hint">Das PDF enthält die maschinenlesbare Quelldatei. Sie wird unverändert übernommen.</p>
+            <button type="button" id="import-save-embedded" class="btn primary" data-i18n="import_save_embedded">Quelldatei übernehmen</button>
+          </div>
+          <div id="import-layout" hidden>
+            <div class="btn-row import-meta">
+              <label class="inline"><span data-i18n="col_titel">Titel</span> <input type="text" id="import-title" autocomplete="off" /></label>
+              <label class="inline"><span data-i18n="col_version">Version</span> <input type="text" id="import-version" autocomplete="off" /></label>
+              <label class="inline"><span data-i18n="import_format">Speichern als</span>
+                <select id="import-format">
+                  <option value="json">JSON</option>
+                  <option value="ttl">TTL</option>
+                </select>
+              </label>
+              <label class="inline"><input type="checkbox" id="import-only-unsure" /> <span data-i18n="import_only_unsure">nur unsichere zeigen</span></label>
+            </div>
+            <div class="table-wrap import-scroll">
+              <table id="import-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="import_col_take">Übernehmen</th>
+                    <th data-i18n="import_col_conf">Sicherheit</th>
+                    <th data-i18n="import_col_name">Name</th>
+                    <th data-i18n="import_col_type">Typ</th>
+                    <th data-i18n="import_col_code">Kürzel</th>
+                    <th data-i18n="import_col_parent">Übergeordnet</th>
+                    <th data-i18n="import_col_ok">Bestätigt</th>
+                    <th data-i18n="col_posten">Posten</th>
+                  </tr>
+                </thead>
+                <tbody id="import-body"></tbody>
+              </table>
+            </div>
+            <datalist id="import-types"></datalist>
+            <div class="btn-row">
+              <button type="button" id="import-save" class="btn primary" data-i18n="import_save" disabled>Bestätigte Fassung speichern</button>
+            </div>
+            <p id="import-check" class="hint" aria-live="polite"></p>
+          </div>
+        </div>
       </section>
       <section id="tab-bericht" hidden aria-labelledby="h-bericht">
         <h1 id="h-bericht" data-i18n="h_bericht">Bericht (Konsistenz-Report)</h1>

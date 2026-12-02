@@ -4,6 +4,7 @@ Versionierung folgt in Welle 7 (/api/v1/...) mit stabilem Vertrag fuer Intranet/
 Alle Antworten sind JSON; Fehler als {"detail": ...} mit passendem Statuscode.
 """
 
+import re
 import sqlite3
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -23,6 +24,7 @@ from .models import OrgDocument
 from .parsers import ParseError, parse_document, slugify
 from .pdf import render_pdf
 from .pdfa import make_pdfa3b
+from .pdfimport import PdfImportError, analyse_pdf, build_document, embedded_source
 from .pdfua import PdfRemediationError, remediate_pdf
 from .pseudonym import (
     cleanup_orphan_mappings,
@@ -38,6 +40,7 @@ from .search import reachability, search_document
 from .settings_schema import FIELDS, exposed_fields, validate_value
 from .svg import render_svg
 from .users import RANK, USERNAME_RE, hash_password, load_users, public_user_list, save_users
+from .writer import serialize
 
 logger = get_logger("api")
 
@@ -395,6 +398,71 @@ def load_example(request: Request, name: str) -> JSONResponse:
     settings = get_settings(request)
     raw = (EXAMPLES_DIR / fname).read_bytes()
     entry = _store(request, settings, fname, raw, parse_document(fname, raw))
+    cleanup_storage(request)
+    return JSONResponse(status_code=201, content={"created": [entry], "errors": []})
+
+
+# --- W13 / UC 9: Organigramm aus PDF (Tab "Erstellen", D-57) ---------------------------------
+
+
+def _pdf_row(request: Request, uuid: str) -> tuple[dict[str, Any], bytes]:
+    if not re.fullmatch(r"[0-9a-f]{12}", uuid):
+        raise HTTPException(status_code=404, detail="Dokument nicht gefunden")
+    row = db.get_document(get_conn(request), uuid)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Dokument nicht gefunden")
+    if row["format"] != "pdf":
+        raise HTTPException(status_code=409, detail="nur PDF-Dokumente lassen sich auslesen")
+    return row, storage.load_raw(get_settings(request).data_dir, row["storage_path"])
+
+
+@router.post("/import/pdf/{uuid}/analyse")
+def import_pdf_analyse(request: Request, uuid: str) -> dict[str, Any]:
+    """Vorschlag fuer den Pruefschritt; speichert nichts."""
+    require_role(request, "editor")
+    _, raw = _pdf_row(request, uuid)
+    try:
+        return analyse_pdf(raw)
+    except PdfImportError as exc:
+        logger.warning("PDF-Import nicht moeglich: %s", type(exc).__name__)
+        raise HTTPException(status_code=422, detail=exc.public) from None
+
+
+class ImportSaveIn(BaseModel):
+    format: str = "json"
+    title: str = ""
+    version: str = ""
+    embedded: bool = False  # eingebettete Quelldatei unveraendert uebernehmen
+    units: list[dict[str, Any]] = []
+
+
+@router.post("/import/pdf/{uuid}/save", status_code=201)
+def import_pdf_save(request: Request, uuid: str, payload: ImportSaveIn) -> JSONResponse:
+    """Bestaetigten Vorschlag als JSON/TTL in den Verlauf legen. Unsichere Einheiten muessen
+    bestaetigt sein (serverseitig erzwungen, Regel "nie raten")."""
+    require_role(request, "editor")
+    settings = get_settings(request)
+    row, raw = _pdf_row(request, uuid)
+    if payload.embedded:
+        emb = embedded_source(raw)  # serverseitig neu lesen, nie dem Client vertrauen
+        if emb is None:
+            raise HTTPException(status_code=422, detail="PDF enthaelt keine eingebettete Quelldatei")
+        name, data = emb
+        doc = parse_document(name, data)
+        entry = _store(request, settings, name, data, doc)
+    else:
+        if payload.format not in ("json", "ttl"):
+            raise HTTPException(status_code=422, detail="Format muss json oder ttl sein")
+        try:
+            built = build_document(payload.model_dump())
+            data = serialize(built, payload.format)
+            doc = parse_document(f"import.{payload.format}", data)  # Round-Trip: Parser muss es lesen
+        except PdfImportError as exc:
+            raise HTTPException(status_code=422, detail=exc.public) from None
+        except ValueError:
+            raise HTTPException(status_code=422, detail="Vorschlag laesst sich nicht speichern") from None
+        base = storage.sanitize_filename(Path(row["filename"]).stem or "organigramm")
+        entry = _store(request, settings, f"{base}.{payload.format}", data, doc)
     cleanup_storage(request)
     return JSONResponse(status_code=201, content={"created": [entry], "errors": []})
 

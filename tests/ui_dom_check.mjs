@@ -52,6 +52,20 @@ const w0 = (() => {
     const json = (data, status = 200) => ({ ok: status < 300, status, json: async () => data, text: async () => JSON.stringify(data) });
     if (u.includes("/api/meta")) return json({ name: "fox_orgtool", version: "0.1.0", lang: "de", theme: "auto", role: "admin", user: "admin", examples: "bund,kommune" });
     if (u === "/api/documents" && (!opts.method || opts.method === "GET") && w.__docsEmpty) return json({ documents: [] });
+    if (u === "/api/documents" && (!opts.method || opts.method === "GET") && w.__docsPdf)
+      return json({ documents: [
+        { uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" },
+        { uuid: "pdf111", title: "Plan als PDF", version: "", format: "pdf", filename: "plan.pdf", sha256: "p", size: 1, uploaded_at: "2026-11-27T10:00:00+00:00", expires_at: "2027-02-25T10:00:00+00:00", retention_days: 90, max_documents: 20, unit_count: 0, position_count: 0, status: "entwurf" },
+      ] });
+    if (u === "/api/import/pdf/pdf111/analyse" && opts.method === "POST")
+      return json({ strategy: "layout", embedded_name: "", title: "Plan als PDF", version: "2026-12-01", units: [
+        { key: "m", name: "Ministerium", type: "Bundesministerium", alt_name: "", parent: "", main: true, confidence: "sicher", reasons: ["oberste Einheit"], positions: [{ role: "Leitung" }] },
+        { key: "a", name: "Abteilung <b>A</b>", type: "Abteilung", alt_name: "A", parent: "m", main: false, confidence: "unsicher", reasons: ["übergeordnet nach Lage im PDF (Ministerium)"], positions: [] },
+      ] });
+    if (u === "/api/import/pdf/pdf111/save" && opts.method === "POST") {
+      w.__importBody = opts.body;
+      return json({ created: [{ uuid: "abc123", title: "Plan als PDF", version: "2026-12-01", format: "json", filename: "plan.json", sha256: "z", size: 1, uploaded_at: "2026-12-02T10:00:00+00:00", expires_at: "2027-03-02T10:00:00+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 1, status: "entwurf" }], errors: [] }, 201);
+    }
     if (u === "/api/documents/abc123" && opts.method === "DELETE") return json({ deleted: "abc123" });
     if (u === "/api/examples/bund" && opts.method === "POST")
       return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "organigramm-beispiel.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" }], errors: [] }, 201);
@@ -165,8 +179,8 @@ await sleep(50);
 check("html lang=de", doc.documentElement.getAttribute("lang") === "de");
 check("skip-link vorhanden", !!doc.querySelector(".skip-link"));
 check("H/D-Toggle vorhanden mit aria-pressed", (() => { const b = doc.querySelector("#theme-toggle"); return b && b.getAttribute("aria-pressed") === "false"; })());
-check("7 Tabs, erster aktiv", doc.querySelectorAll(".tab").length === 7 && doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
-check("Tab-Menü gerahmt mit Beschriftung Menü", (() => { const f = doc.querySelector(".tabs-frame.menu-frame"); return !!f && !!f.querySelector(".menu-label") && f.querySelector(".menu-label").textContent === "Menü" && f.querySelectorAll(".tab").length === 7; })());
+check("8 Tabs, erster aktiv", doc.querySelectorAll(".tab").length === 8 && doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
+check("Tab-Menü gerahmt mit Beschriftung Menü", (() => { const f = doc.querySelector(".tabs-frame.menu-frame"); return !!f && !!f.querySelector(".menu-label") && f.querySelector(".menu-label").textContent === "Menü" && f.querySelectorAll(".tab").length === 8; })());
 check("Editor-Tab vorhanden und aktivierbar", (() => { const tb = doc.querySelector('.tab[data-tab="editor"]'); return tb && !tb.disabled && tb.textContent === "Editor"; })());
 check("Editor-Section mit Textarea + 3 Buttons", !!doc.querySelector("#tab-editor textarea#editor") && !!doc.querySelector("#editor-check") && !!doc.querySelector("#editor-format") && !!doc.querySelector("#editor-load"));
 check("Datei-Input multiple + accept ttl", (() => { const i = doc.querySelector("#file-input"); return i.multiple && i.accept.includes(".ttl") && i.accept.includes(".json"); })());
@@ -539,6 +553,36 @@ w.__docsKept = true;
 input.dispatchEvent(new w.Event("change", { bubbles: true })); // Upload -> loadDocs
 await sleep(60);
 check("Historie: aktueller Stand zeigt 'bleibt (aktueller Stand)'", doc.querySelector("#history-body").textContent.includes("bleibt (aktueller Stand)"));
+
+// --- Erstellen: Organigramm aus PDF (W13 / D-57) -----------------------------------------
+w.__docsKept = false;
+w.__docsPdf = true;
+input.dispatchEvent(new w.Event("change", { bubbles: true })); // Upload -> loadDocs mit PDF im Verlauf
+await sleep(80);
+check("Verlauf: PDF-Zeile hat Aktion Auslesen", [...doc.querySelectorAll("#history-body tr")].some((tr) => tr.textContent.includes("Plan als PDF") && [...tr.querySelectorAll(".btn")].some((b) => b.textContent === "Auslesen")));
+doc.querySelector('.tab[data-tab="erstellen"]').click();
+await sleep(30);
+check("Tab Erstellen: nur PDFs zur Auswahl", doc.querySelector("#tab-erstellen").hidden === false && [...doc.querySelectorAll("#import-pdf option")].map((o) => o.value).join(",") === "pdf111");
+doc.querySelector("#import-run").click();
+await sleep(80);
+check("Auslesen ruft analyse und zeigt den Pruefschritt", calls.some((c) => c.url === "/api/import/pdf/pdf111/analyse" && c.method === "POST") && doc.querySelectorAll("#import-body tr").length === 2 && doc.querySelector("#import-version").value === "2026-12-01");
+check("Pruefschritt: Namen als Text (kein HTML/XSS)", doc.querySelector("#import-body b") === null && [...doc.querySelectorAll("#import-body input[type=text]")].some((i) => i.value === "Abteilung <b>A</b>"));
+check("Unsichere Zeile markiert, sichere nicht bestaetigbar", doc.querySelectorAll("#import-body tr.import-unsure").length === 1 && doc.querySelectorAll("#import-body input[type=checkbox]:disabled").length === 1);
+check("Speichern gesperrt, solange Unsicheres offen ist (nie raten)", doc.querySelector("#import-save").disabled && doc.querySelector("#import-check").textContent.includes("1 unsichere"));
+check("Kein Knopf zum Sammel-Bestaetigen", !doc.querySelector("#import-confirm-all"));
+const okBox = doc.querySelector("#import-body tr.import-unsure td:nth-child(7) input");
+okBox.checked = true;
+okBox.dispatchEvent(new w.Event("change", { bubbles: true }));
+check("Nach Bestaetigung speicherbar", !doc.querySelector("#import-save").disabled);
+doc.querySelector("#import-only-unsure").checked = true;
+doc.querySelector("#import-only-unsure").dispatchEvent(new w.Event("change", { bubbles: true }));
+check("Filter nur unsichere", doc.querySelectorAll("#import-body tr").length === 1);
+doc.querySelector("#import-format").value = "ttl";
+doc.querySelector("#import-save").click();
+await sleep(100);
+check("Speichern schickt bestaetigten Vorschlag als TTL", (() => { try { const b = JSON.parse(w.__importBody); return b.format === "ttl" && b.units.length === 2 && b.units[1].confirmed === true; } catch (e) { return false; } })());
+check("Nach dem Speichern: neues Organigramm in der Karte", doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm" && doc.querySelector("#viewer").hidden === false);
+w.__docsPdf = false;
 
 // --- Leerer Verlauf nach dem Loeschen: Beispiel-Knoepfe statt leerer Seite ----------------
 w.__docsKept = false;

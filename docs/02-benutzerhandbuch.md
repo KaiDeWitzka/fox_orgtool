@@ -295,3 +295,30 @@ anderem doppelte IDs, Zyklen, Beziehungen ins Leere, Widerspruch zwischen `org:u
 `org:hasUnit`, abweichende Kürzel); in TTL wird eine fehlende Richtung von `org:unitOf` bzw.
 `org:hasUnit` ergänzt. Beispiel: `examples/kommune-beispiel.json`. Beim Pseudonymisieren wird
 die Vertretung wie ein Personenname ersetzt.
+
+## 16. Erstellen: Organigramm aus einem PDF (W13)
+
+Im Tab **Erstellen** (D-57) wird aus einem PDF wieder ein maschinenlesbares Organigramm (JSON
+oder TTL). Das PDF muss vorher im Tab Organigramm hochgeladen sein. Nach dem Upload eines PDFs
+bietet die Statuszeile **Organigramm aus diesem PDF auslesen** an, im Verlauf hat jede PDF-Zeile
+die Aktion **Auslesen**.
+
+1. **Auslesen.** Enthält das PDF die eingebettete Quelldatei (alle PDFs aus fox_orgtool), wird
+   sie unverändert übernommen: **Quelldatei übernehmen**. Sonst liest das Werkzeug das Layout:
+   Text im Kasten ergibt Name, Typ, Kürzel und Posten; die übergeordnete Einheit kommt aus den
+   Kürzeln („Referat DS I 5“ unter „Unterabteilung DS I“), sonst aus den Verbindungslinien,
+   zuletzt aus der Lage auf der Seite.
+2. **Prüfen.** Die Tabelle zeigt jede erkannte Einheit mit **Sicherheit** und dem Grund. **Unsicher**
+   ist eine Einheit, wenn ihre übergeordnete Einheit nur aus der Lage geschlossen wurde, mehrere
+   Verbindungen möglich waren, Kürzel und Linie sich widersprechen, der Typ nicht erkannt oder der
+   Text im PDF gekürzt ist. Name, Typ, Kürzel und übergeordnete Einheit lassen sich in der Tabelle
+   korrigieren, Zeilen lassen sich ausschließen. **nur unsichere zeigen** blendet den Rest aus.
+3. **Bestätigen und speichern.** Jede unsichere Einheit wird einzeln bestätigt oder
+   ausgeschlossen; einen Sammel-Knopf gibt es bewusst nicht (Regel „nie raten“). Erst dann ist
+   **Bestätigte Fassung speichern** möglich, als JSON oder TTL. Der Server prüft das noch einmal.
+   Das neue Organigramm liegt als Entwurf im Verlauf und öffnet sich in der Karte.
+
+Personennamen liest das Werkzeug nicht aus; Zeilen unter Name und Typ werden zu Posten (Rolle).
+Grenzen: höchstens 20 Seiten und 2000 Einheiten je PDF. API: `POST
+/api/import/pdf/{uuid}/analyse` (Vorschlag, speichert nichts) und `POST /api/import/pdf/{uuid}/save`
+(`{format, title, version, units}` oder `{embedded: true}`), beide ab Rolle editor.

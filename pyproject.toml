@@ -16,6 +16,7 @@ dependencies = [
     "rdflib>=7.0,<8",
     "reportlab>=5.1.0,<6",
     "pikepdf>=10.18.3",
+    "pdfminer-six>=20251230",
 ]
 
 [dependency-groups]

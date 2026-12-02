@@ -43,6 +43,8 @@
     userAdjusted: false, // true nach manuellem Zoom/Pan -> Resize passt nicht mehr automatisch ein
     editorDoc: null, // Dokument, dessen Datei gerade im Editor steht (nicht bei jedem Tabwechsel neu laden)
     examples: [], // im Image vorhandene Beispiele ("bund", "kommune")
+    importDoc: null, // W13: PDF, das im Tab Erstellen ausgelesen wird
+    importResult: null, // Vorschlag vom Server (Strategie, Einheiten, Titel, Version)
   };
 
   // --- Theme (H/D) -------------------------------------------------------------
@@ -154,7 +156,16 @@
       del.className = "btn";
       del.textContent = t("action_delete");
       del.addEventListener("click", () => deleteDoc(d.uuid));
-      actions.append(view, edit, pseudo, del);
+      actions.append(view, edit, pseudo);
+      if (d.format === "pdf") {
+        const imp = document.createElement("button");
+        imp.type = "button";
+        imp.className = "btn";
+        imp.textContent = t("action_import");
+        imp.addEventListener("click", () => openImport(d.uuid));
+        actions.append(imp);
+      }
+      actions.append(del);
       tr.appendChild(actions);
       body.appendChild(tr);
     }
@@ -274,6 +285,17 @@
       $("#file-input").value = ""; // change feuert sonst beim erneuten Auswählen derselben Datei nicht
       await loadDocs();
       if (data.created && data.created.length) viewDoc(data.created[0].uuid);
+      const pdf = (data.created || []).find((c) => c.format === "pdf");
+      if (pdf) {
+        // W13: hochgeladenes PDF direkt auslesen koennen (D-57)
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn";
+        btn.id = "upload-import";
+        btn.textContent = t("import_offer");
+        btn.addEventListener("click", () => openImport(pdf.uuid));
+        status.append(" ", btn);
+      }
     } catch (err) {
       status.className = "status err";
       status.textContent = String(err.message || err);
@@ -998,11 +1020,233 @@
       sec.hidden = sec.id !== "tab-" + name;
     });
     if (name === "organigramm" && !state.userAdjusted) fitToView(); // war im verdeckten Tab ohne Groesse
+    if (name === "erstellen") loadErstellen();
     if (name === "bericht") loadBericht();
     if (name === "editor") loadEditor();
     if (name === "vergleich") loadVergleich();
     if (name === "pseudonym") loadPseudo();
     if (name === "freigabe") loadFreigabe();
+  }
+
+  // --- Erstellen: Organigramm aus PDF (W13 / UC 9, D-57) ---------------------------------
+  const IMPORT_TYPES = ["Bundesministerium", "Ministerium", "Behörde", "Staatssekretär", "Parlamentarischer Staatssekretär", "Abteilung", "Unterabteilung", "Referatsgruppe", "Gruppe", "Referat", "Stabsstelle", "Stabsreferat", "Projektgruppe", "Arbeitsgruppe", "Sonderaufgabe", "Beauftragte", "Gremium", "Personalrat", "Dezernat", "Amt", "Fachbereich", "Fachdienst", "Sachgebiet"];
+
+  function wireErstellen() {
+    $("#import-run").addEventListener("click", () => runImport().catch(() => {}));
+    $("#import-save").addEventListener("click", () => saveImport(false).catch(() => {}));
+    $("#import-save-embedded").addEventListener("click", () => saveImport(true).catch(() => {}));
+    $("#import-only-unsure").addEventListener("change", renderImportTable);
+    $("#import-pdf").addEventListener("change", (ev) => {
+      state.importDoc = ev.target.value;
+      state.importResult = null;
+      $("#import-result").hidden = true;
+      $("#import-status").textContent = "";
+    });
+    const dl = $("#import-types");
+    for (const ty of IMPORT_TYPES) {
+      const o = document.createElement("option");
+      o.value = ty;
+      dl.appendChild(o);
+    }
+  }
+
+  function loadErstellen() {
+    const pdfs = state.docs.filter((d) => d.format === "pdf");
+    const sel = $("#import-pdf");
+    sel.replaceChildren();
+    for (const d of pdfs) {
+      const o = document.createElement("option");
+      o.value = d.uuid;
+      o.textContent = docLabel(d);
+      sel.appendChild(o);
+    }
+    $("#import-none").hidden = pdfs.length > 0;
+    $("#import-run").disabled = pdfs.length === 0;
+    const cur = state.docs.find((d) => d.uuid === state.current);
+    const want = state.importDoc || (cur && cur.format === "pdf" ? cur.uuid : pdfs[0] && pdfs[0].uuid);
+    if (want && pdfs.some((d) => d.uuid === want)) sel.value = want;
+    state.importDoc = sel.value || null;
+  }
+
+  async function openImport(uuid) {
+    state.importDoc = uuid;
+    state.importResult = null;
+    $("#import-result").hidden = true;
+    activateTab("erstellen");
+    await runImport();
+  }
+
+  async function runImport() {
+    const uuid = $("#import-pdf").value || state.importDoc;
+    const status = $("#import-status");
+    if (!uuid) return;
+    status.className = "status";
+    status.textContent = t("import_running");
+    try {
+      const res = await apiJson(`/api/import/pdf/${encodeURIComponent(uuid)}/analyse`, { method: "POST" });
+      for (const u of res.units || []) {
+        u.include = true;
+        u.confirmed = u.confidence !== "unsicher";
+      }
+      state.importDoc = uuid;
+      state.importResult = res;
+      status.textContent = "";
+      renderImport();
+    } catch (err) {
+      status.className = "status err";
+      status.textContent = String(err.message || err);
+      $("#import-result").hidden = true;
+    }
+  }
+
+  function renderImport() {
+    const res = state.importResult;
+    if (!res) return;
+    $("#import-result").hidden = false;
+    const embedded = res.strategy === "eingebettet";
+    $("#import-embedded").hidden = !embedded;
+    $("#import-layout").hidden = embedded;
+    const n = res.units.length;
+    const unsure = res.units.filter((u) => u.confidence === "unsicher").length;
+    $("#import-summary").textContent = embedded
+      ? t("import_sum_embedded").replace("{n}", String(n)).replace("{file}", res.embedded_name || "")
+      : t("import_sum_layout").replace("{n}", String(n)).replace("{u}", String(unsure));
+    if (!embedded) {
+      $("#import-title").value = res.title || "";
+      $("#import-version").value = res.version || "";
+      renderImportTable();
+    }
+  }
+
+  function importCheck() {
+    const units = (state.importResult && state.importResult.units) || [];
+    const used = units.filter((u) => u.include);
+    const keys = new Set(used.map((u) => u.key));
+    const open = used.filter((u) => u.confidence === "unsicher" && !u.confirmed).length;
+    const orphan = used.filter((u) => u.parent && !keys.has(u.parent)).length;
+    const msgs = [];
+    if (!used.length) msgs.push(t("import_need_one"));
+    if (open) msgs.push(t("import_open").replace("{n}", String(open)));
+    if (orphan) msgs.push(t("import_orphan").replace("{n}", String(orphan)));
+    $("#import-check").textContent = msgs.join(" ");
+    $("#import-save").disabled = msgs.length > 0;
+  }
+
+  function renderImportTable() {
+    const res = state.importResult;
+    const body = $("#import-body");
+    body.replaceChildren();
+    if (!res) return;
+    const only = $("#import-only-unsure").checked;
+    const parentOptions = [["", t("import_top")], ...res.units.map((u) => [u.key, u.name])];
+    for (const u of res.units) {
+      if (only && u.confidence !== "unsicher") continue;
+      const tr = document.createElement("tr");
+      tr.className = u.confidence === "unsicher" ? "import-unsure" : "";
+      const cell = (el) => {
+        const td = document.createElement("td");
+        td.appendChild(el);
+        tr.appendChild(td);
+        return td;
+      };
+      const take = document.createElement("input");
+      take.type = "checkbox";
+      take.checked = u.include;
+      take.setAttribute("aria-label", t("import_col_take") + ": " + u.name);
+      take.addEventListener("change", () => {
+        u.include = take.checked;
+        importCheck();
+      });
+      cell(take);
+      const conf = document.createElement("div");
+      const badge = document.createElement("span");
+      badge.className = "badge " + (u.confidence === "unsicher" ? "warn" : "ok");
+      badge.textContent = t("conf_" + u.confidence);
+      conf.appendChild(badge);
+      const why = document.createElement("div");
+      why.className = "import-reasons";
+      why.textContent = (u.reasons || []).join(" · ");
+      conf.appendChild(why);
+      cell(conf);
+      for (const [field, label, list] of [
+        ["name", "import_col_name", null],
+        ["type", "import_col_type", "import-types"],
+        ["alt_name", "import_col_code", null],
+      ]) {
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.value = u[field] || "";
+        inp.setAttribute("aria-label", t(label) + ": " + u.name);
+        if (list) inp.setAttribute("list", list);
+        inp.addEventListener("change", () => {
+          u[field] = inp.value;
+        });
+        cell(inp);
+      }
+      const sel = document.createElement("select");
+      sel.setAttribute("aria-label", t("import_col_parent") + ": " + u.name);
+      for (const [k, label] of parentOptions) {
+        if (k === u.key) continue;
+        const o = document.createElement("option");
+        o.value = k;
+        o.textContent = label;
+        sel.appendChild(o);
+      }
+      sel.value = u.parent || "";
+      sel.addEventListener("change", () => {
+        u.parent = sel.value;
+        importCheck();
+      });
+      cell(sel);
+      const ok = document.createElement("input");
+      ok.type = "checkbox";
+      ok.checked = !!u.confirmed;
+      ok.disabled = u.confidence !== "unsicher";
+      ok.setAttribute("aria-label", t("import_col_ok") + ": " + u.name);
+      ok.addEventListener("change", () => {
+        u.confirmed = ok.checked;
+        importCheck();
+      });
+      cell(ok);
+      const pos = document.createElement("span");
+      pos.textContent = (u.positions || []).map((p) => p.role).join(", ") || "—";
+      cell(pos);
+      body.appendChild(tr);
+    }
+    importCheck();
+  }
+
+  async function saveImport(embedded) {
+    const uuid = state.importDoc;
+    const status = $("#import-status");
+    if (!uuid || !state.importResult) return;
+    const payload = embedded
+      ? { embedded: true }
+      : {
+          format: $("#import-format").value,
+          title: $("#import-title").value,
+          version: $("#import-version").value,
+          units: state.importResult.units,
+        };
+    status.className = "status";
+    status.textContent = "…";
+    try {
+      const data = await apiJson(`/api/import/pdf/${encodeURIComponent(uuid)}/save`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      status.className = "status ok";
+      status.textContent = t("import_saved");
+      await loadDocs();
+      if (data.created && data.created.length) {
+        await viewDoc(data.created[0].uuid);
+        activateTab("organigramm");
+      }
+    } catch (err) {
+      status.className = "status err";
+      status.textContent = String(err.message || err);
+    }
   }
 
   // --- Bericht (UC2) ---------------------------------------------------------------
@@ -1493,6 +1737,7 @@
     wireTabs();
     setToolbarEnabled(false); // Toolbar sichtbar, aber ohne Dokument deaktiviert
     wireBericht();
+    wireErstellen();
     wirePseudo();
     wireFreigabe();
     wireEinstellungen();

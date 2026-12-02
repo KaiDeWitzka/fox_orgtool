@@ -47,6 +47,8 @@ attached to every GitHub release). All settings via `ORGT_*` environment variabl
 - Search across units/roles/purposes (client-side; server-side full text follows)
 - Consistency report ("Report" tab + `GET /api/documents/{uuid}/report`): Referat without leadership, duplicate leadership roles, N.N. markers, missing parent data
 - Export: SVG (file), PDF (A0–A4 selectable), original file download
+- "Create" tab (W13): read an org chart from a PDF, confirm uncertain detections in a check step,
+  save as JSON or TTL
 - REST API: `POST/GET/DELETE /api/documents`, `GET /api/documents/{uuid}`,
   `/svg`, `/pdf`, `/file`, `/api/health`, `/api/meta` (OpenAPI: `/api/openapi.json`; `/api/v1` read-only, D-42)
 - Light/dark switch (H/D), persisted; default follows `prefers-color-scheme`
