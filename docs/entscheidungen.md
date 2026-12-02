@@ -462,3 +462,11 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Rechte-Reparatur:** `pseudonym/` → `0o700`, vorhandene Mappings → `0o600` (`repair_mapping_permissions()`, Start + Cleanup) — Altbestand vor W12 hatte teils `0o644`
 - **Atomares Schreiben:** `save_mapping` per `os.open(..., 0o600)` + tmp + `os.replace` — direkt eingeschränkte Rechte, kein partielles JSON bei Absturz
 - Regressionstests `tests/test_nacharbeit_r11.py` (zuerst rot)
+## D-47: Weitere Use Cases UC 10 + UC 11 aufgenommen (2026-12-01, Kai)
+
+- **UC 10 (W14): PDF nachträglich barrierefrei machen** — bestehendes PDF → barrierefreies PDF
+  (BITV 2.0/PDF/UA: Strukturbaum, Titel, Sprache, Lesereihenfolge, Alt-Texte); Ansatz Re-Render
+  aus JSON/TTL-Quelle vs. Tagging via pikepdf wird bei Umsetzung gewählt
+- **UC 11 (W15): Assistent „Daten → Orga“** — geführter Frage-Antwort-Dialog baut valide
+  JSON/TTL-Datenquelle (Organigramm-Vorlage), die gerendert/exportiert wird
+- Beide als Backlog in `docs/01-anforderungen.md` (W14/W15) und STAND.md; Umsetzung erst nach Go

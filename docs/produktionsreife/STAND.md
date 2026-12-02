@@ -1,9 +1,8 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-11-28, Branch `vibe/orgtool-164fb6`, Commit siehe Git-Log.
+Stand: 2026-12-01, main `c97aa9b` (W12 gemerged als PR #48) + PR #49 (Logo, D-44). Release-PR #50 (v0.4.2) und Doku-PR #51 (UC 10/11) offen, CI jeweils grün.
 
-CI-Monitoring: PR #1 wird laufend beobachtet (gitleaks, codeql, ci inkl. docker/Trivy+SBOM+Haertung, release-Probelauf).
-Bisher behoben: ruff-format-Ausnahme UEBERGABE.md, libzstd1-CVE im Image, 5 CodeQL-Alerts (siehe CHANGELOG [Unreleased]).
+CI-Monitoring: alle PRs #25–#51 laufend beobachtet — durchgehend grün (gitleaks, codeql ×3, ci mit test 3.12/3.13 + docker, scan ×2). Von Vibe gefixt: PR #40 (Konflikt/D-Nummern nach #41/#42), #45 (prettier + D-42-Kollision), #48 (prettier nach main-Merge + D-44→D-45). Kampagne W0–W12 produktionsreif; alle Review-Runden R2–R10 erledigt; Release-Blocker (D-40) behoben und vom Reviewer bestätigt.
 
 ## Korrekturen vor W3 (erledigt 2026-11-28)
 
@@ -45,12 +44,7 @@ Abweichung); eine Teilbogen-Verschiebung wuerde Labels aus der Segmentmitte ruec
 
 ## Naechste Welle
 
-**W12 in Arbeit** — Pseudonymisierungs-Prozess (D-45, Kai: editor + Mapping pro Dokument) und
-DSGVO-Fix: Mapping wird mit dem Dokument gelöscht (manuell + Auto-Löschung), `pseudonym/` chmod 700,
-Datei 600. Branch `vibe/orgtool-w12-pseudo-prozess-653971`.
-W9–W11 gemerged (PR #44/#46/#47) — alle Release-Blocker (D-40) behoben und vom Reviewer bestätigt,
-alle Review-Runden R2–R10 erledigt. **Danach: Release** (Version vom Maintainer bumpen, Tag,
-Release-Assets, Runtipi `foxhole`).
+**Keine Welle offen — W0–W12 erledigt.** Nächster Schritt: **Release v0.4.2** (PR #50: Version + CHANGELOG; nach Merge Tag `v0.4.2` pushen → release.yml baut Image + SBOM/Trivy-Assets; Store-Icon siehe D-44). Danach Backlog nach Go: UC 9 PDF2JSON/TTL (W13), UC 10 PDF barrierefrei (W14), UC 11 Assistent (W15), v1-externe Funktionen (D-40), Fantasie-Version der Originaldaten (D-46).
 
 Nach W8 (2026-12-01, Kai): Einstellungen-Tab wie fox_netmap umgebaut (D-38) — gemerged als PR #41
 (c4bc8c7). Laufzeit-Einstellungen (lang, theme, max_upload_mb, max_files_per_request,
@@ -64,11 +58,13 @@ docs/07-benutzerhandbuch-bilder.md/.en.md plus SVG-Bilder unter docs/screenshots
 
 ## Offene Fragen
 
+- **Review-Runde 11 (Claude, 2026-12-02) zu W12:** Nacharbeit an Vibe: verwaiste Mappings von vor W12 gelöschten Dokumenten werden nie entfernt (DSGVO, D-45), alte Mapping-Rechte bleiben `0o644`, Mapping nicht atomar geschrieben. Details in `review.md`.
 - **Logo (Kai, 2026-12-01, D-44):** Variante B „Fuchskopf mit Organigramm“ eingebaut (Kopfzeile, Favicon, README). Offen: dasselbe Logo als Store-Icon im Runtipi-Store (`fox_tmp`/`foxhole`) nachziehen.
-- **Review-Runden 2–8 (Claude, 2026-12-01):** APPROVED 2, 3, 6. Nacharbeit an Vibe: **R5 kritisch** (pseudonymisiertes PDF bettet die Original-Quelldatei ein; TTL-Pseudonymisierung lässt URIs/Namensreste stehen), **R8 wichtig** (Aussperren: erster Store-User ohne Admin bzw. letzter Admin herabgestuft), R4 (Referate-Zählung, Ebenen nach D-30), R7 (v1 teilt den Router mit v0). Details in `review.md`. Entscheidungen Kai (D-40): R5/1 und R8/1+2 sind Release-Blocker; v1 wird nur lesend.
-- **Review-Runde 9 (Claude, 2026-12-01):** Nacharbeit an Vibe: Senken von Max. Organigramme/Aufbewahrung löscht sofort und ohne Rückfrage (auch freigegebene Stände; Frage an Kai offen), `PATCH /api/v1/settings` widerspricht D-40, `max_upload_mb` bis 1024 bei `mem_limit: 512m`. Entscheidung Kai (D-42): freigegebene Stände sind **kein** Löschschutz („Tool bleibt Tool, keine Wissensquelle auf Dauer“).
-- **Review-Runde 10 (Claude, 2026-12-01):** Doku APPROVED. Kleine Nacharbeit: SVG-Ausgabe nicht reproduzierbar (`app/layout.py:719`, Reihenfolge über ein Set); Handbuch §5/§7/§9 nach den Fixes aus Runde 5 und 9 anpassen.
+- ~~**Review-Runden 2–8 (Claude, 2026-12-01):**~~ → erledigt in W9/W10 (PR #44/#46), Details review.md/ARCHIV.md — ehemals: APPROVED 2, 3, 6. Nacharbeit an Vibe: **R5 kritisch** (pseudonymisiertes PDF bettet die Original-Quelldatei ein; TTL-Pseudonymisierung lässt URIs/Namensreste stehen), **R8 wichtig** (Aussperren: erster Store-User ohne Admin bzw. letzter Admin herabgestuft), R4 (Referate-Zählung, Ebenen nach D-30), R7 (v1 teilt den Router mit v0). Details in `review.md`. Entscheidungen Kai (D-40): R5/1 und R8/1+2 sind Release-Blocker; v1 wird nur lesend.
+- ~~**Review-Runde 9 (Claude, 2026-12-01):**~~ → erledigt in W10 (PR #46) — ehemals: Nacharbeit an Vibe: Senken von Max. Organigramme/Aufbewahrung löscht sofort und ohne Rückfrage (auch freigegebene Stände; Frage an Kai offen), `PATCH /api/v1/settings` widerspricht D-40, `max_upload_mb` bis 1024 bei `mem_limit: 512m`. Entscheidung Kai (D-42): freigegebene Stände sind **kein** Löschschutz („Tool bleibt Tool, keine Wissensquelle auf Dauer“).
+- ~~**Review-Runde 10 (Claude, 2026-12-01):**~~ → erledigt in W11 (PR #47) — ehemals: Doku APPROVED. Kleine Nacharbeit: SVG-Ausgabe nicht reproduzierbar (`app/layout.py:719`, Reihenfolge über ein Set); Handbuch §5/§7/§9 nach den Fixes aus Runde 5 und 9 anpassen.
 - **Release-Blocker (D-40) vom Reviewer bestätigt behoben** (Claude, 2026-12-01, `main` `bad4e7f`): R5/1 und R8/1+2 mit denselben Proben wie in der Review nachgestellt, jetzt grün.
+- **Backlog: UC 10 + UC 11** (Kai, 2026-12-01, D-47) — UC 10: PDF nachträglich barrierefrei machen (BITV 2.0/PDF/UA); UC 11: Assistent „Daten → Orga“ (geführter Wizard baut JSON/TTL-Vorlage). Als W14/W15 in `docs/01-anforderungen.md`, Umsetzung nach Go
 - **Backlog: UC 9 PDF2JSON & PDF2TTL** (Kai, 2026-12-01) — PDF-Organigramm (z. B. öffentliches BMDS-PDF, D-46) nach JSON/TTL importieren; in `docs/01-anforderungen.md` als W13 aufgenommen, Umsetzung nach Go
 - **Backlog: Originaldaten (BMDS, öffentlich, D-46)** — Fantasie-Version zum Testen der Pseudonymisierung (`examples/…-fantasie.*`) wird erstellt, sobald die Originaldatei vorliegt (fox_tmp ist hier leer)
 - ~~**Review-Runde 11 (Claude, zu W12):**~~ → Nacharbeit umgesetzt (D-48, Branch `vibe/orgtool-r11-nacharbeit-653971`): verwaiste Mappings entfernt, Rechte repariert, atomares Schreiben — ehemals offen
@@ -103,22 +99,23 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 
 ## Wellen-Log (eine Zeile je Welle)
 
-| Welle | Thema                                                          | Status    | Nachweis                                        |
-| ----- | -------------------------------------------------------------- | --------- | ----------------------------------------------- |
-| W0    | Fundament (Stack, CI, Docker, Doku, Parser, Guard)             | erledigt  | `bash scripts/gate.sh` grün, Commit siehe Log   |
-| W1    | UC 1a Visualisierung (Upload, SVG-Karte, H/D, Exporte, API v0) | erledigt  | `tests/test_api.py`, `tests/ui_dom_check.mjs`   |
-| W2    | UC 2 Konsistenz-Reports                                        | in_arbeit | —                                               |
-| W3    | UC 1b Versionsvergleich                                        | erledigt  | `tests/test_compare.py`, UI-DOM Vergleich       |
-| W4    | UC 3 Suche & Erreichbarkeit                                    | erledigt  | `tests/test_search.py`, UI-DOM Trefferliste     |
-| W5    | UC 4 Kennzahlen + CSV/Excel                                    | erledigt  | `tests/test_metrics.py`, UI-DOM Kennzahlen      |
-| W6    | UC 5 PDF/A-3b + Pseudonymisierung                              | erledigt  | `tests/test_pdfa.py`, `tests/test_pseudonym.py` |
-| W7    | UC 6 REST-API /api/v1 (versionierter Vertrag)                  | erledigt  | `tests/test_api_v1.py`                          |
-| W8    | UC 7 Freigabeprozess + Rollen                                  | erledigt  | `tests/test_freigabe.py`, UI-DOM Freigabe       |
-| W5    | UC 4 Kennzahlen + CSV/Excel                                    | offen     | —                                               |
-| W6    | UC 5 PDF/A + Pseudonymisierung                                 | offen     | —                                               |
-| W7    | UC 6 REST-API /api/v1                                          | offen     | —                                               |
-| W8    | UC 7 Benutzer, Rollen, Freigabe                                | offen     | —                                               |
-| W9    | UC 8 Syntax-Check & Editor (JSON/TTL)                          | in_arbeit | `tests/test_editor.py`, UI-DOM Editor-Tab       |
+| Welle   | Thema                                                          | Status    | Nachweis                                           |
+| ------- | -------------------------------------------------------------- | --------- | -------------------------------------------------- |
+| W0      | Fundament (Stack, CI, Docker, Doku, Parser, Guard)             | erledigt  | `bash scripts/gate.sh` grün, Commit siehe Log      |
+| W1      | UC 1a Visualisierung (Upload, SVG-Karte, H/D, Exporte, API v0) | erledigt  | `tests/test_api.py`, `tests/ui_dom_check.mjs`      |
+| W2      | UC 2 Konsistenz-Reports                                        | in_arbeit | —                                                  |
+| W3      | UC 1b Versionsvergleich                                        | erledigt  | `tests/test_compare.py`, UI-DOM Vergleich          |
+| W4      | UC 3 Suche & Erreichbarkeit                                    | erledigt  | `tests/test_search.py`, UI-DOM Trefferliste        |
+| W5      | UC 4 Kennzahlen + CSV/Excel                                    | erledigt  | `tests/test_metrics.py`, UI-DOM Kennzahlen         |
+| W6      | UC 5 PDF/A-3b + Pseudonymisierung                              | erledigt  | `tests/test_pdfa.py`, `tests/test_pseudonym.py`    |
+| W7      | UC 6 REST-API /api/v1 (versionierter Vertrag)                  | erledigt  | `tests/test_api_v1.py`                             |
+| W8      | UC 7 Freigabeprozess + Rollen                                  | erledigt  | `tests/test_freigabe.py`, UI-DOM Freigabe          |
+| W9      | UC 8 Syntax-Check & Editor + Laufzeit-Einstellungen (D-38)     | erledigt  | PR #41, `tests/test_editor.py`, `test_settings.py` |
+| W10     | Nacharbeit Review R4+R7+R9 (D-42)                              | erledigt  | PR #46, `tests/test_nacharbeit_w10.py`             |
+| W11     | Nacharbeit Review R10 + Parität auf Nummern (D-43)             | erledigt  | PR #47, `tests/test_repro.py`                      |
+| W12     | Pseudo-Prozess (D-45) + DSGVO Mapping-Löschung                 | erledigt  | PR #48, `tests/test_nacharbeit_w12.py`             |
+| —       | Logo Fuchskopf (D-44)                                          | erledigt  | PR #49                                             |
+| W13–W15 | UC 9 PDF2JSON/TTL, UC 10 PDF barrierefrei, UC 11 Assistent     | Backlog   | `docs/01-anforderungen.md`, D-46/D-47              |
 
 Fix (2026-11-28, Screenshots): Titel im Sunburst wird per fit_text() mit Ellipsis auf die
 viewBox-Breite gekuerzt (nicht mehr abgeschnitten); Typ-Zeile im Baum wird gekuerzt (Ellipsis)
