@@ -21,7 +21,7 @@
 - **IDs** (UUID-Kurzform) als erste Spalte der Historie und in allen Dokument-Selects (Bericht, Vergleich, Pseudonymisieren, Freigabe)
 - **Oberes Menü** (Optionen-Toolbar) mit Umrandung und Beschriftung „Optionen“; Zoom-Gruppe mit Label wie die übrigen Gruppen
 - **Tab-Menü im Header** (Organigramm, Bericht, …) ebenfalls mit Umrandung und Beschriftung „Menü“ (`tabs-frame`)
-- **Zahnrad im Header nur als Icon** (⚙ ohne Text; aria-label bleibt) — keine doppelte „Einstellungen“-Beschriftung mehr
+- **Zahnrad-Button im Header entfernt** (Kai: zwei Einstellungen-Buttons) — einziger Einstieg ist der Nav-Tab „Einstellungen" (öffnet das Seiten-Panel)
 - **Bericht-Tab:** Kennzahlen-Box bleibt beim Wechsel des ausgewählten Stands sichtbar (keine Layout-Sprünge mehr; bei fehlenden Metriken Hinweiszeile)
 - UI-DOM-Checks erweitert. Gate grün. Doku: D-53, Handbuch 02/2 de+en, STAND
 

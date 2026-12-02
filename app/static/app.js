@@ -777,8 +777,6 @@
         else activateTab(name);
       });
     });
-    // Zahnrad im Header oeffnet/schliesst das Einstellungen-Panel (wie fox_netmap)
-    $("#btn-settings").addEventListener("click", toggleSettingsPanel);
     $("#btn-close-settings").addEventListener("click", () => { $("#tab-einstellungen").hidden = true; });
   }
 
