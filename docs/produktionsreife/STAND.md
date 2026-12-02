@@ -1,6 +1,6 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-02, main `20afb4a` (D-48/D-49 gemerged, PR #55). W16 Organisationsmodell (D-50) auf `vibe/orgtool-164fb6`, W17 im Backlog.
+Stand: 2026-12-02, main `20afb4a` (PR #50 v0.4.2, #51 UC 10/11 als Backlog, #52 Review R11, #53 R11-Nacharbeit D-49, #54 D-48, #55 D-48/D-49-Doku alle gemerged). W14 (UC 10, D-50) auf Go von Kai gestartet, Branch `vibe/orgtool-w14-pdfua-8afaf6 (D-48/D-49 gemerged, PR #55). W16 Organisationsmodell (D-50) auf `vibe/orgtool-164fb6`, W17 im Backlog.`.
 
 CI-Monitoring: alle PRs #25–#51 laufend beobachtet — durchgehend grün (gitleaks, codeql ×3, ci mit test 3.12/3.13 + docker, scan ×2). Von Vibe gefixt: PR #40 (Konflikt/D-Nummern nach #41/#42), #45 (prettier + D-42-Kollision), #48 (prettier nach main-Merge + D-44→D-45). Kampagne W0–W12 produktionsreif; alle Review-Runden R2–R10 erledigt; Release-Blocker (D-40) behoben und vom Reviewer bestätigt.
 
@@ -44,7 +44,7 @@ Abweichung); eine Teilbogen-Verschiebung wuerde Labels aus der Segmentmitte ruec
 
 ## Naechste Welle
 
-**Keine Welle offen — W0–W12 erledigt.** Nächster Schritt: **Release v0.4.2** (PR #50: Version + CHANGELOG; nach Merge Tag `v0.4.2` pushen → release.yml baut Image + SBOM/Trivy-Assets; Store-Icon siehe D-44). Danach Backlog nach Go: UC 9 PDF2JSON/TTL (W13), UC 10 PDF barrierefrei (W14), UC 11 Assistent (W15), v1-externe Funktionen (D-40), Fantasie-Version der Originaldaten (D-46).
+**W14 (UC 10) gestartet auf Go von Kai (2026-12-02):** hochgeladene PDFs werden barrierefrei remediiert (D-50). **Danach Backlog nach Go:** UC 9 PDF2JSON/TTL (W13), UC 11 Assistent (W15), v1-externe Funktionen (D-40), Fantasie-Version der Originaldaten (D-46). Release v0.4.2 ist durch (PR #50); Tag/Store-Icon siehe D-44.
 
 Nach W8 (2026-12-01, Kai): Einstellungen-Tab wie fox_netmap umgebaut (D-38) — gemerged als PR #41
 (c4bc8c7). Laufzeit-Einstellungen (lang, theme, max_upload_mb, max_files_per_request,
@@ -65,7 +65,7 @@ docs/07-benutzerhandbuch-bilder.md/.en.md plus SVG-Bilder unter docs/screenshots
 - ~~**Review-Runde 9 (Claude, 2026-12-01):**~~ → erledigt in W10 (PR #46) — ehemals: Nacharbeit an Vibe: Senken von Max. Organigramme/Aufbewahrung löscht sofort und ohne Rückfrage (auch freigegebene Stände; Frage an Kai offen), `PATCH /api/v1/settings` widerspricht D-40, `max_upload_mb` bis 1024 bei `mem_limit: 512m`. Entscheidung Kai (D-42): freigegebene Stände sind **kein** Löschschutz („Tool bleibt Tool, keine Wissensquelle auf Dauer“).
 - ~~**Review-Runde 10 (Claude, 2026-12-01):**~~ → erledigt in W11 (PR #47) — ehemals: Doku APPROVED. Kleine Nacharbeit: SVG-Ausgabe nicht reproduzierbar (`app/layout.py:719`, Reihenfolge über ein Set); Handbuch §5/§7/§9 nach den Fixes aus Runde 5 und 9 anpassen.
 - **Release-Blocker (D-40) vom Reviewer bestätigt behoben** (Claude, 2026-12-01, `main` `bad4e7f`): R5/1 und R8/1+2 mit denselben Proben wie in der Review nachgestellt, jetzt grün.
-- **Backlog: UC 10 + UC 11** (Kai, 2026-12-01, D-47) — UC 10: PDF nachträglich barrierefrei machen (BITV 2.0/PDF/UA); UC 11: Assistent „Daten → Orga“ (geführter Wizard baut JSON/TTL-Vorlage). Als W14/W15 in `docs/01-anforderungen.md`, Umsetzung nach Go
+- **Backlog: UC 11** (Kai, 2026-12-01, D-47) — Assistent „Daten → Orga“ (geführter Wizard baut JSON/TTL-Vorlage). Als W15 in `docs/01-anforderungen.md`, Umsetzung nach Go — ~~UC 10 (PDF barrierefrei)~~ → erledigt in W14 (D-50, Go von Kai 2026-12-02: hochgeladene PDFs werden remediiert)
 - **Backlog: UC 9 PDF2JSON & PDF2TTL** (Kai, 2026-12-01) — PDF-Organigramm (z. B. öffentliches BMDS-PDF, D-46) nach JSON/TTL importieren; in `docs/01-anforderungen.md` als W13 aufgenommen, Umsetzung nach Go
 - **Backlog: Originaldaten (BMDS, öffentlich, D-46)** — Fantasie-Version zum Testen der Pseudonymisierung (`examples/…-fantasie.*`) wird erstellt, sobald die Originaldatei vorliegt (fox_tmp ist hier leer)
 - ~~**Review-Runde 11 (Claude, zu W12):**~~ → Nacharbeit umgesetzt (D-49, Branch `vibe/orgtool-r11-nacharbeit-653971`): verwaiste Mappings entfernt, Rechte repariert, atomares Schreiben — ehemals offen
@@ -117,6 +117,7 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W12     | Pseudo-Prozess (D-45) + DSGVO Mapping-Löschung                 | erledigt  | PR #48, `tests/test_nacharbeit_w12.py`             |
 | —       | Logo Fuchskopf (D-44)                                          | erledigt  | PR #49                                             |
 | W13–W15 | UC 9 PDF2JSON/TTL, UC 10 PDF barrierefrei, UC 11 Assistent     | Backlog   | `docs/01-anforderungen.md`, D-46/D-47              |
+| W14     | UC 10: PDF-Upload barrierefrei remediieren (D-50)              | erledigt            | `tests/test_pdfua.py`, Branch `vibe/orgtool-w14-pdfua-8afaf6` |
 | W16     | Organisationsmodell: Kategorien + Hinweise (D-50)              | erledigt  | `tests/test_orgmodell.py`                          |
 | W17     | Organisationsmodell: Träger, Relationen, Positionsfelder       | Backlog   | `docs/08-organisationsmodell.md`, D-50             |
 

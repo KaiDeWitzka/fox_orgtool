@@ -500,7 +500,7 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Atomares Schreiben:** `save_mapping` per `os.open(..., 0o600)` + tmp + `os.replace` — direkt eingeschränkte Rechte, kein partielles JSON bei Absturz
 - Regressionstests `tests/test_nacharbeit_r11.py` (zuerst rot)
 
-## D-50: Organisationsmodell der öffentlichen Verwaltung als Vorgabe (2026-12-02, Kai)
+## D-50: Organisationsmodell der öffentlichen Verwaltung als Vorgabe + PDF-Upload wird barrierefrei remediiert (2026-12-02, Kai: Go für W14, UC 10)
 
 - Kais Regelwerk zum Aufbau deutscher Behörden ist Vorgabe für Menschen und KIs im Orgatool:
   `docs/08-organisationsmodell.md`. Bisher nur an den öffentlichen BMDS-Organisationsdaten erprobt
@@ -519,3 +519,8 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   Abteilung unter dem Amt), Aufsicht und „betreut“ als Relationen, Positionsfelder `vertretung`
   und `bemerkung` mit kontrolliertem Status, KGSt-Kennziffer. Erweitert das Datenformat und
   betrifft JSON, TTL und API v1.
+- **Umfang (Kai):** PDFs, die hochgeladen werden, sollen barrierefrei gemacht werden — Ansatz 2 aus W14 (Tagging des vorhandenen PDFs mit pikepdf), nicht Re-Render (der braucht die maschinenlesbare Quelle, das ist W13/UC 9)
+- **Remediation** (`remediate_pdf()` in `app/pdfua.py`, beim Upload in `app/api.py`): Dokumenttitel (DocInfo `/Title` + XMP `dc:title`), Sprache (`/Lang` + `dc:language`, Default `de`, vorhandene Sprache gewinnt), `MarkInfo/Marked=true`, `StructTreeRoot` (minimal, falls fehlend), Lesereihenfolge `/Tabs /S` je Seite; XMP `xmp:CreatorTool`. Vollständiges Inhalts-Tagging bleibt W13 vorbehalten
+- **Upload:** `detect_format` erkennt `%PDF-`/`.pdf`; `parse_document` liefert ein Dokument mit `source_format="pdf"` (Titel aus den PDF-Metadaten, sonst Dateiname; Organigramm-Parser erst in W13). Die **remediierte** Fassung wird gespeichert; die Upload-Antwort enthält den Prüfbericht (`pdfua`: title/lang/marked/struct_tree/tabs/pages). `GET .../file` liefert `application/pdf`. Ungültige/verschlüsselte PDFs → sanitizierte Fehlermeldung (kein Dateiinhalt)
+- **Pseudonymisieren von PDF** erst nach W13 (409 in `/file?pseudo=1` und `POST .../pseudonymize`)
+- Tests: `tests/test_pdfua.py` (8: Formaterkennung, Remediation-Marker, vorhandene Sprache, verschlüsselt/ungültig abgelehnt, API Upload+Download+Liste, 409). Gate grün. Doku: 01-anforderungen W14, Handbuch 02/12 de+en, CHANGELOG, STAND

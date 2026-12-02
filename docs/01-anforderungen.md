@@ -84,7 +84,7 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
   Konsistenz-Report (UC 2) sichtbar machen; nie still raten — unklare Stellen markieren
 - Umsetzung als eigener Wave mit Tests (z. B. öffentliches Beispiel-PDF + erwartetes JSON/TTL)
 
-## Welle 14 (W14) — UC 10: PDF nachträglich barrierefrei machen ⏳ (Backlog, Kai 2026-12-01)
+## Welle 14 (W14) — UC 10: PDF nachträglich barrierefrei machen ✅ (erledigt 2026-12-02, D-50)
 
 - Use Case: ein bestehendes PDF (z. B. öffentlich veröffentlichtes Organigramm-PDF, D-46 in PR #50)
   nachträglich barrierefrei machen — BITV 2.0 / PDF/UA: Dokumenttitel, Sprache, Lesereihenfolge,
