@@ -413,6 +413,10 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 
 ## D-42: W10 — Nacharbeit Review R4 + R7 + R9 (2026-12-01, Kai: Option (a))
 
+> Teilweise abgelöst durch **D-48** (2026-12-02): Der neueste freigegebene Stand je Organigramm ist
+> von der Auto-Löschung ausgenommen. Der Satz „`freigegeben` ist kein Löschschutz“ unten gilt nur
+> noch für ältere freigegebene Stände.
+
 - **R7 / D-40 umgesetzt:** `/api/v1` ist **nur lesend** — eigener Router in `app/api_v1.py` mit expliziter GET-Allowlist (`V1_READONLY_PATHS`); Schreibendpunkte (Upload/Delete/Status/Pseudonymize/Check/Format/Users/Settings) → 404/405. v1-Vertrag = exakt diese Liste, per OpenAPI-Test gepinnt. v0 bleibt der volle Vertrag. Korrigiert D-35 (dort stand fälschlich, v0-Änderungen änderten v1 nicht — beim Router-Spiegel war das Gegenteil der Fall).
 - **R4:** Metriken exakt nach D-30: Referate/Abteilungen über `colors.type_rank` (Referatsgruppe/Stabsreferat zählen nicht), „pro Ebene" über `rank_map()` mit Ebenennamen; CSV-Button „CSV (für Excel)“; kein openpyxl.
 - **R9:** `PATCH /api/settings?dry_run=1` → `would_delete`; Auto-Löschung nur noch bei Upload/Start (nicht bei GET /documents) — kein Datenverlust ohne Bestätigung, UI fragt mit der Zahl nach. Kai: **`freigegeben` ist kein Löschschutz** — „das Tool soll ein Tool bleiben und keine Wissensquelle auf Dauer“. Limits: max 64 MB/Datei, 20 Dateien/Upload (mem_limit 512m).
@@ -464,3 +468,27 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **UC 11 (W15): Assistent „Daten → Orga“** — geführter Frage-Antwort-Dialog baut valide
   JSON/TTL-Datenquelle (Organigramm-Vorlage), die gerendert/exportiert wird
 - Beide als Backlog in `docs/01-anforderungen.md` (W14/W15) und STAND.md; Umsetzung erst nach Go
+
+## D-48: Aktueller Stand bleibt, der Rest fällt automatisch raus (2026-12-02, Kai)
+
+- Kai (Mittelweg, löst D-42 ab): „Das aktuelle Organigramm darf länger bleiben, der Rest muss
+  automatisch raus.“ Hintergrund: D-42 entstand aus einem Missverständnis zwischen „freigegebene
+  Stände immer schützen“ und „gar nicht schützen“.
+- Regel: Je Organigramm bleibt der **neueste freigegebene** Stand von Aufbewahrungsfrist und
+  Obergrenze verschont, auch über die Frist hinaus. Alles andere fällt automatisch raus: ältere
+  freigegebene Stände, Entwürfe, Stände in Prüfung. Wird ein neuerer Stand freigegeben, löst er
+  den bisherigen ab, der dann unter die normale Frist fällt. Ein Admin kann jeden Stand von Hand
+  löschen.
+- Obergrenze (`max_documents`) gilt nur für die **übrigen** Stände; geschützte zählen nicht mit.
+  So bleibt ein neuer Upload immer stehen und kann freigegeben werden. Insgesamt liegen höchstens
+  `max_documents` + Anzahl der Organigramme mit freigegebenem Stand im Tool. Freigeben darf nur
+  `admin` (D-36), ein `editor` kann so keine Stände dauerhaft festhalten.
+- In der Historie zeigen geschützte Stände kein Löschdatum, sondern „bleibt (aktueller Stand)“
+  (`expires_at` ist `null`).
+- „Dasselbe Organigramm“ = gleicher Titel aus der Quelldatei (`document.title`), ohne Groß/Klein-
+  und Leerraum-Unterschiede. Versionen und Upload-Zeitpunkte wechseln, der Titel bleibt.
+- Datenschutz: Die Ausnahme ist eng (genau ein Stand je Organigramm) und an den gültigen Stand
+  gebunden. Das passt zur Speicherbegrenzung (Art. 5 Abs. 1 lit. e DSGVO); Altstände mit
+  Personendaten sammeln sich nicht an.
+- Umsetzung: `aktuelle_staende()` und `_doomed()` in `app/api.py`; Vorschau (`dry_run`) und
+  Löschung zählen über dieselbe Funktion.

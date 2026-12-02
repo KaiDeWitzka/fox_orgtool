@@ -116,7 +116,7 @@ WCAG 2.1 AA (contrast ≥ 4.5:1).
 
 `svg`, `pdf` and `file` accept `?pseudo=1` for pseudonymized exports (UC 5).
 
-OpenAPI schema: `/api/openapi.json`. **Versioned contract v1:** `/api/v1/...` (own schema `/api/v1/openapi.json`, health public, auth/CSRF apply) — since W10 **read-only** (D-40/D-42): own router with an explicit GET list (health, meta, documents, …/svg, …/pdf, …/file, …/report, …/metrics, …/metrics.csv, …/search, …/reachability, compare); write access returns 404/405. v0 remains the full contract (D-35, corrected in D-42).
+OpenAPI schema: `/api/openapi.json`. **Versioned contract v1:** `/api/v1/...` (own schema `/api/v1/openapi.json`, health public, auth/CSRF apply) — since W10 **read-only** (D-40/D-42): own router with an explicit GET list (health, meta, documents, …/svg, …/pdf, …/file, …/report, …/metrics, …/metrics.csv, …/search, …/reachability, compare); write access returns 404/405. v0 remains the full contract (D-35, corrected in D-42). In `GET /documents` (v0 and v1) `expires_at` is `null` for the current approved version of each org chart, otherwise a timestamp (D-48).
 
 ## 7. Accessibility
 
@@ -200,8 +200,13 @@ The **Settings** tab has two framed groups (like fox_netmap, D-38):
   fields, never secrets or container variables. Theme/language apply immediately (H/D toggle /
   UI language). **W10/R9:** lowering retention/cap asks first — `PATCH /api/settings?dry_run=1`
   returns `would_delete`, the UI confirms with that number; auto-deletion now runs only on upload
-  and startup, not on every list call (no data loss without confirmation). `approved` status is
-  **not** deletion-proof (Kai, D-42: the tool stays a tool, not a permanent knowledge base).
+  and startup, not on every list call (no data loss without confirmation). **Current version (D-48):**
+  per org chart (same title) the **newest approved** version is spared from retention and cap,
+  even beyond the retention period. Everything else is removed automatically: older approved
+  versions, drafts and versions in review. When a newer version is approved it takes over, and
+  the previous one falls under the normal retention. The cap applies to the other versions only;
+  protected ones do not count. The history shows "kept (current version)" instead of a deletion
+  date for the protected version. An admin can delete any version by hand.
   Limits capped: max. 64 MB per file, 20 files per upload (container `mem_limit: 512m`).
   **Container settings** (host, port, data directory, auth, proxy trust:
   `ORGT_HOST`, `ORGT_PORT`, `ORGT_DATA_DIR`, `ORGT_AUTH_*`, `ORGT_FORWARDED_ALLOW_IPS`) stay
