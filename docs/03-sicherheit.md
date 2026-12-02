@@ -18,6 +18,10 @@ Bezug IT-Grundschutz: APP.3.1 (Webanwendungen), APP.3.2 (Webserver), ORP.4
   konstante Zeitvergleich (`hmac.compare_digest`), Login-Drosselung pro IP und
   IP+Benutzer (5/20 Fehlversuche in 15 Min → 15 Min Sperre), `/api/health` und
   `/static/` bleiben öffentlich. Rollen/Freigabeprozess: Welle 8
+- PDF-Import (W13): höchstens 20 Seiten und 2000 Einheiten je PDF; Fehler von pdfminer.six werden
+  abgefangen und nur als bereinigte Meldung gezeigt; die eingebettete Quelldatei wird beim Speichern
+  serverseitig neu gelesen (nie vom Client übernommen); unsichere Erkennungen müssen bestätigt sein
+  (serverseitig erzwungen)
 - Uploads: Größenlimit (`ORGT_MAX_UPLOAD_MB`), Dateianzahl-Limit, Dateinamen werden
   sanitisiert, Ablage unter `uploads/` mit UUID-Präfix; Pfad-Zugriff nur innerhalb von
   `uploads/` (kein Directory Listing, kein Traversal)

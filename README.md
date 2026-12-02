@@ -49,6 +49,8 @@ an jedem GitHub-Release). Alle Einstellungen als `ORGT_*`-Umgebungsvariablen, si
 - Export: SVG (Datei), PDF (A0–A4 wählbar), Originaldatei-Download
 - Editor-Tab (eigener Button): Syntax-Check & Formatieren für JSON/TTL (`POST /api/check`,
   `POST /api/format`), Bearbeiten und als neues Organigramm laden
+- Tab „Erstellen“ (W13): Organigramm aus einem PDF auslesen, unsichere Erkennungen im
+  Prüfschritt bestätigen, als JSON oder TTL speichern
 - Versionsvergleich (Tab „Versionsvergleich“): Diff zweier Stände als Bericht + farblich
   markierte Karte (`GET /api/compare?a=&b=`, `/svg?compare=`)
 - REST-API: `POST/GET/DELETE /api/documents`, `GET /api/documents/{uuid}`,

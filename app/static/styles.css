@@ -938,3 +938,42 @@ input[type="search"] {
 .has-docs .toolbar.menu-frame {
   max-width: 100%;
 }
+
+/* --- W13: Pruefschritt im Tab Erstellen (D-58) ------------------------------------------- */
+.import-scroll {
+  max-height: 60vh;
+  overflow: auto;
+}
+.import-scroll thead th {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 1;
+}
+#import-table input[type="text"],
+#import-table select {
+  width: 100%;
+  min-width: 120px;
+  font: inherit;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--fg);
+}
+/* Unsichere Zeilen: Randmarkierung plus Kennzeichen (nicht nur Farbe) */
+#import-table tr.import-unsure td:first-child {
+  box-shadow: inset 4px 0 0 var(--warn, #b26b00);
+}
+.import-reasons {
+  font-size: 0.8rem;
+  color: var(--mut);
+  margin-top: 2px;
+  max-width: 28ch;
+}
+.import-summary {
+  font-weight: 600;
+}
+.import-meta input[type="text"] {
+  min-width: 220px;
+}

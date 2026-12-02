@@ -9,6 +9,8 @@ Browser (Vanilla-JS, i18n de/en, H/D-Theme)
 app/web.py ── Security-Header, optionale Basic-Auth, CSRF-Origin-Check
 app/api.py ─── Upload/History/SVG/PDF/File/Health/Meta
 app/parsers.py ─ JSON-Export + TTL/RDF (rdflib) → OrgDocument   ← beide Formate, eine Modell
+app/writer.py ── OrgDocument → JSON/TTL (Gegenstück zu parsers.py, verlustfrei, W13)
+app/pdfimport.py ─ PDF → Vorschlag (eingebettete Quelle oder Layout via pdfminer.six), Prüfregeln
 app/models.py ─ Unit/Position/OrgDocument (pydantic)
 app/layout.py ─ tidy Tree + Indented Tree → Boxen
 app/svg.py ───── barrierefreies SVG (eigene Theme-CSS-Variablen)

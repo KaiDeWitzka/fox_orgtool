@@ -621,3 +621,24 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   nach Bestätigung übernommen. Er gehört nicht in den Editor, weil er eine Tabelle mit
   Markierungen braucht und kein Textfeld; der Editor bleibt für vorhandene JSON-/TTL-Dateien.
 - Umsetzung erst mit W13 auf Go von Kai.
+
+## D-58: W13 Organigramm aus PDF, Umsetzung (2026-12-02, Kai: „Setze w13 um“)
+
+- **Reihenfolge der Wege:** erst die eingebettete Quelldatei (PDF/A-3 aus fox_orgtool, D-6),
+  unverändert übernommen; sonst Layout-Analyse. Für die Hierarchie zählen nacheinander Kürzel
+  (Präfix der Kürzel-Bestandteile), Verbindungslinien (zusammenhängende Linie: Kind oben/seitlich,
+  Elternteil unten) und zuletzt die Lage.
+- **„Sicher“ nur mit Beleg:** sicher ist eine Einheit nur bei Kürzel-Treffer oder genau einer
+  passenden Verbindungslinie (bzw. als oberste Einheit), mit erkanntem Typ und ungekürztem Text.
+  Alles nach Lage, bei mehreren Möglichkeiten oder bei Widerspruch Kürzel/Linie ist „unsicher“.
+- **Ebenenregeln aus dem Organisationsmodell:** ein Elternteil liegt auf einer höheren Ebene; ein
+  Kasten derselben Ebene darüber ist ein Nachbar in einer gestapelten Liste (das Kind bekommt
+  dessen Elternteil); unter einem Referat und unter einer Einheit außerhalb der Linie hängt keine
+  Linieneinheit. Damit gibt es am Beispiel keine falsch-sicheren Zuordnungen.
+- **Nie raten, serverseitig:** `save` lehnt unbestätigte unsichere Einheiten, Verweise auf
+  ausgeschlossene Eltern und Zyklen ab. Kein Sammel-Bestätigen in der Oberfläche.
+- **Keine Personen:** Zeilen unter Name und Typ werden Posten mit Rolle; Personennamen werden nicht
+  erkannt (Datenschutz, und eine Rolle ist von einem Namen nicht sicher zu unterscheiden).
+- **Bibliothek:** `pdfminer.six` (MIT, reines Python) für Text mit Position und Linien; pikepdf
+  (W14) liest die Anhänge. Grenzen 20 Seiten und 2000 Einheiten; Fehler werden bereinigt gemeldet.
+- **Speichern** über `app/writer.py` (JSON und TTL, Round-Trip-getestet gegen die Parser).

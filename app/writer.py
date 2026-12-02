@@ -1,0 +1,180 @@
+"""Organigramm als JSON oder TTL schreiben (W13, D-58).
+
+Gegenstueck zu `app/parsers.py`: Was hier entsteht, liest der Parser verlustfrei wieder ein
+(Einheiten, Typen, Kuerzel, Hierarchie, Posten mit Rolle/Status/Vertretung/Bemerkung, Angaben des
+Organisationsmodells). Personen werden nicht geschrieben - der PDF-Import erkennt keine.
+"""
+
+import json
+import re
+from typing import Any
+
+from rdflib import RDF, RDFS, SKOS, Graph, Literal, Namespace, URIRef
+from rdflib.namespace import DCTERMS
+
+from .models import OrgDocument, Position, Unit
+
+ORG = Namespace("http://www.w3.org/ns/org#")
+BUNDORGS = Namespace("https://example.org/vokabular/bundorgs/")
+ORGT = Namespace("https://example.org/vokabular/orgt#")
+BASE = "https://example.org/import/"
+
+
+def _slug(text: str) -> str:
+    t = text.lower()
+    t = t.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
+    t = re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+    return t or "x"
+
+
+# --- JSON ------------------------------------------------------------------------------------
+
+
+def _json_position(p: Position) -> dict[str, Any]:
+    out: dict[str, Any] = {"positionType": p.role, "person": {}}
+    if p.status:
+        out["positionStatus"] = p.status
+    if p.deputy:
+        out["deputy"] = p.deputy
+    if p.remark:
+        out["remark"] = p.remark
+    return out
+
+
+def _json_unit(u: Unit) -> dict[str, Any]:
+    out: dict[str, Any] = {
+        "id": u.id,
+        "type": u.type,
+        "name": u.name,
+        "altName": u.alt_name,
+        "positions": [_json_position(p) for p in u.positions],
+        "departments": [],
+        "organisations": [_json_unit(c) for c in u.children],
+    }
+    if u.is_main:
+        out["isMainOrganisation"] = True
+    for key, value in (
+        ("purpose", u.purpose),
+        ("carrier", u.carrier),
+        ("authorityLevel", u.authority_level),
+        ("federalState", u.federal_state),
+        ("legalForm", u.legal_form),
+        ("levelLabel", u.level_label),
+        ("kgstCode", u.kgst_code),
+    ):
+        if value:
+            out[key] = value
+    return out
+
+
+def to_json(doc: OrgDocument) -> bytes:
+    data: dict[str, Any] = {
+        "document": {
+            "title": doc.title,
+            "version": doc.version,
+            "paperSize": doc.paper_size or "A0",
+            "paperOrientation": doc.paper_orientation or "landscape",
+            "note": doc.note,
+        },
+        "organisations": [_json_unit(r) for r in doc.organisations],
+    }
+    if doc.relations:
+        data["relations"] = [
+            {"type": r.kind, "from": r.source, "to": r.target, "origin": r.origin}
+            for r in doc.relations
+            if r.origin != "abgeleitet"  # abgeleitete Beziehungen entstehen beim Einlesen neu
+        ]
+    return (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
+# --- TTL -------------------------------------------------------------------------------------
+
+
+def _ttl_unit_triples(g: Graph, s: URIRef, u: Unit) -> None:
+    g.add((s, RDF.type, ORG.Organization if u.is_main else ORG.OrganizationalUnit))
+    if u.type:
+        cls = ORGT["typ-" + _slug(u.type)]
+        g.add((s, RDF.type, cls))
+        g.add((cls, RDFS.label, Literal(u.type, lang="de")))
+    g.add((s, RDFS.label, Literal(u.name, lang="de")))
+    if u.alt_name:
+        g.add((s, SKOS.altLabel, Literal(u.alt_name)))
+    if u.purpose:
+        g.add((s, ORG.purpose, Literal(u.purpose)))
+    for pred, value in (
+        ("traeger", u.carrier),
+        ("behoerdenstufe", u.authority_level),
+        ("bundesland", u.federal_state),
+        ("rechtsform", u.legal_form),
+        ("ebenenLabel", u.level_label),
+        ("kgstKennziffer", u.kgst_code),
+    ):
+        if value:
+            g.add((s, ORGT[pred], Literal(value)))
+
+
+def _ttl_posts(g: Graph, s: URIRef, u: Unit) -> None:
+    for i, p in enumerate(u.positions):
+        post = URIRef(f"{s}/posten-{i + 1}")
+        g.add((post, RDF.type, ORG.Post))
+        g.add((post, RDFS.label, Literal(p.role)))
+        g.add((s, ORG.hasPost, post))
+        if p.status:
+            st = ORGT["status-" + _slug(p.status)]
+            g.add((post, BUNDORGS.positionsstatus, st))
+            g.add((st, RDFS.label, Literal(p.status, lang="de")))
+        if p.deputy:
+            g.add((post, ORGT.vertretung, Literal(p.deputy)))
+        if p.remark:
+            g.add((post, ORGT.bemerkung, Literal(p.remark)))
+
+
+def to_ttl(doc: OrgDocument) -> bytes:
+    g = Graph()
+    g.bind("org", ORG)
+    g.bind("bundorgs", BUNDORGS)
+    g.bind("orgt", ORGT)
+    g.bind("skos", SKOS)
+    g.bind("dcterms", DCTERMS)
+    base = BASE + _slug(doc.title or "organigramm") + "/"
+    organogram = URIRef(base + "organigramm")
+    g.add((organogram, RDF.type, BUNDORGS.Organogram))
+    g.add((organogram, RDFS.label, Literal(doc.title or "Organigramm", lang="de")))
+    if doc.version:
+        g.add((organogram, DCTERMS.issued, Literal(doc.version)))
+    used: set[str] = set()
+
+    def node(u: Unit) -> URIRef:
+        return URIRef(base + "einheit/" + _slug(u.id))
+
+    def add_unit(u: Unit, parent: URIRef | None) -> None:
+        s = node(u)
+        if str(s) in used:
+            raise ValueError(f"ID doppelt: {u.id}")
+        used.add(str(s))
+        _ttl_unit_triples(g, s, u)
+        if parent is None:
+            g.add((organogram, BUNDORGS.contains, s))
+        else:
+            g.add((s, ORG.unitOf, parent))
+            g.add((parent, ORG.hasUnit, s))
+        _ttl_posts(g, s, u)
+        for c in u.children:
+            add_unit(c, s)
+
+    for root in doc.organisations:
+        add_unit(root, None)
+    by_id = {u.id: node(u) for u in doc.iter_units()}
+    for r in doc.relations:
+        if r.origin == "abgeleitet" or r.source not in by_id or r.target not in by_id:
+            continue
+        g.add((by_id[r.source], ORGT[r.kind], by_id[r.target]))
+    return g.serialize(format="turtle").encode("utf-8")
+
+
+def serialize(doc: OrgDocument, fmt: str) -> bytes:
+    if fmt == "json":
+        return to_json(doc)
+    if fmt == "ttl":
+        return to_ttl(doc)
+    raise ValueError(f"unbekanntes Format: {fmt}")

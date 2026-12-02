@@ -274,3 +274,29 @@ of deputy. The report checks the fields (duplicate IDs, cycles, dangling relatio
 vs. `org:hasUnit` conflicts, differing abbreviations, among others); in TTL a missing direction
 of `org:unitOf`/`org:hasUnit` is filled in. Example: `examples/kommune-beispiel.json`. When
 pseudonymising, the deputy is replaced like a person's name.
+
+## 16. Create: org chart from a PDF (W13)
+
+In the **Create** tab (D-57) a PDF is turned back into a machine-readable org chart (JSON or TTL).
+Upload the PDF in the Org chart tab first. After uploading a PDF, the status line offers **Read org
+chart from this PDF**; in the history every PDF row has the action **Read out**.
+
+1. **Read out.** If the PDF contains the embedded source file (all PDFs from fox_orgtool), it is
+   taken over unchanged: **Take over source file**. Otherwise the tool reads the layout: text in a
+   box gives name, type, abbreviation and positions; the parent comes from the abbreviations
+   ("Referat DS I 5" below "Unterabteilung DS I"), otherwise from the connector lines, finally from
+   the position on the page.
+2. **Check.** The table shows each recognised unit with its **certainty** and the reason. A unit is
+   **uncertain** if its parent was only inferred from the position, several connections were
+   possible, abbreviation and line contradict each other, the type was not recognised or the text
+   is truncated in the PDF. Name, type, abbreviation and parent can be corrected in the table, rows
+   can be excluded. **show only uncertain** hides the rest.
+3. **Confirm and save.** Each uncertain unit is confirmed or excluded individually; there is
+   deliberately no "confirm all" button (rule "never guess"). Only then **Save confirmed version**
+   becomes available, as JSON or TTL. The server checks this again. The new org chart is added to the
+   history as a draft and opens in the map.
+
+The tool does not read person names; lines below name and type become positions (role). Limits: at
+most 20 pages and 2000 units per PDF. API: `POST /api/import/pdf/{uuid}/analyse` (proposal, saves
+nothing) and `POST /api/import/pdf/{uuid}/save` (`{format, title, version, units}` or
+`{embedded: true}`), both from role editor.

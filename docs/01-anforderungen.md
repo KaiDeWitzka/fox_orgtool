@@ -74,7 +74,7 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Sicherheit: Fehler-Rendering per textContent (kein HTML), CSRF-Middleware gilt für die
   POSTs; Barrierefreiheit: Textarea mit Label, Status via aria-live, Tastatur bedienbar
 
-## Welle 13 (W13) — UC 9: PDF2JSON & PDF2TTL ⏳ (Backlog, Kai 2026-12-01)
+## Welle 13 (W13) — UC 9: PDF2JSON & PDF2TTL ✅ (erledigt 2026-12-02, D-58)
 
 - Use Case: ein als PDF vorliegendes Organigramm (z. B. öffentlich verfügbares BMDS-Organigramm,
   siehe D-46) wieder in das maschinenlesbare Quellformat (JSON/TTL) zurückführen — PDF2JSON und
@@ -89,6 +89,10 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
   `docs/08-organisationsmodell.md`) → als JSON/TTL in den Verlauf speichern. Zusätzliche Einstiege:
   nach dem Upload eines PDFs der Hinweis „Organigramm aus diesem PDF auslesen?“ und dieselbe Aktion
   in der PDF-Zeile des Verlaufs. Der Editor bleibt für vorhandene JSON-/TTL-Dateien zuständig.
+- **Umgesetzt (D-58):** `app/pdfimport.py` (eingebettete Quelle, sonst Layout über pdfminer.six:
+  Kästen, Kürzel-Hierarchie, Verbindungslinien, Lage), `app/writer.py` (JSON/TTL verlustfrei),
+  `POST /api/import/pdf/{uuid}/analyse` und `/save`, Tab „Erstellen“. Tests:
+  `tests/test_pdfimport.py`, UI-DOM
 - Danach möglich (bisher bis nach W13 zurückgestellt): vollständiges Tagging des barrierefreien
   PDFs durch Neu-Rendern aus der Quelle (W14) und Pseudonymisieren von PDFs
 

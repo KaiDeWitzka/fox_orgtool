@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### W13: Organigramm aus PDF auslesen, Tab „Erstellen“ (2026-12-02, D-58)
+
+- **Neuer Tab „Erstellen“** (D-57) mit dem Einstieg „Aus PDF“; zusätzlich nach dem Upload eines PDFs „Organigramm aus diesem PDF auslesen“ und die Aktion „Auslesen“ in jeder PDF-Zeile des Verlaufs
+- **Auslesen:** PDFs aus fox_orgtool liefern die eingebettete Quelldatei unverändert. Fremde PDFs über das Layout: Text je Kasten ergibt Name, Typ, Kürzel und Posten; die Hierarchie kommt aus Kürzeln („DS I 5“ unter „DS I“), dann aus den Verbindungslinien, zuletzt aus der Lage. Umbrochene Namen werden zusammengesetzt, gestapelte Listen richtig zugeordnet
+- **Prüfschritt:** Tabelle mit Sicherheit und Grund je Einheit, Korrektur von Name, Typ, Kürzel und übergeordneter Einheit, Ausschließen von Zeilen. Unsichere Einheiten werden einzeln bestätigt (kein Sammel-Knopf); der Server lehnt Unbestätigtes, ausgeschlossene Eltern und Zyklen ab
+- **Speichern** als JSON oder TTL über den neuen Writer (`app/writer.py`), der sich verlustfrei wieder einliest; das Ergebnis liegt als Entwurf im Verlauf
+- Am gerenderten Beispiel (84 Einheiten, ohne Quelle): 78 Zuordnungen richtig, keine falsche als „sicher“ markiert
+- API: `POST /api/import/pdf/{uuid}/analyse`, `POST /api/import/pdf/{uuid}/save` (ab Rolle editor). Grenzen: 20 Seiten, 2000 Einheiten
+- Neue Abhängigkeit: `pdfminer.six` (MIT; zieht `cryptography` für verschlüsselte PDFs nach)
+- Tests: `tests/test_pdfimport.py` (17), UI-DOM +12. Doku: Handbuch Abschnitt 16 de+en, Sicherheit, Architektur, Anforderungen, Organisationsmodell, README
+
 ### Doku: Tab „Erstellen“ für W13/W15 festgelegt, Test-Store entfernt (2026-12-02, D-57)
 
 - W13 (Organigramm aus PDF) und W15 (Assistent) bekommen einen gemeinsamen Menüpunkt „Erstellen“ mit Pflicht-Prüfschritt; Konzept in D-57 und `docs/01-anforderungen.md`, Umsetzung erst mit W13
