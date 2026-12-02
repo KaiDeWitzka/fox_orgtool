@@ -344,7 +344,7 @@ in `examples/`. Keine Skripte in den SVGs, nur `example.org`-Daten.
 
 # review.md — Review-Runde 11
 
-- **Status:** `offen` (Nacharbeit an Vibe)
+- **Status:** `erledigt` (Nacharbeit umgesetzt, Branch `vibe/orgtool-r11-nacharbeit-653971`, D-48)
 - **Autor (Vibe):** W12 Pseudonymisierungs-Prozess (D-45), PR #48 (`c97aa9b`, bereits gemerged)
 - **Umfang:** Mapping wird mit dem Dokument gelöscht (manuell und Auto-Löschung),
   `pseudonym/` mit `chmod 700`, Mapping-Datei mit `chmod 600`; Handbuch de/en, Datenschutz-Doku,
@@ -375,6 +375,7 @@ Path-Injection geschützt.
    Absturz mitten im Schreiben bleibt ein halbes JSON. `load_mapping` gibt dann `{}` zurück, und
    die „Person N“-Nummern ändern sich zwischen zwei Exporten. Fix: `os.open(..., 0o600)` in eine
    temporäre Datei schreiben, danach `os.replace` (wie `users.json` atomar).
+
 - Hinweis: Im Container läuft nur die App-UID. Die Rechte sind deshalb Grundschutz-Hygiene
   (Least Privilege, auch bei Backups des Volumes), keine akute Lücke. Punkt 1 dagegen betrifft
   direkt die DSGVO-Zusage aus D-45.

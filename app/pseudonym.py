@@ -11,6 +11,7 @@ abgebildet. TTL/RDF wird graph-basiert pseudonymisiert (rdflib), nicht nur per L
 
 import hashlib
 import json
+import os
 import re
 from contextlib import suppress
 from pathlib import Path
@@ -46,8 +47,14 @@ def save_mapping(data_dir: str | Path, uuid: str, mapping: dict[str, str]) -> No
     p.parent.mkdir(parents=True, exist_ok=True)
     with suppress(OSError):
         p.parent.chmod(0o700)  # W12/D-45: Klarname-Mappings nur fuer die App-UID (DSGVO)
-    p.write_text(json.dumps(mapping, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
-    p.chmod(0o600)  # W12/D-45: Least Privilege
+    # R11: atomar schreiben und direkt mit 0o600 anlegen (nie Umask-Rechte, kein halbes JSON)
+    payload = json.dumps(mapping, ensure_ascii=False, indent=1, sort_keys=True).encode("utf-8")
+    tmp = p.with_name(p.name + ".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "wb") as fh:
+        fh.write(payload)
+    os.replace(tmp, p)  # atomar
+    p.chmod(0o600)
 
 
 def delete_mapping(data_dir: str | Path, uuid: str) -> None:
@@ -55,6 +62,34 @@ def delete_mapping(data_dir: str | Path, uuid: str) -> None:
     Re-Identifikationsquelle (DSGVO, W12/D-45). Ungueltige UUID wird ignoriert."""
     with suppress(ValueError, OSError):
         mapping_path(data_dir, uuid).unlink(missing_ok=True)
+
+
+def repair_mapping_permissions(data_dir: str | Path) -> None:
+    """R11: Rechte reparieren (Altbestand vor W12) — Verzeichnis 0o700, Mapping-Dateien 0o600."""
+    d = Path(data_dir) / "pseudonym"
+    if not d.is_dir():
+        return
+    with suppress(OSError):
+        d.chmod(0o700)
+    for f in d.glob("*.json"):
+        with suppress(OSError):
+            f.chmod(0o600)
+
+
+def cleanup_orphan_mappings(data_dir: str | Path, known_uuids: set[str]) -> list[str]:
+    """R11/D-45: verwaiste Mappings loeschen — Datei im pseudonym/-Verzeichnis, deren UUID
+    nicht mehr in der Dokument-Tabelle steht (Dokument vor W12 geloescht)."""
+    d = Path(data_dir) / "pseudonym"
+    removed: list[str] = []
+    if not d.is_dir():
+        return removed
+    for f in sorted(d.glob("*.json")):
+        m = _UUID_RE.fullmatch(f.stem)
+        if m and m.group(0) not in known_uuids:
+            with suppress(OSError):
+                f.unlink()
+                removed.append(m.group(0))
+    return removed
 
 
 def _slug(text: str) -> str:

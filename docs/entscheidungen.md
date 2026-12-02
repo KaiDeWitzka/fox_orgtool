@@ -456,6 +456,13 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **UC 9 (PDF2JSON/PDF2TTL):** PDF-Import als eigene Welle (W13) in `docs/01-anforderungen.md`
   aufgenommen
 
+## D-48: Nacharbeit Review-Runde 11 zu W12 — DSGVO-Hygiene Pseudonym-Mappings (2026-12-02)
+
+- **Verwaiste Mappings:** beim Start und im Cleanup werden Mapping-Dateien gelöscht, deren UUID nicht mehr in der Dokument-Tabelle steht (Dokumente vor W12 gelöscht) — sonst Re-Identifikationsquelle trotz D-45. `cleanup_orphan_mappings()` in `app/pseudonym.py`, aufgerufen in `web.py` (Lifespan) und `cleanup_storage_conn()`
+- **Rechte-Reparatur:** `pseudonym/` → `0o700`, vorhandene Mappings → `0o600` (`repair_mapping_permissions()`, Start + Cleanup) — Altbestand vor W12 hatte teils `0o644`
+- **Atomares Schreiben:** `save_mapping` per `os.open(..., 0o600)` + tmp + `os.replace` — direkt eingeschränkte Rechte, kein partielles JSON bei Absturz
+- Regressionstests `tests/test_nacharbeit_r11.py` (zuerst rot)
+
 ## D-47: Weitere Use Cases UC 10 + UC 11 aufgenommen (2026-12-01, Kai)
 
 - **UC 10 (W14): PDF nachträglich barrierefrei machen** — bestehendes PDF → barrierefreies PDF
@@ -464,3 +471,10 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **UC 11 (W15): Assistent „Daten → Orga“** — geführter Frage-Antwort-Dialog baut valide
   JSON/TTL-Datenquelle (Organigramm-Vorlage), die gerendert/exportiert wird
 - Beide als Backlog in `docs/01-anforderungen.md` (W14/W15) und STAND.md; Umsetzung erst nach Go
+
+## D-48: Nacharbeit Review-Runde 11 zu W12 — DSGVO-Hygiene Pseudonym-Mappings (2026-12-02)
+
+- **Verwaiste Mappings:** beim Start und im Cleanup werden Mapping-Dateien gelöscht, deren UUID nicht mehr in der Dokument-Tabelle steht (Dokumente vor W12 gelöscht) — sonst Re-Identifikationsquelle trotz D-45. `cleanup_orphan_mappings()` in `app/pseudonym.py`, aufgerufen in `web.py` (Lifespan) und `cleanup_storage_conn()`
+- **Rechte-Reparatur:** `pseudonym/` → `0o700`, vorhandene Mappings → `0o600` (`repair_mapping_permissions()`, Start + Cleanup) — Altbestand vor W12 hatte teils `0o644`
+- **Atomares Schreiben:** `save_mapping` per `os.open(..., 0o600)` + tmp + `os.replace` — direkt eingeschränkte Rechte, kein partielles JSON bei Absturz
+- Regressionstests `tests/test_nacharbeit_r11.py` (zuerst rot)
