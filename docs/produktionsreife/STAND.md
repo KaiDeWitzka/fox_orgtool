@@ -64,6 +64,7 @@ docs/07-benutzerhandbuch-bilder.md/.en.md plus SVG-Bilder unter docs/screenshots
 
 ## Offene Fragen
 
+- **Review-Runde 11 (Claude, 2026-12-02) zu W12:** Nacharbeit an Vibe: verwaiste Mappings von vor W12 gelöschten Dokumenten werden nie entfernt (DSGVO, D-45), alte Mapping-Rechte bleiben `0o644`, Mapping nicht atomar geschrieben. Details in `review.md`.
 - **Logo (Kai, 2026-12-01, D-44):** Variante B „Fuchskopf mit Organigramm“ eingebaut (Kopfzeile, Favicon, README). Offen: dasselbe Logo als Store-Icon im Runtipi-Store (`fox_tmp`/`foxhole`) nachziehen.
 - **Review-Runden 2–8 (Claude, 2026-12-01):** APPROVED 2, 3, 6. Nacharbeit an Vibe: **R5 kritisch** (pseudonymisiertes PDF bettet die Original-Quelldatei ein; TTL-Pseudonymisierung lässt URIs/Namensreste stehen), **R8 wichtig** (Aussperren: erster Store-User ohne Admin bzw. letzter Admin herabgestuft), R4 (Referate-Zählung, Ebenen nach D-30), R7 (v1 teilt den Router mit v0). Details in `review.md`. Entscheidungen Kai (D-40): R5/1 und R8/1+2 sind Release-Blocker; v1 wird nur lesend.
 - **Review-Runde 9 (Claude, 2026-12-01):** Nacharbeit an Vibe: Senken von Max. Organigramme/Aufbewahrung löscht sofort und ohne Rückfrage (auch freigegebene Stände; Frage an Kai offen), `PATCH /api/v1/settings` widerspricht D-40, `max_upload_mb` bis 1024 bei `mem_limit: 512m`. Entscheidung Kai (D-42): freigegebene Stände sind **kein** Löschschutz („Tool bleibt Tool, keine Wissensquelle auf Dauer“).
