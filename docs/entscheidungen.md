@@ -514,10 +514,30 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Optionen-Toolbar immer sichtbar:** Layout/Farbschema/Suche/Zoom/Export liegt nicht mehr im versteckten `#viewer`, sondern direkt über der Karte; ohne geladenes Dokument sind die Controls deaktiviert (`setToolbarEnabled(false)`), nach Anzeigen wieder aktiv
 - UI-DOM +6 Checks (Toolbar sichtbar/deaktiviert ohne Dokument, Zahnrad vorhanden + aktiviert Tab, Toolbar nach Anzeigen aktiv). Gate grün
 
-## D-52: UI (2026-12-02, Kai): Schnellauswahl + IDs + gerahmtes oberes Menü
+## D-52: Organisationsmodell der öffentlichen Verwaltung als Vorgabe (2026-12-02, Kai)
+
+- Kais Regelwerk zum Aufbau deutscher Behörden ist Vorgabe für Menschen und KIs im Orgatool:
+  `docs/08-organisationsmodell.md`. Bisher nur an den öffentlichen BMDS-Organisationsdaten erprobt
+  (D-46). Ergänzt um die nachgeprüften GGO-Stellen (§ 8 Mindestgrößen, § 10 Ausnahme für Stäbe
+  und Projektgruppen, § 7 ein Referat je Person), die Variante „Gruppe“ und den Hinweis, dass
+  Landes-Geschäftsordnungen andere Richtwerte haben.
+- **W16 (umgesetzt, ohne Änderung am Datenformat):** `app/orgmodell.py` leitet aus dem Typ die
+  Kategorie nach Abschnitt 6.2 ab; der Typ bleibt unverändert. Bericht: neue Hinweise
+  `typ_unbekannt`, `typ_varianten` (Typ als RDF-Klassenname neben der Bezeichnung),
+  `ggo_abteilung`, `ggo_unterabteilung` (unter 5 Referaten, nur Bund) sowie `by_kategorie`.
+  `doppelte_leitung` ist ein Hinweis statt einer Warnung (Doppelspitze ist zulässig). Fix:
+  „Referat ohne Leitung“ traf auch die Referatsgruppe.
+- **Bund erkennen:** Solange es kein Träger-Feld gibt, gilt ein Dokument als Bund, wenn Typ oder
+  Name einer Wurzel mit „Bundesministerium“ oder „Bundeskanzleramt“ beginnt.
+- **W17 (Backlog, braucht Go):** Träger und Behördenstufe, Ebenen-Label je Träger (kommunale
+  Abteilung unter dem Amt), Aufsicht und „betreut“ als Relationen, Positionsfelder `vertretung`
+  und `bemerkung` mit kontrolliertem Status, KGSt-Kennziffer. Erweitert das Datenformat und
+  betrifft JSON, TTL und API v1.
+## D-53: UI (2026-12-02, Kai): Schnellauswahl + IDs + gerahmtes oberes Menü
 
 - **Schnellauswahl** neben dem Upload-Bereich: zuerst der letzte freigegebene Stand (Badge), darunter die 2 neuesten Historie-Einträge — je Button Name, Datum, Format, `#ID`; Klick lädt die Karte
 - **IDs für alle hochgeladenen Dateien:** Kurzform der UUID (`uuid.slice(0,8)`) als erste Spalte der Historie und in allen Dokument-Selects (Bericht, Vergleich, Pseudonymisieren, Freigabe) — „dann lässt es sich besser unterscheiden"
 - **Oberes Menü gerahmt + beschriftet:** Optionen-Toolbar als `menu-frame` (Rand, Label „Optionen“), Zoom-Gruppe bekommt wie die anderen Gruppen `tool-group` + Label
 - Bericht-Tab geprüft: Auswahl im Doc-Select rendert Befunde/Kennzahlen des gewählten Stands (per `textContent`, „In Karte zeigen“ springt hinein) — plus ID im Select
 - UI-DOM-Checks angepasst/erweitert (9 Spalten, ID-Spalte, Menü-Rahmen, Zoom-Label, Schnellauswahl, Bericht-Select mit ID). Gate grün. Doku: Handbuch 02/2 de+en, CHANGELOG, STAND
+

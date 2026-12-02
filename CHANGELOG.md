@@ -2,12 +2,20 @@
 
 ## [Unreleased]
 
-### UI: Schnellauswahl, Datei-IDs und gerahmtes oberes Menü (2026-12-02, D-52)
+### Organisationsmodell der Verwaltung als Vorgabe (2026-12-02, D-52, W16)
+
+- Neue Vorgabe `docs/08-organisationsmodell.md` (Kais Regelwerk, ergänzt um nachgeprüfte GGO-Stellen). Bisher nur an den öffentlichen BMDS-Daten erprobt
+- `app/orgmodell.py`: Kategorie je Einheit nach Abschnitt 6.2 (Linie, Stab, Leitungsfunktion, Arbeits-/Projektgruppe, Sonderaufgabe, Gremium, Beauftragte, Mitbestimmung, Sonstige), aus dem Typ abgeleitet; der Typ selbst bleibt unverändert
+- Bericht: neue Hinweise `typ_unbekannt`, `typ_varianten`, `ggo_abteilung`, `ggo_unterabteilung` (unter 5 Referaten, nur Bund) und Zählung `by_kategorie`; `doppelte_leitung` ist jetzt ein Hinweis statt einer Warnung
+- Fix: „Referat ohne Leitung“ traf über den Teilstring „referat“ auch die Referatsgruppe
+- Tests: `tests/test_orgmodell.py` (Regressionstest Referatsgruppe vorher rot). Doku: Handbuch de+en, Anforderungen W16/W17, README
+### UI: Schnellauswahl, Datei-IDs und gerahmtes oberes Menü (2026-12-02, D-53)
 
 - **Schnellauswahl** neben dem Upload: letzter freigegebener Stand (Badge) + 2 neueste Historie-Einträge als Buttons mit Name, Datum, Format und `#ID`; Klick lädt die Karte
 - **IDs** (UUID-Kurzform) als erste Spalte der Historie und in allen Dokument-Selects (Bericht, Vergleich, Pseudonymisieren, Freigabe)
 - **Oberes Menü** (Optionen-Toolbar) mit Umrandung und Beschriftung „Optionen“; Zoom-Gruppe mit Label wie die übrigen Gruppen
-- UI-DOM-Checks erweitert. Gate grün. Doku: D-52, Handbuch 02/2 de+en, STAND
+- UI-DOM-Checks erweitert. Gate grün. Doku: D-53, Handbuch 02/2 de+en, STAND
+
 
 ### UI: Einstellungen + Optionen wie fox_netmap sichtbar (2026-12-02, D-51)
 

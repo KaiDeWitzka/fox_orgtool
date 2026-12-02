@@ -193,6 +193,10 @@ const I18N = {
     kind_nn_markierung: "N.N.-Markierung",
     kind_fehlende_eltern: "Fehlende Elterndaten",
     kind_einheit_ohne_posten: "Einheit ohne Posten",
+    kind_typ_unbekannt: "Unbekannter Typ",
+    kind_typ_varianten: "Typvarianten",
+    kind_ggo_abteilung: "Abteilung unter GGO-Richtwert",
+    kind_ggo_unterabteilung: "Unterabteilung unter GGO-Richtwert",
     action_show_map: "Im Organigramm anzeigen",
   },
   en: {
@@ -386,6 +390,10 @@ const I18N = {
     kind_nn_markierung: "N.N. marker",
     kind_fehlende_eltern: "Missing parent data",
     kind_einheit_ohne_posten: "Unit without positions",
+    kind_typ_unbekannt: "Unknown type",
+    kind_typ_varianten: "Type variants",
+    kind_ggo_abteilung: "Abteilung below GGO guideline",
+    kind_ggo_unterabteilung: "Unterabteilung below GGO guideline",
     action_show_map: "Show in org chart",
   },
 };

@@ -142,6 +142,14 @@ leadership role**, **duplicate leadership role**, **N.N. marker**, **missing par
 chart" jumps straight to the highlighted unit in the map. API:
 `GET /api/documents/{uuid}/report`.
 
+Notes from the [organisation model](08-organisationsmodell.md) (D-52, German) are added:
+**unknown type** (the type fits no category and is kept anyway), **type variants** (similar
+types, one of them an RDF class name, typically after a TTL import) and, for federal ministries
+only, **Abteilung or Unterabteilung below the GGO guideline** (fewer than 5 Referate). These are
+notes, not errors. A duplicate leadership role is a note as well, since joint leadership is
+allowed. `by_kategorie` counts the units per category (line, staff, leadership function, board,
+commissioner etc.).
+
 The report also shows a **Key figures** block (UC 4): total units, total positions,
 depth/width of the tree, units per **D-30 level with name** (e.g. Leitung/Abteilung/Referat — the same levels as the color scheme and tree, W10/R4), departments and Referate **exactly by type** (Referatsgruppe/Stabsreferat do not count as Referat), Ø Referate per department,
 vacant positions and vacancy rate. **"Export key figures as CSV (for Excel)"** downloads them as
