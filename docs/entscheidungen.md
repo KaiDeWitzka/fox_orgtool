@@ -443,14 +443,6 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   Verweise); der Test `tests/test_logo.py` sichert das ab. Das Logo funktioniert hell und dunkel ohne
   eigene Dunkel-Variante.
 
-## D-47: Weitere Use Cases UC 10 + UC 11 aufgenommen (2026-12-01, Kai)
-
-- **UC 10 (W14): PDF nachträglich barrierefrei machen** — bestehendes PDF → barrierefreies PDF
-  (BITV 2.0/PDF/UA: Strukturbaum, Titel, Sprache, Lesereihenfolge, Alt-Texte); Ansatz Re-Render
-  aus JSON/TTL-Quelle vs. Tagging via pikepdf wird bei Umsetzung gewählt
-- **UC 11 (W15): Assistent „Daten → Orga“** — geführter Frage-Antwort-Dialog baut valide
-  JSON/TTL-Datenquelle (Organigramm-Vorlage), die gerendert/exportiert wird
-- Beide als Backlog in `docs/01-anforderungen.md` (W14/W15) und STAND.md; Umsetzung erst nach Go
 ## D-46: Originaldaten (BMDS) sind öffentlich — Veröffentlichung erlaubt (2026-12-01, Kai)
 
 - Die Original-Organigrammdaten des BMDS sind auf der Behördenseite frei verfügbar → sie dürfen
@@ -463,3 +455,12 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   bereitliegt
 - **UC 9 (PDF2JSON/PDF2TTL):** PDF-Import als eigene Welle (W13) in `docs/01-anforderungen.md`
   aufgenommen
+
+## D-47: Weitere Use Cases UC 10 + UC 11 aufgenommen (2026-12-01, Kai)
+
+- **UC 10 (W14): PDF nachträglich barrierefrei machen** — bestehendes PDF → barrierefreies PDF
+  (BITV 2.0/PDF/UA: Strukturbaum, Titel, Sprache, Lesereihenfolge, Alt-Texte); Ansatz Re-Render
+  aus JSON/TTL-Quelle vs. Tagging via pikepdf wird bei Umsetzung gewählt
+- **UC 11 (W15): Assistent „Daten → Orga“** — geführter Frage-Antwort-Dialog baut valide
+  JSON/TTL-Datenquelle (Organigramm-Vorlage), die gerendert/exportiert wird
+- Beide als Backlog in `docs/01-anforderungen.md` (W14/W15) und STAND.md; Umsetzung erst nach Go

@@ -74,6 +74,16 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Sicherheit: Fehler-Rendering per textContent (kein HTML), CSRF-Middleware gilt für die
   POSTs; Barrierefreiheit: Textarea mit Label, Status via aria-live, Tastatur bedienbar
 
+## Welle 13 (W13) — UC 9: PDF2JSON & PDF2TTL ⏳ (Backlog, Kai 2026-12-01)
+
+- Use Case: ein als PDF vorliegendes Organigramm (z. B. öffentlich verfügbares BMDS-Organigramm,
+  siehe D-46) wieder in das maschinenlesbare Quellformat (JSON/TTL) zurückführen — PDF2JSON und
+  PDF2TTL als Import-Richtung neben JSON/TTL → SVG/PDF
+- Anforderungen (noch zu schärfen): Textextraktion aus dem PDF, Struktur-Erkennung
+  (Einheiten, Posten, Hierarchie), Zuordnung zu den bestehenden Parsern/Models; Qualität über
+  Konsistenz-Report (UC 2) sichtbar machen; nie still raten — unklare Stellen markieren
+- Umsetzung als eigener Wave mit Tests (z. B. öffentliches Beispiel-PDF + erwartetes JSON/TTL)
+
 ## Welle 14 (W14) — UC 10: PDF nachträglich barrierefrei machen ⏳ (Backlog, Kai 2026-12-01)
 
 - Use Case: ein bestehendes PDF (z. B. öffentlich veröffentlichtes Organigramm-PDF, D-46 in PR #50)
@@ -93,12 +103,3 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Umsetzung: eigener Tab „Assistent“ (oder CLI) mit Schritt-Dialog, Validierung je Schritt
   (UC 2/UC 8), Export als JSON/TTL in die History; barrierefrei (Tastatur, aria-live, Labels)
 - Tests: geführter Durchlauf erzeugt valides JSON/TTL, das der Parser akzeptiert und rendert
-## Welle 13 (W13) — UC 9: PDF2JSON & PDF2TTL ⏳ (Backlog, Kai 2026-12-01)
-
-- Use Case: ein als PDF vorliegendes Organigramm (z. B. öffentlich verfügbares BMDS-Organigramm,
-  siehe D-46) wieder in das maschinenlesbare Quellformat (JSON/TTL) zurückführen — PDF2JSON und
-  PDF2TTL als Import-Richtung neben JSON/TTL → SVG/PDF
-- Anforderungen (noch zu schärfen): Textextraktion aus dem PDF, Struktur-Erkennung
-  (Einheiten, Posten, Hierarchie), Zuordnung zu den bestehenden Parsern/Models; Qualität über
-  Konsistenz-Report (UC 2) sichtbar machen; nie still raten — unklare Stellen markieren
-- Umsetzung als eigener Wave mit Tests (z. B. öffentliches Beispiel-PDF + erwartetes JSON/TTL)
