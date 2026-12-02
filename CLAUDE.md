@@ -34,6 +34,8 @@ Session-Brief (`AGENT-UEBERGABE.md`).
 - Commits: Deutsch, Conventional Commits, Umlaute im Betreff als `ae oe ue ss`,
   `Co-authored-by`-Trailer.
 - Jeder Fix bekommt einen Regressionstest, der vorher fehlschlägt und nachher besteht.
+- D-, W- und Review-Nummern erst direkt vor dem Push vergeben, bis dahin `D-NEU`
+  (`UEBERGABE.md` 9.7, Guard in `tests/test_docs.py`).
 - Bewegt sich `HEAD` unerwartet: anhalten und Kai fragen, nicht rebasen.
 - Selbstberichte von Unteragenten zählen erst, wenn das Gate sie bestätigt hat.
 

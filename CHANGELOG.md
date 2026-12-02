@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-### Organisationsmodell Teil 2: Träger, Ebenen je Träger, Aufsicht, Positionsfelder (2026-12-02, D-54, W17)
+### Organisationsmodell Teil 2: Träger, Ebenen je Träger, Aufsicht, Positionsfelder + Arbeitsprotokoll: laufende Nummern erst vor dem Push (2026-12-02, D-54, W17)
 
 - **Neue optionale Felder** in JSON und TTL (`docs/08-organisationsmodell.md` Abschnitt 11): Träger, Behördenstufe, Bundesland, AGS, Rechtsform, Ebenen-Label, KGSt-Kennziffer, Vertretung, Bemerkung und Relationen (betreut, Dienst-, Rechts-, Fachaufsicht; Aufsicht auch nach außen). Beispiel `examples/kommune-beispiel.json`
 - **Kommune:** Verwaltungsspitze → Dezernat → Amt/Fachbereich → Fachdienst/Abteilung/Sachgebiet in Baum, Farbschema „Ebenen“ und Kennzahlen. Fix: eine kommunale Abteilung stand auf der Ebene des Amts darüber
@@ -12,6 +12,8 @@
 - Detail-Panel zeigt die neuen Angaben und die Beziehungen der Einheit; Suche findet Vertretung/Bemerkung; Versionsvergleich meldet einen Wechsel der Vertretung
 - **Datenschutz:** die Vertretung wird beim Pseudonymisieren wie ein Personenname ersetzt
 - Tests: `tests/test_organisationsmodell_w17.py` (23, drei Regressionstests vorher rot), UI-DOM +4. Doku: D-54, Handbuch Abschnitt 15 de+en, 08-organisationsmodell, Anforderungen, STAND
+- `UEBERGABE.md` 9.7 und `CLAUDE.md`: D-, W- und Review-Nummern erst direkt vor dem Push vergeben, bis dahin ein Platzhalter (9.7); bei Kollision nummeriert der spätere PR um, Abschnitte werden nie zusammengeführt
+- Guard in `tests/test_docs.py`: D-Nummern eindeutig, neueste zuletzt, kein übrig gebliebener Platzhalter (hätte die doppelte D-48 aus #53/#54 im Gate gestoppt)
 
 ### Organisationsmodell der Verwaltung als Vorgabe (2026-12-02, D-52, W16)
 
