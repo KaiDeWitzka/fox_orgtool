@@ -1,6 +1,6 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-02, main `9c763fe` (bis #68 gemerged). W13 Organigramm aus PDF (D-58) auf `vibe/w13-164fb6`; W15 Assistent im Backlog.
+Stand: 2026-12-02, main `54d2e79` (bis #69 gemerged, W13 D-58). W15 Assistent (D-59) auf `vibe/w15-164fb6`.
 
 CI-Monitoring: alle PRs #25–#51 laufend beobachtet — durchgehend grün (gitleaks, codeql ×3, ci mit test 3.12/3.13 + docker, scan ×2). Von Vibe gefixt: PR #40 (Konflikt/D-Nummern nach #41/#42), #45 (prettier + D-42-Kollision), #48 (prettier nach main-Merge + D-44→D-45). Kampagne W0–W12 produktionsreif; alle Review-Runden R2–R10 erledigt; Release-Blocker (D-40) behoben und vom Reviewer bestätigt.
 
@@ -44,7 +44,7 @@ Abweichung); eine Teilbogen-Verschiebung wuerde Labels aus der Segmentmitte ruec
 
 ## Naechste Welle
 
-**W14 (UC 10) gestartet auf Go von Kai (2026-12-02):** hochgeladene PDFs werden barrierefrei remediiert (D-50). **Danach Backlog nach Go:** UC 9 PDF2JSON/TTL (W13), UC 11 Assistent (W15), v1-externe Funktionen (D-40), Fantasie-Version der Originaldaten (D-46). Release v0.4.2 ist durch (PR #50); Tag/Store-Icon siehe D-44.
+**W14 (UC 10) gestartet auf Go von Kai (2026-12-02):** hochgeladene PDFs werden barrierefrei remediiert (D-50). **Danach Backlog nach Go:** ~~UC 9 PDF2JSON/TTL (W13)~~ erledigt (D-58), ~~UC 11 Assistent (W15)~~ erledigt (D-59), v1-externe Funktionen (D-40), Fantasie-Version der Originaldaten (D-46). Release v0.4.2 ist durch (PR #50); Tag/Store-Icon siehe D-44.
 
 Nach W8 (2026-12-01, Kai): Einstellungen-Tab wie fox_netmap umgebaut (D-38) — gemerged als PR #41
 (c4bc8c7). Laufzeit-Einstellungen (lang, theme, max_upload_mb, max_files_per_request,
@@ -65,8 +65,8 @@ docs/07-benutzerhandbuch-bilder.md/.en.md plus SVG-Bilder unter docs/screenshots
 - ~~**Review-Runde 9 (Claude, 2026-12-01):**~~ → erledigt in W10 (PR #46) — ehemals: Nacharbeit an Vibe: Senken von Max. Organigramme/Aufbewahrung löscht sofort und ohne Rückfrage (auch freigegebene Stände; Frage an Kai offen), `PATCH /api/v1/settings` widerspricht D-40, `max_upload_mb` bis 1024 bei `mem_limit: 512m`. Entscheidung Kai (D-42): freigegebene Stände sind **kein** Löschschutz („Tool bleibt Tool, keine Wissensquelle auf Dauer“).
 - ~~**Review-Runde 10 (Claude, 2026-12-01):**~~ → erledigt in W11 (PR #47) — ehemals: Doku APPROVED. Kleine Nacharbeit: SVG-Ausgabe nicht reproduzierbar (`app/layout.py:719`, Reihenfolge über ein Set); Handbuch §5/§7/§9 nach den Fixes aus Runde 5 und 9 anpassen.
 - **Release-Blocker (D-40) vom Reviewer bestätigt behoben** (Claude, 2026-12-01, `main` `bad4e7f`): R5/1 und R8/1+2 mit denselben Proben wie in der Review nachgestellt, jetzt grün.
-- **Backlog: UC 11** (Kai, 2026-12-01, D-47) — Assistent „Daten → Orga“ (geführter Wizard baut JSON/TTL-Vorlage). Als W15 in `docs/01-anforderungen.md`, Umsetzung nach Go — ~~UC 10 (PDF barrierefrei)~~ → erledigt in W14 (D-50, Go von Kai 2026-12-02: hochgeladene PDFs werden remediiert)
-- **Backlog: UC 9 PDF2JSON & PDF2TTL** (Kai, 2026-12-01) — PDF-Organigramm (z. B. öffentliches BMDS-PDF, D-46) nach JSON/TTL importieren; in `docs/01-anforderungen.md` als W13 aufgenommen, Umsetzung nach Go
+- ~~**Backlog: UC 11**~~ → erledigt in W15 (D-59) — ehemals: (Kai, 2026-12-01, D-47) — Assistent „Daten → Orga“ (geführter Wizard baut JSON/TTL-Vorlage). Als W15 in `docs/01-anforderungen.md`, Umsetzung nach Go — ~~UC 10 (PDF barrierefrei)~~ → erledigt in W14 (D-50, Go von Kai 2026-12-02: hochgeladene PDFs werden remediiert)
+- ~~**Backlog: UC 9 PDF2JSON & PDF2TTL**~~ → erledigt in W13 (D-58) — ehemals: (Kai, 2026-12-01) — PDF-Organigramm (z. B. öffentliches BMDS-PDF, D-46) nach JSON/TTL importieren; in `docs/01-anforderungen.md` als W13 aufgenommen, Umsetzung nach Go
 - **Backlog: Originaldaten (BMDS, öffentlich, D-46)** — Fantasie-Version zum Testen der Pseudonymisierung (`examples/…-fantasie.*`) wird erstellt, sobald die Originaldatei vorliegt
 - ~~**Review-Runde 11 (Claude, zu W12):**~~ → Nacharbeit umgesetzt (D-49, Branch `vibe/orgtool-r11-nacharbeit-653971`): verwaiste Mappings entfernt, Rechte repariert, atomares Schreiben — ehemals offen
 - **Backlog: v1 für externe Nutzung einzelner Funktionen** (Kai, 2026-12-01, D-40) — v1 so
@@ -118,7 +118,7 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | —     | Logo Fuchskopf (D-44)                                           | erledigt            | PR #49                                                        |
 | W14   | UC 10: PDF-Upload barrierefrei remediieren (D-50)               | erledigt            | `tests/test_pdfua.py`, Branch `vibe/orgtool-w14-pdfua-8afaf6` |
 | W13   | UC 9 Organigramm aus PDF, Tab „Erstellen“ (D-57, D-58)          | erledigt            | `tests/test_pdfimport.py`, UI-DOM                             |
-| W15   | UC 11 Assistent, zweiter Einstieg im Tab „Erstellen“ (D-57)     | Backlog             | `docs/01-anforderungen.md`, D-47                              |
+| W15   | UC 11 Assistent, zweiter Einstieg im Tab „Erstellen“ (D-59)     | erledigt            | `tests/test_wizard.py`, UI-DOM                                |
 | W14   | UC 10 PDF barrierefrei (D-50)                                   | erledigt            | `tests/test_pdfua.py`                                         |
 | W16   | Organisationsmodell: Kategorien + Hinweise (D-52)               | erledigt            | `tests/test_orgmodell.py`                                     |
 | W17   | Organisationsmodell: Träger, Relationen, Positionsfelder (D-54) | erledigt            | `tests/test_organisationsmodell_w17.py`                       |

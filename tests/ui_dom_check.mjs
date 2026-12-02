@@ -66,6 +66,24 @@ const w0 = (() => {
       w.__importBody = opts.body;
       return json({ created: [{ uuid: "abc123", title: "Plan als PDF", version: "2026-12-01", format: "json", filename: "plan.json", sha256: "z", size: 1, uploaded_at: "2026-12-02T10:00:00+00:00", expires_at: "2027-03-02T10:00:00+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 1, status: "entwurf" }], errors: [] }, 201);
     }
+    if (u === "/api/create/vorlagen")
+      return json({ carriers: ["bund", "land", "kommune", "mittelbar"], authority_levels: ["oberste", "obere", "mittlere", "untere"], status: ["besetzt", "unbesetzt", "vertreten"],
+        special: [{ type: "Stabsstelle", role: "Leitung" }],
+        templates: { bund: { root_types: ["Bundesministerium"], root_role: "Bundesminister:in", authority_levels: true, levels: [
+          { id: "abteilung", label: "Abteilung", types: ["Abteilung"], role: "Abteilungsleitung", optional: false, preset: true },
+          { id: "unterabteilung", label: "Unterabteilung", types: ["Unterabteilung", "Gruppe"], role: "Unterabteilungsleitung", optional: true, preset: false },
+          { id: "referat", label: "Referat", types: ["Referat"], role: "Referatsleitung", optional: false, preset: true },
+        ] } } });
+    if (u === "/api/create/check" && opts.method === "POST") {
+      w.__wizCheck = opts.body;
+      if (w.__wizFail) return json({ detail: "Kürzel „Z“ kommt doppelt vor" }, 422);
+      return json({ ok: true, report: { unit_count: 3, position_count: 3, findings: [{ severity: "hinweis", unit_name: "Abteilung <i>Z</i>", detail: "1 Referat(e)" }] },
+        svg: JSON.parse(opts.body).preview ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><g class="ot-node" tabindex="0" data-id="org"><text>X</text></g><script>window.__wizXss=1</script></svg>' : undefined });
+    }
+    if (u === "/api/create/save" && opts.method === "POST") {
+      w.__wizSave = opts.body;
+      return json({ created: [{ uuid: "abc123", title: "Organigramm BMB", version: "2026-12-02", format: "ttl", filename: "o.ttl", sha256: "w", size: 1, uploaded_at: "2026-12-02T10:00:00+00:00", expires_at: "2027-03-02T10:00:00+00:00", retention_days: 90, max_documents: 20, unit_count: 3, position_count: 3, status: "entwurf" }], errors: [] }, 201);
+    }
     if (u === "/api/documents/abc123" && opts.method === "DELETE") return json({ deleted: "abc123" });
     if (u === "/api/examples/bund" && opts.method === "POST")
       return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "organigramm-beispiel.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" }], errors: [] }, 201);
@@ -582,6 +600,69 @@ doc.querySelector("#import-save").click();
 await sleep(100);
 check("Speichern schickt bestaetigten Vorschlag als TTL", (() => { try { const b = JSON.parse(w.__importBody); return b.format === "ttl" && b.units.length === 2 && b.units[1].confirmed === true; } catch (e) { return false; } })());
 check("Nach dem Speichern: neues Organigramm in der Karte", doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm" && doc.querySelector("#viewer").hidden === false);
+
+// --- Erstellen: Assistent (W15 / UC 11) ---------------------------------------------------
+const setVal = (sel, v, ev = "input") => {
+  const el = doc.querySelector(sel);
+  el.value = v;
+  el.dispatchEvent(new w.Event(ev, { bubbles: true }));
+};
+doc.querySelector('.tab[data-tab="erstellen"]').click();
+await sleep(20);
+check("Erstellen: Einstieg Aus PDF vorgewaehlt, Assistent verborgen", doc.querySelector("#create-mode-pdf").getAttribute("aria-pressed") === "true" && doc.querySelector("#create-wiz").hidden);
+doc.querySelector("#create-mode-wiz").click();
+await sleep(60);
+check("Assistent: laedt Vorlagen, Schritt 1 aktiv", calls.some((c) => c.url === "/api/create/vorlagen") && !doc.querySelector("#create-wiz").hidden && doc.querySelector("#create-pdf").hidden && doc.querySelector('#wiz-steps [aria-current="step"]').textContent === "Organisation");
+const checksBefore = calls.filter((c) => c.url === "/api/create/check").length;
+doc.querySelector("#wiz-next").click();
+await sleep(30);
+check("Schritt 1: Pflichtfelder geprueft, Fokus im Namensfeld, kein Serveraufruf", !doc.querySelector("#wiz-errors").hidden && doc.querySelector("#wiz-org-name").getAttribute("aria-invalid") === "true" && doc.activeElement === doc.querySelector("#wiz-org-name") && calls.filter((c) => c.url === "/api/create/check").length === checksBefore);
+setVal("#wiz-org-name", "Bundesministerium für Beispiele");
+setVal("#wiz-carrier", "bund", "change");
+check("Traeger Bund: Behoerdenstufe sichtbar, AGS verborgen, Art und Titel vorbelegt", !doc.querySelector("#wiz-level-wrap").hidden && doc.querySelector("#wiz-ags-wrap").hidden && doc.querySelector("#wiz-org-type").value === "Bundesministerium" && doc.querySelector("#wiz-title").value === "Organigramm Bundesministerium für Beispiele");
+doc.querySelector("#wiz-next").click();
+await sleep(40);
+check("Schritt 2: Ebenen aus der Vorlage, Pflichtebenen fest, Unterabteilung abgewaehlt", doc.querySelector('#wiz-steps [aria-current="step"]').textContent === "Ebenen" && doc.querySelector("#wiz-lv-abteilung").disabled && doc.querySelector("#wiz-lv-abteilung").checked && !doc.querySelector("#wiz-lv-unterabteilung").checked);
+doc.querySelector("#wiz-next").click();
+await sleep(40);
+doc.querySelector("#wiz-add-org").click();
+check("Untereinheit: Typ der naechsten Ebene vorgewaehlt, Fokus im Namen", doc.querySelector("#wiz-u-u1-type").value === "Abteilung" && doc.activeElement === doc.querySelector("#wiz-u-u1-name"));
+setVal("#wiz-u-u1-name", "Abteilung <i>Z</i>");
+setVal("#wiz-u-u1-alt", "Z");
+doc.querySelector("#wiz-add-u1").click();
+setVal("#wiz-u-u2-name", "Referat Z 1");
+check("Unter der Abteilung: Referat vorgewaehlt, Name per aria-labelledby", doc.querySelector("#wiz-u-u2-type").value === "Referat" && doc.querySelector("#wiz-u-u2-type").getAttribute("aria-labelledby") === "wiz-lbl-type wiz-u-u2-name" && doc.querySelector("#wiz-tree i") === null);
+doc.querySelector("#wiz-add-u2").click();
+doc.querySelector("#wiz-del-u3").click();
+check("Entfernen mit Rueckgaengig", !doc.querySelector("#wiz-u-u3-name") && !doc.querySelector("#wiz-undo").hidden);
+doc.querySelector("#wiz-next").click();
+await sleep(40);
+check("Schritt 4: Leitungsrollen vorgeschlagen", doc.querySelector("#wiz-p-org-0-role").value === "Bundesminister:in" && doc.querySelector("#wiz-p-u1-0-role").value === "Abteilungsleitung" && doc.querySelector("#wiz-p-u2-0-role").value === "Referatsleitung");
+setVal("#wiz-p-u2-0-role", "");
+setVal("#wiz-p-u2-0-person", "Max Muster");
+doc.querySelector("#wiz-next").click();
+await sleep(30);
+check("Posten mit Angaben ohne Rolle wird abgefangen", !doc.querySelector("#wiz-errors").hidden && doc.activeElement === doc.querySelector("#wiz-p-u2-0-role"));
+setVal("#wiz-p-u2-0-role", "Referatsleitung");
+w.__wizFail = true;
+doc.querySelector("#wiz-next").click();
+await sleep(40);
+check("Serverfehler bleibt im Schritt und wird angezeigt", doc.querySelector('#wiz-steps [aria-current="step"]').textContent === "Posten und Kontakt" && doc.querySelector("#wiz-errors").textContent.includes("doppelt"));
+w.__wizFail = false;
+doc.querySelector("#wiz-next").click();
+await sleep(80);
+check("Schritt 5: Befunde als Text, Vorschau ohne Skript und ohne Tabstopps", doc.querySelector("#wiz-findings").textContent.includes("Abteilung <i>Z</i>") && doc.querySelector("#wiz-findings i") === null && !!doc.querySelector("#wiz-preview svg") && !w.__wizXss && !doc.querySelector("#wiz-preview [tabindex]") && !doc.querySelector("#wiz-save").hidden && doc.querySelector("#wiz-next").hidden);
+check("Pruefung schickt den Baum mit Eltern", (() => { try { const b = JSON.parse(w.__wizCheck); return b.org.carrier === "bund" && b.units.length === 2 && b.units[1].parent === "u1" && b.preview === true; } catch (e) { return false; } })());
+setVal("#wiz-format", "ttl", "change");
+doc.querySelector("#wiz-save").click();
+await sleep(100);
+check("Speichern als TTL, danach Karte", (() => { try { const b = JSON.parse(w.__wizSave); return b.format === "ttl" && b.units[1].positions[0].person === "Max Muster"; } catch (e) { return false; } })() && doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
+doc.querySelector('.tab[data-tab="erstellen"]').click();
+await sleep(30);
+check("Nach dem Speichern beginnt der Assistent leer", doc.querySelector("#wiz-org-name").value === "" && doc.querySelector('#wiz-steps [aria-current="step"]').textContent === "Organisation");
+doc.querySelector("#wiz-reset").click();
+check("Neu beginnen fragt erst nach", doc.querySelector("#wiz-reset").textContent === "Wirklich verwerfen");
+doc.querySelector("#create-mode-pdf").click();
 w.__docsPdf = false;
 
 // --- Leerer Verlauf nach dem Loeschen: Beispiel-Knoepfe statt leerer Seite ----------------

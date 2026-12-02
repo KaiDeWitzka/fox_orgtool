@@ -322,3 +322,36 @@ Personennamen liest das Werkzeug nicht aus; Zeilen unter Name und Typ werden zu 
 Grenzen: höchstens 20 Seiten und 2000 Einheiten je PDF. API: `POST
 /api/import/pdf/{uuid}/analyse` (Vorschlag, speichert nichts) und `POST /api/import/pdf/{uuid}/save`
 (`{format, title, version, units}` oder `{embedded: true}`), beide ab Rolle editor.
+
+## 17. Erstellen: Organigramm mit dem Assistenten (W15)
+
+Im Tab **Erstellen** führt **Mit dem Assistenten** in fünf Schritten zu einem neuen Organigramm,
+ohne dass eine Datei vorliegen muss. Vorgeschlagene Ebenen, Bezeichnungen und Leitungsrollen
+kommen aus dem Organisationsmodell (Abschnitt 15). Der Assistent ergänzt nichts, was du nicht
+einträgst. Jeder Schritt wird geprüft, bevor es weitergeht; Fehler stehen oben im Kasten
+**Bitte prüfen**, der Cursor springt in das betroffene Feld.
+
+1. **Organisation.** Name und Träger sind Pflicht (Bund, Land, Kommune, mittelbare Verwaltung).
+   Je nach Träger kommen Behördenstufe (Bund, Land), Bundesland (Land, Kommune), Gemeindeschlüssel
+   (Kommune) oder Rechtsform (mittelbar) dazu. Titel und Version sind vorbelegt.
+2. **Ebenen.** Die Ebenen unter der Leitung, etwa im Bund Leitungsfunktion, Abteilung,
+   Unterabteilung und Referat, in der Kommune Dezernat, Amt und Sachgebiet. Pflichtebenen sind fest
+   gesetzt; Unterabteilungen sind zunächst abgewählt, weil sie nur bei sachlicher Notwendigkeit
+   vorgesehen sind. Wo es mehrere Bezeichnungen gibt (Amt oder Fachbereich), wählst du eine.
+3. **Einheiten.** **+ Untereinheit** legt eine Einheit direkt darunter an, mit dem Typ der
+   nächsten Ebene vorgewählt. Stabsstellen, Projektgruppen, Beauftragte, Gremien und Personalrat
+   lassen sich an jeder Einheit anlegen. **Entfernen** nimmt die Einheit mit allen Untereinheiten
+   heraus und lässt sich rückgängig machen. Kürzel müssen eindeutig sein.
+4. **Posten und Kontakt.** Je Einheit ist die übliche Leitungsrolle vorgeschlagen (z. B.
+   Referatsleitung). Status nur besetzt, unbesetzt oder vertreten. Personen nur eintragen, wenn die
+   Angabe veröffentlicht werden darf; ein Posten ohne Person ist gültig. Dazu optional E-Mail,
+   Telefon, Webadresse und Anschrift.
+5. **Prüfen und speichern.** Zusammenfassung, Hinweise aus dem Konsistenz-Bericht (zum Beispiel
+   weniger als fünf Referate je Abteilung im Bund) und eine Vorschau. **In den Verlauf speichern**
+   legt das Organigramm als JSON oder TTL als Entwurf ab und öffnet es in der Karte.
+
+Die Eingaben liegen nur im Speicher des Browsers, nicht in einem lokalen Speicher; ein Neuladen
+der Seite verwirft sie. **Neu beginnen** fragt einmal nach. Beziehungen außerhalb der Linie
+(Aufsicht, „betreut“) legt der Assistent nicht an, dafür gibt es den Editor. API: `GET
+/api/create/vorlagen`, `POST /api/create/check` (prüft, speichert nichts) und `POST
+/api/create/save`, alle ab Rolle editor.

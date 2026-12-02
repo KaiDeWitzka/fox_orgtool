@@ -51,6 +51,8 @@ an jedem GitHub-Release). Alle Einstellungen als `ORGT_*`-Umgebungsvariablen, si
   `POST /api/format`), Bearbeiten und als neues Organigramm laden
 - Tab „Erstellen“ (W13): Organigramm aus einem PDF auslesen, unsichere Erkennungen im
   Prüfschritt bestätigen, als JSON oder TTL speichern
+- Assistent im Tab „Erstellen“ (W15): neues Organigramm in fünf Schritten, Ebenen und Rollen nach
+  dem Organisationsmodell, Prüfung je Schritt, Vorschau, Speichern als JSON oder TTL
 - Versionsvergleich (Tab „Versionsvergleich“): Diff zweier Stände als Bericht + farblich
   markierte Karte (`GET /api/compare?a=&b=`, `/svg?compare=`)
 - REST-API: `POST/GET/DELETE /api/documents`, `GET /api/documents/{uuid}`,

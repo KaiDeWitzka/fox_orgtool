@@ -642,3 +642,23 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Bibliothek:** `pdfminer.six` (MIT, reines Python) für Text mit Position und Linien; pikepdf
   (W14) liest die Anhänge. Grenzen 20 Seiten und 2000 Einheiten; Fehler werden bereinigt gemeldet.
 - **Speichern** über `app/writer.py` (JSON und TTL, Round-Trip-getestet gegen die Parser).
+
+## D-59: W15 Assistent „Daten → Orga“, Umsetzung (2026-12-02, Kai: „Weiter mit w15“)
+
+- **Ort:** zweiter Einstieg im Tab „Erstellen“ (D-57), Umschalter statt zweier Abschnitte
+  untereinander. Der Prüfschritt ist hier eine Prüfung je Schritt plus Abschluss mit
+  Konsistenz-Bericht und Vorschau, weil nichts erkannt, sondern alles eingegeben wird.
+- **Vorlagen serverseitig** (`app/wizard.py`, `GET /api/create/vorlagen`): Ebenen, Bezeichnungen und
+  Leitungsrollen je Träger nach dem Organisationsmodell (Abschnitte 4 und 5). Bund und Land teilen
+  die Gliederung (GGO-Prüfungen gelten weiter nur im Bund), Kommune mit Dezernat, Amt/Fachbereich,
+  Abteilung/Sachgebiet/Fachdienst; mittelbare Verwaltung schlank mit Abteilung und Referat.
+  Unterabteilung ist vorab abgewählt (nur bei sachlicher Notwendigkeit).
+- **Ebenen-Label** wird je Linieneinheit mitgeschrieben (z. B. Fachbereich mit Label „Amt“), damit
+  Synonyme dieselbe Ebene bekommen (Organisationsmodell 5 und 6.1).
+- **Nie raten:** der Assistent ergänzt nur vorgeschlagene Rollen, die der Nutzer sieht und ändern
+  kann; keine Personen, keine Beziehungen. Aufsicht und „betreut“ bleiben dem Editor überlassen.
+- **Prüfung serverseitig** bei jedem „Weiter“ (`POST /api/create/check`, speichert nichts) und beim
+  Speichern; Round-Trip durch Writer und Parser, wie bei W13.
+- **Datenschutz:** Eingaben nur im Arbeitsspeicher des Browsers, kein localStorage; Personen sind
+  optional und nur, wenn sie veröffentlicht werden dürfen (Hinweis im Schritt).
+- **Writer erweitert** um Personen, Kontakt, Anschrift und AGS, die der W13-Import nicht brauchte.

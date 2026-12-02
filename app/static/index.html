@@ -165,6 +165,12 @@
       <section id="tab-erstellen" hidden aria-labelledby="h-erstellen">
         <h1 id="h-erstellen" data-i18n="h_erstellen">Erstellen</h1>
         <p class="hint" data-i18n="erstellen_hint">Ein Organigramm aus etwas erzeugen, das noch keines ist. Was das Werkzeug nicht sicher erkennt, ist markiert und wird erst nach deiner Bestätigung übernommen.</p>
+        <div class="btn-row create-modes" role="group" aria-labelledby="create-modes-label">
+          <span id="create-modes-label" class="visually-hidden" data-i18n="create_modes">Einstieg wählen</span>
+          <button type="button" id="create-mode-pdf" class="btn" aria-pressed="true" aria-controls="create-pdf" data-i18n="import_h">Aus PDF</button>
+          <button type="button" id="create-mode-wiz" class="btn" aria-pressed="false" aria-controls="create-wiz" data-i18n="wiz_h">Mit dem Assistenten</button>
+        </div>
+        <div id="create-pdf">
         <h2 data-i18n="import_h">Aus PDF</h2>
         <div class="btn-row">
           <label class="inline">
@@ -216,6 +222,88 @@
             </div>
             <p id="import-check" class="hint" aria-live="polite"></p>
           </div>
+        </div>
+        </div>
+        <div id="create-wiz" hidden>
+          <h2 data-i18n="wiz_h">Mit dem Assistenten</h2>
+          <p class="hint" data-i18n="wiz_hint">Der Assistent fragt Schritt für Schritt nach Organisation, Ebenen, Einheiten und Posten. Er schlägt Ebenen und Bezeichnungen nach dem Organisationsmodell vor und ergänzt nichts, was du nicht einträgst.</p>
+          <ol id="wiz-steps" class="wiz-steps" aria-label="Schritte" data-i18n-aria="wiz_steps_label"></ol>
+          <div id="wiz-errors" class="wiz-errors" role="alert" tabindex="-1" hidden></div>
+          <form id="wiz-form" novalidate>
+            <fieldset class="st-group wiz-step" data-step="1">
+              <legend id="wiz-legend-1"></legend>
+              <label><span data-i18n="wiz_org_name">Name der Organisation (Pflicht)</span> <input type="text" id="wiz-org-name" autocomplete="off" aria-required="true" /></label>
+              <label><span data-i18n="wiz_org_alt">Kürzel</span> <input type="text" id="wiz-org-alt" autocomplete="off" /></label>
+              <label><span data-i18n="wiz_carrier">Träger (Pflicht)</span>
+                <select id="wiz-carrier" aria-required="true" aria-describedby="wiz-carrier-hint">
+                  <option value="" data-i18n="wiz_choose">Bitte wählen</option>
+                  <option value="bund" data-i18n="carrier_bund">Bund</option>
+                  <option value="land" data-i18n="carrier_land">Land</option>
+                  <option value="kommune" data-i18n="carrier_kommune">Kommune</option>
+                  <option value="mittelbar" data-i18n="carrier_mittelbar">Mittelbare Verwaltung (Anstalt, Körperschaft, Stiftung)</option>
+                </select>
+              </label>
+              <p id="wiz-carrier-hint" class="hint" data-i18n="wiz_carrier_hint">Der Träger bestimmt, welche Ebenen vorgeschlagen werden. „Abteilung“ steht im Bund über dem Referat, in der Kommune unter dem Amt.</p>
+              <label><span data-i18n="wiz_org_type">Art der Organisation</span> <input type="text" id="wiz-org-type" list="wiz-root-types" autocomplete="off" /></label>
+              <datalist id="wiz-root-types"></datalist>
+              <label id="wiz-level-wrap" hidden><span data-i18n="wiz_authority">Behördenstufe</span>
+                <select id="wiz-authority">
+                  <option value="" data-i18n="wiz_none">keine Angabe</option>
+                  <option value="oberste" data-i18n="stufe_oberste">oberste Behörde</option>
+                  <option value="obere" data-i18n="stufe_obere">Oberbehörde</option>
+                  <option value="mittlere" data-i18n="stufe_mittlere">Mittelbehörde</option>
+                  <option value="untere" data-i18n="stufe_untere">Unterbehörde</option>
+                </select>
+              </label>
+              <label id="wiz-state-wrap" hidden><span data-i18n="wiz_state">Bundesland</span> <input type="text" id="wiz-state" autocomplete="off" /></label>
+              <label id="wiz-ags-wrap" hidden><span data-i18n="wiz_ags">Amtlicher Gemeindeschlüssel (8 oder 12 Ziffern, optional)</span> <input type="text" id="wiz-ags" inputmode="numeric" autocomplete="off" /></label>
+              <label id="wiz-legal-wrap" hidden><span data-i18n="wiz_legal">Rechtsform</span> <input type="text" id="wiz-legal" autocomplete="off" /></label>
+              <label><span data-i18n="col_titel">Titel</span> <input type="text" id="wiz-title" autocomplete="off" /></label>
+              <label><span data-i18n="col_version">Version</span> <input type="text" id="wiz-version" autocomplete="off" /></label>
+            </fieldset>
+            <fieldset class="st-group wiz-step" data-step="2" hidden>
+              <legend id="wiz-legend-2"></legend>
+              <p class="hint" data-i18n="wiz_levels_hint">Welche Ebenen gibt es unter der Leitung? Pflichtebenen sind fest gesetzt. Stabsstellen, Projektgruppen, Beauftragte und Gremien kannst du im nächsten Schritt an jeder Einheit anlegen.</p>
+              <div id="wiz-levels"></div>
+            </fieldset>
+            <fieldset class="st-group wiz-step" data-step="3" hidden>
+              <legend id="wiz-legend-3"></legend>
+              <p class="hint" data-i18n="wiz_units_hint">Lege die Einheiten an. „Untereinheit“ fügt eine Einheit direkt darunter ein, der Typ der nächsten Ebene ist schon gewählt.</p>
+              <span id="wiz-lbl-type" hidden data-i18n="wiz_lbl_type">Typ von</span>
+              <span id="wiz-lbl-below" hidden data-i18n="wiz_lbl_below">unter</span>
+              <span id="wiz-lbl-subtree" hidden data-i18n="wiz_lbl_subtree">mit allen Untereinheiten</span>
+              <ul id="wiz-tree" class="wiz-tree"></ul>
+              <div class="btn-row"><button type="button" id="wiz-undo" class="btn" data-i18n="wiz_undo" hidden>Entfernen rückgängig machen</button></div>
+            </fieldset>
+            <fieldset class="st-group wiz-step" data-step="4" hidden>
+              <legend id="wiz-legend-4"></legend>
+              <p class="hint" data-i18n="wiz_posts_hint">Je Einheit ist die übliche Leitungsrolle vorgeschlagen. Personen nur eintragen, wenn die Angabe veröffentlicht werden darf; ein Posten ohne Person ist gültig.</p>
+              <div id="wiz-posts"></div>
+              <datalist id="wiz-roles"></datalist>
+            </fieldset>
+            <fieldset class="st-group wiz-step" data-step="5" hidden>
+              <legend id="wiz-legend-5"></legend>
+              <p id="wiz-summary" class="import-summary"></p>
+              <h3 data-i18n="wiz_findings">Hinweise aus dem Konsistenz-Bericht</h3>
+              <p id="wiz-findings-none" class="hint" data-i18n="wiz_findings_none" hidden>Keine Hinweise.</p>
+              <ul id="wiz-findings" class="wiz-findings"></ul>
+              <h3 data-i18n="wiz_preview">Vorschau</h3>
+              <div id="wiz-preview" class="wiz-preview" role="img" aria-labelledby="wiz-summary"></div>
+              <label><span data-i18n="import_format">Speichern als</span>
+                <select id="wiz-format">
+                  <option value="json">JSON</option>
+                  <option value="ttl">TTL</option>
+                </select>
+              </label>
+            </fieldset>
+          </form>
+          <div class="btn-row">
+            <button type="button" id="wiz-back" class="btn" data-i18n="wiz_back">Zurück</button>
+            <button type="button" id="wiz-next" class="btn primary" data-i18n="wiz_next">Weiter</button>
+            <button type="button" id="wiz-save" class="btn primary" data-i18n="wiz_save" hidden>In den Verlauf speichern</button>
+            <button type="button" id="wiz-reset" class="btn" data-i18n="wiz_reset">Neu beginnen</button>
+          </div>
+          <p id="wiz-status" class="status" role="status" aria-live="polite"></p>
         </div>
       </section>
       <section id="tab-bericht" hidden aria-labelledby="h-bericht">

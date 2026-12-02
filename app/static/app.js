@@ -45,6 +45,9 @@
     examples: [], // im Image vorhandene Beispiele ("bund", "kommune")
     importDoc: null, // W13: PDF, das im Tab Erstellen ausgelesen wird
     importResult: null, // Vorschlag vom Server (Strategie, Einheiten, Titel, Version)
+    createMode: "pdf", // Tab Erstellen: "pdf" (W13) oder "wiz" (W15)
+    vorlagen: null, // W15: Ebenen/Typen/Rollen je Traeger vom Server
+    wiz: null, // W15: Antworten des Assistenten (nur im Speicher)
   };
 
   // --- Theme (H/D) -------------------------------------------------------------
@@ -1032,6 +1035,10 @@
   const IMPORT_TYPES = ["Bundesministerium", "Ministerium", "Behörde", "Staatssekretär", "Parlamentarischer Staatssekretär", "Abteilung", "Unterabteilung", "Referatsgruppe", "Gruppe", "Referat", "Stabsstelle", "Stabsreferat", "Projektgruppe", "Arbeitsgruppe", "Sonderaufgabe", "Beauftragte", "Gremium", "Personalrat", "Dezernat", "Amt", "Fachbereich", "Fachdienst", "Sachgebiet"];
 
   function wireErstellen() {
+    state.wiz = wizNew();
+    $("#create-mode-pdf").addEventListener("click", () => setCreateMode("pdf"));
+    $("#create-mode-wiz").addEventListener("click", () => setCreateMode("wiz"));
+    wireWizard();
     $("#import-run").addEventListener("click", () => runImport().catch(() => {}));
     $("#import-save").addEventListener("click", () => saveImport(false).catch(() => {}));
     $("#import-save-embedded").addEventListener("click", () => saveImport(true).catch(() => {}));
@@ -1066,12 +1073,14 @@
     const want = state.importDoc || (cur && cur.format === "pdf" ? cur.uuid : pdfs[0] && pdfs[0].uuid);
     if (want && pdfs.some((d) => d.uuid === want)) sel.value = want;
     state.importDoc = sel.value || null;
+    if (state.createMode === "wiz") openWizard().catch(() => {});
   }
 
   async function openImport(uuid) {
     state.importDoc = uuid;
     state.importResult = null;
     $("#import-result").hidden = true;
+    setCreateMode("pdf");
     activateTab("erstellen");
     await runImport();
   }
@@ -1247,6 +1256,708 @@
       status.className = "status err";
       status.textContent = String(err.message || err);
     }
+  }
+
+  // --- Erstellen: Assistent "Daten -> Orga" (W15 / UC 11) ------------------------------------
+  // Ebenen und Bezeichnungen kommen vom Server (Organisationsmodell, /api/create/vorlagen).
+  // Alle Texte per textContent/value, nie innerHTML. Kein Speichern im Browser (Personendaten).
+  const WIZ_STEPS = 5;
+  const WIZ_OTHER = "Sonstige Organisationseinheit";
+  const WIZ_EXTRA_ROLES = ["Ständige:r Vertreter:in", "Persönliche:r Referent:in", "Sekretär:in", "Sachbearbeitung"];
+
+  function wizNew() {
+    return {
+      step: 1,
+      max: 1,
+      seq: 0,
+      org: { name: "", alt_name: "", carrier: "", type: "", authority_level: "", federal_state: "", ags: "", legal_form: "", contact: {}, positions: [] },
+      title: "",
+      titleTouched: false,
+      version: new Date().toISOString().slice(0, 10),
+      levels: {},
+      units: [],
+      prefilled: {},
+      open: {},
+      removed: null,
+      resetArmed: false,
+    };
+  }
+
+  function mk(tag, attrs, text) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "className") node.className = v;
+      else node.setAttribute(k, v === true ? "" : String(v));
+    }
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+
+  function labelled(text, control) {
+    const lab = mk("label");
+    lab.appendChild(mk("span", {}, text));
+    lab.appendChild(control);
+    return lab;
+  }
+
+  function setCreateMode(mode) {
+    state.createMode = mode;
+    $("#create-mode-pdf").setAttribute("aria-pressed", String(mode === "pdf"));
+    $("#create-mode-wiz").setAttribute("aria-pressed", String(mode === "wiz"));
+    $("#create-pdf").hidden = mode !== "pdf";
+    $("#create-wiz").hidden = mode !== "wiz";
+    if (mode === "wiz") openWizard().catch(() => {});
+  }
+
+  async function openWizard() {
+    const status = $("#wiz-status");
+    if (!state.vorlagen) {
+      try {
+        state.vorlagen = await apiJson("/api/create/vorlagen");
+      } catch (err) {
+        status.className = "status err";
+        status.textContent = String(err.message || err);
+        $("#wiz-form").hidden = true;
+        return;
+      }
+    }
+    $("#wiz-form").hidden = false;
+    renderWizard();
+  }
+
+  function wizTpl() {
+    const c = state.wiz.org.carrier;
+    return state.vorlagen && c ? state.vorlagen.templates[c] : null;
+  }
+
+  function wizInitLevels() {
+    const tpl = wizTpl();
+    state.wiz.levels = {};
+    if (!tpl) return;
+    for (const lv of tpl.levels) state.wiz.levels[lv.id] = { on: !lv.optional || lv.preset !== false, type: lv.types[0] };
+  }
+
+  // Index der Ebene, zu der ein Typ gehoert (null = Sondertyp ohne eigene Ebene)
+  function wizLevelIndex(type) {
+    const tpl = wizTpl();
+    if (!tpl) return null;
+    const i = tpl.levels.findIndex((lv) => lv.types.includes(type));
+    return i < 0 ? null : i;
+  }
+
+  function wizUnit(key) {
+    return state.wiz.units.find((u) => u.key === key) || null;
+  }
+
+  // Stab, Projektgruppe usw. stehen auf der Ebene der Einheit, an der sie haengen
+  function wizEffLevel(key) {
+    let cur = key;
+    for (let guard = 0; guard < 4096 && cur && cur !== "org"; guard++) {
+      const u = wizUnit(cur);
+      if (!u) return -1;
+      const i = wizLevelIndex(u.type);
+      if (i !== null) return i;
+      cur = u.parent;
+    }
+    return -1;
+  }
+
+  function wizChildTypes(parentKey) {
+    const tpl = wizTpl();
+    const eff = wizEffLevel(parentKey);
+    const lines = [];
+    if (tpl) {
+      tpl.levels.forEach((lv, i) => {
+        const st = state.wiz.levels[lv.id];
+        if (i > eff && st && st.on) lines.push(st.type);
+      });
+    }
+    const special = (state.vorlagen ? state.vorlagen.special : []).map((s) => s.type).concat([WIZ_OTHER]);
+    return { lines, special };
+  }
+
+  function wizLevelLabel(type) {
+    const i = wizLevelIndex(type);
+    return i === null ? "" : wizTpl().levels[i].label;
+  }
+
+  function wizDefaultRole(unit) {
+    const tpl = wizTpl();
+    if (!tpl) return "";
+    if (unit === state.wiz.org) return tpl.root_role;
+    const i = wizLevelIndex(unit.type);
+    if (i !== null) return tpl.levels[i].role;
+    const sp = (state.vorlagen.special || []).find((s) => s.type === unit.type);
+    return sp ? sp.role : "";
+  }
+
+  // Einheiten in Baumreihenfolge (Wurzel zuerst, dann Tiefensuche)
+  function wizOrdered() {
+    const out = [];
+    const walk = (parent, depth) => {
+      for (const u of state.wiz.units) {
+        if ((u.parent || "org") === parent) {
+          out.push({ unit: u, depth });
+          walk(u.key, depth + 1);
+        }
+      }
+    };
+    walk("org", 1);
+    return out;
+  }
+
+  function wizPayload(extra) {
+    const w = state.wiz;
+    return Object.assign(
+      {
+        title: w.title,
+        version: w.version,
+        org: w.org,
+        units: w.units.map((u) => ({
+          key: u.key,
+          name: u.name,
+          alt_name: u.alt_name,
+          type: u.type,
+          level_label: u.level_label,
+          parent: u.parent,
+          positions: u.positions,
+          contact: u.contact,
+        })),
+      },
+      extra || {}
+    );
+  }
+
+  function wizStepName(n) {
+    return t("wiz_step_" + n);
+  }
+
+  function renderWizard() {
+    const w = state.wiz;
+    const list = $("#wiz-steps");
+    list.replaceChildren();
+    for (let n = 1; n <= WIZ_STEPS; n++) {
+      const li = mk("li", { className: n === w.step ? "current" : n <= w.max ? "done" : "" });
+      if (n === w.step) {
+        li.appendChild(mk("span", { "aria-current": "step" }, wizStepName(n)));
+      } else if (n <= w.max) {
+        const b = mk("button", { type: "button", className: "linklike" }, wizStepName(n));
+        b.addEventListener("click", () => wizGo(n).catch(() => {}));
+        li.appendChild(b);
+      } else {
+        li.appendChild(mk("span", {}, wizStepName(n)));
+      }
+      list.appendChild(li);
+    }
+    document.querySelectorAll("#wiz-form .wiz-step").forEach((fs) => {
+      const n = Number(fs.getAttribute("data-step"));
+      fs.hidden = n !== w.step;
+      $("#wiz-legend-" + n).textContent = t("wiz_step_of").replace("{n}", String(n)).replace("{total}", String(WIZ_STEPS)) + ": " + wizStepName(n);
+    });
+    $("#wiz-back").disabled = w.step === 1;
+    $("#wiz-next").hidden = w.step === WIZ_STEPS;
+    $("#wiz-save").hidden = w.step !== WIZ_STEPS;
+    if (w.step === 1) renderWizOrg();
+    if (w.step === 2) renderWizLevels();
+    if (w.step === 3) renderWizTree();
+    if (w.step === 4) renderWizPosts();
+  }
+
+  // Schritt 1: Organisation
+  function renderWizOrg() {
+    const o = state.wiz.org;
+    $("#wiz-org-name").value = o.name;
+    $("#wiz-org-alt").value = o.alt_name;
+    $("#wiz-carrier").value = o.carrier;
+    $("#wiz-org-type").value = o.type;
+    $("#wiz-authority").value = o.authority_level;
+    $("#wiz-state").value = o.federal_state;
+    $("#wiz-ags").value = o.ags;
+    $("#wiz-legal").value = o.legal_form;
+    $("#wiz-title").value = state.wiz.title;
+    $("#wiz-version").value = state.wiz.version;
+    renderWizOrgVisibility();
+  }
+
+  function renderWizOrgVisibility() {
+    const c = state.wiz.org.carrier;
+    const tpl = wizTpl();
+    $("#wiz-level-wrap").hidden = !(tpl && tpl.authority_levels);
+    $("#wiz-state-wrap").hidden = !(c === "land" || c === "kommune");
+    $("#wiz-ags-wrap").hidden = c !== "kommune";
+    $("#wiz-legal-wrap").hidden = c !== "mittelbar";
+    const dl = $("#wiz-root-types");
+    dl.replaceChildren();
+    for (const ty of tpl ? tpl.root_types : []) dl.appendChild(mk("option", { value: ty }));
+  }
+
+  function wizSyncTitle() {
+    if (!state.wiz.titleTouched) {
+      state.wiz.title = state.wiz.org.name ? t("wiz_title_default").replace("{name}", state.wiz.org.name) : "";
+      $("#wiz-title").value = state.wiz.title;
+    }
+  }
+
+  function wireWizard() {
+    const o = () => state.wiz.org;
+    const bind = (sel, fn) => $(sel).addEventListener("input", (ev) => fn(ev.target.value));
+    bind("#wiz-org-name", (v) => {
+      o().name = v;
+      wizSyncTitle();
+    });
+    bind("#wiz-org-alt", (v) => (o().alt_name = v));
+    bind("#wiz-org-type", (v) => (o().type = v));
+    bind("#wiz-state", (v) => (o().federal_state = v));
+    bind("#wiz-ags", (v) => (o().ags = v.trim()));
+    bind("#wiz-legal", (v) => (o().legal_form = v));
+    bind("#wiz-title", (v) => {
+      state.wiz.title = v;
+      state.wiz.titleTouched = v.trim() !== "";
+    });
+    bind("#wiz-version", (v) => (state.wiz.version = v));
+    $("#wiz-authority").addEventListener("change", (ev) => (o().authority_level = ev.target.value));
+    $("#wiz-carrier").addEventListener("change", (ev) => {
+      const prev = wizTpl();
+      const org = o();
+      org.carrier = ev.target.value;
+      const tpl = wizTpl();
+      if (!org.type || (prev && prev.root_types.includes(org.type))) org.type = tpl ? tpl.root_types[0] : "";
+      if (!(tpl && tpl.authority_levels)) org.authority_level = "";
+      if (org.carrier !== "kommune") org.ags = "";
+      if (org.carrier !== "mittelbar") org.legal_form = "";
+      if (!(org.carrier === "land" || org.carrier === "kommune")) org.federal_state = "";
+      wizInitLevels();
+      renderWizOrg();
+    });
+    $("#wiz-next").addEventListener("click", () => wizGo(state.wiz.step + 1).catch(() => {}));
+    $("#wiz-back").addEventListener("click", () => wizGo(state.wiz.step - 1).catch(() => {}));
+    $("#wiz-save").addEventListener("click", () => wizSave().catch(() => {}));
+    $("#wiz-undo").addEventListener("click", wizUndo);
+    $("#wiz-reset").addEventListener("click", wizReset);
+    $("#wiz-form").addEventListener("submit", (ev) => ev.preventDefault());
+  }
+
+  // Schritt 2: Ebenen
+  function renderWizLevels() {
+    const box = $("#wiz-levels");
+    box.replaceChildren();
+    const tpl = wizTpl();
+    if (!tpl) return;
+    const root = mk("p", { className: "wiz-level" });
+    root.appendChild(mk("strong", {}, t("wiz_level_root") + ": "));
+    root.appendChild(document.createTextNode(state.wiz.org.type || tpl.root_types[0]));
+    box.appendChild(root);
+    for (const lv of tpl.levels) {
+      const st = state.wiz.levels[lv.id];
+      const row = mk("div", { className: "wiz-level" });
+      const id = "wiz-lv-" + lv.id;
+      const cb = mk("input", { type: "checkbox", id, checked: st.on, disabled: !lv.optional });
+      cb.checked = st.on;
+      cb.addEventListener("change", () => (st.on = cb.checked));
+      const lab = mk("label", { for: id, className: "inline" }, lv.label + (lv.optional ? "" : " " + t("wiz_level_required")));
+      row.appendChild(cb);
+      row.appendChild(lab);
+      if (lv.types.length > 1) {
+        const sel = mk("select", { "aria-label": t("wiz_level_name").replace("{level}", lv.label) });
+        for (const ty of lv.types) sel.appendChild(mk("option", { value: ty }, ty));
+        sel.value = st.type;
+        sel.addEventListener("change", () => (st.type = sel.value));
+        row.appendChild(sel);
+      }
+      row.appendChild(mk("span", { className: "hint" }, t("wiz_level_role").replace("{role}", lv.role)));
+      box.appendChild(row);
+    }
+  }
+
+  // Schritt 3: Einheiten als Baum
+  function renderWizTree(focusId) {
+    const ul = $("#wiz-tree");
+    ul.replaceChildren();
+    ul.appendChild(wizTreeNode(null));
+    $("#wiz-undo").hidden = !state.wiz.removed;
+    if (focusId) {
+      const el = document.getElementById(focusId);
+      if (el) el.focus();
+    }
+  }
+
+  function wizTypeSelect(unit) {
+    const { lines, special } = wizChildTypes(unit.parent);
+    // Name per aria-labelledby aus dem Eingabefeld: folgt dem Namen, auch wenn er spaeter getippt wird
+    const sel = mk("select", { id: `wiz-u-${unit.key}-type`, "aria-labelledby": `wiz-lbl-type wiz-u-${unit.key}-name` });
+    const groups = [
+      [t("wiz_group_levels"), lines],
+      [t("wiz_group_special"), special],
+    ];
+    const all = lines.concat(special);
+    if (unit.type && !all.includes(unit.type)) groups.unshift([t("wiz_group_current"), [unit.type]]);
+    for (const [label, types] of groups) {
+      if (!types.length) continue;
+      const og = mk("optgroup", { label });
+      for (const ty of types) og.appendChild(mk("option", { value: ty }, ty));
+      sel.appendChild(og);
+    }
+    sel.value = unit.type;
+    sel.addEventListener("change", () => {
+      unit.type = sel.value;
+      unit.level_label = wizLevelLabel(unit.type);
+      renderWizTree(sel.id); // Kinder bieten danach die passenden Ebenen an
+    });
+    return sel;
+  }
+
+  function wizTreeNode(unit) {
+    const key = unit ? unit.key : "org";
+    const li = mk("li");
+    const row = mk("div", { className: "wiz-row" });
+    const label = unit ? unit.name || t("wiz_unnamed") : state.wiz.org.name;
+    if (!unit) {
+      row.appendChild(mk("strong", {}, state.wiz.org.name));
+      row.appendChild(mk("span", { className: "badge mut" }, state.wiz.org.type));
+    } else {
+      const name = mk("input", { type: "text", id: `wiz-u-${key}-name`, autocomplete: "off", "aria-label": t("wiz_unit_name"), placeholder: t("wiz_unit_name") });
+      name.value = unit.name;
+      name.addEventListener("input", () => (unit.name = name.value));
+      const alt = mk("input", { type: "text", id: `wiz-u-${key}-alt`, autocomplete: "off", className: "wiz-code", "aria-label": t("import_col_code"), placeholder: t("import_col_code") });
+      alt.value = unit.alt_name;
+      alt.addEventListener("input", () => (unit.alt_name = alt.value));
+      row.appendChild(name);
+      row.appendChild(alt);
+      row.appendChild(wizTypeSelect(unit));
+      const del = mk("button", { type: "button", className: "btn", id: `wiz-del-${key}`, "aria-labelledby": `wiz-del-${key} wiz-u-${key}-name wiz-lbl-subtree` }, t("wiz_remove"));
+      del.addEventListener("click", () => wizRemove(key));
+      row.appendChild(del);
+    }
+    const add = mk("button", {
+      type: "button",
+      className: "btn",
+      id: `wiz-add-${key}`,
+      "aria-labelledby": unit ? `wiz-add-${key} wiz-lbl-below wiz-u-${key}-name` : null,
+      "aria-label": unit ? null : t("wiz_add_child_for").replace("{name}", label),
+    }, t("wiz_add_child"));
+    add.addEventListener("click", () => wizAdd(key));
+    row.appendChild(add);
+    li.appendChild(row);
+    const kids = state.wiz.units.filter((u) => (u.parent || "org") === key);
+    if (kids.length) {
+      const sub = mk("ul");
+      for (const k of kids) sub.appendChild(wizTreeNode(k));
+      li.appendChild(sub);
+    }
+    return li;
+  }
+
+  function wizAdd(parentKey) {
+    const w = state.wiz;
+    const { lines } = wizChildTypes(parentKey);
+    const type = lines[0] || WIZ_OTHER;
+    const unit = { key: "u" + ++w.seq, name: "", alt_name: "", type, level_label: wizLevelLabel(type), parent: parentKey, positions: [], contact: {} };
+    w.units.push(unit);
+    renderWizTree(`wiz-u-${unit.key}-name`);
+  }
+
+  function wizRemove(key) {
+    const w = state.wiz;
+    const gone = new Set([key]);
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const u of w.units) {
+        if (!gone.has(u.key) && gone.has(u.parent)) {
+          gone.add(u.key);
+          grew = true;
+        }
+      }
+    }
+    const parent = wizUnit(key) ? wizUnit(key).parent : "org";
+    w.removed = w.units.slice();
+    w.units = w.units.filter((u) => !gone.has(u.key));
+    $("#wiz-status").className = "status";
+    $("#wiz-status").textContent = t("wiz_removed").replace("{n}", String(gone.size));
+    renderWizTree(`wiz-add-${parent || "org"}`);
+  }
+
+  function wizUndo() {
+    if (!state.wiz.removed) return;
+    state.wiz.units = state.wiz.removed;
+    state.wiz.removed = null;
+    $("#wiz-status").textContent = t("wiz_restored");
+    renderWizTree();
+  }
+
+  // Schritt 4: Posten und Kontakt
+  function renderWizPosts(focusId) {
+    const w = state.wiz;
+    const box = $("#wiz-posts");
+    box.replaceChildren();
+    const roles = new Set(WIZ_EXTRA_ROLES);
+    const tpl = wizTpl();
+    if (tpl) {
+      roles.add(tpl.root_role);
+      for (const lv of tpl.levels) roles.add(lv.role);
+    }
+    for (const sp of state.vorlagen.special) if (sp.role) roles.add(sp.role);
+    const dl = $("#wiz-roles");
+    dl.replaceChildren();
+    for (const r of roles) dl.appendChild(mk("option", { value: r }));
+    const entries = [{ unit: w.org, key: "org", depth: 0 }].concat(wizOrdered().map((e) => ({ unit: e.unit, key: e.unit.key, depth: e.depth })));
+    const openAll = entries.length <= 8;
+    for (const { unit, key, depth } of entries) {
+      if (!w.prefilled[key]) {
+        w.prefilled[key] = true;
+        const role = wizDefaultRole(unit);
+        if (!unit.positions.length && role) unit.positions.push({ role, person: "", status: "", deputy: "", remark: "" });
+      }
+      const det = mk("details", { className: "wiz-unit" });
+      det.style.marginLeft = `${Math.min(depth, 6) * 12}px`;
+      det.open = key in w.open ? w.open[key] : openAll;
+      det.addEventListener("toggle", () => (w.open[key] = det.open));
+      const sum = mk("summary");
+      sum.appendChild(mk("strong", {}, unit.name || t("wiz_unnamed")));
+      sum.appendChild(document.createTextNode(` · ${unit.type} · ` + t("wiz_post_count").replace("{n}", String(unit.positions.length))));
+      det.appendChild(sum);
+      unit.positions.forEach((p, i) => det.appendChild(wizPostRow(unit, key, p, i)));
+      const add = mk("button", { type: "button", className: "btn", id: `wiz-p-${key}-add` }, t("wiz_add_post"));
+      add.addEventListener("click", () => {
+        unit.positions.push({ role: "", person: "", status: "", deputy: "", remark: "" });
+        w.open[key] = true;
+        renderWizPosts(`wiz-p-${key}-${unit.positions.length - 1}-role`);
+      });
+      det.appendChild(mk("div", { className: "btn-row" })).appendChild(add);
+      const contact = mk("fieldset", { className: "wiz-contact" });
+      contact.appendChild(mk("legend", {}, t("wiz_contact")));
+      for (const [field, type, labelKey] of [
+        ["email", "email", "wiz_email"],
+        ["tel", "tel", "wiz_tel"],
+        ["url", "url", "wiz_url"],
+        ["adr", "text", "wiz_adr"],
+      ]) {
+        const inp = mk("input", { type, id: `wiz-c-${key}-${field}`, autocomplete: "off" });
+        inp.value = unit.contact[field] || "";
+        inp.addEventListener("input", () => {
+          if (inp.value.trim()) unit.contact[field] = inp.value.trim();
+          else delete unit.contact[field];
+        });
+        contact.appendChild(labelled(t(labelKey), inp));
+      }
+      det.appendChild(contact);
+      box.appendChild(det);
+    }
+    if (focusId) {
+      const el = document.getElementById(focusId);
+      if (el) el.focus();
+    }
+  }
+
+  function wizPostRow(unit, key, p, i) {
+    const row = mk("div", { className: "wiz-post" });
+    const id = (f) => `wiz-p-${key}-${i}-${f}`;
+    const text = (f, labelKey, extra) => {
+      const inp = mk("input", Object.assign({ type: "text", id: id(f), autocomplete: "off" }, extra || {}));
+      inp.value = p[f] || "";
+      inp.addEventListener("input", () => (p[f] = inp.value));
+      row.appendChild(labelled(t(labelKey), inp));
+    };
+    text("role", "wiz_role", { list: "wiz-roles" });
+    text("person", "wiz_person");
+    const sel = mk("select", { id: id("status") });
+    sel.appendChild(mk("option", { value: "" }, t("wiz_none")));
+    for (const s of state.vorlagen.status) sel.appendChild(mk("option", { value: s }, t("pstatus_" + s)));
+    sel.value = p.status || "";
+    sel.addEventListener("change", () => (p.status = sel.value));
+    row.appendChild(labelled(t("wiz_status"), sel));
+    text("deputy", "wiz_deputy");
+    text("remark", "wiz_remark");
+    const del = mk("button", { type: "button", className: "btn", "aria-label": t("wiz_remove_post").replace("{role}", p.role || t("wiz_unnamed")) }, t("wiz_remove"));
+    del.addEventListener("click", () => {
+      unit.positions.splice(i, 1);
+      renderWizPosts(`wiz-p-${key}-add`);
+    });
+    row.appendChild(del);
+    return row;
+  }
+
+  // Pruefung je Schritt: erst im Browser (Pflichtfelder), dann auf dem Server
+  function wizLocalErrors(step) {
+    const w = state.wiz;
+    const errs = [];
+    if (step === 1) {
+      if (!w.org.name.trim()) errs.push([t("wiz_err_name"), "wiz-org-name"]);
+      if (!w.org.carrier) errs.push([t("wiz_err_carrier"), "wiz-carrier"]);
+      if (w.org.ags && !/^(\d{8}|\d{12})$/.test(w.org.ags)) errs.push([t("wiz_err_ags"), "wiz-ags"]);
+    }
+    if (step === 3) {
+      for (const u of w.units) if (!u.name.trim()) errs.push([t("wiz_err_unit_name"), `wiz-u-${u.key}-name`]);
+    }
+    if (step === 4) {
+      const all = [{ unit: w.org, key: "org" }].concat(w.units.map((u) => ({ unit: u, key: u.key })));
+      for (const { unit, key } of all) {
+        unit.positions.forEach((p, i) => {
+          if (!String(p.role || "").trim() && (p.person || p.status || p.deputy || p.remark)) {
+            errs.push([t("wiz_err_role").replace("{name}", unit.name || t("wiz_unnamed")), `wiz-p-${key}-${i}-role`]);
+            w.open[key] = true;
+          }
+        });
+      }
+    }
+    return errs;
+  }
+
+  function wizShowErrors(errs) {
+    const box = $("#wiz-errors");
+    document.querySelectorAll("#wiz-form [aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+    box.replaceChildren();
+    box.hidden = errs.length === 0;
+    if (!errs.length) return;
+    box.appendChild(mk("p", {}, t("wiz_errors_h")));
+    const ul = mk("ul");
+    for (const [msg, field] of errs) {
+      ul.appendChild(mk("li", {}, msg));
+      const el = field && document.getElementById(field);
+      if (el) el.setAttribute("aria-invalid", "true");
+    }
+    box.appendChild(ul);
+    const first = errs[0][1] && document.getElementById(errs[0][1]);
+    if (first) first.focus();
+    else box.focus();
+  }
+
+  async function wizServerCheck(preview) {
+    return apiJson("/api/create/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(wizPayload({ preview: !!preview })),
+    });
+  }
+
+  async function wizGo(target) {
+    const w = state.wiz;
+    if (target < 1 || target > WIZ_STEPS || target === w.step) return;
+    const status = $("#wiz-status");
+    status.className = "status";
+    status.textContent = "";
+    w.resetArmed = false;
+    $("#wiz-reset").textContent = t("wiz_reset");
+    if (target > w.step) {
+      for (let s = w.step; s < target; s++) {
+        const errs = wizLocalErrors(s);
+        if (errs.length) {
+          if (s !== w.step) {
+            w.step = s;
+            renderWizard();
+          }
+          if (s === 4) renderWizPosts();
+          wizShowErrors(errs);
+          return;
+        }
+      }
+      try {
+        await wizServerCheck(false);
+      } catch (err) {
+        wizShowErrors([[String(err.message || err), null]]);
+        return;
+      }
+    }
+    wizShowErrors([]);
+    w.step = target;
+    w.max = Math.max(w.max, target);
+    renderWizard();
+    const fs = document.querySelector(`#wiz-form .wiz-step[data-step="${target}"]`);
+    if (fs) {
+      fs.setAttribute("tabindex", "-1");
+      fs.focus();
+    }
+    if (target === WIZ_STEPS) await wizReview();
+  }
+
+  async function wizReview() {
+    const status = $("#wiz-status");
+    const prev = $("#wiz-preview");
+    prev.replaceChildren();
+    $("#wiz-findings").replaceChildren();
+    $("#wiz-save").disabled = true;
+    status.textContent = t("wiz_checking");
+    let res;
+    try {
+      res = await wizServerCheck(true);
+    } catch (err) {
+      wizShowErrors([[String(err.message || err), null]]);
+      status.textContent = "";
+      return;
+    }
+    status.textContent = "";
+    const rep = res.report || {};
+    $("#wiz-summary").textContent = t("wiz_summary")
+      .replace("{units}", String(rep.unit_count || 0))
+      .replace("{posts}", String(rep.position_count || 0));
+    const findings = rep.findings || [];
+    $("#wiz-findings-none").hidden = findings.length > 0;
+    for (const f of findings) {
+      const li = mk("li");
+      li.appendChild(mk("span", { className: "badge " + (f.severity === "warnung" ? "warn" : "mut") }, t("sev_" + f.severity)));
+      li.appendChild(document.createTextNode(" " + (f.unit_name ? f.unit_name + ": " : "") + f.detail));
+      $("#wiz-findings").appendChild(li);
+    }
+    if (res.svg) {
+      // DOMParser statt innerHTML (CodeQL js/xss-through-dom): SVG wird inert geparst
+      const parsed = new DOMParser().parseFromString(String(res.svg).trim(), "image/svg+xml");
+      const svg = document.importNode(parsed.documentElement, true);
+      svg.setAttribute("data-theme", document.documentElement.getAttribute("data-theme") || "auto");
+      svg.setAttribute("aria-hidden", "true");
+      // natuerliche Groesse aus der viewBox; breitere Organigramme verkleinert das CSS (max-width)
+      const vb = (svg.getAttribute("viewBox") || "").split(/\s+/).map(Number);
+      if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) {
+        svg.setAttribute("width", String(vb[2]));
+        svg.setAttribute("height", String(vb[3]));
+      }
+      svg.querySelectorAll("script, foreignObject").forEach((n) => n.remove());
+      svg.querySelectorAll("[tabindex]").forEach((n) => n.removeAttribute("tabindex")); // nur Bild, nicht bedienbar
+      prev.appendChild(svg);
+    }
+    $("#wiz-save").disabled = false;
+  }
+
+  async function wizSave() {
+    const status = $("#wiz-status");
+    status.className = "status";
+    status.textContent = "…";
+    try {
+      const data = await apiJson("/api/create/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(wizPayload({ format: $("#wiz-format").value })),
+      });
+      state.wiz = wizNew();
+      status.className = "status ok";
+      status.textContent = t("import_saved");
+      await loadDocs();
+      if (data.created && data.created.length) {
+        await viewDoc(data.created[0].uuid);
+        activateTab("organigramm");
+      }
+    } catch (err) {
+      status.className = "status err";
+      status.textContent = String(err.message || err);
+    }
+  }
+
+  function wizReset() {
+    const btn = $("#wiz-reset");
+    const status = $("#wiz-status");
+    if (!state.wiz.resetArmed) {
+      state.wiz.resetArmed = true;
+      btn.textContent = t("wiz_reset_confirm");
+      status.className = "status";
+      status.textContent = t("wiz_reset_hint");
+      return;
+    }
+    state.wiz = wizNew();
+    btn.textContent = t("wiz_reset");
+    status.textContent = t("wiz_reset_done");
+    wizShowErrors([]);
+    renderWizard();
+    $("#wiz-org-name").focus();
   }
 
   // --- Bericht (UC2) ---------------------------------------------------------------
