@@ -7,13 +7,13 @@ Pruefungen:
 - fehlende_eltern:    TTL-Einheit mit org:unitOf auf unbekannte Einheit (Warnung)
 - einheit_ohne_posten: Einheit ohne jeglichen Posten (Hinweis)
 
-Organisationsmodell (D-50, docs/08-organisationsmodell.md), alles Hinweise:
+Organisationsmodell (D-51, docs/08-organisationsmodell.md), alles Hinweise:
 - typ_unbekannt:      Typ passt zu keiner Kategorie aus 6.2, wird uebernommen und markiert
 - typ_varianten:      gleichartige Typen, einer davon als RDF-Klassenname (z. B. aus TTL)
 - ggo_abteilung:      Bund: Abteilung mit weniger als 5 Referaten (GGO § 8)
 - ggo_unterabteilung: Bund: Unterabteilung/Referatsgruppe mit weniger als 5 Referaten (GGO § 8)
 
-doppelte_leitung ist seit D-50 ein Hinweis (Doppelspitze und Teilung sind zulaessig).
+doppelte_leitung ist seit D-51 ein Hinweis (Doppelspitze und Teilung sind zulaessig).
 """
 
 from dataclasses import dataclass, field
@@ -74,7 +74,7 @@ def _is_leitung(role: str) -> bool:
 
 
 def _is_referat(unit: Unit) -> bool:
-    # Nur das Referat selbst (und das Stabsreferat), nicht die Referatsgruppe (D-50).
+    # Nur das Referat selbst (und das Stabsreferat), nicht die Referatsgruppe (D-51).
     if type_rank(unit) == RANK_REFERAT:
         return True
     return is_staff(unit) and (unit.type or "").lower().rstrip().endswith("referat")

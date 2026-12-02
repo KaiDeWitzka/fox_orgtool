@@ -1,4 +1,4 @@
-"""Organisationsmodell der deutschen Verwaltung (D-50, docs/08-organisationsmodell.md).
+"""Organisationsmodell der deutschen Verwaltung (D-51, docs/08-organisationsmodell.md).
 
 Leitet aus dem freien Typ-Text einer Einheit die Kategorie aus Abschnitt 6.2 ab. Die Kategorie
 wird nicht gespeichert und veraendert die Quelldaten nicht: der Typ bleibt so, wie er geliefert

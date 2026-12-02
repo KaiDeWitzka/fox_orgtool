@@ -95,7 +95,7 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Tests: barrierefreies PDF behauptet Title/Lang/StructTreeRoot/Marked; veraPDF-Check in der CI
   (optional, D-34-Hinweis)
 
-## Welle 16 (W16) — Organisationsmodell: Kategorien + Plausibilitätshinweise ✅ (erledigt 2026-12-02, D-50)
+## Welle 16 (W16) — Organisationsmodell: Kategorien + Plausibilitätshinweise ✅ (erledigt 2026-12-02, D-51)
 
 - Vorgabe: `docs/08-organisationsmodell.md`
 - Kategorie je Einheit nach Abschnitt 6.2 aus dem Typ, Zählung im Bericht
@@ -103,7 +103,7 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
   doppelte Leitung ist ein Hinweis
 - Tests: `tests/test_orgmodell.py`
 
-## Welle 17 (W17) — Organisationsmodell: Träger, Relationen, Positionsfelder ⏳ (Backlog, D-50)
+## Welle 17 (W17) — Organisationsmodell: Träger, Relationen, Positionsfelder ⏳ (Backlog, D-51)
 
 - Organisation mit Träger (Bund/Land/Kommune/mittelbar), Behördenstufe, Bundesland, optional AGS
 - Ebenen-Label je Träger mit Synonymen; Kommune: Dezernat → Amt/Fachbereich → Fachdienst/Abteilung/Sachgebiet

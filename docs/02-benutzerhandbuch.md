@@ -155,7 +155,7 @@ Schwere (Warnung/Hinweis), Prüfung, Einheit und Detail: **Referat ohne Leitung*
 anzeigen“ springst du direkt zur markierten Einheit in der Karte. API:
 `GET /api/documents/{uuid}/report`.
 
-Dazu kommen Hinweise aus dem [Organisationsmodell](08-organisationsmodell.md) (D-50):
+Dazu kommen Hinweise aus dem [Organisationsmodell](08-organisationsmodell.md) (D-51):
 **Unbekannter Typ** (der Typ passt zu keiner Kategorie und wird trotzdem übernommen),
 **Typvarianten** (gleichartige Typen, einer davon als RDF-Klassenname, typisch nach TTL-Import)
 und, nur für Bundesministerien, **Abteilung bzw. Unterabteilung unter GGO-Richtwert** (weniger

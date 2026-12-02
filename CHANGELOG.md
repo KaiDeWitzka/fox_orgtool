@@ -2,13 +2,16 @@
 
 ## [Unreleased]
 
-### Organisationsmodell der Verwaltung als Vorgabe + PDF-Upload wird barrierefrei remediiert (2026-12-02, D-50, W16)
+### Organisationsmodell der Verwaltung als Vorgabe (2026-12-02, D-51, W16)
 
 - Neue Vorgabe `docs/08-organisationsmodell.md` (Kais Regelwerk, ergänzt um nachgeprüfte GGO-Stellen). Bisher nur an den öffentlichen BMDS-Daten erprobt
 - `app/orgmodell.py`: Kategorie je Einheit nach Abschnitt 6.2 (Linie, Stab, Leitungsfunktion, Arbeits-/Projektgruppe, Sonderaufgabe, Gremium, Beauftragte, Mitbestimmung, Sonstige), aus dem Typ abgeleitet; der Typ selbst bleibt unverändert
 - Bericht: neue Hinweise `typ_unbekannt`, `typ_varianten`, `ggo_abteilung`, `ggo_unterabteilung` (unter 5 Referaten, nur Bund) und Zählung `by_kategorie`; `doppelte_leitung` ist jetzt ein Hinweis statt einer Warnung
 - Fix: „Referat ohne Leitung“ traf über den Teilstring „referat“ auch die Referatsgruppe
 - Tests: `tests/test_orgmodell.py` (Regressionstest Referatsgruppe vorher rot). Doku: Handbuch de+en, Anforderungen W16/W17, README
+
+### W14: PDF-Upload wird barrierefrei remediiert (2026-12-02, D-50)
+
 - **Upload:** `.pdf`-Dateien werden akzeptiert (`detect_format` erkennt `%PDF-`/`.pdf`); `parse_document` liefert ein Dokument mit `source_format="pdf"` (Titel aus den PDF-Metadaten, sonst Dateiname). Organigramm-Parsing von PDFs bleibt W13 (UC 9)
 - **Remediation** (`app/pdfua.py::remediate_pdf`, beim Upload in `app/api.py`): Dokumenttitel (DocInfo `/Title` + XMP `dc:title`), Sprache (`/Lang` + `dc:language`, Default `de`, vorhandene Sprache gewinnt), `MarkInfo/Marked=true`, `StructTreeRoot` (minimal, falls fehlend), Lesereihenfolge `/Tabs /S` je Seite. Die **remediierte Fassung** wird gespeichert; die Upload-Antwort enthält den Prüfbericht (`pdfua`: title/lang/marked/struct_tree/tabs/pages)
 - `GET /api/documents/{uuid}/file` liefert PDFs als `application/pdf`; Datei-Select in der UI akzeptiert `.pdf`; ungültige/verschlüsselte PDFs → sanitizierte Fehlermeldung (kein Dateiinhalt im Client). Pseudonymisieren von PDFs liefert 409 (erst nach W13)
