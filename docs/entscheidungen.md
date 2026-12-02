@@ -586,3 +586,23 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - Kennzahlen trennen Ebene (D-30, `rank_map`) und Typ; die Bezeichnungen sagen das ausdrücklich.
 - Oberflächentexte nutzen „Verlauf“ und keine Variablennamen oder Entwicklerbegriffe; die
   Betriebsdetails stehen im Betriebshandbuch.
+
+## D-56: Bedienung aus Nutzersicht, Teil 2 — ein aktuelles Organigramm für alle Tabs (2026-12-02, Kai: „Setz beides nacheinander um“)
+
+- **Eine Leiste „Aktuelles Organigramm“** oben gilt für alle Tabs; die Auswahl je Tab (Bericht,
+  Editor, Pseudonymisieren, Freigabe) und die Schnellauswahl entfallen. Löst die Platzierung der
+  Schnellauswahl aus D-53 ab, behält aber ihren Inhalt: freigegebene Stände zuerst, jeder Eintrag
+  mit ID. Der Versionsvergleich behält zwei Auswahlfelder, „Neu“ ist das aktuelle Organigramm.
+- **Startdokument:** Link (`#doc=`) > zuletzt angesehen (Browser-Speicher, mit try/catch) >
+  neuester freigegebener Stand > neuester Eintrag.
+- **Platz für die Karte:** mit Organigrammen schrumpft der Upload auf eine Zeile, `h1` und
+  Kartentitel sind nur für Screenreader sichtbar (Titel und Status stehen in der Leiste). Die
+  einzeilige Optionsleiste gilt ab 1500 px, darunter bricht sie um; der Export ist ab 900 px
+  einzeilig (D-53 „zweizeilig“ bleibt für schmale Fenster).
+- **Verdeckte Teile:** Schatten am Rand plus Satz unter der Werkzeugleiste (nicht nur Farbe);
+  Pfeiltasten verschieben die Karte. „Fenster ausfüllen“ (Kais Vorgabe aus dem Sichtfenster-Fix)
+  bleibt unverändert.
+- **Beispiele im Image:** `examples/organigramm-beispiel.json` und `examples/kommune-beispiel.json`
+  (nur `example.org`, Guard-Test) werden ins Image kopiert. `POST /api/examples/{name}` nimmt nur
+  Namen aus einer festen Liste, nie einen Pfad aus der URL; ab Rolle editor wie ein Upload.
+  `/api/meta` nennt die vorhandenen Beispiele; fehlen die Dateien, gibt es keine Knöpfe.

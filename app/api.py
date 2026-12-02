@@ -6,6 +6,7 @@ Alle Antworten sind JSON; Fehler als {"detail": ...} mit passendem Statuscode.
 
 import sqlite3
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any, cast
 
 from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
@@ -188,6 +189,7 @@ def meta(request: Request) -> dict[str, str]:
     settings = get_settings(request)
     out["lang"] = settings.lang  # Server-Default fuer die UI (Einstellungen-Tab, D-38)
     out["theme"] = settings.theme
+    out["examples"] = ",".join(available_examples())  # "Beispiel ansehen" nur, wenn im Image
     role = getattr(request.state, "role", None)  # von der Auth-Middleware gesetzt (W8)
     if role:
         out["role"] = role
@@ -353,6 +355,50 @@ def list_documents(request: Request) -> dict[str, Any]:
     return {"documents": [_summary(r, settings, protected) for r in db.list_documents(conn)]}
 
 
+def _store(request: Request, settings: Settings, name: str, raw: bytes, doc: OrgDocument) -> dict[str, Any]:
+    """Quelldatei speichern und als Entwurf in den Verlauf eintragen."""
+    saved = storage.save_upload(settings.data_dir, name, raw)
+    row = {
+        "uuid": saved.uuid,
+        "title": doc.title or name,
+        "version": doc.version,
+        "format": doc.source_format,
+        "filename": name,
+        "sha256": saved.sha256,
+        "size": saved.size,
+        "uploaded_at": db.utcnow(),
+        "unit_count": doc.unit_count,
+        "position_count": doc.position_count,
+        "status": "entwurf",
+        "storage_path": saved.storage_path,
+    }
+    db.insert_document(get_conn(request), row)
+    return _summary(row, settings)
+
+
+# Pseudonyme Beispiele aus dem Repo (example.org, D-3/D-46) fuer den ersten Aufruf ("Beispiel
+# ansehen"). Feste Liste: der Name aus der URL wird nie als Pfad verwendet.
+EXAMPLES_DIR = Path(__file__).resolve().parent.parent / "examples"
+EXAMPLES = {"bund": "organigramm-beispiel.json", "kommune": "kommune-beispiel.json"}
+
+
+def available_examples() -> list[str]:
+    return [key for key, fname in EXAMPLES.items() if (EXAMPLES_DIR / fname).is_file()]
+
+
+@router.post("/examples/{name}", status_code=201)
+def load_example(request: Request, name: str) -> JSONResponse:
+    require_role(request, "editor")  # legt wie ein Upload einen Eintrag an
+    fname = EXAMPLES.get(name)
+    if fname is None or name not in available_examples():
+        raise HTTPException(status_code=404, detail="Beispiel nicht vorhanden")
+    settings = get_settings(request)
+    raw = (EXAMPLES_DIR / fname).read_bytes()
+    entry = _store(request, settings, fname, raw, parse_document(fname, raw))
+    cleanup_storage(request)
+    return JSONResponse(status_code=201, content={"created": [entry], "errors": []})
+
+
 @router.post("/documents", status_code=201)
 async def upload_documents(
     request: Request,
@@ -394,23 +440,7 @@ async def upload_documents(
                 )
                 errors.append({"filename": name, "error": public})
                 continue
-        saved = storage.save_upload(settings.data_dir, name, raw)
-        row = {
-            "uuid": saved.uuid,
-            "title": doc.title or name,
-            "version": doc.version,
-            "format": doc.source_format,
-            "filename": name,
-            "sha256": saved.sha256,
-            "size": saved.size,
-            "uploaded_at": db.utcnow(),
-            "unit_count": doc.unit_count,
-            "position_count": doc.position_count,
-            "status": "entwurf",
-            "storage_path": saved.storage_path,
-        }
-        db.insert_document(get_conn(request), row)
-        entry = _summary(row, settings)
+        entry = _store(request, settings, name, raw, doc)
         if pdfua_report is not None:
             entry["pdfua"] = pdfua_report  # W14: Pruefbericht der Barrierefrei-Remediation
         created.append(entry)

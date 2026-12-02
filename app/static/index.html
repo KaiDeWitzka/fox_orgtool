@@ -38,6 +38,14 @@
       </div>
     </header>
     <main id="main">
+      <!-- Ein aktuelles Organigramm fuer alle Tabs (D-56): ersetzt die Auswahl je Tab -->
+      <div id="docbar" class="docbar menu-frame" hidden>
+        <label class="docbar-pick">
+          <span class="tool-label" data-i18n="docbar_label">Aktuelles Organigramm</span>
+          <select id="current-doc"></select>
+        </label>
+        <span id="docbar-status" class="badge"></span>
+      </div>
       <section id="tab-organigramm" aria-labelledby="h-organigramm">
         <h1 id="h-organigramm" data-i18n="h_organigramm">Organigramm</h1>
 
@@ -47,11 +55,11 @@
             <input type="file" id="file-input" class="visually-hidden" tabindex="-1" multiple accept=".json,.ttl,.rdf,.n3,.txt,.pdf" aria-hidden="true" />
             <span class="btn primary file-pick" aria-hidden="true" data-i18n="file_pick">Dateien auswählen</span>
           </div>
-          <aside id="quick-pick" class="tool-group" aria-label="Schnellauswahl">
-            <span class="tool-label" data-i18n="quick_title">Schnellauswahl</span>
-            <ul id="quick-list"></ul>
-            <p id="quick-empty" class="hint" data-i18n="quick_empty" hidden>Noch keine Organigramme hochgeladen.</p>
-          </aside>
+          <div id="first-steps" class="first-steps" hidden>
+            <p data-i18n="first_steps">Noch kein Organigramm? Ein pseudonymes Beispiel zeigt, was das Werkzeug kann.</p>
+            <button type="button" id="example-bund" class="btn" data-i18n="example_bund">Beispiel ansehen: Bundesministerium</button>
+            <button type="button" id="example-kommune" class="btn" data-i18n="example_kommune">Beispiel ansehen: Stadt</button>
+          </div>
         </div>
         <p class="hint" id="drop-hint" data-i18n="drop_hint">Akzeptiert werden JSON-Exporte und TTL/RDF-Dateien (auch mehrere auf einmal, Drag &amp; Drop möglich).</p>
         <p id="upload-status" class="status" role="status" aria-live="polite"></p>
@@ -112,9 +120,16 @@
         <div id="viewer" hidden>
           <h2 id="viewer-heading"><span id="viewer-title"></span> <span id="viewer-status" class="badge"></span></h2>
           <p class="hint" data-i18n="viewer_hint">Einheit in der Karte anklicken oder mit Tab fokussieren und Eingabe drücken.</p>
+          <p id="map-more" class="hint map-more" aria-live="polite"></p>
           <div class="viewer-grid">
-            <div id="svg-wrap" class="svg-wrap" tabindex="0" aria-label="Organigramm-Karte, zoomen mit Mausrad oder Plus/Minus-Tasten">
-              <div id="svg-zoom"></div>
+            <div class="map-frame">
+              <div id="svg-wrap" class="svg-wrap" tabindex="0" aria-label="Organigramm-Karte, zoomen mit Mausrad oder Plus/Minus-Tasten" aria-describedby="map-more">
+                <div id="svg-zoom"></div>
+              </div>
+              <span class="map-edge edge-left" aria-hidden="true"></span>
+              <span class="map-edge edge-right" aria-hidden="true"></span>
+              <span class="map-edge edge-top" aria-hidden="true"></span>
+              <span class="map-edge edge-bottom" aria-hidden="true"></span>
             </div>
             <aside id="detail" class="detail" aria-live="polite" aria-label="Details zur ausgewählten Einheit">
               <h3 data-i18n="detail_empty">Keine Einheit ausgewählt</h3>
@@ -149,10 +164,6 @@
       <section id="tab-bericht" hidden aria-labelledby="h-bericht">
         <h1 id="h-bericht" data-i18n="h_bericht">Bericht (Konsistenz-Report)</h1>
         <p class="hint" data-i18n="bericht_hint">Prüft ein Organigramm auf Lücken und Widersprüche, etwa Referate ohne Leitung, unbesetzte Stellen, doppelte IDs, Zyklen, Beziehungen ins Leere und Abweichungen vom Organisationsmodell. Warnungen sollten behoben werden, Hinweise sind zu prüfen.</p>
-        <label class="inline">
-          <span data-i18n="bericht_doc">Organigramm</span>
-          <select id="bericht-doc"></select>
-        </label>
         <p id="bericht-status" class="status" role="status" aria-live="polite"></p>
         <div id="bericht-summary" class="chips"></div>
         <div id="metrics-box" hidden>
@@ -183,10 +194,9 @@
       <section id="tab-editor" hidden aria-labelledby="h-editor">
         <h1 id="h-editor" data-i18n="h_editor">Editor (Syntax-Check &amp; Formatieren)</h1>
         <p class="hint" data-i18n="editor_hint">JSON- oder TTL-Datei prüfen, sauber formatieren und als neues Organigramm laden. Dabei entsteht eine neue Version im Verlauf; die Daten bleiben auf diesem Server.</p>
-        <label class="inline">
-          <span data-i18n="editor_doc">Dokument aus dem Verlauf laden</span>
-          <select id="editor-doc"></select>
-        </label>
+        <div class="btn-row">
+          <button type="button" id="editor-reload" class="btn" data-i18n="editor_reload">Aktuelles Organigramm laden</button>
+        </div>
         <label class="block">
           <span data-i18n="editor_label">Inhalt (JSON oder TTL)</span>
           <textarea id="editor" rows="18" spellcheck="false" autocomplete="off" aria-describedby="editor-status"></textarea>
@@ -233,28 +243,35 @@
       <section id="tab-pseudonym" hidden aria-labelledby="h-pseudo">
         <h1 id="h-pseudo" data-i18n="h_pseudo">Pseudonymisieren</h1>
         <p class="hint" data-i18n="pseudo_hint">Personen werden gleichbleibend ersetzt („Person 1“, „Person 2“, …). Die Zuordnung bleibt auf diesem Server und wird mit dem Dokument gelöscht. Alle Exporte hier sind pseudonymisiert.</p>
-        <label class="tool-group">
-          <span class="tool-label" data-i18n="bericht_doc">Organigramm</span>
-          <select id="pseudo-doc"></select>
-        </label>
-        <p id="pseudo-status" class="status" role="status" aria-live="polite"></p>
-        <div class="btn-row">
-          <button type="button" id="pseudo-create" class="btn primary" data-i18n="pseudo_create">In den Verlauf laden</button>
-        </div>
-        <span class="export-group tool-group" role="group" aria-label="Export">
-          <span class="tool-label" data-i18n="group_export">Export</span>
-          <a id="pseudo-file" class="btn" download data-i18n="pseudo_src">Quelldatei</a>
-          <a id="pseudo-svg" class="btn" download data-i18n="export_svg">SVG</a>
-          <a id="pseudo-pdf" class="btn" download data-i18n="export_pdf">PDF</a>
-        </span>
+        <ol class="steps">
+          <li>
+            <h2 data-i18n="pseudo_step1">Organigramm wählen</h2>
+            <p class="hint" data-i18n="pseudo_step1_hint">Es gilt das aktuelle Organigramm oben auf der Seite.</p>
+            <p id="pseudo-current" class="step-value"></p>
+          </li>
+          <li>
+            <h2 data-i18n="pseudo_step2">Pseudonymisierte Fassung ansehen</h2>
+            <p class="hint" data-i18n="pseudo_step2_hint">Legt eine pseudonymisierte Fassung im Verlauf an und zeigt sie in der Karte. Das Original bleibt unverändert.</p>
+            <div class="btn-row">
+              <button type="button" id="pseudo-create" class="btn primary" data-i18n="pseudo_create">In den Verlauf laden und ansehen</button>
+            </div>
+            <p id="pseudo-status" class="status" role="status" aria-live="polite"></p>
+          </li>
+          <li>
+            <h2 data-i18n="pseudo_step3">Exportieren</h2>
+            <p class="hint" data-i18n="pseudo_step3_hint">Direkt pseudonymisiert herunterladen, ohne Eintrag im Verlauf.</p>
+            <span class="export-group tool-group" role="group" aria-label="Export">
+              <span class="tool-label" data-i18n="group_export">Export</span>
+              <a id="pseudo-file" class="btn" download data-i18n="pseudo_src">Quelldatei</a>
+              <a id="pseudo-svg" class="btn" download data-i18n="export_svg">SVG</a>
+              <a id="pseudo-pdf" class="btn" download data-i18n="export_pdf">PDF</a>
+            </span>
+          </li>
+        </ol>
       </section>
       <section id="tab-freigabe" hidden aria-labelledby="h-freigabe">
         <h1 id="h-freigabe" data-i18n="h_freigabe">Freigabeprozess</h1>
         <p class="hint" data-i18n="freigabe_hint">Jedes Organigramm durchläuft Entwurf → in Prüfung → freigegeben. Einreichen dürfen Bearbeiter, freigeben und zurücksetzen nur Administratoren. Der neueste freigegebene Stand wird nicht automatisch gelöscht.</p>
-        <label class="tool-group">
-          <span class="tool-label" data-i18n="bericht_doc">Organigramm</span>
-          <select id="freigabe-doc"></select>
-        </label>
         <p id="freigabe-status" class="status" role="status" aria-live="polite"></p>
         <div class="btn-row">
           <button type="button" id="freigabe-einreichen" class="btn" data-i18n="freigabe_einreichen">In Prüfung einreichen</button>

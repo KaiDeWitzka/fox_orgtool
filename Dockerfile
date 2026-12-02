@@ -42,6 +42,8 @@ ENV PATH="/app/.venv/bin:$PATH"
 
 COPY --from=build /build/.venv /app/.venv
 COPY app ./app
+# Pseudonyme Beispiele (example.org) fuer "Beispiel ansehen" in der Oberflaeche
+COPY examples/organigramm-beispiel.json examples/kommune-beispiel.json ./examples/
 COPY docker/entrypoint.sh /usr/local/bin/fox-entrypoint
 RUN chmod 0755 /usr/local/bin/fox-entrypoint \
     && mkdir -p /data && chown 10002:10002 /data

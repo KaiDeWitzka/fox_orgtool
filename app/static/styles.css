@@ -6,6 +6,7 @@
   --mut: #57606a;
   --line: #d8dde3;
   --card: #f6f8fa;
+  --edge-shadow: rgba(31, 35, 40, 0.18);
   --accent: #1d4ed8;
   --accent-fg: #ffffff;
   --ok: #1a7f37;
@@ -21,6 +22,7 @@ html[data-theme="dunkel"] {
   --mut: #9da7b3;
   --line: #30363d;
   --card: #161b22;
+  --edge-shadow: rgba(0, 0, 0, 0.55);
   --accent: #8ab4ff;
   --accent-fg: #0d1117;
   --ok: #3fb950;
@@ -37,6 +39,7 @@ html[data-theme="dunkel"] {
     --mut: #9da7b3;
     --line: #30363d;
     --card: #161b22;
+    --edge-shadow: rgba(0, 0, 0, 0.55);
     --accent: #8ab4ff;
     --accent-fg: #0d1117;
     --ok: #3fb950;
@@ -728,4 +731,210 @@ input[type="search"] {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* --- Bedienung Teil 2 (D-56): aktuelles Organigramm, Karte nach oben ------------------- */
+.docbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0 0 12px;
+  padding: 6px 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.docbar-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 420px;
+  min-width: 0;
+}
+.docbar-pick select {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+/* Sobald es Organigramme gibt, schrumpft der Upload auf eine Zeile: die Karte rueckt nach oben */
+.has-docs .upload-row .dropzone {
+  padding: 6px 12px;
+  border-width: 1px;
+}
+.has-docs #drop-hint {
+  display: none;
+}
+.has-docs > h1 {
+  margin-bottom: 8px;
+}
+.first-steps {
+  flex: 0 1 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.first-steps p {
+  margin: 0;
+}
+.first-steps[hidden] {
+  display: none;
+}
+/* Optionen in einer Zeile, wenn der Platz reicht; Export dann ebenfalls einzeilig. Darunter
+   bricht die Leiste um (bei 1366 px ragte sie sonst rechts hinaus) */
+@media (min-width: 1500px) {
+  .toolbar.menu-frame {
+    flex-wrap: nowrap;
+  }
+}
+@media (min-width: 900px) {
+  .export-group {
+    flex-wrap: nowrap;
+  }
+  .export-group .export-row {
+    flex: 0 0 auto;
+  }
+  .export-group .export-row .inline.grow,
+  .export-group .export-row select {
+    width: auto;
+  }
+}
+/* Hinweis auf verdeckte Teile der Karte: Schatten am Rand (Hinweis zusaetzlich als Text) */
+.map-frame {
+  position: relative;
+}
+.map-edge {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms var(--ease-out);
+}
+.edge-left,
+.edge-right {
+  top: 1px;
+  bottom: 1px;
+  width: 28px;
+}
+.edge-top,
+.edge-bottom {
+  left: 1px;
+  right: 1px;
+  height: 28px;
+}
+.edge-left {
+  left: 1px;
+  border-radius: 12px 0 0 12px;
+  background: linear-gradient(to right, var(--edge-shadow), transparent);
+}
+.edge-right {
+  right: 1px;
+  border-radius: 0 12px 12px 0;
+  background: linear-gradient(to left, var(--edge-shadow), transparent);
+}
+.edge-top {
+  top: 1px;
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(to bottom, var(--edge-shadow), transparent);
+}
+.edge-bottom {
+  bottom: 1px;
+  border-radius: 0 0 12px 12px;
+  background: linear-gradient(to top, var(--edge-shadow), transparent);
+}
+.more-left .edge-left,
+.more-right .edge-right,
+.more-top .edge-top,
+.more-bottom .edge-bottom {
+  opacity: 1;
+}
+.map-more:empty {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-edge {
+    transition: none;
+  }
+}
+/* Pseudonymisieren als nummerierte Schritte */
+.steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  max-width: 820px;
+}
+.steps > li {
+  counter-increment: step;
+  position: relative;
+  padding: 10px 12px 10px 52px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.steps h2 {
+  margin: 2px 0 4px;
+  font-size: 1.05rem;
+}
+.step-value {
+  font-weight: 600;
+  margin: 4px 0 0;
+}
+.docbar[hidden] {
+  display: none;
+}
+#zoom-reset {
+  white-space: nowrap;
+  min-width: 64px;
+}
+.toolbar .tool-group.grow input {
+  min-width: 140px;
+}
+/* Mit Organigrammen: Ueberschrift und Kartentitel nur fuer Screenreader (Titel und Status stehen
+   in der Leiste oben), leere Statuszeile ohne Abstand - die Karte beginnt deutlich weiter oben */
+.has-docs > h1,
+.has-docs #viewer-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.has-docs #upload-status:empty {
+  display: none;
+}
+.has-docs .toolbar.menu-frame {
+  margin-top: 8px;
+}
+.has-docs #viewer .hint {
+  margin: 6px 0;
+}
+.steps .status:empty {
+  display: none;
+}
+.has-docs .toolbar.menu-frame {
+  max-width: 100%;
 }

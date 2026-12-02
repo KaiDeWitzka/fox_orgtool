@@ -12,7 +12,10 @@ __pycache__
 tests
 .github
 docs
-examples
+examples/*
+# D-56: nur die beiden pseudonymen Beispiele fuer "Beispiel ansehen" ins Image
+!examples/organigramm-beispiel.json
+!examples/kommune-beispiel.json
 *.md
 !README.md
 !LICENSE

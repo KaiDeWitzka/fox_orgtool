@@ -41,7 +41,8 @@
     compare: null, // {base: uuid-alt, target: uuid-neu} fuer farbige Diff-Markierung
     lastCompare: null,
     userAdjusted: false, // true nach manuellem Zoom/Pan -> Resize passt nicht mehr automatisch ein
-    pseudoDoc: null, // aus der History vorausgewaehltes Dokument im Pseudonymisieren-Tab
+    editorDoc: null, // Dokument, dessen Datei gerade im Editor steht (nicht bei jedem Tabwechsel neu laden)
+    examples: [], // im Image vorhandene Beispiele ("bund", "kommune")
   };
 
   // --- Theme (H/D) -------------------------------------------------------------
@@ -144,8 +145,8 @@
       pseudo.type = "button";
       pseudo.className = "btn";
       pseudo.textContent = t("action_pseudo");
-      pseudo.addEventListener("click", () => {
-        state.pseudoDoc = d.uuid;
+      pseudo.addEventListener("click", async () => {
+        await viewDoc(d.uuid);
         activateTab("pseudonym");
       });
       const del = document.createElement("button");
@@ -157,37 +158,82 @@
       tr.appendChild(actions);
       body.appendChild(tr);
     }
-    renderQuickPick();
+    fillCurrentDoc();
   }
 
-  // Schnellauswahl neben dem Upload: letzter freigegebener Stand, dann die 2 neuesten Eintraege
-  function renderQuickPick() {
-    const ul = $("#quick-list");
-    if (!ul) return;
-    ul.replaceChildren();
-    $("#quick-empty").hidden = state.docs.length > 0;
-    const picked = [];
-    const fr = [...state.docs].find((d) => d.status === "freigegeben");
-    if (fr) picked.push(fr);
-    for (const d of state.docs.slice(0, 2)) {
-      if (!picked.includes(d)) picked.push(d);
-    }
-    for (const d of picked) {
-      const li = document.createElement("li");
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn quick-item";
-      const date = (d.uploaded_at || "").slice(0, 10);
-      btn.textContent = `${d.title || d.filename} · ${date} · ${d.format} · #${d.uuid.slice(0, 8)}`;
-      if (d.status === "freigegeben") {
-        const badge = document.createElement("span");
-        badge.className = "badge ok";
-        badge.textContent = t("status_freigegeben");
-        btn.append(" ", badge);
+  // Ein aktuelles Organigramm fuer alle Tabs (ersetzt Schnellauswahl und Auswahl je Tab).
+  // Inhalt wie die fruehere Schnellauswahl (D-53): freigegebene Staende zuerst, jeder Eintrag mit ID.
+  function docLabel(d) {
+    const date = (d.uploaded_at || "").slice(0, 10);
+    return `${d.title || d.filename} · ${d.version || "—"} · ${date} · ${d.format} · #${d.uuid.slice(0, 8)}`;
+  }
+
+  function fillCurrentDoc() {
+    const sel = $("#current-doc");
+    if (!sel) return;
+    sel.replaceChildren();
+    const released = state.docs.filter((d) => d.status === "freigegeben");
+    const groups = [
+      [t("docbar_released"), released],
+      [t("docbar_all"), state.docs],
+    ];
+    for (const [label, docs] of groups) {
+      if (!docs.length) continue;
+      const og = document.createElement("optgroup");
+      og.label = label;
+      for (const d of docs) {
+        const o = document.createElement("option");
+        o.value = d.uuid;
+        o.textContent = docLabel(d) + (d.status && d.status !== "entwurf" ? ` · ${t("status_" + d.status)}` : "");
+        og.appendChild(o);
       }
-      btn.addEventListener("click", () => viewDoc(d.uuid));
-      li.appendChild(btn);
-      ul.appendChild(li);
+      sel.appendChild(og);
+    }
+    if (state.current) sel.value = state.current;
+    const has = state.docs.length > 0;
+    $("#docbar").hidden = !has;
+    $("#tab-organigramm").classList.toggle("has-docs", has);
+    $("#first-steps").hidden = has || !state.examples.length;
+    for (const name of ["bund", "kommune"]) {
+      const b = $("#example-" + name);
+      if (b) b.hidden = !state.examples.includes(name);
+    }
+  }
+
+  // Organigramm fuer alle Tabs wechseln; der offene Tab zeigt sofort den neuen Stand
+  async function selectCurrent(uuid) {
+    if (!uuid) return;
+    await viewDoc(uuid);
+    const active = document.querySelector(".tab.active");
+    const name = active ? active.getAttribute("data-tab") : "organigramm";
+    if (name !== "organigramm" && name !== "einstellungen") activateTab(name);
+  }
+
+  // Beim Aufruf: Link (#doc=), sonst zuletzt angesehen, sonst neuester freigegebener Stand,
+  // sonst neuester Eintrag. Vorher blieb die Karte leer, bis man etwas anklickte.
+  function startDoc() {
+    const hash = window.location.hash.match(/doc=([0-9a-f]+)/);
+    const known = (u) => u && state.docs.some((d) => d.uuid === u);
+    if (hash && known(hash[1])) return hash[1];
+    const last = storage.get("orgt_last_doc");
+    if (known(last)) return last;
+    const released = state.docs.find((d) => d.status === "freigegeben");
+    if (released) return released.uuid;
+    return state.docs[0] ? state.docs[0].uuid : null;
+  }
+
+  async function loadExample(name) {
+    const status = $("#upload-status");
+    status.className = "status";
+    status.textContent = "…";
+    try {
+      const data = await apiJson(`/api/examples/${encodeURIComponent(name)}`, { method: "POST" });
+      await loadDocs();
+      if (data.created && data.created.length) await viewDoc(data.created[0].uuid);
+      status.textContent = "";
+    } catch (err) {
+      status.className = "status err";
+      status.textContent = String(err.message || err);
     }
   }
 
@@ -269,6 +315,7 @@
   // --- Viewer ------------------------------------------------------------------
   function hideViewer() {
     $("#viewer").hidden = true;
+    storage.remove("orgt_last_doc");
     setToolbarEnabled(false);
     state.current = null;
     state.doc = null;
@@ -277,6 +324,9 @@
 
   async function viewDoc(uuid) {
     state.current = uuid;
+    storage.set("orgt_last_doc", uuid);
+    const cur = $("#current-doc");
+    if (cur) cur.value = uuid;
     if (!state.compare || state.compare.target !== uuid) state.compare = null;
     const doc = await apiJson(`/api/documents/${encodeURIComponent(uuid)}`);
     state.doc = doc;
@@ -296,9 +346,12 @@
     const el = $("#viewer-status");
     if (!el) return;
     const d = state.docs.find((x) => x.uuid === state.current);
-    const b = statusBadge(d && d.status);
-    el.className = b.className;
-    el.textContent = b.textContent;
+    for (const target of [el, $("#docbar-status")]) {
+      if (!target) continue;
+      const b = statusBadge(d && d.status);
+      target.className = b.className;
+      target.textContent = d ? b.textContent : "";
+    }
   }
 
   async function renderSvg() {
@@ -606,6 +659,45 @@
     const el = $("#svg-zoom");
     el.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.scale})`;
     $("#zoom-reset").textContent = `${Math.round(state.scale * 100)} %`;
+    updateMapEdges();
+  }
+
+  // Ragt die Karte ueber das Fenster hinaus, zeigt ein Schatten am Rand und ein Satz unter der
+  // Karte, wo es weitergeht (vorher war rechts abgeschnittener Inhalt nicht erkennbar).
+  function updateMapEdges() {
+    const frame = document.querySelector(".map-frame");
+    const wrap = $("#svg-wrap");
+    const zoom = $("#svg-zoom");
+    const note = $("#map-more");
+    if (!frame || !wrap || !zoom || !note) return;
+    const r = zoom.getBoundingClientRect();
+    const q = wrap.getBoundingClientRect();
+    const tol = 2;
+    const more = {
+      left: r.left < q.left - tol,
+      right: r.right > q.right + tol,
+      top: r.top < q.top - tol,
+      bottom: r.bottom > q.bottom + tol,
+    };
+    const any = q.width > 0 && Object.values(more).some(Boolean);
+    for (const [k, v] of Object.entries(more)) frame.classList.toggle("more-" + k, any && v);
+    if (!any) {
+      note.textContent = "";
+      return;
+    }
+    const dirs = Object.keys(more)
+      .filter((k) => more[k])
+      .map((k) => t("dir_" + k));
+    note.textContent = t("map_more").replace("{dirs}", dirs.join(", "));
+  }
+
+  function panBy(dx, dy) {
+    state.userAdjusted = true;
+    state.panX += dx;
+    state.panY += dy;
+    const g = viewGeometry();
+    if (g) centerSmaller(g);
+    applyZoom();
   }
   function zoomBy(factor) {
     state.userAdjusted = true;
@@ -634,6 +726,13 @@
       if (ev.key === "+" || ev.key === "=") zoomBy(1.25);
       if (ev.key === "-") zoomBy(0.8);
       if (ev.key === "0") resetZoom();
+      // Verschieben per Tastatur (vorher nur mit der Maus ziehen, WCAG 2.1.1)
+      const step = 80;
+      const moves = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+      if (moves[ev.key] && ev.target === wrap) {
+        ev.preventDefault();
+        panBy(...moves[ev.key]);
+      }
     });
     let drag = null;
     wrap.addEventListener("pointerdown", (ev) => {
@@ -898,6 +997,7 @@
     document.querySelectorAll("main > section").forEach((sec) => {
       sec.hidden = sec.id !== "tab-" + name;
     });
+    if (name === "organigramm" && !state.userAdjusted) fitToView(); // war im verdeckten Tab ohne Groesse
     if (name === "bericht") loadBericht();
     if (name === "editor") loadEditor();
     if (name === "vergleich") loadVergleich();
@@ -907,34 +1007,24 @@
 
   // --- Bericht (UC2) ---------------------------------------------------------------
   function wireBericht() {
-    $("#bericht-doc").addEventListener("change", renderBericht);
+    /* Auswahl ueber das aktuelle Organigramm oben (selectCurrent) */
   }
 
   // --- Freigabeprozess (UC7 / Welle 8) ----------------------------------------------
   const STATUS_ORDER = { entwurf: 0, in_pruefung: 1, freigegeben: 2 };
 
   function wireFreigabe() {
-    $("#freigabe-doc").addEventListener("change", renderFreigabe);
     $("#freigabe-einreichen").addEventListener("click", () => setStatus("in_pruefung"));
     $("#freigabe-freigeben").addEventListener("click", () => setStatus("freigegeben"));
     $("#freigabe-zurueck").addEventListener("click", () => setStatus("entwurf"));
   }
 
   function loadFreigabe() {
-    const sel = $("#freigabe-doc");
-    sel.replaceChildren();
-    for (const d of state.docs) {
-      const o = document.createElement("option");
-      o.value = d.uuid;
-      o.textContent = `${d.title || d.filename} · ${d.version || "—"} [${t("status_" + (d.status || "entwurf"))}] · #${d.uuid.slice(0, 8)}`;
-      sel.appendChild(o);
-    }
-    if (state.current && state.docs.some((d) => d.uuid === state.current)) sel.value = state.current;
     renderFreigabe();
   }
 
   function renderFreigabe() {
-    const uuid = $("#freigabe-doc").value;
+    const uuid = state.current;
     const body = $("#freigabe-body");
     body.replaceChildren();
     const role = state.role || "admin"; // ohne Auth: lokal alles erlaubt
@@ -958,7 +1048,7 @@
   }
 
   async function setStatus(next) {
-    const uuid = $("#freigabe-doc").value;
+    const uuid = state.current;
     const status = $("#freigabe-status");
     if (!uuid) return;
     status.className = "status";
@@ -1131,18 +1221,22 @@
 
   // --- Pseudonymisieren (UC5 / Welle 6) ---------------------------------------------
   function wirePseudo() {
-    $("#pseudo-doc").addEventListener("change", updatePseudoLinks);
     $("#pseudo-create").addEventListener("click", async () => {
-      const uuid = $("#pseudo-doc").value || state.current;
+      const uuid = state.current;
       const status = $("#pseudo-status");
       if (!uuid) return;
       status.className = "status";
       status.textContent = "…";
       try {
-        await apiJson(`/api/documents/${encodeURIComponent(uuid)}/pseudonymize`, { method: "POST" });
+        const data = await apiJson(`/api/documents/${encodeURIComponent(uuid)}/pseudonymize`, { method: "POST" });
         status.className = "status ok";
         status.textContent = t("pseudo_done");
         await loadDocs();
+        // Schritt 2 heisst "ansehen": die neue Fassung gleich in der Karte zeigen
+        if (data && data.created && data.created.length) {
+          await viewDoc(data.created[0].uuid);
+          activateTab("organigramm");
+        }
       } catch (err) {
         status.className = "status err";
         status.textContent = String(err.message || err);
@@ -1151,21 +1245,13 @@
   }
 
   function loadPseudo() {
-    const sel = $("#pseudo-doc");
-    sel.replaceChildren();
-    for (const d of state.docs) {
-      const o = document.createElement("option");
-      o.value = d.uuid;
-      o.textContent = `${d.title || d.filename} · ${d.version || "—"} · #${d.uuid.slice(0, 8)}`;
-      sel.appendChild(o);
-    }
-    if (state.pseudoDoc && state.docs.some((d) => d.uuid === state.pseudoDoc)) sel.value = state.pseudoDoc;
-    else if (state.current && state.docs.some((d) => d.uuid === state.current)) sel.value = state.current;
+    const d = state.docs.find((x) => x.uuid === state.current);
+    $("#pseudo-current").textContent = d ? docLabel(d) : t("no_doc");
     updatePseudoLinks();
   }
 
   function updatePseudoLinks() {
-    const uuid = $("#pseudo-doc").value || state.current;
+    const uuid = state.current;
     const base = uuid ? `/api/documents/${encodeURIComponent(uuid)}` : "";
     for (const [id, path] of [["pseudo-file", "/file"], ["pseudo-svg", "/svg"], ["pseudo-pdf", "/pdf"]]) {
       const a = $("#" + id);
@@ -1179,7 +1265,7 @@
 
   // --- Editor (UC 8: Syntax-Check & Formatieren) --------------------------------
   function wireEditor() {
-    $("#editor-doc").addEventListener("change", () => {
+    $("#editor-reload").addEventListener("click", () => {
       loadEditorDoc().catch((e) => setEditorStatus(String((e && e.message) || e), true));
     });
     $("#editor-check").addEventListener("click", () => {
@@ -1193,27 +1279,21 @@
     });
   }
 
+  // Beim Tabwechsel nur nachladen, wenn ein anderes Organigramm aktuell ist - sonst gingen
+  // ungespeicherte Aenderungen im Textfeld verloren
   function loadEditor() {
-    const sel = $("#editor-doc");
-    sel.replaceChildren();
-    for (const d of state.docs) {
-      const o = document.createElement("option");
-      o.value = d.uuid;
-      o.textContent = `${d.title || d.filename} · ${d.version || "—"} · #${d.uuid.slice(0, 8)}`;
-      sel.appendChild(o);
-    }
-    if (state.current && state.docs.some((d) => d.uuid === state.current)) sel.value = state.current;
-    if (sel.value) loadEditorDoc().catch(() => {});
+    if (state.current && state.editorDoc !== state.current) loadEditorDoc().catch(() => {});
   }
 
   function editorFilename() {
-    const d = state.docs.find((x) => x.uuid === $("#editor-doc").value);
+    const d = state.docs.find((x) => x.uuid === state.editorDoc);
     return (d && d.filename) || "organigramm.json";
   }
 
   async function loadEditorDoc() {
-    const uuid = $("#editor-doc").value;
+    const uuid = state.current;
     if (!uuid) return;
+    state.editorDoc = uuid;
     const resp = await window.fetch(`/api/documents/${encodeURIComponent(uuid)}/file`);
     if (!resp.ok) throw new Error(resp.statusText);
     $("#editor").value = await resp.text();
@@ -1222,8 +1302,7 @@
   }
 
   async function editDoc(uuid) {
-    if (!$("#editor-doc").querySelector(`option[value="${uuid}"]`)) loadEditor();
-    $("#editor-doc").value = uuid;
+    await viewDoc(uuid);
     await loadEditorDoc();
     activateTab("editor");
   }
@@ -1305,20 +1384,11 @@
   }
 
   function loadBericht() {
-    const sel = $("#bericht-doc");
-    sel.replaceChildren();
-    for (const d of state.docs) {
-      const o = document.createElement("option");
-      o.value = d.uuid;
-      o.textContent = `${d.title || d.filename} · ${d.version || "—"} · #${d.uuid.slice(0, 8)}`;
-      sel.appendChild(o);
-    }
-    if (state.current && state.docs.some((d) => d.uuid === state.current)) sel.value = state.current;
     renderBericht().catch(() => {});
   }
 
   async function renderBericht() {
-    const uuid = $("#bericht-doc").value || state.current;
+    const uuid = state.current;
     const status = $("#bericht-status");
     if (!uuid) {
       status.textContent = "";
@@ -1406,6 +1476,9 @@
       $("#brand-ver").textContent = `v${meta.version}`;
       document.title = `fox_orgtool v${meta.version}`;
       state.role = meta.role || null; // UC7: Rolle aus der Auth-Middleware (null = Auth aus)
+      state.examples = String(meta.examples || "")
+        .split(",")
+        .filter(Boolean);
       state.user = meta.user || null;
     } catch (e) {
       /* Meta optional */
@@ -1432,8 +1505,16 @@
       status.className = "status err";
       status.textContent = String(e.message || e);
     }
-    const hash = window.location.hash.match(/doc=([0-9a-f]+)/);
-    if (hash) viewDoc(hash[1]).catch(() => {});
+    $("#current-doc").addEventListener("change", (ev) => {
+      selectCurrent(ev.target.value).catch(() => {});
+    });
+    for (const name of ["bund", "kommune"]) {
+      const b = $("#example-" + name);
+      if (b) b.addEventListener("click", () => loadExample(name));
+    }
+    fillCurrentDoc();
+    const start = startDoc();
+    if (start) viewDoc(start).catch(() => {});
   }
 
   document.addEventListener("DOMContentLoaded", boot);

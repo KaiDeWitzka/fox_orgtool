@@ -15,7 +15,19 @@ werden trotzdem gespeichert.
 
 ## 2. Verlauf
 
-Neben dem Upload-Bereich steht die **Schnellauswahl**: zuerst der letzte **freigegebene** Stand, darunter die zwei neuesten Einträge der Historie — jeweils mit Name, Datum, Format und **ID** (Kurzform der UUID; die ID steht auch in der ersten Spalte der Tabelle und in allen Dokument-Selects).
+Oben auf jeder Seite steht die Leiste **Aktuelles Organigramm** (D-56). Sie gilt für alle Tabs:
+Karte, Bericht, Editor, Pseudonymisieren, Freigabe und als „Neu“ im Versionsvergleich. Wer dort
+wechselt, sieht im offenen Tab sofort den anderen Stand; eine eigene Auswahl je Tab gibt es nicht
+mehr. Die Liste zeigt zuerst die **freigegebenen** Stände, darunter den ganzen Verlauf (neueste
+zuerst), jeweils mit Name, Version, Datum, Format und **ID** (Kurzform der UUID, auch in der ersten
+Spalte der Tabelle). Daneben steht der Freigabestatus.
+
+Beim Aufruf öffnet sich automatisch ein Organigramm: das aus dem Link (`#doc=`), sonst das zuletzt
+angesehene, sonst der neueste freigegebene Stand, sonst der neueste Eintrag. Sobald es
+Organigramme gibt, schrumpft der Upload-Bereich auf eine Zeile, damit die Karte weit oben beginnt.
+Ist der Verlauf leer, bieten zwei Knöpfe **Beispiel ansehen** ein pseudonymes Bundesministerium
+oder eine Beispielstadt an (`POST /api/examples/bund` bzw. `/kommune`; ein Beispiel wird wie ein
+Upload als Entwurf in den Verlauf gelegt).
 
 Die Tabelle **Verlauf: hochgeladene Organigramme** steht unterhalb der Karte und listet Uploads mit
 ID, Titel, Version, **Freigabestatus** (Entwurf, in Prüfung, freigegeben), Format, Einheiten, Posten, Zeitpunkt und **Löschung am** (Auto-Löschung nach
@@ -28,8 +40,10 @@ gelöscht. Aktionen pro Zeile: **Anzeigen** (lädt die Karte), **Löschen**.
 Die Karte nutzt die volle Bildschirmbreite.
 
 - **Zoom:** Mausrad über der Karte, Plus/Minus-Tasten (Fokus auf der Karte) oder die
-  Zoom-Buttons; die Prozent-Anzeige setzt auf „Fenster ausfüllen“ zurück. **Pan:** Ziehen
-  mit der Maus oder Scrollen. Beim Laden, bei Layout-/Farbschema-Wechsel und bei geänderter
+  Zoom-Buttons; die Prozent-Anzeige (oder die Taste 0) setzt auf „Fenster ausfüllen“ zurück.
+  **Pan:** Ziehen mit der Maus, Scrollen oder die **Pfeiltasten** (Fokus auf der Karte). Ragt die
+  Karte über das Fenster hinaus, zeigt ein Schatten am Rand und ein Satz unter der Werkzeugleiste,
+  in welcher Richtung es weitergeht. Beim Laden, bei Layout-/Farbschema-Wechsel und bei geänderter
   Fenstergröße füllt die Karte das Sichtfenster immer aus: Ein hohes Organigramm nutzt die
   volle Breite (vertikal scrollen), ein flaches die volle Höhe (horizontal scrollen).
   Verkleinern ist bis zur Gesamtansicht möglich; die Karte steht dann mittig, und das
@@ -139,7 +153,8 @@ OpenAPI-Schema: `/api/openapi.json`. **Versionierter Vertrag v1:** `/api/v1/...`
 ## 7. Barrierefreiheit
 
 Skip-Link („Zum Inhalt springen"), sichtbarer Fokus (3px-Rahmen), alle interaktiven
-Elemente per Tastatur erreichbar, SVG-Knoten als `role="button"` mit `tabindex="0"` und
+Elemente per Tastatur erreichbar (die Karte lässt sich mit den Pfeiltasten verschieben),
+gesperrte Knöpfe sichtbar gesperrt, SVG-Knoten als `role="button"` mit `tabindex="0"` und
 `aria-label`, Statusmeldungen über `aria-live`, `prefers-reduced-motion` wird respektiert,
 Texte skalieren bis 200 % ohne Umbruch-Probleme.
 
@@ -175,8 +190,10 @@ API: `GET /api/documents/{uuid}/metrics` (JSON), `GET /api/documents/{uuid}/metr
 
 ## 10. Editor (Syntax-Check & Formatieren)
 
-Im Tab **Editor** (eigener Button in der Menüleiste) lädst du ein Dokument aus der History
-(„Bearbeiten“ in der History oder Auswahl oben) oder editierst den Inhalt direkt im Textfeld:
+Im Tab **Editor** (eigener Button in der Menüleiste) steht die Datei des aktuellen Organigramms
+(„Bearbeiten“ im Verlauf oder Auswahl oben; **Aktuelles Organigramm laden** lädt sie neu). Ein
+Tabwechsel überschreibt ungespeicherte Änderungen nicht. Du kannst den Inhalt direkt im Textfeld
+bearbeiten:
 
 - **Syntax prüfen**: `POST /api/check` mit `{filename, content}` — prüft JSON (mit
   Zeile/Spalte) bzw. TTL (rdflib) und danach das Organigramm-Modell; Fehler werden als
@@ -204,7 +221,7 @@ verglichen, sonst über die `uri`.
 
 - **PDF hochladen & barrierefrei (W14, D-50):** `.pdf`-Dateien lassen sich wie JSON/TTL hochladen (Datei-Select akzeptiert `.pdf`). Beim Upload wird das PDF mit pikepdf **barrierefrei remediiert** (BITV 2.0/PDF/UA-Grundlagen): Dokumenttitel (DocInfo + XMP), Sprache (`/Lang`, Default `de`), `MarkInfo/Marked`, Strukturbaum (`StructTreeRoot`, falls fehlend) und Lesereihenfolge (`/Tabs /S` je Seite). Gespeichert und als `/file` geliefert wird die remediierte Fassung (`application/pdf`); die Upload-Antwort enthält den Prüfbericht (`pdfua`). Ungültige oder verschlüsselte PDFs werden mit sanitizierter Meldung abgelehnt. Vollständiges Inhalts-Tagging folgt mit W13 (Re-Render aus der maschinenlesbaren Quelle); Pseudonymisieren von PDFs ebenfalls erst nach W13 (409).
 - **PDF/A-3b (D-6):** Der PDF-Export ist jetzt archivtauglich: XMP-Metadaten (`pdfaid:part=3`, `conformance=B`), sRGB-ICC-OutputIntent, eingebettete TTF-Schriften (Vera statt Standard-14), PDF 1.7, keine Verschlüsselung — und die maschinenlesbare Quelldatei (JSON/TTL) ist als Attachment mit `AFRelationship=Source` eingebettet (nur PDF/A-3 erlaubt beliebige Anhänge). Digital erzeugte PDFs sind textbasiert, OCR ist nur bei Scans nötig. API: `GET /api/documents/{uuid}/pdf` (liefert PDF/A-3b).
-- **Pseudonymisieren:** Ablauf — in der History (Tab Organigramm) bei einer Datei auf **„Pseudonymisieren“** klicken; der Tab öffnet sich mit dieser Datei vorausgewählt (oder hier direkt im Select wählen). Dann die Wahl: pseudonymisierte Exporte laden — Quelldatei (`/file?pseudo=1`, als `<name>-pseudonymisiert.<ext>` im Quellformat), SVG (`/svg?pseudo=1`), PDF/A (`/pdf?pseudo=1`) — oder per **„In die History laden“** eine pseudonymisierte Kopie speichern (`POST /api/documents/{uuid}/pseudonymize`). Personen werden deterministisch ersetzt („Person 1“, „Person 2", … in sha256-Reihenfolge der Namen — stabil pro Dokument, aber nicht alphabetisch, W9), Personen-URIs auf `example.org/pseudo/...` abgebildet; das Mapping liegt serverseitig im Daten-Volume (`{data_dir}/pseudonym/<uuid>.json`) und nie im Repo. Die pseudonymisierte Quelldatei lädtst du als `<name>-pseudonymisiert.<ext>` im Format der Quelle (JSON/TTL). **W9 (Review R5):** Ersetzung längste Namen zuerst plus Namens-Slugs — E-Mail-Adressen wie `erika.beispiel@…` werden zu `person-1@…`, keine Namensreste; TTL/RDF wird graph-basiert pseudonymisiert (rdflib: Personen-Labels und -URIs), nicht nur per Literal; und ein pseudonymisiertes PDF (`/pdf?pseudo=1`) bettet **nur die pseudonymisierte Quelldatei** als Attachment ein (`<name>-pseudonymisiert.<ext>`) — nie das Original mit Klarnamen (Release-Blocker, D-40). **Prozess (D-45):** Pseudonymisieren darf
+- **Pseudonymisieren:** drei Schritte im Tab (D-56): **1. Organigramm wählen** — es gilt das aktuelle Organigramm oben (im Verlauf öffnet **„Pseudonymisieren“** den Tab mit dieser Datei); **2. Pseudonymisierte Fassung ansehen** — **„In den Verlauf laden und ansehen“** speichert eine pseudonymisierte Kopie (`POST /api/documents/{uuid}/pseudonymize`) und zeigt sie gleich in der Karte; **3. Exportieren** — direkt pseudonymisiert herunterladen, ohne Eintrag im Verlauf: Quelldatei (`/file?pseudo=1`, als `<name>-pseudonymisiert.<ext>` im Quellformat), SVG (`/svg?pseudo=1`), PDF/A (`/pdf?pseudo=1`). Personen werden deterministisch ersetzt („Person 1“, „Person 2", … in sha256-Reihenfolge der Namen — stabil pro Dokument, aber nicht alphabetisch, W9), Personen-URIs auf `example.org/pseudo/...` abgebildet; das Mapping liegt serverseitig im Daten-Volume (`{data_dir}/pseudonym/<uuid>.json`) und nie im Repo. Die pseudonymisierte Quelldatei lädtst du als `<name>-pseudonymisiert.<ext>` im Format der Quelle (JSON/TTL). **W9 (Review R5):** Ersetzung längste Namen zuerst plus Namens-Slugs — E-Mail-Adressen wie `erika.beispiel@…` werden zu `person-1@…`, keine Namensreste; TTL/RDF wird graph-basiert pseudonymisiert (rdflib: Personen-Labels und -URIs), nicht nur per Literal; und ein pseudonymisiertes PDF (`/pdf?pseudo=1`) bettet **nur die pseudonymisierte Quelldatei** als Attachment ein (`<name>-pseudonymisiert.<ext>`) — nie das Original mit Klarnamen (Release-Blocker, D-40). **Prozess (D-45):** Pseudonymisieren darf
   ab Rolle `editor` (kein Vier-Augen-Schritt nötig, da Exporte seit W9 keine Klarnamen mehr enthalten);
   das Mapping gilt pro Dokument und wird mit dem Dokument gelöscht (manuell und bei Auto-Löschung),
   das Verzeichnis `pseudonym/` im Daten-Volume ist nur für die App-UID lesbar (`chmod 700/600`).
