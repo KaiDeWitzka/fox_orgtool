@@ -9,7 +9,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import api, api_v1, db
+from . import api, api_v1, db, pseudonym
 from .auth import auth_middleware
 from .config import Settings
 from .logsetup import get_logger
@@ -60,6 +60,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         api.cleanup_storage_conn(conn, settings)  # W10/R9: Auto-Loeschung (Retention/Cap) beim Start
+        # R11 (Review zu W12): Mapping-Rechte reparieren + verwaiste Mappings entfernen (DSGVO, D-45)
+        pseudonym.repair_mapping_permissions(settings.data_dir)
+        orphaned = pseudonym.cleanup_orphan_mappings(settings.data_dir, {r["uuid"] for r in db.list_documents(conn)})
+        if orphaned:
+            logger.info("Verwaiste Pseudonym-Mappings entfernt: %d", len(orphaned))
         yield
         conn.close()
 

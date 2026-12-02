@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Nacharbeit Review-Runde 11 zu W12 — DSGVO-Hygiene Pseudonym-Mappings (2026-12-02, D-48)
+
+- **Verwaiste Mappings entfernt:** beim Start und im Cleanup werden `pseudonym/<uuid>.json`-Dateien gelöscht, deren UUID nicht mehr in der Dokument-Tabelle steht (`cleanup_orphan_mappings` in `app/pseudonym.py`, aufgerufen in `web.py`-Lifespan und `cleanup_storage_conn`) — Dokumente, die vor W12 gelöscht wurden, hinterließen sonst Re-Identifikations-Mappings (D-45)
+- **Rechte repariert:** `pseudonym/` auf `0o700`, vorhandene Mapping-Dateien auf `0o600` (`repair_mapping_permissions`, ebenfalls Start + Cleanup)
+- **Atomar + direkt 0o600:** `save_mapping` schreibt per `os.open(..., 0o600)` in eine tmp-Datei und `os.replace` (wie `users.json`) — nie Umask-Rechte, kein halbes JSON bei Absturz
+- Tests: `tests/test_nacharbeit_r11.py` (3, zuerst rot: Orphan-Entfernung beim Start, Rechte-Reparatur, atomar/600). Gate grün. Doku: D-48, CHANGELOG, STAND
+
 ## [0.4.2] — 2026-12-01
 
 Release nach der Produktionsreife-Kampagne (W0–W12, Review-Runden R2–R10 erledigt, Release-Blocker D-40 behoben und bestätigt). Highlights: Suche & Erreichbarkeit, Kennzahlen, PDF/A-3b + gehärtete Pseudonymisierung, versionierte read-only API v1, Freigabeprozess mit Rollen, Laufzeit-Einstellungen, DSGVO-Mapping-Löschung, reproduzierbare SVG, bebildertes Handbuch.
