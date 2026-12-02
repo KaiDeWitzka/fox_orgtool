@@ -12,7 +12,8 @@
 - **Writer:** schreibt jetzt auch Personen, Kontakt, Anschrift und den Gemeindeschlüssel (JSON und TTL), Round-Trip getestet
 - API: `GET /api/create/vorlagen`, `POST /api/create/check`, `POST /api/create/save` (ab Rolle editor; Body-Größe vor dem Parsen geprüft)
 - Barrierefreiheit: Schrittliste mit `aria-current="step"`, Fehlerkasten `role="alert"`, `aria-invalid`, Beschriftungen per `aria-labelledby` aus dem Namensfeld, Vorschau ohne Tabstopps; Animation nur ohne `prefers-reduced-motion`
-- Tests: `tests/test_wizard.py` (9), UI-DOM +16. Doku: Handbuch Abschnitt 17 de+en, Sicherheit, Architektur, Anforderungen, Organisationsmodell, README
+- E-Mail-Prüfung ohne Regex (linear, CodeQL `py/polynomial-redos`)
+- Tests: `tests/test_wizard.py` (10), UI-DOM +16. Doku: Handbuch Abschnitt 17 de+en, Sicherheit, Architektur, Anforderungen, Organisationsmodell, README
 
 ### W13: Organigramm aus PDF auslesen, Tab „Erstellen“ (2026-12-02, D-58)
 

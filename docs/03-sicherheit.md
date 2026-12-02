@@ -24,7 +24,8 @@ Bezug IT-Grundschutz: APP.3.1 (Webanwendungen), APP.3.2 (Webserver), ORP.4
   (serverseitig erzwungen)
 - Assistent (W15): Body-Größe wird vor dem Parsen geprüft (Limit wie beim Upload), höchstens 2000
   Einheiten, 50 Posten je Einheit und 300 Zeichen je Feld; Schlüssel nur `[A-Za-z0-9_-]`,
-  kontrollierte Werte (Träger, Behördenstufe, Status), Webadressen nur `http(s)://`, Zyklen und
+  kontrollierte Werte (Träger, Behördenstufe, Status), Webadressen nur `http(s)://`, E-Mail linear
+  ohne Regex geprüft (kein ReDoS), Zyklen und
   fehlende Eltern werden abgelehnt. Ab Rolle editor. Eingaben bleiben bis zum Speichern im
   Arbeitsspeicher des Browsers (kein localStorage, DSGVO), Personen nur, wenn der Nutzer sie
   einträgt. Die Vorschau ist ein serverseitig erzeugtes SVG, inert per DOMParser eingefügt

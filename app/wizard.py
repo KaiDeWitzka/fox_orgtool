@@ -21,7 +21,6 @@ MAX_POSITIONS = 50  # je Einheit
 MAX_TEXT = 300  # Zeichen je Feld
 _KEY = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _AGS = re.compile(r"^\d{8}$|^\d{12}$")
-_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _URL = re.compile(r"^https?://\S+$")
 CONTACT_KEYS = ("email", "tel", "url")
 
@@ -173,6 +172,15 @@ def _text(raw: Any, field: str, *, required: bool = False) -> str:
     return value
 
 
+def valid_email(value: str) -> bool:
+    """Einfache Form name@domain.tld, linear geprueft (keine Regex: CodeQL py/polynomial-redos)."""
+    if any(c.isspace() for c in value) or value.count("@") != 1:
+        return False
+    local, domain = value.split("@")
+    labels = domain.split(".")
+    return bool(local) and len(labels) >= 2 and all(labels)
+
+
 def _contact(raw: Any, name: str) -> tuple[dict[str, object], dict[str, object]]:
     data = raw if isinstance(raw, dict) else {}
     contact: dict[str, object] = {}
@@ -180,7 +188,7 @@ def _contact(raw: Any, name: str) -> tuple[dict[str, object], dict[str, object]]
         value = _text(data.get(key), f"Kontakt ({key}) bei „{name}“")
         if not value:
             continue
-        if key == "email" and not _EMAIL.match(value):
+        if key == "email" and not valid_email(value):
             raise WizardError(f"E-Mail bei „{name}“ ist ungültig")
         if key == "url" and not _URL.match(value):
             raise WizardError(f"Webadresse bei „{name}“ muss mit http:// oder https:// beginnen")

@@ -245,3 +245,17 @@ def test_api_nur_ab_rolle_editor(tmp_path) -> None:
     assert c.post("/api/create/check", json=p, headers=viewer).status_code == 403
     assert c.post("/api/create/save", json=p, headers=viewer).status_code == 403
     assert c.post("/api/create/save", json=p, headers=editor).status_code == 201
+
+
+def test_email_pruefung_ohne_redos() -> None:
+    """Regression (D-59, CodeQL py/polynomial-redos): die Pruefung laeuft linear."""
+    import time
+
+    from app.wizard import valid_email
+
+    assert valid_email("presse@example.org") and valid_email("a.b@sub.example.org")
+    for bad in ("keine-mail", "a@b", "@example.org", "a@.org", "a@example.", "a b@example.org", "a@@example.org"):
+        assert not valid_email(bad), bad
+    start = time.perf_counter()
+    assert not valid_email("!@!." + "!." * 20000 + "@")
+    assert time.perf_counter() - start < 0.05
