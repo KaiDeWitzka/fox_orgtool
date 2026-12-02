@@ -21,7 +21,7 @@ app/db.py + app/storage.py ─ SQLite (Metadaten) + uploads/ (Originaldateien) i
 ## Datenfluss
 
 1. Upload (multipart) → `parsers.parse_document` (Format per Endung/Inhalt) → `OrgDocument`
-2. Originaldatei → `data/uploads/{uuid}_{name}`, Metadaten (Titel, Version, sha256,
+2. Originaldatei → `data/uploads/{uuid}{endung}` (Originalname nur in der DB; ältere Einträge behalten `{uuid}_{name}`), Metadaten (Titel, Version, sha256,
    Counts, Status) → SQLite `documents`
 3. Ansicht → `GET /api/documents/{uuid}/svg?layout=...` rendert serverseitig; das Frontend
    injiziert die SVG inline (damit Theme + Tastatur-Events greifen), Zoom/Pan/Detail

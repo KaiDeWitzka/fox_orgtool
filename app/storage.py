@@ -1,6 +1,6 @@
 """Ablage der hochgeladenen Originaldateien unter {data_dir}/uploads/.
 
-Dateinamen werden sanitisiert; der UUID-Praefix verhindert Kollisionen. Zugriff nur
+Der Ablagename ist <uuid><endung>; der Originalname steht nur in der Datenbank. Zugriff nur
 ueber die API, nie direkt als statischer Pfad (kein Directory Listing, kein Pfad-Traversal).
 """
 
@@ -24,18 +24,26 @@ def sanitize_filename(name: str) -> str:
     return base[:120] or "datei"
 
 
+# Endungen, die im Ablagepfad vorkommen duerfen. Der Originalname steht nur in der Datenbank.
+_EXTENSIONS = (".json", ".jsonld", ".ttl", ".pdf")
+
+
+def _extension(filename: str) -> str:
+    lower = filename.lower()
+    for ext in _EXTENSIONS:
+        if lower.endswith(ext):
+            return ext
+    return ".bin"
+
+
 def save_upload(data_dir: str | Path, filename: str, content: bytes) -> SavedFile:
+    """Legt den Inhalt unter uploads/<uuid><endung> ab. Der Name von aussen fliesst nicht in den
+    Pfad ein (nur die Endung aus einer festen Liste), so ist kein Pfad-Traversal moeglich."""
     uploads = Path(data_dir) / "uploads"
     uploads.mkdir(parents=True, exist_ok=True)
-    safe = sanitize_filename(filename)
     uid = uuidlib.uuid4().hex[:12]
-    rel = f"uploads/{uid}_{safe}"
-    base = uploads.resolve()
-    path = (Path(data_dir) / rel).resolve()
-    # Zweite Sperre neben sanitize_filename: Ziel muss direkt unter uploads/ liegen.
-    if path.parent != base:
-        raise ValueError("Pfad liegt nicht unter uploads/")
-    path.write_bytes(content)
+    rel = f"uploads/{uid}{_extension(filename)}"
+    (Path(data_dir) / rel).write_bytes(content)
     return SavedFile(uuid=uid, storage_path=rel, sha256=hashlib.sha256(content).hexdigest(), size=len(content))
 
 

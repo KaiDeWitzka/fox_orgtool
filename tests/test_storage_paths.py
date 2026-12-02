@@ -1,5 +1,6 @@
-"""Regression (D-58, CodeQL py/path-injection): save_upload prueft den Zielpfad selbst."""
+"""Regression (D-58, CodeQL py/path-injection): der Name von aussen fliesst nicht in den Ablagepfad."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -7,17 +8,21 @@ import pytest
 from app import storage
 
 
-@pytest.mark.parametrize("name", ["../../etc/passwd", "..\\..\\x.json", "/abs/pfad.ttl", "..", "", "a/../../b.json"])
-def test_save_upload_bleibt_unter_uploads(tmp_path: Path, name: str) -> None:
+@pytest.mark.parametrize(
+    ("name", "ext"),
+    [
+        ("../../../draussen.json", ".json"),
+        ("..\\..\\x.TTL", ".ttl"),
+        ("/abs/pfad.pdf", ".pdf"),
+        ("..", ".bin"),
+        ("", ".bin"),
+        ("a/../../b.jsonld", ".jsonld"),
+    ],
+)
+def test_save_upload_nutzt_nur_uuid_und_endung(tmp_path: Path, name: str, ext: str) -> None:
     saved = storage.save_upload(tmp_path, name, b"{}")
+    assert re.fullmatch(rf"uploads/[0-9a-f]{{12}}{re.escape(ext)}", saved.storage_path)
     target = (tmp_path / saved.storage_path).resolve()
-    assert (tmp_path / "uploads").resolve() in target.parents
-    assert target.read_bytes() == b"{}"
-
-
-def test_save_upload_lehnt_pfad_ausserhalb_ab(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    # Faellt die Bereinigung je aus, greift die Pfadpruefung in save_upload.
-    monkeypatch.setattr(storage, "sanitize_filename", lambda n: n)
-    with pytest.raises(ValueError, match="uploads"):
-        storage.save_upload(tmp_path, "../../../draussen.json", b"{}")
+    assert target.parent == (tmp_path / "uploads").resolve()
+    assert storage.load_raw(tmp_path, saved.storage_path) == b"{}"
     assert not (tmp_path / "draussen.json").exists()

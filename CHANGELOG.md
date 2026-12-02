@@ -10,7 +10,7 @@
 - **Speichern** als JSON oder TTL über den neuen Writer (`app/writer.py`), der sich verlustfrei wieder einliest; das Ergebnis liegt als Entwurf im Verlauf
 - Am gerenderten Beispiel (84 Einheiten, ohne Quelle): 78 Zuordnungen richtig, keine falsche als „sicher“ markiert
 - API: `POST /api/import/pdf/{uuid}/analyse`, `POST /api/import/pdf/{uuid}/save` (ab Rolle editor). Grenzen: 20 Seiten, 2000 Einheiten
-- **Härtung:** `storage.save_upload` prüft den Zielpfad selbst (muss direkt unter `uploads/` liegen), zusätzlich zur Bereinigung des Dateinamens; der Name eingebetteter Quellen kommt von außen (CodeQL `py/path-injection`). Regressionstest `tests/test_storage_paths.py`
+- **Härtung:** neue Dateien liegen als `uploads/<uuid><endung>`, der Originalname von außen fließt nicht mehr in den Pfad (er steht nur in der Datenbank, ältere Einträge bleiben lesbar); der Name eingebetteter Quellen stammt aus dem PDF (CodeQL `py/path-injection`). Regressionstest `tests/test_storage_paths.py`
 - Neue Abhängigkeit: `pdfminer.six` (MIT; zieht `cryptography` für verschlüsselte PDFs nach)
 - Tests: `tests/test_pdfimport.py` (17), UI-DOM +12. Doku: Handbuch Abschnitt 16 de+en, Sicherheit, Architektur, Anforderungen, Organisationsmodell, README
 
