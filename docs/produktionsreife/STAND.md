@@ -69,6 +69,8 @@ docs/07-benutzerhandbuch-bilder.md/.en.md plus SVG-Bilder unter docs/screenshots
 - **Review-Runde 9 (Claude, 2026-12-01):** Nacharbeit an Vibe: Senken von Max. Organigramme/Aufbewahrung löscht sofort und ohne Rückfrage (auch freigegebene Stände; Frage an Kai offen), `PATCH /api/v1/settings` widerspricht D-40, `max_upload_mb` bis 1024 bei `mem_limit: 512m`. Entscheidung Kai (D-42): freigegebene Stände sind **kein** Löschschutz („Tool bleibt Tool, keine Wissensquelle auf Dauer“).
 - **Review-Runde 10 (Claude, 2026-12-01):** Doku APPROVED. Kleine Nacharbeit: SVG-Ausgabe nicht reproduzierbar (`app/layout.py:719`, Reihenfolge über ein Set); Handbuch §5/§7/§9 nach den Fixes aus Runde 5 und 9 anpassen.
 - **Release-Blocker (D-40) vom Reviewer bestätigt behoben** (Claude, 2026-12-01, `main` `bad4e7f`): R5/1 und R8/1+2 mit denselben Proben wie in der Review nachgestellt, jetzt grün.
+- **Backlog: UC 9 PDF2JSON & PDF2TTL** (Kai, 2026-12-01) — PDF-Organigramm (z. B. öffentliches BMDS-PDF, D-46) nach JSON/TTL importieren; in `docs/01-anforderungen.md` als W13 aufgenommen, Umsetzung nach Go
+- **Backlog: Originaldaten (BMDS, öffentlich, D-46)** — Fantasie-Version zum Testen der Pseudonymisierung (`examples/…-fantasie.*`) wird erstellt, sobald die Originaldatei vorliegt (fox_tmp ist hier leer)
 - **Backlog: v1 für externe Nutzung einzelner Funktionen** (Kai, 2026-12-01, D-40) — v1 so
   weiterentwickeln, dass einzelne Funktionen des Orgtools von außen nutzbar werden, z. B.
   Organigramm erstellen (Upload/Render) oder pseudonymisieren. Jede schreibende Funktion kommt

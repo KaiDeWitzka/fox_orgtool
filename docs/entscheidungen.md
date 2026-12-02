@@ -442,3 +442,16 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - Die SVGs enthalten keine aktiven Inhalte (kein Skript, keine Event-Handler, keine externen
   Verweise); der Test `tests/test_logo.py` sichert das ab. Das Logo funktioniert hell und dunkel ohne
   eigene Dunkel-Variante.
+
+## D-46: Originaldaten (BMDS) sind öffentlich — Veröffentlichung erlaubt (2026-12-01, Kai)
+
+- Die Original-Organigrammdaten des BMDS sind auf der Behördenseite frei verfügbar → sie dürfen
+  veröffentlicht werden (Repo-Beispiele, Doku, Demos). Der Guard `tests/test_no_real_data.py`
+  bleibt für nicht-öffentliche Daten bestehen; das öffentliche BMDS-Dataset wird per Allowlist
+  ausgenommen, sobald die Datei vorliegt
+- **Fantasie-Version zum Testen der Pseudonymisierung:** neue Version der Originaldaten mit
+  Fantasienamen (`examples/…-fantasie.json/.ttl`), damit Pseudonymisierung (W6/W9) end-to-end
+  prüfbar ist, ohne echte Personendaten zu verwenden. Erstellung sobald die Originaldatei
+  bereitliegt
+- **UC 9 (PDF2JSON/PDF2TTL):** PDF-Import als eigene Welle (W13) in `docs/01-anforderungen.md`
+  aufgenommen
