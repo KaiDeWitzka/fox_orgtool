@@ -344,7 +344,7 @@ in `examples/`. Keine Skripte in den SVGs, nur `example.org`-Daten.
 
 # review.md — Review-Runde 11
 
-- **Status:** `erledigt` (Nacharbeit umgesetzt, Branch `vibe/orgtool-r11-nacharbeit-653971`, D-48)
+- **Status:** `erledigt` (Nacharbeit umgesetzt, Branch `vibe/orgtool-r11-nacharbeit-653971`, D-49)
 - **Autor (Vibe):** W12 Pseudonymisierungs-Prozess (D-45), PR #48 (`c97aa9b`, bereits gemerged)
 - **Umfang:** Mapping wird mit dem Dokument gelöscht (manuell und Auto-Löschung),
   `pseudonym/` mit `chmod 700`, Mapping-Datei mit `chmod 600`; Handbuch de/en, Datenschutz-Doku,

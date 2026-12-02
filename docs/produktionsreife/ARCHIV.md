@@ -53,6 +53,6 @@
 - **R10/2:** Handbuch 07 de/en aktualisiert (Pseudo-PDF-Hinweis W9, dry_run + kein Löschschutz W10, curl `-u` bei Auth, v1 read-only). erledigt.
 - **Parität auf Nummern (Kai, D-43):** alle Handbuch-Paare (02, 07) de/en gleiche `## n.`-Nummern, en-Überschriften übersetzt; `test_docs.py` prüft Nummern-Parität + Übersetzung. erledigt.
 
-## Review-Runde 11 — erledigt (2026-12-02, D-48)
+## Review-Runde 11 — erledigt (2026-12-02, D-49)
 
 - **R11 (zu W12, PR #48):** verwaiste Pseudonym-Mappings werden beim Start/Cleanup entfernt (`cleanup_orphan_mappings`), Rechte repariert (`pseudonym/` 0o700, Dateien 0o600, `repair_mapping_permissions`), `save_mapping` atomar + direkt 0o600. Tests `tests/test_nacharbeit_r11.py`. erledigt.
