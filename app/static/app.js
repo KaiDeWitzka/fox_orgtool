@@ -93,6 +93,16 @@
     const data = await apiJson("/api/documents");
     state.docs = data.documents || [];
     renderHistory();
+    renderViewerStatus();
+  }
+
+  // Freigabestatus als Kennzeichen (Verlauf, Kartentitel, Freigabe-Tab)
+  function statusBadge(st) {
+    const badge = document.createElement("span");
+    const s = st || "entwurf";
+    badge.className = "badge " + (s === "freigegeben" ? "ok" : s === "in_pruefung" ? "warn" : "mut");
+    badge.textContent = t("status_" + s);
+    return badge;
   }
 
   function renderHistory() {
@@ -111,10 +121,11 @@
       const tr = document.createElement("tr");
       // D-48: aktueller freigegebener Stand laeuft nicht ab (expires_at null)
       const expiry = d.expires_at ? d.expires_at.slice(0, 10) : d.status === "freigegeben" ? t("hist_kept") : "—";
-      const cells = [d.uuid.slice(0, 8), d.title, d.version || "—", d.format, String(d.unit_count), String(d.position_count), d.uploaded_at.slice(0, 19).replace("T", " "), expiry];
+      const cells = [d.uuid.slice(0, 8), d.title, d.version || "—", null, d.format, String(d.unit_count), String(d.position_count), d.uploaded_at.slice(0, 19).replace("T", " "), expiry];
       for (const c of cells) {
         const td = document.createElement("td");
-        td.textContent = c;
+        if (c === null) td.appendChild(statusBadge(d.status));
+        else td.textContent = c;
         if (typeof c === "string" && /^\d+$/.test(c)) td.className = "num";
         tr.appendChild(td);
       }
@@ -234,10 +245,6 @@
     });
     $("#file-input").addEventListener("click", (ev) => ev.stopPropagation());
     $("#file-input").addEventListener("change", upload);
-    $("#upload-btn").addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      upload();
-    });
     for (const evName of ["dragenter", "dragover"]) {
       dz.addEventListener(evName, (ev) => {
         ev.preventDefault();
@@ -276,12 +283,22 @@
     $("#viewer").hidden = false;
     setToolbarEnabled(true);
     $("#viewer-title").textContent = `${doc.title || "—"} · ${doc.version || "—"}`;
+    renderViewerStatus();
     const ps = $("#paper-select");
     if (ps && doc.paper_size && [...ps.options].some((o) => o.value === doc.paper_size.toUpperCase())) {
       ps.value = doc.paper_size.toUpperCase(); // DIN-Format aus dem Dokument vorbelegen
     }
     await renderSvg();
     window.location.hash = `#doc=${uuid}`;
+  }
+
+  function renderViewerStatus() {
+    const el = $("#viewer-status");
+    if (!el) return;
+    const d = state.docs.find((x) => x.uuid === state.current);
+    const b = statusBadge(d && d.status);
+    el.className = b.className;
+    el.textContent = b.textContent;
   }
 
   async function renderSvg() {
@@ -485,7 +502,12 @@
       [t("m_breite"), m.breite],
     ];
     // W10/R4: Ebenen tragen den D-30-Namen (rank_map), Anzeige nutzt ihn wenn vorhanden
-    for (const pe of m.pro_ebene || []) rows.push([pe.name || t("m_pro_ebene").replace("{n}", String(pe.ebene)), pe.einheiten]);
+    // Ebene und Typ getrennt benennen: "Einheiten auf Ebene Abteilung" (7) ist etwas anderes als
+    // "Einheiten vom Typ Abteilung" (6), weil auf der Ebene auch andere Typen stehen
+    for (const pe of m.pro_ebene || []) {
+      const name = pe.name || String(pe.ebene);
+      rows.push([t("m_auf_ebene").replace("{name}", name), pe.einheiten]);
+    }
     // D-54: in der Kommune gibt es keine Bundes-Abteilungen/-Referate (null -> "—")
     rows.push([t("m_abteilungen"), fmtN(m.abteilungen)]);
     rows.push([t("m_referate"), fmtN(m.referate)]);
@@ -762,9 +784,37 @@
     if (preferUuid && state.docs.some((d) => d.uuid === preferUuid)) sel.value = preferUuid;
   }
 
+  // Titel wie serverseitig normalisiert (D-48): gleiche Organigramme erkennen
+  function titleKey(d) {
+    return String((d && (d.title || d.filename)) || "")
+      .split(/\s+/)
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+  }
+
+  // Vorbelegung: Neu = gerade angesehenes (sonst neuestes) Organigramm, Alt = der vorige Stand
+  // desselben Organigramms (sonst der naechste Eintrag im Verlauf). Verlauf ist neu -> alt sortiert.
+  function defaultComparePair() {
+    const docs = state.docs;
+    if (docs.length < 2) return [docs[0] ? docs[0].uuid : "", docs[0] ? docs[0].uuid : ""];
+    const target = docs.find((d) => d.uuid === state.current) || docs[0];
+    const idx = docs.indexOf(target);
+    const older = docs.slice(idx + 1);
+    const same = older.find((d) => titleKey(d) === titleKey(target));
+    const base = same || older[0] || docs.find((d) => d !== target);
+    return [base.uuid, target.uuid];
+  }
+
   function loadVergleich() {
-    _fillCmpSelect($("#cmp-a"), state.docs[1] ? state.docs[1].uuid : ""); // Default: zwei neueste Staende
-    _fillCmpSelect($("#cmp-b"), state.docs[0] ? state.docs[0].uuid : "");
+    const [a, b] = defaultComparePair();
+    _fillCmpSelect($("#cmp-a"), a);
+    _fillCmpSelect($("#cmp-b"), b);
+    const enough = state.docs.length >= 2;
+    $("#cmp-run").disabled = !enough;
+    const status = $("#cmp-status");
+    status.className = "status";
+    status.textContent = enough ? "" : t("cmp_need_two");
   }
 
   async function runCompare() {
@@ -772,6 +822,11 @@
     const b = $("#cmp-b").value;
     const status = $("#cmp-status");
     if (!a || !b) return;
+    if (a === b) {
+      status.className = "status err";
+      status.textContent = t("cmp_same");
+      return;
+    }
     status.className = "status";
     status.textContent = "…";
     const res = await apiJson(`/api/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`);
@@ -891,11 +946,7 @@
       const tdV = document.createElement("td");
       tdV.textContent = d.version || "—";
       const tdS = document.createElement("td");
-      const badge = document.createElement("span");
-      const st = d.status || "entwurf";
-      badge.className = "badge " + (st === "freigegeben" ? "ok" : st === "in_pruefung" ? "warn" : "mut");
-      badge.textContent = t("status_" + st);
-      tdS.appendChild(badge);
+      tdS.appendChild(statusBadge(d.status));
       tr.append(tdT, tdV, tdS);
       body.appendChild(tr);
     }

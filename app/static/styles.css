@@ -244,6 +244,22 @@ a.btn:not([href]) {
   border-color: var(--accent);
   color: var(--accent-fg);
 }
+/* Gesperrte Knoepfe muessen als gesperrt erkennbar sein - auch der Hauptknopf (vorher sah
+   ein gesperrtes "Freigeben" aus wie der aktive Hauptknopf). */
+.btn:disabled,
+.btn.primary:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.6);
+}
+.btn:disabled:active {
+  transform: none;
+}
+.file-pick {
+  display: inline-block;
+  pointer-events: none; /* die ganze Dropzone ist der Klickbereich */
+}
 .btn.icon {
   min-width: 40px;
   font-weight: 600;
@@ -252,7 +268,7 @@ a.btn:not([href]) {
   .btn:not(:disabled):hover {
     border-color: var(--accent);
   }
-  .btn.primary:hover {
+  .btn.primary:not(:disabled):hover {
     border-color: var(--accent);
     filter: brightness(1.08);
   }

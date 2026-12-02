@@ -122,7 +122,7 @@ def test_kommune_kennzahlen() -> None:
     assert namen[2] == "Amt / Fachbereich"
     assert m["abteilungen"] is None and m["referate"] is None and m["referate_pro_abteilung"] is None
     csv = metrics_csv(m)
-    assert "Abteilungen;-" in csv and "Referate;-" in csv
+    assert "Einheiten vom Typ Abteilung;-" in csv and "Einheiten vom Typ Referat;-" in csv
     # Bund unveraendert
     assert compute_metrics(_doc(EXAMPLE_JSON))["abteilungen"] == 6
 
