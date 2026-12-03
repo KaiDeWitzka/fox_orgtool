@@ -199,14 +199,14 @@ check("html lang=de", doc.documentElement.getAttribute("lang") === "de");
 check("skip-link vorhanden", !!doc.querySelector(".skip-link"));
 check("H/D-Toggle vorhanden mit aria-pressed", (() => { const b = doc.querySelector("#theme-toggle"); return b && b.getAttribute("aria-pressed") === "false"; })());
 check("8 Tabs, erster aktiv", doc.querySelectorAll(".tab").length === 8 && doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
-check("Tab-Menü gerahmt mit Beschriftung Menü", (() => { const f = doc.querySelector(".tabs-frame.menu-frame"); return !!f && !!f.querySelector(".menu-label") && f.querySelector(".menu-label").textContent === "Menü" && f.querySelectorAll(".tab").length === 8; })());
+check("Navigation in der Seitenleiste: 8 Tabs in 3 beschrifteten Gruppen", (() => { const n = doc.querySelector(".sidebar nav.tabs"); const groups = n ? [...n.querySelectorAll(".nav-section")] : []; return groups.length === 3 && n.querySelectorAll(".tab").length === 8 && groups.map((g) => g.querySelector(".nav-group").textContent).join(",") === "Ansehen,Erstellen,Verwalten" && groups.every((g) => g.getAttribute("role") === "group" && doc.getElementById(g.getAttribute("aria-labelledby"))); })());
 check("Editor-Tab vorhanden und aktivierbar", (() => { const tb = doc.querySelector('.tab[data-tab="editor"]'); return tb && !tb.disabled && tb.textContent === "Editor"; })());
 check("Editor-Section mit Textarea + 3 Buttons", !!doc.querySelector("#tab-editor textarea#editor") && !!doc.querySelector("#editor-check") && !!doc.querySelector("#editor-format") && !!doc.querySelector("#editor-load"));
 check("Datei-Input multiple + accept ttl", (() => { const i = doc.querySelector("#file-input"); return i.multiple && i.accept.includes(".ttl") && i.accept.includes(".json"); })());
 check("History-Tabelle 10 Spalten (inkl. ID, Status, Löschung am)", doc.querySelectorAll("#history thead th").length === 10);
 check("History zeigt ID (uuid-Kurzform) in erster Spalte", (() => { const td = doc.querySelector("#history-body tr td"); return td && /^[0-9a-f]{6,8}$/.test(td.textContent); })());
-check("Oberes Menu (Toolbar) gerahmt mit Beschriftung Optionen", (() => { const tb = doc.querySelector(".toolbar.menu-frame"); return !!tb && !!tb.querySelector(".menu-label") && tb.querySelector(".menu-label").textContent === "Optionen"; })());
-check("Zoom-Gruppe mit Label", (() => { const z = doc.querySelector(".zoom-group"); return !!z && z.classList.contains("tool-group") && !!z.querySelector(".tool-label"); })());
+check("Ansichtsleiste schwebt in der Karte (Layout, Farben, Zoom)", (() => { const tb = doc.querySelector(".map-frame .toolbar.map-toolbar"); return !!tb && tb.getAttribute("role") === "toolbar" && !!tb.querySelector("#layout-select") && !!tb.querySelector("#scheme-select") && !!tb.querySelector("#zoom-in"); })());
+check("Zoom-Gruppe mit Label", (() => { const z = doc.querySelector(".zoom-group"); return !!z && z.getAttribute("role") === "group" && z.getAttribute("aria-label") === "Zoom"; })());
 // Ein aktuelles Organigramm fuer alle Tabs (ersetzt Schnellauswahl und die Auswahl je Tab)
 check("Aktuelles Organigramm oben, Eintrag mit Name, Version, Datum, Format, ID", (() => { const o = doc.querySelector("#current-doc option"); return !doc.querySelector("#docbar").hidden && !!o && /Beispielbehoerde · 2026-08-15 · \d{4}-\d{2}-\d{2} · \w+ · #[0-9a-f]{6,8}/.test(o.textContent); })());
 check("Keine Schnellauswahl und keine Auswahl je Tab mehr", !doc.querySelector("#quick-list") && !doc.querySelector("#bericht-doc") && !doc.querySelector("#editor-doc") && !doc.querySelector("#pseudo-doc") && !doc.querySelector("#freigabe-doc"));
@@ -222,15 +222,26 @@ check("Zeile enthaelt Titel", doc.querySelector("#history-body").textContent.inc
 // Regression: beim Aufruf blieb die Karte leer, obwohl Organigramme im Verlauf lagen
 check("Beim Aufruf oeffnet das neueste Organigramm automatisch", doc.querySelector("#viewer").hidden === false && doc.querySelector("#current-doc").value === "abc123");
 check("Toolbar sichtbar und mit Dokument aktiv", (() => { const tb = doc.querySelector(".toolbar"); return !!tb && !tb.closest("[hidden]") && doc.querySelector("#layout-select").disabled === false; })());
-check("Karte hat Randschatten und Text-Hinweis fuer verdeckte Teile", doc.querySelectorAll(".map-frame .map-edge").length === 4 && !!doc.querySelector("#map-more") && doc.querySelector("#svg-wrap").getAttribute("aria-describedby") === "map-more");
+check("Karte hat Randschatten und Text-Hinweis fuer verdeckte Teile", doc.querySelectorAll(".map-frame .map-edge").length === 4 && !!doc.querySelector("#map-more") && doc.querySelector("#svg-wrap").getAttribute("aria-describedby").split(" ").includes("map-more"));
 check("Kein extra Zahnrad-Button im Header (nur Nav-Tab oeffnet Einstellungen)", doc.querySelector("#btn-settings") === null);
 check("Layout-Select mit Baum + Indented + Sunburst + Radial", [...doc.querySelectorAll("#layout-select option")].map((o) => o.value).join(",") === "tree,indented,sunburst,radial");
 check("Farbschema-Select mit aus/ebenen/zweige/typen", [...doc.querySelectorAll("#scheme-select option")].map((o) => o.value).join(",") === "aus,ebenen,zweige,typen");
 check("Suche vorhanden", !!doc.querySelector("#search"));
-check("Suche in gerahmter Gruppe mit Label", !!doc.querySelector('.tool-group[role="search"] #search') && doc.querySelector('.tool-group[role="search"] .tool-label').textContent === "Suche");
+check("Suche in der Kopfzeile mit Beschriftung und Tastenkuerzel", !!doc.querySelector('.appbar [role="search"] #search') && doc.querySelector('label[for="search"]').textContent === "Suche" && doc.querySelector("#search-kbd").textContent === "Strg K" && doc.querySelector("#search").getAttribute("aria-keyshortcuts") === "Control+K");
 check("Suchfeld hat aria-label via data-i18n-aria", doc.querySelector("#search").getAttribute("aria-label") === "Suche in Einheiten, Rollen, Zwecken");
-check("Export/Druck (SVG/PDF/DIN) in gerahmter Gruppe mit Label", !!doc.querySelector(".export-group.tool-group #export-svg") && !!doc.querySelector(".export-group.tool-group #export-pdf") && !!doc.querySelector(".export-group.tool-group #paper-select") && !!doc.querySelector(".export-group.tool-group .tool-label"));
-check("Export zweizeilig: DIN oben, SVG/PDF darunter", (() => { const rows = doc.querySelectorAll(".export-group > .export-row"); return rows.length === 2 && rows[0].querySelector("#paper-select") && rows[1].querySelector("#export-svg") && rows[1].querySelector("#export-pdf"); })());
+check("Export im Menue der Kopfzeile (DIN, PDF, SVG)", (() => { const pop = doc.querySelector(".appbar .export-menu #export-pop"); return !!pop && !!pop.querySelector("#paper-select") && !!pop.querySelector("#export-pdf") && !!pop.querySelector("#export-svg") && doc.querySelector("#export-btn").getAttribute("aria-controls") === "export-pop"; })());
+doc.querySelector("#export-btn").click();
+check("Export-Menue oeffnet per Knopf", !doc.querySelector("#export-pop").hidden && doc.querySelector("#export-btn").getAttribute("aria-expanded") === "true");
+doc.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+check("Export-Menue schliesst mit Esc", doc.querySelector("#export-pop").hidden && doc.querySelector("#export-btn").getAttribute("aria-expanded") === "false");
+doc.querySelector('.tab[data-tab="bericht"]').click();
+doc.body.dispatchEvent(new w.KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true }));
+check("Strg+K fokussiert die Suche und wechselt zur Karte", doc.activeElement === doc.querySelector("#search") && doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
+const typing = doc.querySelector("#search");
+typing.focus();
+const ev = new w.KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true });
+typing.dispatchEvent(ev);
+check("Strg+K in einem Eingabefeld bleibt unangetastet", !ev.defaultPrevented && doc.activeElement === typing);
 check("Zoom-Buttons vorhanden", !!doc.querySelector("#zoom-in") && !!doc.querySelector("#zoom-out") && !!doc.querySelector("#zoom-reset"));
 const expSvg = doc.querySelector("#export-svg");
 const expPdf = doc.querySelector("#export-pdf");
@@ -347,6 +358,9 @@ await sleep(10);
 check("Enter auf Knoten oeffnet Detail", doc.querySelector("#detail h3").textContent === "Ministerium");
 check("Detail zeigt Traeger und Behoerdenstufe", doc.querySelector("#detail").textContent.includes("Bund") && doc.querySelector("#detail").textContent.includes("Oberste Behörde"));
 check("Detail zeigt abgeleitete betreut-Beziehung", doc.querySelector("#detail").textContent.includes("betreut → Abteilung A (aus dem Namen abgeleitet)"));
+check("Detail sichtbar bei Auswahl, mit Schliessen-Knopf", !doc.querySelector("#detail").hidden && !!doc.querySelector("#detail .detail-close"));
+doc.querySelector("#detail .detail-close").click();
+check("Schliessen verbirgt Detail und hebt die Auswahl auf", doc.querySelector("#detail").hidden && !doc.querySelector("#svg-zoom .ot-node.ot-sel"));
 
 // Layout-Wechsel ruft API mit layout=indented
 doc.querySelector("#layout-select").value = "indented";
@@ -380,7 +394,7 @@ check("Leere Suche raeumt Trefferliste", doc.querySelectorAll("#search-results .
 // Upload-Button existiert und Dropzone ist Tastatur-bedienbar
 check("Dropzone role=button", doc.querySelector("#dropzone").getAttribute("role") === "button");
 // Upload startet beim Auswaehlen; kein zweiter "Hochladen"-Knopf, deutscher Dateiknopf statt "Choose Files"
-check("Kein separater Hochladen-Knopf", !doc.querySelector("#upload-btn"));
+check("Hochladen-Knopf in der Kopfzeile oeffnet die Dateiauswahl", (() => { let opened = false; const fi = doc.querySelector("#file-input"); const orig = fi.click; fi.click = () => { opened = true; }; doc.querySelector(".appbar #upload-btn").click(); fi.click = orig; return opened; })());
 check("Dateiknopf deutsch beschriftet, natives Feld versteckt", doc.querySelector("#dropzone .file-pick").textContent === "Dateien auswählen" && doc.querySelector("#file-input").classList.contains("visually-hidden"));
 
 // XSS-Check: Titel landet als Text, nicht als HTML
@@ -498,7 +512,7 @@ doc.querySelector('.tab[data-tab="organigramm"]').click();
 await sleep(20);
 
 // H/D-Symbol (aus fox_netmap uebernommen)
-check("H/D-Button traegt das fox_netmap-Symbol", doc.querySelector("#theme-toggle").textContent.includes("🌗"));
+check("H/D-Knopf mit Symbol und sichtbarem Text in der Seitenleiste", (() => { const b = doc.querySelector(".sidebar #theme-toggle"); return !!b && !!b.querySelector("svg[aria-hidden=true]") && b.textContent.includes("Hell / Dunkel"); })());
 
 // --- Editor-Tab (UC 8) -----------------------------------------------------------
 const editorTab = doc.querySelector('.tab[data-tab="editor"]');

@@ -147,3 +147,11 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
   Personen/Kontakt/AGS erweitert, `GET /api/create/vorlagen`, `POST /api/create/check` und
   `/save`, fünf Schritte im Tab „Erstellen“ (Organisation, Ebenen, Einheiten, Posten und Kontakt,
   Prüfen und speichern) mit Vorschau. Tests: `tests/test_wizard.py`, UI-DOM
+
+## Welle 20 (W20) — Design „Ruhige Werkbank“, Welle 1: App-Hülle (D-62)
+
+- Seitenleiste in drei Gruppen, Kopfzeile mit Suche (`Strg`/`⌘`+`K`) und Export-Menü, Karte über
+  die ganze Fläche mit schwebender Ansichtsleiste, Detail-Panel nur bei Auswahl, Ablegen von
+  Dateien im ganzen Fenster
+- Grundwerte für Farbe und Schrift (Inter lokal), Kontrast WCAG 2.1 AA in beiden Themes
+- Tests: `tests/test_ui_tokens.py`, UI-DOM. Welle 2 (Karten-Stil, Bericht, Prüfschritt) offen

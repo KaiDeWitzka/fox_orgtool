@@ -16,6 +16,12 @@ Schrift- oder Symboldienste). Die Python-Abhängigkeiten stehen mit Version und 
 | rdflib                       | BSD-3-Clause                  | TTL/RDF-Parser              |
 | reportlab                    | BSD-style (ReportLab License) | PDF-Export                  |
 
+## Schriften (im Image)
+
+| Komponente              | Lizenz                    | Zweck                                                                    |
+| ----------------------- | ------------------------- | ------------------------------------------------------------------------ |
+| Inter (Variable, latin) | SIL Open Font License 1.1 | UI-Schrift, lokal unter `app/static/fonts/` (Lizenztext `Inter-OFL.txt`) |
+
 ## Dev-/Test-Abhängigkeiten (nicht im Image)
 
 pytest (MIT), pytest-cov (MIT), ruff (MIT), mypy (MIT), pip-audit (Apache-2.0), httpx (BSD-3),

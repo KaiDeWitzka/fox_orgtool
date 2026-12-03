@@ -12,7 +12,7 @@ interaktive, barrierefreie SVG-Karte in der Web-UI, als SVG-Datei und als PDF
   (Basis-URI `example.org`). **Originaldaten gehören nie ins Repo** — ein Guard-Test
   (`tests/test_no_real_data.py`) und gitleaks in der CI verhindern das.
 - **Barrierefreiheit:** WCAG 2.1 AA / BITV 2.0 — Tastaturbedienung, Fokus-Sichtbarkeit,
-  aria-Labels, Kontraste, `prefers-reduced-motion`, Hell/Dunkel-Modus (H/D-Schalter).
+  aria-Labels, Kontraste, `prefers-reduced-motion`, Hell/Dunkel-Modus (Schalter in der Seitenleiste).
 - **Datenschutz/Grundschutz:** Daten bleiben lokal im Daten-Volume, gehärtetes
   Docker-Image (non-root UID 10002, read-only Root-FS, keine Capabilities), optionale
   HTTP-Basic-Auth, Security-Header, Trivy/Gitleaks/CodeQL in der CI, SBOM je Release.
@@ -57,7 +57,7 @@ an jedem GitHub-Release). Alle Einstellungen als `ORGT_*`-Umgebungsvariablen, si
   markierte Karte (`GET /api/compare?a=&b=`, `/svg?compare=`)
 - REST-API: `POST/GET/DELETE /api/documents`, `GET /api/documents/{uuid}`,
   `/svg`, `/pdf`, `/file`, `/api/check`, `/api/format`, `/api/health`, `/api/meta` (OpenAPI: `/api/openapi.json`; `/api/v1` nur lesend, D-42)
-- Hell/Dunkel-Umschalter (H/D), persistiert; Default folgt `prefers-color-scheme`
+- Hell/Dunkel-Umschalter in der Seitenleiste, persistiert; Suche per `Strg`+`K` (macOS `⌘`+`K`); Default folgt `prefers-color-scheme`
 - Einstellungen-Tab (wie fox_netmap): Laufzeit-Einstellungen (Theme, Sprache, Upload-/History-Limits, Retention) per `GET/PATCH /api/settings` (admin only), persistiert im Daten-Volume; Container-Betrieb (Host, Port, Auth, Datenverzeichnis) bleibt Umgebungsvariable
 
 Weitere Use Cases (Versionsvergleich, Konsistenz-Reports, Kennzahlen, PDF/A,

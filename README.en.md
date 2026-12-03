@@ -12,7 +12,7 @@ including an upload history and a REST API for other systems.
   `example.org`). **Original data never belongs in the repo** — a guard test
   (`tests/test_no_real_data.py`) and gitleaks in CI prevent that.
 - **Accessibility:** WCAG 2.1 AA / BITV 2.0 — keyboard operation, visible focus, aria
-  labels, contrast, `prefers-reduced-motion`, light/dark mode (H/D switch).
+  labels, contrast, `prefers-reduced-motion`, light/dark mode (switch in the sidebar).
 - **Privacy/security:** data stays local in the data volume, hardened Docker image
   (non-root UID 10002, read-only root FS, no capabilities), optional HTTP basic auth,
   security headers, Trivy/Gitleaks/CodeQL in CI, SBOM with every release.
@@ -53,7 +53,7 @@ attached to every GitHub release). All settings via `ORGT_*` environment variabl
   organisation model, checks per step, preview, save as JSON or TTL
 - REST API: `POST/GET/DELETE /api/documents`, `GET /api/documents/{uuid}`,
   `/svg`, `/pdf`, `/file`, `/api/health`, `/api/meta` (OpenAPI: `/api/openapi.json`; `/api/v1` read-only, D-42)
-- Light/dark switch (H/D), persisted; default follows `prefers-color-scheme`
+- Light/dark switch in the sidebar, persisted; search via `Ctrl`+`K` (macOS `⌘`+`K`); default follows `prefers-color-scheme`
 - Settings tab (like fox_netmap): runtime settings (theme, language, upload/history limits, retention) via `GET/PATCH /api/settings` (admin only), persisted in the data volume; container operation (host, port, auth, data dir) stays environment variables
 
 Further use cases (version compare, consistency reports, metrics, PDF/A,

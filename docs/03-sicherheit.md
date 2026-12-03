@@ -6,7 +6,8 @@ Bezug IT-Grundschutz: APP.3.1 (Webanwendungen), APP.3.2 (Webserver), ORP.4
 ## HTTP-Sicherheit
 
 - Security-Header auf jeder Antwort (`app/security.py`): CSP
-  `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`,
+  `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`,
+  Schriften (Inter) liegen lokal im Image, es werden keine Schriften von Dritten geladen (W20),
   `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
   `X-Frame-Options: DENY`, `Permissions-Policy` (Kamera/Mikro/Geolocation aus),
   `Cross-Origin-Opener-Policy: same-origin`

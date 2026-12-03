@@ -54,6 +54,11 @@ app/db.py + app/storage.py ─ SQLite (Metadaten) + uploads/ (Originaldateien) i
   Default `prefers-color-scheme`; `prefers-reduced-motion` deaktiviert Animationen
 - Design-Details nach Design-Guide (emilkowalski/skills): `scale(0.97)` auf `:active`,
   `ease-out`-Kurven ≤ 300 ms, keine `transition: all`, `tabular-nums`, Zeilenlänge ≤ 65ch
+- Oberfläche (W20, D-62): Seitenleiste mit Gruppen (`role="group"`), Kopfzeile mit Suche
+  (`role="search"`, `aria-keyshortcuts`), Export-Menü (`aria-expanded`/`aria-controls`),
+  schwebende Ansichtsleiste (`role="toolbar"`), Detail-Panel nur bei Auswahl. Grundwerte als
+  CSS-Variablen in `app/static/styles.css`, Schrift Inter lokal in `app/static/fonts/`;
+  Kontrast in `tests/test_ui_tokens.py`
 - UI-Audit: `tests/ui_dom_check.mjs` (jsdom) prüft Struktur, aria-Attribute, Toggle,
   Tastatur- und Suche-Verhalten
 

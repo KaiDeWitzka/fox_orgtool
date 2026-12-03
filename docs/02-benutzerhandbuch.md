@@ -6,8 +6,9 @@ Bebilderte Einführung mit Screenshots und Beispielen: [docs/07-benutzerhandbuch
 
 ## 1. Hochladen (Upload)
 
-Im Tab **Organigramm** Dateien per Drag & Drop in die Dropzone ziehen oder auf **Dateien
-auswählen** klicken. Der Upload startet sofort nach der Auswahl, einen eigenen „Hochladen“-Knopf
+Dateien an eine beliebige Stelle des Fensters ziehen (beim Ziehen erscheint der Hinweis „Zum
+Hochladen loslassen“), in die Dropzone im Tab **Organigramm** ziehen oder in der Kopfzeile auf
+**+ Hochladen** bzw. in der Dropzone auf **Dateien auswählen** klicken. Der Upload startet sofort nach der Auswahl, einen eigenen „Hochladen“-Knopf
 gibt es nicht mehr. Mehrere Dateien auf einmal sind möglich (max. 20 pro Upload, je max. 25 MB,
 konfigurierbar). Akzeptiert werden JSON-Exporte und TTL/RDF-Dateien (`.json`, `.ttl`,
 `.rdf`, `.n3`, `.txt`). Ungültige Dateien werden mit Fehlermeldung gemeldet, gültige
@@ -48,8 +49,9 @@ Die Karte nutzt die volle Bildschirmbreite.
   volle Breite (vertikal scrollen), ein flaches die volle Höhe (horizontal scrollen).
   Verkleinern ist bis zur Gesamtansicht möglich; die Karte steht dann mittig, und das
   Sichtfenster trägt den Kartenhintergrund, sodass keine leere Fläche entsteht.
-- **Details:** Einheit anklicken oder mit `Tab` fokussieren und `Eingabe` drücken — das
-  Detail-Panel zeigt Name, Typ, Kurzname, Zweck, übergeordnete/untergeordnete Einheiten,
+- **Details:** Einheit anklicken oder mit `Tab` fokussieren und `Eingabe` drücken — rechts über
+  der Karte öffnet sich das Detail-Panel (nur bei Auswahl, sonst nutzt die Karte die ganze
+  Fläche; schließen mit **×** oder `Esc`). Es zeigt Name, Typ, Kurzname, Zweck, übergeordnete/untergeordnete Einheiten,
   Posten (Rolle, Person, Status-Badge: N.N./unbesetzt = orange, Stellvertretung = grün)
   sowie Adresse und Kontakt.
 - **Layout:** „Baum“ (klassisches Organigramm, kompakte Kästchen — wenig Scrollen),
@@ -102,14 +104,16 @@ Die Karte nutzt die volle Bildschirmbreite.
   scrollt sie in die Mitte. Das Detail-Panel zeigt zusätzlich die Erreichbarkeit: Kontakt/Adresse
   der Einheit und die Stellvertretungs-Kette nach oben bis zum ersten echten Amtsinhaber
   (API: `GET /api/documents/{uuid}/search?q=…`, `GET /api/documents/{uuid}/reachability?unit=…`).
-  Das Suchfeld und die Druck-/Export-Steuerung (SVG, PDF, DIN-Format) sitzen zur besseren
-  Orientierung in gerahmten Gruppen mit Label („Suche“ bzw. „Export“). Die Export-Gruppe ist
-  zweizeilig: oben das DIN-Papierformat, darunter die Buttons SVG und PDF/A.
+  Das Suchfeld steht in der Kopfzeile; `Strg`+`K` (macOS: `⌘`+`K`) springt von überall hinein
+  und öffnet dafür den Tab Organigramm. Die Trefferliste klappt unter dem Feld auf. Layout,
+  Farbschema und Zoom sitzen in der schwebenden Ansichtsleiste unten in der Karte (Abschnitt 18).
 
 ## 4. Export
 
 - **SVG:** Download der aktuellen Ansicht als standalone SVG-Datei — immer mit dem aktuell gewählten Layout und Farbschema (eigenes Hell/Dunkel
   über `prefers-color-scheme` bzw. `data-theme` am `<svg>`-Element).
+- Beides steckt im Menü **Exportieren** rechts in der Kopfzeile (öffnet mit Klick, schließt mit
+  `Esc` oder Klick daneben).
 - **PDF:** DIN-Format wählen (DIN A4 bis DIN A0) und **PDF** klicken — das PDF nutzt immer das aktuell gewählte Layout (Baum, Indented Tree, Sunburst, Radial); — vorbelegt ist das
   Papierformat des Dokuments (Default A0 landscape); die Skalierung passt den Baum auf die
   gewählte Seite an (fit-to-page, bei sehr großen Bäumen mehrere Seiten; bis 160 Einheiten
@@ -119,8 +123,8 @@ Die Karte nutzt die volle Bildschirmbreite.
 
 ## 5. Hell/Dunkel (H/D)
 
-Der **H/D**-Schalter oben rechts (Symbol 🌗, wie in fox_netmap) wechselt zwischen hellem und dunklem Modus, oben
-`aria-pressed` für Screenreader. Die Wahl wird in `localStorage` gespeichert; ohne Wahl
+Der Schalter **Hell / Dunkel** unten in der Seitenleiste wechselt zwischen hellem und dunklem
+Modus, mit `aria-pressed` für Screenreader. Die Wahl wird in `localStorage` gespeichert; ohne Wahl
 folgt die App dem Betriebssystem (`prefers-color-scheme`). Die Organigramm-Karte folgt dem
 Schalter mit (auch wenn er vom Betriebssystem abweicht); eine exportierte SVG-Datei folgt
 weiter der Systemeinstellung des Betrachters. Beide Modi erfüllen WCAG 2.1 AA
@@ -386,3 +390,23 @@ der Seite verwirft sie. **Neu beginnen** fragt einmal nach. Beziehungen außerha
 (Aufsicht, „betreut“) legt der Assistent nicht an, dafür gibt es den Editor. API: `GET
 /api/create/vorlagen`, `POST /api/create/check` (prüft, speichert nichts) und `POST
 /api/create/save`, alle ab Rolle editor.
+
+## 18. Oberfläche (Design „Ruhige Werkbank“, W20)
+
+Seit W20 (D-62) hat die App eine ruhige, sachliche Hülle:
+
+- **Seitenleiste links:** die Bereiche in drei Gruppen, **Ansehen** (Organigramm, Bericht,
+  Versionsvergleich), **Erstellen** (Erstellen, Editor, Pseudonymisieren) und **Verwalten**
+  (Freigabe, Einstellungen). Unten der Hinweis, dass alle Daten lokal bleiben, und der Schalter
+  **Hell / Dunkel**. In schmalen Fenstern (unter 900 px) rückt die Seitenleiste nach oben.
+- **Kopfzeile:** das aktuelle Organigramm mit Status, **+ Hochladen**, die Suche mit Kürzel
+  `Strg`+`K` (auf dem Mac `⌘`+`K`; im Feld wird das passende Kürzel angezeigt) und das Menü
+  **Exportieren** (Papierformat, PDF/A, SVG). Das Kürzel greift nicht, solange der Fokus in einem
+  Eingabefeld liegt, damit es Texteingaben nicht stört.
+- **Karte:** nimmt die ganze Fläche ein. Unten mittig schwebt die **Ansichtsleiste** mit Layout,
+  Farbschema und Zoom. Das Detail-Panel erscheint nur, wenn eine Einheit gewählt ist.
+- **Schrift und Farben:** Inter, lokal mitgeliefert (keine Schrift von fremden Servern), und
+  neue Grundwerte für hell und dunkel. Alle Text- und Fokusfarben sind auf Kontrast geprüft
+  (WCAG 2.1 AA, Test `tests/test_ui_tokens.py`).
+- **Bewegung:** Panels und Menüs blenden in 150–200 ms ein. Ist im System „Bewegung reduzieren“
+  gesetzt, wird nur überblendet.
