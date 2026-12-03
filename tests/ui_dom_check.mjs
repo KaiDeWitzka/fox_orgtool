@@ -260,6 +260,13 @@ check("Toggle zurueck auf hell", doc.documentElement.getAttribute("data-theme") 
 doc.querySelector("#history-body .btn").click();
 await sleep(50);
 check("Viewer sichtbar nach Anzeigen", doc.querySelector("#viewer").hidden === false);
+check("Abwaehlen-Button (docbar-clear) vorhanden", !!doc.querySelector("#docbar-clear"));
+doc.querySelector("#docbar-clear").click();
+await sleep(20);
+check("Abwaehlen: Karte zu, Einstieg (Beispiele) wieder sichtbar", doc.querySelector("#viewer").hidden === true && doc.querySelector("#first-steps").hidden === false);
+doc.querySelector("#history-body .btn").click();
+await sleep(50);
+check("Erneut anzeigen: Viewer wieder sichtbar, Einstieg versteckt", doc.querySelector("#viewer").hidden === false && doc.querySelector("#first-steps").hidden === true);
 check("Toolbar nach Anzeigen aktiv", doc.querySelector("#layout-select").disabled === false && doc.querySelector("#export-pdf").disabled === false);
 doc.querySelector('.tab[data-tab="einstellungen"]').click();
 await sleep(20);

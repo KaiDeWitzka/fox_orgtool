@@ -746,3 +746,9 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 
 - **Ursache:** erster Start hatte `users.json` mit Zufallspasswort angelegt; der Store gewann danach gegen die Env — `ORGT_AUTH_PASS` griff nicht mehr
 - **Fix (analog fox_netmap):** `ensure_default_user` legt den Env-Admin (`ORGT_AUTH_USER`) bei gesetztem `ORGT_AUTH_PASS` im Store an bzw. aktualisiert sein Passwort — auch gegen einen bestehenden Store; ohne Env-Passwort bleibt das Zufallspasswort in `initial-admin-password.txt` (0600). R8-Tests an das Seed-Verhalten angepasst; neuer Regressionstest `test_env_pass_ueberschreibt_bestehenden_store`
+
+## D-65: Zwei UI-Bugs nach 1.0.1 (2026-12-03, Kai mit Screenshots)
+
+- **PDF-Upload zeigt nur den Titel:** Beim Auswählen eines PDF-Dokuments wird jetzt das hochgeladene PDF selbst im Viewer eingebettet (`<embed type="application/pdf" src="/api/documents/{uuid}/file">`, `renderPdfViewer`), die schwebende Layout-Toolbar wird für PDFs ausgeblendet — statt leerer Organigramm-Karte mit großem Titel
+- **Auswahl nicht abwählbar:** neuer ✕-Button in der Docbar (`#docbar-clear`, „Auswahl aufheben“) — hebt die Dokumentauswahl auf, klappt die Karte zu und zeigt den Einstieg (Beispiel-Buttons) wieder; `fillCurrentDoc` blendet `first-steps` nur aus, solange ein Dokument ausgewählt ist
+- UI-DOM +3 Checks (Abwählen → Karte zu + Einstieg sichtbar; erneut anzeigen → Viewer sichtbar). Gate grün

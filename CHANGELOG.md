@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### UI-Fixes (2026-12-03, D-65)
+
+- **PDF-Upload:** ausgewähltes PDF wird selbst im Viewer angezeigt (`<embed>` auf `/file`), statt nur Titel über leerer Karte; Layout-Toolbar für PDFs ausgeblendet
+- **Abwählen:** ✕-Button in der Dokumentleiste hebt die Auswahl auf und zeigt den Einstieg (Beispiele) wieder
+- UI-DOM +3 Checks. Gate grün. Doku: D-65
+
 ## [1.0.1] — 2026-12-03
 
 - **Fix (D-64-Nacharbeit, Kai):** `ORGT_AUTH_PASS` greift auch gegen einen bestehenden User-Store — `ensure_default_user` seedet/aktualisiert den Env-Admin im Store (wie fox_netmap); nach dem ersten Start mit Zufallspasswort zieht ein geaendertes Env-Passwort jetzt trotzdem. Regressionstest `tests/test_login.py::test_env_pass_ueberschreibt_bestehenden_store`

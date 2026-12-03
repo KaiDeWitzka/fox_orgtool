@@ -208,7 +208,8 @@
     const has = state.docs.length > 0;
     $("#docbar").hidden = !has;
     $("#tab-organigramm").classList.toggle("has-docs", has);
-    $("#first-steps").hidden = has || !state.examples.length;
+    // Einstieg (Beispiele) bleibt erreichbar, solange kein Dokument ausgewaehlt ist (Kai)
+    $("#first-steps").hidden = !!state.current || !state.examples.length;
     for (const name of ["bund", "kommune"]) {
       const b = $("#example-" + name);
       if (b) b.hidden = !state.examples.includes(name);
@@ -448,12 +449,45 @@
     setToolbarEnabled(true);
     $("#viewer-title").textContent = `${doc.title || "—"} · ${doc.version || "—"}`;
     renderViewerStatus();
+    // PDF-Uploads (W14): das hochgeladene PDF selbst anzeigen statt leerer Organigramm-Karte (Kai)
+    const isPdf = doc.source_format === "pdf";
+    const mapToolbar = document.querySelector(".map-toolbar");
+    if (mapToolbar) mapToolbar.hidden = isPdf;
     const ps = $("#paper-select");
     if (ps && doc.paper_size && [...ps.options].some((o) => o.value === doc.paper_size.toUpperCase())) {
       ps.value = doc.paper_size.toUpperCase(); // DIN-Format aus dem Dokument vorbelegen
     }
-    await renderSvg();
+    if (isPdf) renderPdfViewer(uuid);
+    else await renderSvg();
+    fillCurrentDoc(); // first-steps ausblenden, solange ein Dokument ausgewaehlt ist
     window.location.hash = `#doc=${uuid}`;
+  }
+
+  // PDF selbst im Viewer einbetten (Kai: "man sieht einfach das hochgeladene PDF")
+  function renderPdfViewer(uuid) {
+    const wrap = $("#svg-zoom");
+    wrap.replaceChildren();
+    const emb = document.createElement("embed");
+    emb.type = "application/pdf";
+    emb.src = `/api/documents/${encodeURIComponent(uuid)}/file`;
+    emb.className = "pdf-embed";
+    emb.setAttribute("aria-label", $("#viewer-title").textContent || "PDF");
+    wrap.appendChild(emb);
+    updateExportLinks();
+  }
+
+  // Auswahl aufheben: zurueck zum Einstieg (Beispiele/Upload), Karte zu (Kai)
+  function clearSelection() {
+    state.current = null;
+    state.doc = null;
+    state.selected = null;
+    storage.remove("orgt_last_doc");
+    window.location.hash = "";
+    const sel = $("#current-doc");
+    if (sel) sel.value = "";
+    hideViewer();
+    renderViewerStatus();
+    fillCurrentDoc();
   }
 
   function renderViewerStatus() {
@@ -2782,6 +2816,7 @@
     $("#current-doc").addEventListener("change", (ev) => {
       selectCurrent(ev.target.value).catch(() => {});
     });
+    $("#docbar-clear").addEventListener("click", clearSelection);
     for (const name of ["bund", "kommune"]) {
       const b = $("#example-" + name);
       if (b) b.addEventListener("click", () => loadExample(name));
