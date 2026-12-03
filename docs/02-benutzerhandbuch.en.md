@@ -6,7 +6,9 @@ Illustrated introduction with screenshots and examples: [docs/07-benutzerhandbuc
 
 ## 1. Upload
 
-In the **Org chart** tab, drag files into the drop zone or click **Choose files**. The upload
+Drag files anywhere onto the window (a "Drop to upload" hint appears while dragging), into the
+drop zone in the **Org chart** tab, or click **+ Upload** in the header or **Choose files** in the
+drop zone. The upload
 starts right after selecting; there is no separate "Upload" button any more. Multiple files
 at once are possible (max. 20 per upload, 25 MB each, configurable). Accepted: JSON exports
 and TTL/RDF files (`.json`, `.ttl`, `.rdf`, `.n3`, `.txt`). Invalid files are reported
@@ -47,7 +49,9 @@ The map uses the full screen width.
   the full height (scroll horizontally). Zooming out down to the overall view stays
   possible; the map is then centered and the viewport carries the map background, so no
   empty area appears.
-- **Details:** click a unit or focus it with `Tab` and press `Enter` — the detail panel
+- **Details:** click a unit or focus it with `Tab` and press `Enter` — the detail panel opens on
+  the right above the map (only while a unit is selected, otherwise the map uses the full area;
+  close it with **×** or `Esc`). The panel
   shows name, type, short name, purpose, parent/subordinate units, positions (role,
   person, status badge: N.N./vacant = orange, deputy = green) plus address and contact.
 - **Layout:** "Tree" (classic org chart, compact boxes — less scrolling), "Indented tree",
@@ -88,14 +92,16 @@ The map uses the full screen width.
   view. The detail panel also shows reachability: the unit's contact/address and the deputy
   chain up to the first actual office holder
   (API: `GET /api/documents/{uuid}/search?q=…`, `GET /api/documents/{uuid}/reachability?unit=…`).
-  The search field and the print/export controls (SVG, PDF, paper size) are grouped in
-  visible labeled frames ("Search" / "Export") for orientation. The export group is two-line:
-  paper size on top, SVG and PDF/A buttons below.
+  The search field sits in the header; `Ctrl`+`K` (macOS: `⌘`+`K`) jumps into it from anywhere
+  and switches to the Org chart tab. Results drop down below the field. Layout, color scheme and
+  zoom live in the floating view bar at the bottom of the map (section 18).
 
 ## 4. Export
 
 - **SVG:** downloads the current view as a standalone SVG file — always with the currently selected layout and color scheme (own light/dark via
   `prefers-color-scheme` or `data-theme` on the `<svg>` element).
+- Both are in the **Export** menu on the right of the header (opens on click, closes with `Esc`
+  or a click outside).
 - **PDF:** choose the DIN size (DIN A4 to DIN A0) and click **PDF** — the PDF always uses the currently selected layout (tree, indented tree, sunburst, radial); — pre-filled with the
   document's paper size (default A0 landscape); the tree is scaled to fit the chosen page
   (fit-to-page, multiple pages for very large trees; up to 160 units on one page; the available page area is used fully — upscaled on A0, downscaled on A4, page margin ~10 mm). In the
@@ -105,8 +111,8 @@ The map uses the full screen width.
 
 ## 5. Light/Dark (L/D)
 
-The **H/D** switch at the top right (icon 🌗, as in fox_netmap) toggles light and dark mode, with `aria-pressed` for
-screen readers. The choice is stored in `localStorage`; without a choice the app follows
+The **Light / Dark** switch at the bottom of the sidebar toggles light and dark mode, with
+`aria-pressed` for screen readers. The choice is stored in `localStorage`; without a choice the app follows
 the OS (`prefers-color-scheme`). The org chart map follows the switch (even when it differs
 from the OS); an exported SVG file keeps following the viewer's OS setting. Both modes meet
 WCAG 2.1 AA (contrast ≥ 4.5:1).
@@ -363,3 +369,23 @@ Entries are only kept in the browser's memory, not in local storage; reloading t
 them. **Start over** asks once. Relations outside the line (supervision, "betreut") are not created
 by the assistant; use the editor for those. API: `GET /api/create/vorlagen`, `POST
 /api/create/check` (checks, saves nothing) and `POST /api/create/save`, all from role editor.
+
+## 18. Interface (design "calm workbench", W20)
+
+Since W20 (D-62) the app has a calm, matter-of-fact shell:
+
+- **Sidebar on the left:** the areas in three groups, **View** (Org chart, Report, Version
+  comparison), **Create** (Create, Editor, Pseudonymize) and **Manage** (Approval, Settings). At
+  the bottom a note that all data stays local, and the **Light / Dark** switch. In narrow windows
+  (below 900 px) the sidebar moves to the top.
+- **Header:** the current org chart with its status, **+ Upload**, search with the shortcut
+  `Ctrl`+`K` (`⌘`+`K` on a Mac; the field shows the matching shortcut) and the **Export** menu
+  (paper size, PDF/A, SVG). The shortcut does nothing while focus is in an input field, so it never
+  interferes with typing.
+- **Map:** takes the full area. The floating **view bar** with layout, color scheme and zoom sits
+  at the bottom centre. The detail panel appears only while a unit is selected.
+- **Type and colours:** Inter, shipped locally (no fonts from external servers), and new base
+  values for light and dark. All text and focus colours are contrast-checked (WCAG 2.1 AA, test
+  `tests/test_ui_tokens.py`).
+- **Motion:** panels and menus fade in within 150–200 ms. With "reduce motion" set in the OS, they
+  only cross-fade.

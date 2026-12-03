@@ -697,3 +697,21 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Grenzen:** nur Wurzeln ohne Untereinheiten (seitlich lässt sich kein Teilbaum stellen), nicht
   die Hauptorganisation, keine Ketten, je Einheit eine Anbindung. Verstöße bleiben gespeichert,
   werden aber nicht gezeichnet und als Hinweis gemeldet.
+
+## D-62: Design „Ruhige Werkbank“, Welle 1 App-Hülle (2026-12-03, Kai: „Wir setzen Dein Design um“)
+
+- **Anlass:** Die Oberfläche war über die Wellen gewachsen (Tab-Reihe, gerahmte Gruppen, festes
+  Detail-Panel). Kai hat den Entwurf „Ruhige Werkbank“ freigegeben, das Mockup bleibt Referenz.
+- **Aufbau:** Seitenleiste mit drei Gruppen statt Tabs, Kopfzeile mit Suche und Export-Menü,
+  Karte über die ganze Fläche mit schwebender Ansichtsleiste, Detail-Panel nur bei Auswahl. Die
+  bestehenden Tab-Mechanik (`.tab[data-tab]` plus `main > section`) bleibt, damit Tests und
+  Deep-Links weiter greifen.
+- **Kürzel:** `⌘`+`K` auf macOS, sonst `Strg`+`K` (`metaKey` bzw. `ctrlKey`), Beschriftung je nach
+  System und Sprache, `aria-keyshortcuts` gesetzt. Kein Auslösen in Eingabefeldern, Auswahllisten
+  und editierbaren Bereichen, damit Texteingaben nicht gestört werden.
+- **Schrift:** Inter als Variable Font, nur latin-Teilmenge (48 KB), lokal unter
+  `app/static/fonts/` (SIL OFL 1.1). Keine Schrift von Dritten (CSP `font-src 'self'`).
+- **Farben:** neue Grundwerte hell/dunkel; jedes Text-/Hintergrundpaar ≥ 4,5:1, Fokus ≥ 3:1,
+  abgesichert in `tests/test_ui_tokens.py`.
+- **Welle 2** (Stil der Einheiten-Karten in der SVG-Karte, Bericht, Prüfschritt) folgt erst nach
+  Go von Kai.

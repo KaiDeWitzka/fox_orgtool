@@ -11,44 +11,86 @@
   </head>
   <body>
     <a class="skip-link" href="#main" data-i18n="skip">Zum Inhalt springen</a>
-    <header class="topbar">
-      <div class="brand">
-        <img class="brand-logo" src="/static/logo.svg" alt="" width="32" height="32" />
-        <span class="brand-name">fox_orgtool</span>
-        <span class="brand-ver" id="brand-ver"></span>
-      </div>
-      <p class="tagline" data-i18n="tagline">Organigramme aus JSON/TTL publizieren: SVG, PDF, Berichte</p>
-      <div class="tabs-frame menu-frame">
-        <span class="tool-label menu-label" data-i18n="group_menu">Menü</span>
+    <div class="app">
+      <!-- App-Huelle (D-62): Seitenleiste mit Navigation nach Aufgaben, Kopfzeile mit Dokument, Suche, Export -->
+      <aside class="sidebar">
+        <div class="brand">
+          <img class="brand-logo" src="/static/logo.svg" alt="" width="28" height="28" />
+          <span class="brand-text">
+            <span class="brand-name">fox_orgtool</span>
+            <span class="brand-ver" id="brand-ver"></span>
+          </span>
+        </div>
+        <p class="tagline visually-hidden" data-i18n="tagline">Organigramme aus JSON/TTL publizieren: SVG, PDF, Berichte</p>
         <nav class="tabs" aria-label="Hauptnavigation">
-        <button type="button" class="tab active" data-tab="organigramm" aria-current="page" data-i18n="tab_organigramm">Organigramm</button>
-        <button type="button" class="tab" data-tab="erstellen" data-i18n="tab_erstellen">Erstellen</button>
-        <button type="button" class="tab" data-tab="bericht" data-i18n="tab_bericht">Bericht</button>
-        <button type="button" class="tab" data-tab="editor" data-i18n="tab_editor">Editor</button>
-        <button type="button" class="tab" data-tab="vergleich" data-i18n="tab_vergleich">Versionsvergleich</button>
-        <button type="button" class="tab" data-tab="pseudonym" data-i18n="tab_pseudo">Pseudonymisieren</button>
-        <button type="button" class="tab" data-tab="freigabe" data-i18n="tab_freigabe">Freigabe</button>
-        <button type="button" class="tab" data-tab="einstellungen" data-i18n="tab_einstellungen">Einstellungen</button>
+          <div class="nav-section" role="group" aria-labelledby="ng-view">
+            <span class="nav-group" id="ng-view" data-i18n="nav_view">Ansehen</span>
+            <button type="button" class="tab active" data-tab="organigramm" aria-current="page" data-i18n="tab_organigramm">Organigramm</button>
+            <button type="button" class="tab" data-tab="bericht" data-i18n="tab_bericht">Bericht</button>
+            <button type="button" class="tab" data-tab="vergleich" data-i18n="tab_vergleich">Versionsvergleich</button>
+          </div>
+          <div class="nav-section" role="group" aria-labelledby="ng-make">
+            <span class="nav-group" id="ng-make" data-i18n="nav_make">Erstellen</span>
+            <button type="button" class="tab" data-tab="erstellen" data-i18n="tab_erstellen">Erstellen</button>
+            <button type="button" class="tab" data-tab="editor" data-i18n="tab_editor">Editor</button>
+            <button type="button" class="tab" data-tab="pseudonym" data-i18n="tab_pseudo">Pseudonymisieren</button>
+          </div>
+          <div class="nav-section" role="group" aria-labelledby="ng-admin">
+            <span class="nav-group" id="ng-admin" data-i18n="nav_admin">Verwalten</span>
+            <button type="button" class="tab" data-tab="freigabe" data-i18n="tab_freigabe">Freigabe</button>
+            <button type="button" class="tab" data-tab="einstellungen" data-i18n="tab_einstellungen">Einstellungen</button>
+          </div>
         </nav>
-      </div>
-      <div class="top-actions">
-        <button type="button" id="theme-toggle" class="btn icon" aria-pressed="false" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel umschalten">
-          <span aria-hidden="true">🌗</span>
-          <span class="visually-hidden">H/D</span>
-        </button>
-      </div>
-    </header>
+        <div class="sidebar-foot">
+          <span class="hint" data-i18n="local_note">Daten bleiben lokal im Volume</span>
+          <button type="button" id="theme-toggle" class="btn ghost theme-btn" aria-pressed="false" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel umschalten">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"></path></svg>
+            <span data-i18n="theme_btn">Hell / Dunkel</span>
+          </button>
+        </div>
+      </aside>
+      <div class="app-main">
+        <header class="appbar">
+          <!-- Ein aktuelles Organigramm fuer alle Tabs (D-56) -->
+          <div id="docbar" class="docbar" hidden>
+            <label class="docbar-pick">
+              <span class="visually-hidden" data-i18n="docbar_label">Aktuelles Organigramm</span>
+              <select id="current-doc"></select>
+            </label>
+            <span id="docbar-status" class="badge"></span>
+          </div>
+          <button type="button" id="upload-btn" class="btn ghost" data-i18n="upload_btn">+ Hochladen</button>
+          <div class="appsearch" role="search">
+            <label for="search" class="visually-hidden" data-i18n="group_search">Suche</label>
+            <svg class="appsearch-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5" fill="none"></circle><path d="M11 11l3 3" stroke="currentColor" stroke-width="1.5"></path></svg>
+            <input type="search" id="search" data-i18n-ph="search_ph" data-i18n-aria="search_label" aria-label="Suche in Einheiten, Rollen, Zwecken" aria-keyshortcuts="Control+K" placeholder="Suche in Einheiten, Rollen, Zwecken" autocomplete="off" />
+            <kbd id="search-kbd" class="kbd" aria-hidden="true">Strg K</kbd>
+            <div class="search-pop">
+              <p id="search-count" class="hint" aria-live="polite"></p>
+              <ul id="search-results" class="search-results"></ul>
+            </div>
+          </div>
+          <div class="export-menu">
+            <button type="button" id="export-btn" class="btn primary" aria-expanded="false" aria-controls="export-pop" data-i18n="export_btn">Exportieren</button>
+            <div id="export-pop" class="popover" role="group" aria-label="Export" hidden>
+              <label class="inline">
+                <span data-i18n="paper_label">Papier</span>
+                <select id="paper-select" aria-label="PDF-Papierformat (DIN A4 bis DIN A0)">
+                  <option value="A4">DIN A4</option>
+                  <option value="A3" selected>DIN A3</option>
+                  <option value="A2">DIN A2</option>
+                  <option value="A1">DIN A1</option>
+                  <option value="A0">DIN A0</option>
+                </select>
+              </label>
+              <a id="export-pdf" class="btn" download data-i18n="export_pdf">PDF</a>
+              <a id="export-svg" class="btn" download data-i18n="export_svg">SVG</a>
+            </div>
+          </div>
+        </header>
     <main id="main">
-      <!-- Ein aktuelles Organigramm fuer alle Tabs (D-56): ersetzt die Auswahl je Tab -->
-      <div id="docbar" class="docbar menu-frame" hidden>
-        <label class="docbar-pick">
-          <span class="tool-label" data-i18n="docbar_label">Aktuelles Organigramm</span>
-          <select id="current-doc"></select>
-        </label>
-        <span id="docbar-status" class="badge"></span>
-      </div>
       <section id="tab-organigramm" aria-labelledby="h-organigramm">
-        <h1 id="h-organigramm" data-i18n="h_organigramm">Organigramm</h1>
+        <h1 id="h-organigramm" class="visually-hidden" data-i18n="h_organigramm">Organigramm</h1>
 
         <div class="upload-row">
           <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-describedby="drop-hint">
@@ -61,78 +103,52 @@
             <button type="button" id="example-bund" class="btn" data-i18n="example_bund">Beispiel ansehen: Bundesministerium</button>
             <button type="button" id="example-kommune" class="btn" data-i18n="example_kommune">Beispiel ansehen: Stadt</button>
           </div>
+          <p class="hint" id="drop-hint" data-i18n="drop_hint">Akzeptiert werden JSON-Exporte und TTL/RDF-Dateien (auch mehrere auf einmal, Drag &amp; Drop möglich).</p>
         </div>
-        <p class="hint" id="drop-hint" data-i18n="drop_hint">Akzeptiert werden JSON-Exporte und TTL/RDF-Dateien (auch mehrere auf einmal, Drag &amp; Drop möglich).</p>
         <p id="upload-status" class="status" role="status" aria-live="polite"></p>
+        <div id="drop-overlay" class="drop-overlay" aria-hidden="true" hidden><span data-i18n="drop_overlay">Zum Hochladen loslassen</span></div>
 
-
-        <div class="toolbar menu-frame" role="toolbar" aria-label="Ansicht und Export">
-            <span class="tool-label menu-label" data-i18n="group_options">Optionen</span>
-            <label class="tool-group">
-              <span class="tool-label" data-i18n="layout">Layout</span>
-              <select id="layout-select">
-                <option value="tree" data-i18n="layout_tree">Baum</option>
-                <option value="indented" data-i18n="layout_indented">Indented Tree</option>
-                <option value="sunburst" data-i18n="layout_sunburst">Sunburst</option>
-                <option value="radial" data-i18n="layout_radial">Radial</option>
-              </select>
-            </label>
-            <label class="tool-group">
-              <span class="tool-label" data-i18n="scheme">Farbschema</span>
-              <select id="scheme-select">
-                <option value="aus" data-i18n="scheme_aus">Aus (Dokumentfarben)</option>
-                <option value="ebenen" data-i18n="scheme_ebenen">Ebenen</option>
-                <option value="zweige" data-i18n="scheme_zweige">Zweige</option>
-                <option value="typen" data-i18n="scheme_typen">Typen</option>
-              </select>
-            </label>
-            <span class="tool-group grow" role="search">
-              <span class="tool-label" data-i18n="group_search">Suche</span>
-              <input type="search" id="search" data-i18n-ph="search_ph" data-i18n-aria="search_label" aria-label="Suche in Einheiten, Rollen, Zwecken" placeholder="Suche in Einheiten, Rollen, Zwecken" autocomplete="off" />
-            </span>
-            <span class="zoom-group tool-group" role="group" aria-label="Zoom">
-              <span class="tool-label" data-i18n="group_zoom">Zoom</span>
-              <button type="button" id="zoom-out" class="btn icon" aria-label="Verkleinern">−</button>
-              <button type="button" id="zoom-reset" class="btn" aria-label="Ansicht an das Fenster anpassen">100 %</button>
-              <button type="button" id="zoom-in" class="btn icon" aria-label="Vergrößern">+</button>
-            </span>
-            <span class="export-group tool-group" role="group" aria-label="Export">
-              <span class="tool-label" data-i18n="group_export">Export</span>
-              <span class="export-row">
-                <label class="inline grow">
-                  <span class="visually-hidden">PDF-Papierformat</span>
-                  <select id="paper-select" aria-label="PDF-Papierformat (DIN A4 bis DIN A0)">
-                    <option value="A4">DIN A4</option>
-                    <option value="A3" selected>DIN A3</option>
-                    <option value="A2">DIN A2</option>
-                    <option value="A1">DIN A1</option>
-                    <option value="A0">DIN A0</option>
-                  </select>
-                </label>
-              </span>
-              <span class="export-row">
-                <a id="export-svg" class="btn" download data-i18n="export_svg">SVG</a>
-                <a id="export-pdf" class="btn" download data-i18n="export_pdf">PDF</a>
-              </span>
-            </span>
-          </div>
-        <p id="search-count" class="hint" aria-live="polite"></p>
-        <ul id="search-results" class="search-results"></ul>
         <div id="viewer" hidden>
-          <h2 id="viewer-heading"><span id="viewer-title"></span> <span id="viewer-status" class="badge"></span></h2>
-          <p class="hint" data-i18n="viewer_hint">Einheit in der Karte anklicken oder mit Tab fokussieren und Eingabe drücken.</p>
-          <p id="map-more" class="hint map-more" aria-live="polite"></p>
+          <h2 id="viewer-heading" class="visually-hidden"><span id="viewer-title"></span> <span id="viewer-status" class="badge"></span></h2>
+          <p class="visually-hidden" id="viewer-hint" data-i18n="viewer_hint">Einheit in der Karte anklicken oder mit Tab fokussieren und Eingabe drücken.</p>
           <div class="viewer-grid">
             <div class="map-frame">
-              <div id="svg-wrap" class="svg-wrap" tabindex="0" aria-label="Organigramm-Karte, zoomen mit Mausrad oder Plus/Minus-Tasten" aria-describedby="map-more">
+              <div id="svg-wrap" class="svg-wrap" tabindex="0" aria-label="Organigramm-Karte, zoomen mit Mausrad oder Plus/Minus-Tasten" aria-describedby="viewer-hint map-more">
                 <div id="svg-zoom"></div>
               </div>
               <span class="map-edge edge-left" aria-hidden="true"></span>
               <span class="map-edge edge-right" aria-hidden="true"></span>
               <span class="map-edge edge-top" aria-hidden="true"></span>
               <span class="map-edge edge-bottom" aria-hidden="true"></span>
+              <p id="map-more" class="map-more" aria-live="polite"></p>
+              <div class="toolbar map-toolbar" role="toolbar" aria-label="Ansicht">
+                <label class="tool-group">
+                  <span class="visually-hidden" data-i18n="layout">Layout</span>
+                  <select id="layout-select">
+                    <option value="tree" data-i18n="layout_tree">Baum</option>
+                    <option value="indented" data-i18n="layout_indented">Indented Tree</option>
+                    <option value="sunburst" data-i18n="layout_sunburst">Sunburst</option>
+                    <option value="radial" data-i18n="layout_radial">Radial</option>
+                  </select>
+                </label>
+                <label class="tool-group">
+                  <span class="visually-hidden" data-i18n="scheme">Farbschema</span>
+                  <select id="scheme-select">
+                    <option value="aus" data-i18n="scheme_aus">Aus (Dokumentfarben)</option>
+                    <option value="ebenen" data-i18n="scheme_ebenen">Ebenen</option>
+                    <option value="zweige" data-i18n="scheme_zweige">Zweige</option>
+                    <option value="typen" data-i18n="scheme_typen">Typen</option>
+                  </select>
+                </label>
+                <span class="tool-sep" aria-hidden="true"></span>
+                <span class="zoom-group tool-group" role="group" aria-label="Zoom">
+                  <button type="button" id="zoom-out" class="btn ghost icon" aria-label="Verkleinern">−</button>
+                  <button type="button" id="zoom-reset" class="btn ghost" aria-label="Ansicht an das Fenster anpassen">100 %</button>
+                  <button type="button" id="zoom-in" class="btn ghost icon" aria-label="Vergrößern">+</button>
+                </span>
+              </div>
             </div>
-            <aside id="detail" class="detail" aria-live="polite" aria-label="Details zur ausgewählten Einheit">
+            <aside id="detail" class="detail" aria-live="polite" aria-label="Details zur ausgewählten Einheit" hidden>
               <h3 data-i18n="detail_empty">Keine Einheit ausgewählt</h3>
               <p class="hint" data-i18n="detail_hint">Klicken Sie auf eine Einheit in der Karte.</p>
             </aside>
@@ -438,6 +454,8 @@
         </div>
       </section>
     </main>
+      </div>
+    </div>
     <aside id="tab-einstellungen" class="settings-panel" hidden aria-label="Einstellungen">
         <div class="panel-head">
           <h2 id="h-einstellungen" data-i18n="h_einstellungen">Einstellungen</h2>

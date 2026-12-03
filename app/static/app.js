@@ -337,9 +337,94 @@
     });
   }
 
+  // --- App-Huelle (D-62): Hochladen, Export-Menue, Strg+K / Cmd+K, Ablegen im Fenster --------
+  const IS_MAC = /mac|iphone|ipad/i.test(
+    (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || ""
+  );
+
+  function isTyping(el) {
+    if (!el || el === document.body) return false;
+    const tag = (el.tagName || "").toLowerCase();
+    return tag === "input" || tag === "textarea" || tag === "select" || el.isContentEditable;
+  }
+
+  function setExportOpen(open) {
+    const btn = $("#export-btn");
+    const pop = $("#export-pop");
+    if (!btn || !pop) return;
+    pop.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  function labelShortcut() {
+    const kbd = $("#search-kbd");
+    if (kbd) kbd.textContent = IS_MAC ? "⌘K" : t("kbd_ctrl") + " K";
+    $("#search").setAttribute("aria-keyshortcuts", IS_MAC ? "Meta+K" : "Control+K");
+  }
+
+  function wireShell() {
+    $("#upload-btn").addEventListener("click", () => $("#file-input").click());
+    // Kuerzel je System: Mac Cmd+K, sonst Strg+K (Ctrl+K in Englisch); nur ausserhalb von Eingabefeldern
+    labelShortcut();
+    document.addEventListener("keydown", (ev) => {
+      const mod = IS_MAC ? ev.metaKey : ev.ctrlKey;
+      if (mod && !ev.altKey && !ev.shiftKey && String(ev.key).toLowerCase() === "k" && !isTyping(ev.target)) {
+        const input = $("#search");
+        if (!input || input.disabled) return;
+        ev.preventDefault();
+        activateTab("organigramm");
+        input.focus();
+        input.select();
+        return;
+      }
+      if (ev.key === "Escape") {
+        const pop = $("#export-pop");
+        if (pop && !pop.hidden) {
+          setExportOpen(false);
+          $("#export-btn").focus();
+        } else if (!$("#detail").hidden && $("#detail").contains(ev.target)) {
+          closeDetail();
+          $("#svg-wrap").focus();
+        }
+      }
+    });
+    $("#search").addEventListener("focus", () => activateTab("organigramm"));
+    $("#export-btn").addEventListener("click", () => setExportOpen($("#export-pop").hidden));
+    document.addEventListener("click", (ev) => {
+      const menu = ev.target && ev.target.closest ? ev.target.closest(".export-menu") : null;
+      if (!menu) setExportOpen(false);
+    });
+    // Dateien im ganzen Fenster ablegen, nicht nur auf der Upload-Flaeche
+    const overlay = $("#drop-overlay");
+    let depth = 0;
+    const hasFiles = (ev) => ev.dataTransfer && Array.from(ev.dataTransfer.types || []).includes("Files");
+    document.addEventListener("dragenter", (ev) => {
+      if (!hasFiles(ev)) return;
+      depth += 1;
+      overlay.hidden = false;
+    });
+    document.addEventListener("dragleave", () => {
+      depth = Math.max(0, depth - 1);
+      if (!depth) overlay.hidden = true;
+    });
+    document.addEventListener("dragover", (ev) => {
+      if (hasFiles(ev)) ev.preventDefault();
+    });
+    document.addEventListener("drop", (ev) => {
+      depth = 0;
+      overlay.hidden = true;
+      if (!hasFiles(ev) || ev.defaultPrevented) return;
+      ev.preventDefault();
+      $("#file-input").files = ev.dataTransfer.files;
+      activateTab("organigramm");
+      upload();
+    });
+  }
+
   // --- Viewer ------------------------------------------------------------------
   function hideViewer() {
     $("#viewer").hidden = true;
+    closeDetail();
     storage.remove("orgt_last_doc");
     setToolbarEnabled(false);
     state.current = null;
@@ -348,6 +433,7 @@
   }
 
   async function viewDoc(uuid) {
+    if (state.current && state.current !== uuid) closeDetail(); // anderes Dokument: Auswahl gilt nicht mehr
     state.current = uuid;
     storage.set("orgt_last_doc", uuid);
     const cur = $("#current-doc");
@@ -424,11 +510,33 @@
     renderDetail(id);
   }
 
+  // Detailansicht nur bei Auswahl (D-62): seitliches Panel ueber der Karte, mit Schliessen-Knopf
+  function closeDetail() {
+    const aside = $("#detail");
+    if (!aside) return;
+    aside.hidden = true;
+    state.selected = null;
+    const svg = $("#svg-zoom svg");
+    if (svg) svg.querySelectorAll(".ot-node.ot-sel").forEach((n) => n.classList.remove("ot-sel"));
+  }
+
   function renderDetail(id) {
     const aside = $("#detail");
     aside.replaceChildren();
     const unit = findUnit(state.doc, id);
     if (!unit) return;
+    aside.hidden = false;
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "btn ghost icon detail-close";
+    close.setAttribute("aria-label", t("detail_close"));
+    close.textContent = "✕";
+    close.addEventListener("click", () => {
+      closeDetail();
+      const wrap = $("#svg-wrap");
+      if (wrap) wrap.focus();
+    });
+    aside.appendChild(close);
     const h = document.createElement("h3");
     h.textContent = unit.name || unit.id;
     aside.appendChild(h);
@@ -1006,7 +1114,7 @@
 
   // Optionen (Toolbar) wie fox_netmap immer sichtbar; ohne Dokument deaktiviert
   function setToolbarEnabled(on) {
-    for (const id of ["layout-select", "scheme-select", "search", "paper-select", "zoom-in", "zoom-out", "zoom-reset", "export-svg", "export-pdf"]) {
+    for (const id of ["layout-select", "scheme-select", "search", "paper-select", "zoom-in", "zoom-out", "zoom-reset", "export-svg", "export-pdf", "export-btn"]) {
       const el = document.getElementById(id);
       if (el) el.disabled = !on;
     }
@@ -2147,6 +2255,7 @@
       if (body.lang) {
         storage.set("orgtool-lang", body.lang);
         applyI18n();
+        labelShortcut();
         msg.textContent = t("st_saved");
       }
     } catch (err) {
@@ -2490,6 +2599,7 @@
     applyI18n();
     $("#theme-toggle").addEventListener("click", toggleTheme);
     wireDropzone();
+    wireShell();
     wireZoom();
     wireSearch();
     wireToolbar();

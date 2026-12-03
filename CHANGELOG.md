@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Design „Ruhige Werkbank“, Welle 1: App-Hülle (2026-12-03, W20, D-62)
+
+- **Seitenleiste** mit drei Gruppen (Ansehen, Erstellen, Verwalten) statt der Tab-Reihe; unten Hinweis „Daten bleiben lokal“ und Schalter **Hell / Dunkel**
+- **Kopfzeile:** aktuelles Organigramm mit Status, **+ Hochladen**, Suche mit Kürzel `Strg`+`K` (macOS `⌘`+`K`, Beschriftung passend zum System, greift nicht in Eingabefeldern) und Menü **Exportieren** (Papierformat, PDF/A, SVG)
+- **Karte** über die ganze Fläche, **schwebende Ansichtsleiste** (Layout, Farbschema, Zoom) unten mittig; das **Detail-Panel** erscheint nur bei Auswahl und schließt mit × oder `Esc`
+- **Dateien überall ablegen:** Ziehen ins Fenster zeigt „Zum Hochladen loslassen“
+- **Grundwerte** für Farbe hell/dunkel neu, Schrift **Inter** lokal eingebettet (SIL OFL 1.1, keine Fremd-Server); Bewegung 150–200 ms, bei „Bewegung reduzieren“ nur Überblendung
+- Tests: `tests/test_ui_tokens.py` (Kontrast aller Text- und Fokusfarben in beiden Themes, Schrift lokal), UI-DOM für Navigation, Kürzel, Export-Menü und Detail-Panel. Doku: Handbuch Abschnitte 1, 3, 4, 5 und neu 18 de+en, Architektur, Sicherheit, THIRD_PARTY
+
 ### Anbindung freistehender Einheiten (2026-12-03, W19, D-61)
 
 - **Neue Beziehungsart `angebunden`** (JSON `relations`, TTL-Prädikat `angebunden`): eine freistehende Einheit, etwa eine Parlamentarische Staatssekretärin, ein Gremium oder Beauftragte, steht im Baum seitlich neben ihrem Ziel und ist mit ihm durch eine Linie verbunden, wie ein Stab (D-30)
