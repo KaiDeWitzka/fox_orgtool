@@ -734,3 +734,10 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Prüfschritt:** Karten statt Tabelle, Umschalter statt Häkchen. „Nur unsichere zeigen“ ist
   vorgewählt, weil nur diese eine Entscheidung brauchen; der Fortschritt nennt alle Einheiten.
   Weiterhin kein Sammel-Bestätigen (D-58, „nie raten“).
+
+## D-64: Vor Release 1.0.0 — Login-Pflicht, v1 schreibend (Teil), Logo als Tab-Icon (2026-12-03, Kai)
+
+- **Login-Pflicht wie fox_netmap:** Session-Cookie (`orgtool_session`, HttpOnly, SameSite=Lax, 12 h) über Login-Seite `/login` + `POST /api/login`; ohne Session: Seite → 303 `/login`, `/api/*` → 401. Basic Auth bleibt für API-Clients. `ORGT_AUTH_ENABLED` default `true`. Erster Start ohne User-Store: `admin` mit ORGT_AUTH_PASS oder Zufallspasswort-Datei (0600). Logout-Button in der Seitenleiste. Tests `tests/test_login.py`
+- **v1-API erste schreibende Endpunkte** (Backlog aus D-40, einzeln und bewusst): `POST /api/v1/documents` (Upload) und `POST /api/v1/documents/{uuid}/pseudonymize`, beide mit Rolle `editor`; Rest bleibt 404/405. Vertrag per OpenAPI gepinnt (`test_nacharbeit_w10.py`, `test_api_v1.py`)
+- **Logo als Favicon:** `<link rel="icon" href="/static/logo.svg">`; `favicon.svg` = `logo.svg`
+- **Release 1.0.0** (Kai ordnet den Bump an): `__version__ = "1.0.0"`, CHANGELOG `[1.0.0]`, README v1.0.0, Veröffentlichung im Runtipi-Store `foxhole` inkl. Store-Icon (`apps/fox_orgtool/metadata/logo.jpg`)

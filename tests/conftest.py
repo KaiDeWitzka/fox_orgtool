@@ -13,8 +13,8 @@ MINI_JSON = REPO / "tests" / "fixtures" / "mini.json"
 MINI_TTL = REPO / "tests" / "fixtures" / "mini.ttl"
 
 
-def make_client(tmp_path: Path, **overrides: object) -> TestClient:
-    settings = effective_settings(data_dir=str(tmp_path / "data"), auth_enabled=False, **overrides)
+def make_client(tmp_path: Path, auth_enabled: bool = False, **overrides: object) -> TestClient:
+    settings = effective_settings(data_dir=str(tmp_path / "data"), auth_enabled=auth_enabled, **overrides)
     app = create_app(settings)
     return TestClient(app)
 

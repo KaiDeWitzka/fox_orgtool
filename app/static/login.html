@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de" data-theme="hell">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>fox_orgtool – Login</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="login-page">
+  <form id="login-form" class="panel login-panel">
+    <h1><img class="brand-logo" src="/static/logo.svg" alt="" width="32" height="32">fox_orgtool</h1>
+    <label for="login-user" data-i18n="login_user">Benutzer</label>
+    <input id="login-user" data-i18n-ph="login_user_ph" placeholder="Benutzer" autocomplete="username" required>
+    <label for="login-pass" data-i18n="login_pass">Passwort</label>
+    <input id="login-pass" type="password" data-i18n-ph="login_pass_ph" placeholder="Passwort" autocomplete="current-password" required>
+    <button type="submit" class="btn primary" data-i18n="login_btn">Login</button>
+    <p id="login-err" class="status err" role="alert"></p>
+  </form>
+  <script src="/static/i18n.js"></script>
+  <script src="/static/login.js"></script>
+</body>
+</html>

@@ -82,6 +82,7 @@
     // Nur relative same-origin-URLs (CodeQL js/client-side-request-forgery)
     if (!/^\/[^/]/.test(url) || url.includes("://")) throw new Error("nur relative API-URLs erlaubt");
     const resp = await window.fetch(url, opts);
+    if (resp.status === 401) window.location.href = "/login"; // Login-Pflicht: abgelaufen/fehlend
     if (!resp.ok) {
       let detail = resp.statusText;
       try {
@@ -2751,6 +2752,12 @@
     initTheme();
     applyI18n();
     $("#theme-toggle").addEventListener("click", toggleTheme);
+    $("#btn-logout").addEventListener("click", async () => {
+      try {
+        await apiJson("/api/logout", { method: "POST" });
+      } catch (e) { /* auch ohne Session abmelden */ }
+      window.location.href = "/login";
+    });
     wireDropzone();
     wireShell();
     wireZoom();

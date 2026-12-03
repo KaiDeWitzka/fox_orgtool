@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="fav-title">
-  <title id="fav-title">fox_orgtool</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">fox_orgtool – Fuchskopf mit Organigramm</title>
   <path d="M100 184 L26 98 L34 16 L82 60 L118 60 L166 16 L174 98 Z" fill="#E2611B"/>
   <polygon points="42,34 46,80 70,62" fill="#1C2431"/>
   <polygon points="158,34 154,80 130,62" fill="#1C2431"/>

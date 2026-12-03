@@ -81,9 +81,10 @@ def test_v1_contract_roundtrip(client) -> None:
     other = _upload(client)
     cmp = client.get("/api/v1/compare", params={"a": uuid, "b": other})
     assert cmp.status_code == 200 and "changes" in cmp.json()
-    # W10/R7: schreiben geht nur ueber v0 — in v1 sind das 404/405
-    assert client.post(f"/api/v1/documents/{uuid}/pseudonymize").status_code in (404, 405)
+    # W10/R7 + D-64: in v1 sind nur die explizit freigegebenen Schreibpfade offen
+    # (POST /documents, POST .../pseudonymize); DELETE bleibt 404/405
     assert client.delete(f"/api/v1/documents/{other}").status_code in (404, 405)
+    assert client.post(f"/api/v1/documents/{uuid}/pseudonymize").status_code == 201  # D-64: in v1 freigegeben
     assert client.post(f"/api/documents/{uuid}/pseudonymize").status_code == 201  # v0 bleibt voll
     assert client.delete(f"/api/documents/{other}").status_code == 200
     assert client.get("/api/v1/documents/nein").status_code == 404
