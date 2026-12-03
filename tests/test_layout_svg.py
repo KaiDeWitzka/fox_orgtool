@@ -21,6 +21,7 @@ from app.layout import (
     spine_groups,
     spine_start,
     tree_layout,
+    type_width,
     wrap_text,
 )
 from app.models import OrgDocument, Unit
@@ -77,9 +78,13 @@ def test_tree_type_line_truncated_and_fits() -> None:
     lay = tree_layout(doc)
     svg = render_svg(doc, lay)
     box_w = lay.boxes["r"].w
-    vis = re.findall(r'<text class="ot-(?:name|type)"[^>]*>([^<]+)</text>', svg)
-    assert vis and all(est_text_width(line) <= box_w - 20 + 0.01 or 'style="font-size:' in svg for line in vis)
-    assert any(line.endswith("…") for line in vis)
+    names = re.findall(r'<text class="ot-name"[^>]*>([^<]+)</text>', svg)
+    types = re.findall(r'<text class="ot-type" x="([\d.]+)"[^>]*>([^<]+)</text>', svg)
+    box_x = lay.boxes["r"].x
+    assert names and all(est_text_width(line) <= box_w - 24 + 0.01 or 'style="font-size:' in svg for line in names)
+    # Typ-Zeile (Design D-63): 10 px Grossbuchstaben, endet vor dem rechten Innenrand
+    assert types and all(float(x) + type_width(txt) <= box_x + box_w - 12 + 0.01 for x, txt in types)
+    assert any(txt.endswith("…") for _, txt in types)
     assert re.search(rf'aria-label="[^"]*{re.escape(long_type)}', svg)  # volle Info bleibt in der Barrierefreiheit
 
 
@@ -512,8 +517,8 @@ def test_svg_theme_override_greift_am_svg_element() -> None:
     for layout in ("tree", "sunburst"):
         svg = render_svg(doc, make_layout(doc, layout), scheme="ebenen")
         assert ".ot [data-theme=" not in svg
-        assert ".ot[data-theme=dunkel]{--ot-bg:#0d1117" in svg
-        assert ".ot[data-theme=hell]{--ot-bg:#ffffff" in svg
+        assert ".ot[data-theme=dunkel]{--ot-bg:#0e1116" in svg
+        assert ".ot[data-theme=hell]{--ot-bg:#f4f6f8" in svg
         # Schema-Palette folgt ebenfalls dem Override (dunkel)
         assert re.search(r"\.ot\[data-theme=dunkel\]\{--sc0:", svg)
         assert 'data-theme="auto"' in svg  # standalone-Export folgt weiter der Systemeinstellung

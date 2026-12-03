@@ -59,6 +59,10 @@ app/db.py + app/storage.py ─ SQLite (Metadaten) + uploads/ (Originaldateien) i
   schwebende Ansichtsleiste (`role="toolbar"`), Detail-Panel nur bei Auswahl. Grundwerte als
   CSS-Variablen in `app/static/styles.css`, Schrift Inter lokal in `app/static/fonts/`;
   Kontrast in `tests/test_ui_tokens.py`
+- Karten-Stil (W21, D-63): `app/svg.py::_card` zeichnet Kopfzeile (Kürzel-Chip, Typ) und Name in
+  die Kastengeometrie aus `app/layout.py`; `layout.head_width` verbreitert nur die Bildschirm-Karte.
+  Schatten und Auswahlring als SVG-Filter (`#ot-shadow`, `#ot-ring`), Hauptorganisation über
+  `data-root`. Kontrast in `tests/test_karten_stil.py`
 - UI-Audit: `tests/ui_dom_check.mjs` (jsdom) prüft Struktur, aria-Attribute, Toggle,
   Tastatur- und Suche-Verhalten
 

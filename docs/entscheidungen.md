@@ -715,3 +715,22 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   abgesichert in `tests/test_ui_tokens.py`.
 - **Welle 2** (Stil der Einheiten-Karten in der SVG-Karte, Bericht, Prüfschritt) folgt erst nach
   Go von Kai.
+
+## D-63: Design „Ruhige Werkbank“, Welle 2 Karten, Bericht, Prüfschritt (2026-12-03, Kai: „Go!“)
+
+- **Karten:** Inhalt neu geordnet (Kopfzeile Kürzel und Typ, darunter Name), Geometrie aus dem
+  Layout unverändert (gleiche Zeilenzahl). Schatten und Auswahlring als SVG-Filter, damit keine
+  Zusatzelemente das Layout verschieben. Nur die Breite der Bildschirm-Karte rechnet die Kopfzeile
+  ein; der PDF-Druck behält seine Kästen mit Posten (`with_positions`).
+- **Farbschema** färbt Chip bzw. Punkt statt der ganzen Karte, wie im freigegebenen Entwurf. Die
+  Paletten sind bereits gegen die Textfarbe geprüft (D-27). Farbe steht nie allein: Typ und Kürzel
+  stehen als Text daneben. Dokumentfarben (Schema „aus“) füllen weiter die Karte, dann ohne
+  Akzent für die Hauptorganisation (Kontrast).
+- **Abweichung vom Entwurf:** Linienfarbe #848E9C hell bzw. #5D6778 dunkel statt #B8C0CC, weil
+  Verbindungslinien Struktur tragen und 3:1 brauchen (WCAG 1.4.11). Punktraster im Hintergrund
+  nicht übernommen, damit SVG-Export und Druck ruhig bleiben.
+- **Bericht:** Kacheln und Balken ergänzen die Tabelle, ersetzen sie nicht (aufklappbar). Der
+  Report liefert dafür `unit_code` je Befund.
+- **Prüfschritt:** Karten statt Tabelle, Umschalter statt Häkchen. „Nur unsichere zeigen“ ist
+  vorgewählt, weil nur diese eine Entscheidung brauchen; der Fortschritt nennt alle Einheiten.
+  Weiterhin kein Sammel-Bestätigen (D-58, „nie raten“).

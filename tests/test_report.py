@@ -67,3 +67,33 @@ def test_example_report_counts() -> None:
 def test_example_ttl_report() -> None:
     rep = build_report(_doc(EXAMPLE_TTL))
     assert rep.unit_count > 50
+
+
+def test_befund_traegt_kuerzel_der_einheit() -> None:
+    """Design D-63: der Bericht zeigt das Kuerzel als Chip; leer, wenn die Einheit keins hat."""
+    from app.models import OrgDocument, Position, Unit
+    from app.report import build_report
+
+    doc = OrgDocument(
+        title="t",
+        organisations=[
+            Unit(
+                id="r",
+                name="Haus",
+                is_main=True,
+                children=[
+                    Unit(
+                        id="a",
+                        name="Referat Eins",
+                        alt_name="R 1",
+                        type="Referat",
+                        positions=[Position(role="Sachbearbeitung")],
+                    ),
+                    Unit(id="b", name="Referat Zwei", type="Referat", positions=[Position(role="Sachbearbeitung")]),
+                ],
+            )
+        ],
+    )
+    rows = {f["unit_id"]: f for f in build_report(doc).as_dict()["findings"] if f["kind"] == "referat_ohne_leitung"}  # type: ignore[index, union-attr]
+    assert rows["a"]["unit_code"] == "R 1"
+    assert rows["b"]["unit_code"] == ""

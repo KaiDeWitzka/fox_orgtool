@@ -155,3 +155,11 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
   Dateien im ganzen Fenster
 - Grundwerte für Farbe und Schrift (Inter lokal), Kontrast WCAG 2.1 AA in beiden Themes
 - Tests: `tests/test_ui_tokens.py`, UI-DOM. Welle 2 (Karten-Stil, Bericht, Prüfschritt) offen
+
+## Welle 21 (W21) — Design „Ruhige Werkbank“, Welle 2: Karten, Bericht, Prüfschritt (D-63)
+
+- SVG-Karte: Einheiten als Karten mit Kürzel-Chip, Typ und Name, Hauptorganisation in
+  Akzentfarbe, Schema färbt Chip/Punkt, Auswahl mit Ring, Linien ≥ 3:1
+- Bericht: Kennzahl-Kacheln, gruppierte und filterbare Befunde, Balken je Ebene
+- Prüfschritt: Karten je Einheit, Fortschritt, Umschalter Bestätigen/Ausschließen, feste Fußleiste
+- Tests: `tests/test_karten_stil.py`, `tests/test_report.py`, UI-DOM

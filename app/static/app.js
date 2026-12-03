@@ -382,9 +382,11 @@
         if (pop && !pop.hidden) {
           setExportOpen(false);
           $("#export-btn").focus();
-        } else if (!$("#detail").hidden && $("#detail").contains(ev.target)) {
+        } else if (!$("#detail").hidden && ($("#detail").contains(ev.target) || $("#svg-wrap").contains(ev.target))) {
+          // Esc im Panel oder auf der Karte (nach Klick liegt der Fokus auf der Einheit)
+          const fromPanel = $("#detail").contains(ev.target);
           closeDetail();
-          $("#svg-wrap").focus();
+          if (fromPanel) $("#svg-wrap").focus();
         }
       }
     });
@@ -700,6 +702,8 @@
     rows.push([t("m_referate_pro_abteilung"), fmtN(m.referate_pro_abteilung)]);
     rows.push([t("m_vacant"), m.posten_vakant]);
     rows.push([t("m_vakanz_quote"), fmtQ(m.vakanz_quote)]);
+    renderKpis(m, fmtN, fmtQ);
+    renderLevels(m);
     body.replaceChildren();
     for (const [k, v] of rows) {
       const tr = document.createElement("tr");
@@ -709,6 +713,63 @@
       td2.textContent = String(v);
       tr.append(td1, td2);
       body.appendChild(tr);
+    }
+  }
+
+  // Bericht (Design D-63): Kennzahl-Kacheln und Balken je Ebene; die volle Tabelle bleibt
+  function renderKpis(m, fmtN, fmtQ) {
+    const ul = $("#metrics-kpis");
+    if (!ul) return;
+    ul.replaceChildren();
+    const tiles = [
+      [t("kpi_units"), m.unit_count, t("kpi_units_note").replace("{n}", String(m.tiefe))],
+      [t("kpi_positions"), m.position_count, t("kpi_positions_note").replace("{n}", String(m.posten_vakant))],
+      [t("kpi_ref_abt"), fmtN(m.referate_pro_abteilung), t("kpi_ref_abt_note")],
+      [t("m_vakanz_quote"), fmtQ(m.vakanz_quote), t("kpi_vakanz_note")],
+      [t("kpi_breite"), m.breite, t("kpi_breite_note")],
+    ];
+    for (const [label, value, note] of tiles) {
+      const li = document.createElement("li");
+      li.className = "kpi";
+      const l = document.createElement("span");
+      l.className = "kpi-label";
+      l.textContent = label;
+      const v = document.createElement("strong");
+      v.className = "kpi-value";
+      v.textContent = String(value);
+      const n = document.createElement("span");
+      n.className = "kpi-note";
+      n.textContent = note;
+      li.append(l, v, n);
+      ul.appendChild(li);
+    }
+  }
+
+  function renderLevels(m) {
+    const ul = $("#metrics-levels");
+    if (!ul) return;
+    ul.replaceChildren();
+    const levels = m.pro_ebene || [];
+    const max = Math.max(1, ...levels.map((pe) => pe.einheiten || 0));
+    for (const pe of levels) {
+      const li = document.createElement("li");
+      li.className = "level";
+      const row = document.createElement("div");
+      row.className = "level-row";
+      const name = document.createElement("span");
+      name.textContent = pe.name || String(pe.ebene);
+      const n = document.createElement("span");
+      n.className = "level-n";
+      n.textContent = String(pe.einheiten);
+      row.append(name, n);
+      const bar = document.createElement("div");
+      bar.className = "level-bar";
+      bar.setAttribute("aria-hidden", "true"); // Zahl steht als Text daneben
+      const fill = document.createElement("div");
+      fill.style.width = `${Math.round(((pe.einheiten || 0) / max) * 100)}%`;
+      bar.appendChild(fill);
+      li.append(row, bar);
+      ul.appendChild(li);
     }
   }
 
@@ -1249,8 +1310,23 @@
     if (open) msgs.push(t("import_open").replace("{n}", String(open)));
     if (orphan) msgs.push(t("import_orphan").replace("{n}", String(orphan)));
     if (loose) msgs.push(t("import_attach_missing").replace("{n}", String(loose)));
-    $("#import-check").textContent = msgs.join(" ");
+    $("#import-check").textContent = msgs.length ? msgs.join(" ") : t("import_ready");
+    $("#import-check").classList.toggle("is-open", msgs.length > 0);
     $("#import-save").disabled = msgs.length > 0;
+    // Fortschritt (Design D-63): sicher erkannte plus bestaetigte oder ausgeschlossene Einheiten
+    const n = units.length;
+    const unsure = units.filter((u) => u.confidence === "unsicher");
+    const done = n - unsure.filter((u) => u.include && !u.confirmed).length;
+    const bar = $("#import-bar");
+    if (bar) {
+      bar.setAttribute("aria-valuemax", String(n));
+      bar.setAttribute("aria-valuenow", String(done));
+      $("#import-bar-fill").style.width = `${n ? Math.round((done / n) * 100) : 0}%`;
+      $("#import-progress-text").textContent = t("import_progress")
+        .replace("{d}", String(done))
+        .replace("{n}", String(n))
+        .replace("{u}", String(unsure.length));
+    }
   }
 
   function renderImportTable() {
@@ -1260,59 +1336,62 @@
     if (!res) return;
     const only = $("#import-only-unsure").checked;
     const parentOptions = [["", t("import_top")], ...res.units.map((u) => [u.key, u.name])];
+    // Eine Karte je Einheit (Design D-63). Alle Texte per textContent/value, nie innerHTML.
     for (const u of res.units) {
       if (only && u.confidence !== "unsicher") continue;
-      const tr = document.createElement("tr");
-      tr.className = u.confidence === "unsicher" ? "import-unsure" : "";
-      const cell = (el) => {
-        const td = document.createElement("td");
-        td.appendChild(el);
-        tr.appendChild(td);
-        return td;
-      };
-      const take = document.createElement("input");
-      take.type = "checkbox";
-      take.checked = u.include;
-      take.setAttribute("aria-label", t("import_col_take") + ": " + u.name);
-      take.addEventListener("change", () => {
-        u.include = take.checked;
-        importCheck();
-      });
-      cell(take);
-      const conf = document.createElement("div");
+      const unsure = u.confidence === "unsicher";
+      const card = document.createElement("article");
+      card.className = "import-card" + (unsure ? " import-unsure" : "");
+      card.dataset.key = u.key;
+      const head = document.createElement("div");
+      head.className = "import-card-head";
       const badge = document.createElement("span");
-      badge.className = "badge " + (u.confidence === "unsicher" ? "warn" : "ok");
+      badge.className = "badge " + (unsure ? "warn" : "ok");
       badge.textContent = t("conf_" + u.confidence);
-      conf.appendChild(badge);
+      head.appendChild(badge);
       if (u.extra) {
         // Zusatzinformation aus freiem Text (Beauftragte, Personalrat, Gleichstellung)
         const ex = document.createElement("span");
         ex.className = "badge mut";
         ex.textContent = t("import_extra");
-        conf.appendChild(ex);
+        head.appendChild(ex);
       }
-      const why = document.createElement("div");
+      const title = document.createElement("strong");
+      title.className = "import-card-title";
+      title.textContent = u.name;
+      const why = document.createElement("span");
       why.className = "import-reasons";
       why.textContent = (u.reasons || []).join(" · ");
-      conf.appendChild(why);
-      cell(conf);
-      for (const [field, label, list] of [
+      head.append(title, why);
+      card.setAttribute("aria-label", u.name);
+      const fields = document.createElement("div");
+      fields.className = "import-fields";
+      const field = (labelKey, el) => {
+        const lab = document.createElement("label");
+        const span = document.createElement("span");
+        span.textContent = t(labelKey);
+        el.setAttribute("aria-label", t(labelKey) + ": " + u.name);
+        lab.append(span, el);
+        fields.appendChild(lab);
+      };
+      for (const [key, label, list] of [
         ["name", "import_col_name", null],
         ["type", "import_col_type", "import-types"],
         ["alt_name", "import_col_code", null],
       ]) {
         const inp = document.createElement("input");
         inp.type = "text";
-        inp.value = u[field] || "";
-        inp.setAttribute("aria-label", t(label) + ": " + u.name);
+        inp.value = u[key] || "";
+        inp.dataset.field = key;
         if (list) inp.setAttribute("list", list);
         inp.addEventListener("change", () => {
-          u[field] = inp.value;
+          u[key] = inp.value;
+          if (key === "name") title.textContent = inp.value;
         });
-        cell(inp);
+        field(label, inp);
       }
       const sel = document.createElement("select");
-      sel.setAttribute("aria-label", t("import_col_parent") + ": " + u.name);
+      sel.dataset.field = "parent";
       for (const [k, label] of parentOptions) {
         if (k === u.key) continue;
         const o = document.createElement("option");
@@ -1324,7 +1403,7 @@
       // Anbindung (D-61): nur fuer freistehende Einheiten (ohne uebergeordnete Einheit, nicht die
       // Hauptorganisation); seitlich am Ziel gezeichnet, ohne Unterstellung
       const att = document.createElement("select");
-      att.setAttribute("aria-label", t("import_col_attach") + ": " + u.name);
+      att.dataset.field = "attached";
       for (const [k, label] of [["", t("import_attach_none")], ...res.units.map((x) => [x.key, x.name])]) {
         if (k === u.key) continue;
         const o = document.createElement("option");
@@ -1349,23 +1428,15 @@
         att.disabled = !attachable();
         importCheck();
       });
-      cell(sel);
-      cell(att);
-      const ok = document.createElement("input");
-      ok.type = "checkbox";
-      ok.checked = !!u.confirmed;
-      ok.disabled = u.confidence !== "unsicher";
-      ok.setAttribute("aria-label", t("import_col_ok") + ": " + u.name);
-      ok.addEventListener("change", () => {
-        u.confirmed = ok.checked;
-        importCheck();
-      });
-      cell(ok);
+      field("import_col_parent", sel);
+      field("import_col_attach", att);
+      const foot = document.createElement("div");
+      foot.className = "import-card-foot";
       // Posten: Rolle, Person, Status, Bemerkung (nur Text, nie HTML)
       const posts = u.positions || [];
       const pos = document.createElement(posts.length ? "ul" : "span");
       pos.className = "import-posts";
-      if (!posts.length) pos.textContent = "—";
+      if (!posts.length) pos.textContent = t("import_no_posts");
       for (const p of posts) {
         const li = document.createElement("li");
         let txt = p.role || "";
@@ -1375,8 +1446,51 @@
         li.textContent = txt;
         pos.appendChild(li);
       }
-      cell(pos);
-      body.appendChild(tr);
+      const actions = document.createElement("div");
+      actions.className = "import-actions";
+      const exclude = document.createElement("button");
+      exclude.type = "button";
+      exclude.className = "btn import-exclude";
+      const confirm = document.createElement("button");
+      confirm.type = "button";
+      confirm.className = "btn primary import-confirm";
+      // Zustand an Ort und Stelle aktualisieren, damit der Fokus auf dem Knopf bleibt
+      const sync = () => {
+        exclude.textContent = u.include ? t("import_exclude") : t("import_include");
+        exclude.setAttribute("aria-label", `${exclude.textContent}: ${u.name}`);
+        confirm.textContent = t("import_confirm");
+        confirm.setAttribute("aria-pressed", u.confirmed ? "true" : "false");
+        confirm.setAttribute("aria-label", `${t("import_confirm")}: ${u.name}`);
+        confirm.disabled = !u.include;
+        if (unsure) {
+          badge.textContent = !u.include ? t("import_excluded") : u.confirmed ? t("import_confirmed") : t("conf_unsicher");
+          badge.className = "badge " + (!u.include ? "mut" : u.confirmed ? "ok" : "warn");
+        }
+        card.classList.toggle("is-excluded", !u.include);
+        card.classList.toggle("is-confirmed", unsure && u.include && !!u.confirmed);
+      };
+      exclude.addEventListener("click", () => {
+        u.include = !u.include;
+        sync();
+        importCheck();
+      });
+      confirm.addEventListener("click", () => {
+        u.confirmed = !u.confirmed;
+        sync();
+        importCheck();
+      });
+      actions.appendChild(exclude);
+      if (unsure) actions.appendChild(confirm);
+      else {
+        const okTxt = document.createElement("span");
+        okTxt.className = "import-sure";
+        okTxt.textContent = t("import_sure");
+        actions.appendChild(okTxt);
+      }
+      sync();
+      foot.append(pos, actions);
+      card.append(head, fields, foot);
+      body.appendChild(card);
     }
     importCheck();
   }
@@ -2519,47 +2633,86 @@
   }
 
   function renderBerichtData(uuid, rep) {
-    const chips = $("#bericht-summary");
-    chips.replaceChildren();
-    const chip = (label, cls) => {
-      const el = document.createElement("span");
-      el.className = "chip " + cls;
-      el.textContent = label;
-      chips.appendChild(el);
-    };
-    chip(`${rep.finding_count} ${t("bericht_findings")}`, rep.finding_count ? "warn" : "ok");
-    for (const [k, n] of Object.entries(rep.by_kind || {})) chip(`${t("kind_" + k) || k}: ${n}`, "mut");
+    const meta = state.docs.find((d) => d.uuid === uuid);
+    const sub = $("#bericht-sub");
+    if (sub) sub.textContent = meta ? `${meta.title || meta.filename} · ${t("col_version")} ${meta.version || "—"}` : "";
     renderMetrics(uuid, rep.metrics);
+    state.berichtFilter = state.berichtFilter || "alle";
+    const findings = rep.findings || [];
+    const bySev = { warnung: findings.filter((f) => f.severity === "warnung"), hinweis: findings.filter((f) => f.severity !== "warnung") };
+    $("#bericht-count").textContent = String(rep.finding_count);
+    const filter = $("#bericht-filter");
+    filter.replaceChildren();
+    for (const [key, label] of [
+      ["alle", t("filter_alle")],
+      ["warnung", `${t("sev_group_warnung")} ${bySev.warnung.length}`],
+      ["hinweis", `${t("sev_group_hinweis")} ${bySev.hinweis.length}`],
+    ]) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "seg-chip";
+      b.dataset.filter = key;
+      b.textContent = label;
+      b.setAttribute("aria-pressed", state.berichtFilter === key ? "true" : "false");
+      b.addEventListener("click", () => {
+        state.berichtFilter = key;
+        renderBerichtData(uuid, rep);
+      });
+      filter.appendChild(b);
+    }
     const body = $("#bericht-body");
     body.replaceChildren();
     $("#bericht-empty").hidden = rep.finding_count > 0;
-    for (const f of rep.findings || []) {
-      const tr = document.createElement("tr");
-      const sev = document.createElement("td");
-      const badge = document.createElement("span");
-      badge.className = "badge " + (f.severity === "warnung" ? "warn" : "ok");
-      badge.textContent = t("sev_" + f.severity) || f.severity;
-      sev.appendChild(badge);
-      const kind = document.createElement("td");
-      kind.textContent = t("kind_" + f.kind) || f.kind;
-      const unit = document.createElement("td");
-      unit.textContent = f.unit_name;
-      const detail = document.createElement("td");
-      detail.textContent = f.detail;
-      const actions = document.createElement("td");
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn";
-      btn.textContent = t("action_show_map");
-      btn.addEventListener("click", () => {
-        activateTab("organigramm");
-        viewDoc(uuid)
-          .then(() => selectUnit(f.unit_id))
-          .catch(() => {});
-      });
-      actions.appendChild(btn);
-      tr.append(sev, kind, unit, detail, actions);
-      body.appendChild(tr);
+    for (const sev of ["warnung", "hinweis"]) {
+      const list = bySev[sev];
+      if (!list.length || (state.berichtFilter !== "alle" && state.berichtFilter !== sev)) continue;
+      const group = document.createElement("div");
+      group.className = "finding-group";
+      group.dataset.sev = sev;
+      const h = document.createElement("h3");
+      const dot = document.createElement("span");
+      dot.className = "sev-dot " + sev;
+      dot.setAttribute("aria-hidden", "true");
+      const title = document.createElement("span");
+      title.textContent = t("sev_group_" + sev);
+      const count = document.createElement("span");
+      count.className = "count";
+      count.textContent = String(list.length);
+      h.append(dot, title, count);
+      const ul = document.createElement("ul");
+      ul.className = "finding-list";
+      for (const f of list) {
+        const li = document.createElement("li");
+        li.className = "finding";
+        if (f.unit_code) {
+          const code = document.createElement("span");
+          code.className = "code-chip";
+          code.textContent = f.unit_code;
+          li.appendChild(code);
+        }
+        const text = document.createElement("div");
+        text.className = "finding-text";
+        const unit = document.createElement("strong");
+        unit.textContent = f.unit_name;
+        const detail = document.createElement("span");
+        detail.textContent = `${t("kind_" + f.kind) || f.kind}: ${f.detail}`;
+        text.append(unit, detail);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn ghost";
+        btn.textContent = t("action_show_map");
+        btn.setAttribute("aria-label", `${t("action_show_map_sr")} ${f.unit_name}`);
+        btn.addEventListener("click", () => {
+          activateTab("organigramm");
+          viewDoc(uuid)
+            .then(() => selectUnit(f.unit_id))
+            .catch(() => {});
+        });
+        li.append(text, btn);
+        ul.appendChild(li);
+      }
+      group.append(h, ul);
+      body.appendChild(group);
     }
   }
 

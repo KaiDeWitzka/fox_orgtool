@@ -207,37 +207,26 @@
             <div class="btn-row import-meta">
               <label class="inline"><span data-i18n="col_titel">Titel</span> <input type="text" id="import-title" autocomplete="off" /></label>
               <label class="inline"><span data-i18n="col_version">Version</span> <input type="text" id="import-version" autocomplete="off" /></label>
+            </div>
+            <div class="panel import-progress">
+              <div class="import-progress-main">
+                <div id="import-bar" class="level-bar" role="progressbar" aria-valuemin="0" aria-labelledby="import-progress-text"><div id="import-bar-fill"></div></div>
+                <span id="import-progress-text" class="import-progress-text"></span>
+              </div>
+              <label class="import-filter"><input type="checkbox" id="import-only-unsure" checked /> <span data-i18n="import_only_unsure">Nur unsichere zeigen</span></label>
+            </div>
+            <div id="import-body" class="import-list"></div>
+            <datalist id="import-types"></datalist>
+            <div class="import-foot">
+              <p id="import-check" class="import-check" aria-live="polite"></p>
               <label class="inline"><span data-i18n="import_format">Speichern als</span>
                 <select id="import-format">
                   <option value="json">JSON</option>
                   <option value="ttl">TTL</option>
                 </select>
               </label>
-              <label class="inline"><input type="checkbox" id="import-only-unsure" /> <span data-i18n="import_only_unsure">nur unsichere zeigen</span></label>
-            </div>
-            <div class="table-wrap import-scroll">
-              <table id="import-table">
-                <thead>
-                  <tr>
-                    <th data-i18n="import_col_take">Übernehmen</th>
-                    <th data-i18n="import_col_conf">Sicherheit</th>
-                    <th data-i18n="import_col_name">Name</th>
-                    <th data-i18n="import_col_type">Typ</th>
-                    <th data-i18n="import_col_code">Kürzel</th>
-                    <th data-i18n="import_col_parent">Übergeordnet</th>
-                    <th data-i18n="import_col_attach">Angebunden an</th>
-                    <th data-i18n="import_col_ok">Bestätigt</th>
-                    <th data-i18n="col_posten">Posten</th>
-                  </tr>
-                </thead>
-                <tbody id="import-body"></tbody>
-              </table>
-            </div>
-            <datalist id="import-types"></datalist>
-            <div class="btn-row">
               <button type="button" id="import-save" class="btn primary" data-i18n="import_save" disabled>Bestätigte Fassung speichern</button>
             </div>
-            <p id="import-check" class="hint" aria-live="polite"></p>
           </div>
         </div>
         </div>
@@ -324,34 +313,41 @@
         </div>
       </section>
       <section id="tab-bericht" hidden aria-labelledby="h-bericht">
-        <h1 id="h-bericht" data-i18n="h_bericht">Bericht (Konsistenz-Report)</h1>
+        <div class="page-head">
+          <div class="page-title">
+            <p id="bericht-sub" class="page-sub"></p>
+            <h1 id="h-bericht" data-i18n="h_bericht">Bericht</h1>
+          </div>
+          <a id="metrics-csv" class="btn" download data-i18n="metrics_csv">Kennzahlen als CSV (für Excel) exportieren</a>
+        </div>
         <p class="hint" data-i18n="bericht_hint">Prüft ein Organigramm auf Lücken und Widersprüche, etwa Referate ohne Leitung, unbesetzte Stellen, doppelte IDs, Zyklen, Beziehungen ins Leere und Abweichungen vom Organisationsmodell. Warnungen sollten behoben werden, Hinweise sind zu prüfen.</p>
         <p id="bericht-status" class="status" role="status" aria-live="polite"></p>
-        <div id="bericht-summary" class="chips"></div>
         <div id="metrics-box" hidden>
-          <h2 data-i18n="metrics_title">Kennzahlen</h2>
-          <div class="table-wrap">
-            <table id="metrics-table">
-              <tbody id="metrics-body"></tbody>
-            </table>
-          </div>
-          <p><a id="metrics-csv" class="btn" download data-i18n="metrics_csv">Kennzahlen als CSV (für Excel) exportieren</a></p>
+          <h2 class="visually-hidden" data-i18n="metrics_title">Kennzahlen</h2>
+          <ul id="metrics-kpis" class="kpis"></ul>
         </div>
-        <div class="table-wrap">
-          <table id="bericht-table">
-            <thead>
-              <tr>
-                <th data-i18n="col_schwere">Schwere</th>
-                <th data-i18n="col_pruefung">Prüfung</th>
-                <th data-i18n="col_einheit">Einheit</th>
-                <th data-i18n="col_detail">Detail</th>
-                <th data-i18n="col_aktionen">Aktionen</th>
-              </tr>
-            </thead>
-            <tbody id="bericht-body"></tbody>
-          </table>
+        <div class="report-grid">
+          <section class="panel report-findings" aria-labelledby="h-befunde">
+            <div class="panel-head">
+              <h2 id="h-befunde"><span data-i18n="bericht_findings_h">Befunde</span> <span id="bericht-count" class="count"></span></h2>
+              <div id="bericht-filter" class="seg-chips" role="group" aria-label="Filter" data-i18n-aria="bericht_filter"></div>
+            </div>
+            <div id="bericht-body" class="findings"></div>
+            <p id="bericht-empty" class="hint" data-i18n="bericht_empty" hidden>Keine Befunde — das Organigramm ist konsistent.</p>
+          </section>
+          <section class="panel report-levels" aria-labelledby="h-ebenen">
+            <h2 id="h-ebenen" data-i18n="bericht_levels_h">Einheiten je Ebene</h2>
+            <ul id="metrics-levels" class="levels"></ul>
+            <details class="metrics-all">
+              <summary data-i18n="metrics_all">Alle Kennzahlen als Tabelle</summary>
+              <div class="table-wrap">
+                <table id="metrics-table">
+                  <tbody id="metrics-body"></tbody>
+                </table>
+              </div>
+            </details>
+          </section>
         </div>
-        <p id="bericht-empty" class="hint" data-i18n="bericht_empty" hidden>Keine Befunde — das Organigramm ist konsistent.</p>
       </section>
       <section id="tab-editor" hidden aria-labelledby="h-editor">
         <h1 id="h-editor" data-i18n="h_editor">Editor (Syntax-Check &amp; Formatieren)</h1>
@@ -524,10 +520,6 @@
           </div>
         </fieldset>
     </aside>
-    <footer class="footer">
-      <span>fox_orgtool</span>
-      <span class="mut" data-i18n="footer_note">Internes Werkzeug · Daten bleiben lokal im Daten-Volume</span>
-    </footer>
     <script src="/static/i18n.js"></script>
     <script src="/static/app.js"></script>
   </body>
