@@ -662,3 +662,23 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Datenschutz:** Eingaben nur im Arbeitsspeicher des Browsers, kein localStorage; Personen sind
   optional und nur, wenn sie veröffentlicht werden dürfen (Hinweis im Schritt).
 - **Writer erweitert** um Personen, Kontakt, Anschrift und AGS, die der W13-Import nicht brauchte.
+
+## D-60: PDF-Import für Bundes-Organigramme und Zusatzinformationen (2026-12-03, Kai)
+
+- **Anlass:** Vergleich Original-PDF, Import (W13) und JSON durch Kai. W13 war auf PDFs aus
+  fox_orgtool zugeschnitten; Bundes-Organigramme haben einen anderen Kastenaufbau, und der
+  Office-Export legt jeden Kasten zusätzlich als unsichtbaren Text ab.
+- **Bundesschema:** Kopf fett, Name normal, Person fett. Erkannt nur, wenn der Kasten genau so
+  aussieht (fett/normal/fett mit Kopfwort oder Kürzel, oder ein Leitungstitel); sonst gelten die
+  bisherigen Regeln. Der Typ aus dem Kürzelmuster gilt als sicher und steht als Grund in der Zeile.
+- **Personen** übernimmt der Import jetzt, aber nur von festen Stellen (fette Zeile mit
+  Amtsbezeichnung, Leitungskasten, Zusatzblock). Das löst die Aussage aus D-58 „Personen werden
+  nicht erkannt“ ab. Sie sind im Prüfschritt sichtbar und werden erst nach Bestätigung gespeichert.
+- **Ständige Vertretung** ist ein Posten der Abteilung (wie in der JSON-Quelle), keine Einheit;
+  nur bei sicher erkannter Abteilung, sonst bleibt der Kasten als unsichere Zeile.
+- **Zuständigkeit:** „(Abteilungen …)“ im Kasten des Staatssekretärs ist Linienunterstellung; bei
+  Parlamentarischen Staatssekretären nur Bemerkung, weil sie keine Linienvorgesetzten sind
+  (Organisationsmodell). Ihre Verbindung zum Minister folgt als „Anbindung“ (eigene Welle).
+- **Zusatzinformationen** aus freiem Text sind immer unsicher und ohne übergeordnete Einheit; erkannt
+  über Schlüsselwörter (Beauftragte, Personalrat, Gleichstellung, Datenschutz, Schwerbehinderten-
+  vertretung, Korruption u. a.). Andere freie Texte bleiben außen vor.

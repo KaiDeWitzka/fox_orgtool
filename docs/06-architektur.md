@@ -10,7 +10,8 @@ app/web.py ── Security-Header, optionale Basic-Auth, CSRF-Origin-Check
 app/api.py ─── Upload/History/SVG/PDF/File/Health/Meta
 app/parsers.py ─ JSON-Export + TTL/RDF (rdflib) → OrgDocument   ← beide Formate, eine Modell
 app/writer.py ── OrgDocument → JSON/TTL (Gegenstück zu parsers.py, verlustfrei, W13; Personen/Kontakt/AGS seit W15)
-app/pdfimport.py ─ PDF → Vorschlag (eingebettete Quelle oder Layout via pdfminer.six), Prüfregeln
+app/pdfimport.py ─ PDF → Vorschlag (eingebettete Quelle oder Layout via pdfminer.six, ohne unsichtbaren
+                   Text; Bundesschema Kopf/Name/Person, geteilte Kästen, Zusatzinformationen), Prüfregeln
 app/wizard.py ─── Assistent (W15): Vorlagen je Träger aus dem Organisationsmodell, Antworten → OrgDocument
 app/models.py ─ Unit/Position/OrgDocument (pydantic)
 app/layout.py ─ tidy Tree + Indented Tree → Boxen

@@ -59,8 +59,9 @@ const w0 = (() => {
       ] });
     if (u === "/api/import/pdf/pdf111/analyse" && opts.method === "POST")
       return json({ strategy: "layout", embedded_name: "", title: "Plan als PDF", version: "2026-12-01", units: [
-        { key: "m", name: "Ministerium", type: "Bundesministerium", alt_name: "", parent: "", main: true, confidence: "sicher", reasons: ["oberste Einheit"], positions: [{ role: "Leitung" }] },
+        { key: "m", name: "Ministerium", type: "Bundesministerium", alt_name: "", parent: "", main: true, confidence: "sicher", reasons: ["oberste Einheit"], positions: [{ role: "Leitung", person: "Dr. <i>Muster</i>", status: "", remark: "" }, { role: "Referatsleitung", person: "", status: "unbesetzt", remark: "" }] },
         { key: "a", name: "Abteilung <b>A</b>", type: "Abteilung", alt_name: "A", parent: "m", main: false, confidence: "unsicher", reasons: ["übergeordnet nach Lage im PDF (Ministerium)"], positions: [] },
+        { key: "zusatz-pr", name: "Personalrat", type: "Personalrat", alt_name: "", parent: "", main: false, confidence: "unsicher", reasons: ["Zusatzinformation aus freiem Text (ohne Kasten): bitte prüfen"], positions: [{ role: "Vorsitz", person: "ORR Muster", status: "", remark: "Ansprechperson bis auf Weiteres" }], extra: true },
       ] });
     if (u === "/api/import/pdf/pdf111/save" && opts.method === "POST") {
       w.__importBody = opts.body;
@@ -583,22 +584,25 @@ await sleep(30);
 check("Tab Erstellen: nur PDFs zur Auswahl", doc.querySelector("#tab-erstellen").hidden === false && [...doc.querySelectorAll("#import-pdf option")].map((o) => o.value).join(",") === "pdf111");
 doc.querySelector("#import-run").click();
 await sleep(80);
-check("Auslesen ruft analyse und zeigt den Pruefschritt", calls.some((c) => c.url === "/api/import/pdf/pdf111/analyse" && c.method === "POST") && doc.querySelectorAll("#import-body tr").length === 2 && doc.querySelector("#import-version").value === "2026-12-01");
+check("Auslesen ruft analyse und zeigt den Pruefschritt", calls.some((c) => c.url === "/api/import/pdf/pdf111/analyse" && c.method === "POST") && doc.querySelectorAll("#import-body tr").length === 3 && doc.querySelector("#import-version").value === "2026-12-01");
+check("Zusatzinformation markiert und in der Zusammenfassung", [...doc.querySelectorAll("#import-body .badge.mut")].some((b) => b.textContent === "Zusatzinformation") && doc.querySelector("#import-summary").textContent.includes("1 Zusatzinformation"));
+check("Posten mit Person, Status und Bemerkung als Text", (() => { const items = [...doc.querySelectorAll("#import-body .import-posts li")].map((li) => li.textContent); return items.includes("Leitung: Dr. <i>Muster</i>") && items.includes("Referatsleitung (unbesetzt)") && items.includes("Vorsitz: ORR Muster · Ansprechperson bis auf Weiteres") && doc.querySelector("#import-body .import-posts i") === null; })());
 check("Pruefschritt: Namen als Text (kein HTML/XSS)", doc.querySelector("#import-body b") === null && [...doc.querySelectorAll("#import-body input[type=text]")].some((i) => i.value === "Abteilung <b>A</b>"));
-check("Unsichere Zeile markiert, sichere nicht bestaetigbar", doc.querySelectorAll("#import-body tr.import-unsure").length === 1 && doc.querySelectorAll("#import-body input[type=checkbox]:disabled").length === 1);
-check("Speichern gesperrt, solange Unsicheres offen ist (nie raten)", doc.querySelector("#import-save").disabled && doc.querySelector("#import-check").textContent.includes("1 unsichere"));
+check("Unsichere Zeile markiert, sichere nicht bestaetigbar", doc.querySelectorAll("#import-body tr.import-unsure").length === 2 && doc.querySelectorAll("#import-body input[type=checkbox]:disabled").length === 1);
+check("Speichern gesperrt, solange Unsicheres offen ist (nie raten)", doc.querySelector("#import-save").disabled && doc.querySelector("#import-check").textContent.includes("2 unsichere"));
 check("Kein Knopf zum Sammel-Bestaetigen", !doc.querySelector("#import-confirm-all"));
-const okBox = doc.querySelector("#import-body tr.import-unsure td:nth-child(7) input");
-okBox.checked = true;
-okBox.dispatchEvent(new w.Event("change", { bubbles: true }));
+for (const okBox of doc.querySelectorAll("#import-body tr.import-unsure td:nth-child(7) input")) {
+  okBox.checked = true;
+  okBox.dispatchEvent(new w.Event("change", { bubbles: true }));
+}
 check("Nach Bestaetigung speicherbar", !doc.querySelector("#import-save").disabled);
 doc.querySelector("#import-only-unsure").checked = true;
 doc.querySelector("#import-only-unsure").dispatchEvent(new w.Event("change", { bubbles: true }));
-check("Filter nur unsichere", doc.querySelectorAll("#import-body tr").length === 1);
+check("Filter nur unsichere", doc.querySelectorAll("#import-body tr").length === 2);
 doc.querySelector("#import-format").value = "ttl";
 doc.querySelector("#import-save").click();
 await sleep(100);
-check("Speichern schickt bestaetigten Vorschlag als TTL", (() => { try { const b = JSON.parse(w.__importBody); return b.format === "ttl" && b.units.length === 2 && b.units[1].confirmed === true; } catch (e) { return false; } })());
+check("Speichern schickt bestaetigten Vorschlag als TTL", (() => { try { const b = JSON.parse(w.__importBody); return b.format === "ttl" && b.units.length === 3 && b.units[1].confirmed === true && b.units[0].positions[0].person === "Dr. <i>Muster</i>"; } catch (e) { return false; } })());
 check("Nach dem Speichern: neues Organigramm in der Karte", doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm" && doc.querySelector("#viewer").hidden === false);
 
 // --- Erstellen: Assistent (W15 / UC 11) ---------------------------------------------------

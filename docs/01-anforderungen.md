@@ -93,6 +93,12 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
   Kästen, Kürzel-Hierarchie, Verbindungslinien, Lage), `app/writer.py` (JSON/TTL verlustfrei),
   `POST /api/import/pdf/{uuid}/analyse` und `/save`, Tab „Erstellen“. Tests:
   `tests/test_pdfimport.py`, UI-DOM
+- **Nachbesserung (W18, D-60, Kai 2026-12-03):** am öffentlichen BMDS-Organigramm gemessen
+  (Datei nur lokal). Bundesschema (Kopf fett, Name, Person fett), Typ aus dem Kürzel, Personen mit
+  Amtsbezeichnung, unsichtbare Textebene ignoriert, gestrichelt geteilte Kästen, Ständige
+  Vertretung als Posten, Zuständigkeit des Staatssekretärs, „Stand:“ als Version, Fußnote mit
+  Stern, Zusatzinformationen aus freiem Text (Beauftragte, Personalrat, Gleichstellung) im
+  Prüfschritt. Tests: `tests/test_pdfimport_bund.py`
 - Danach möglich (bisher bis nach W13 zurückgestellt): vollständiges Tagging des barrierefreien
   PDFs durch Neu-Rendern aus der Quelle (W14) und Pseudonymisieren von PDFs
 
