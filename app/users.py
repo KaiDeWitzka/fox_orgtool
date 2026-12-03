@@ -12,6 +12,7 @@ import json
 import logging
 import os
 import secrets
+from contextlib import suppress
 from pathlib import Path
 from typing import Any
 
@@ -96,12 +97,25 @@ INITIAL_PASSWORD_FILE = "initial-admin-password.txt"  # noqa: S105 - Dateiname, 
 
 
 def ensure_default_user(data_dir: str | Path, settings: Settings) -> None:
-    """Erster Start mit leerem User-Store (Login-Pflicht, Default an): admin anlegen.
+    """Start: admin sicherstellen (Login-Pflicht, Default an) - analog fox_netmap.
 
-    Mit ORGT_AUTH_PASS aus der Umgebung; sonst Zufallspasswort in initial-admin-password.txt
-    (0600, nie ins Log) - analog fox_netmap."""
-    if load_users(data_dir) or settings.auth_pass:
-        return  # Store da ODER Env-Fallback (ORGT_AUTH_PASS) greift bereits
+    Mit ORGT_AUTH_PASS wird der Env-Admin (ORGT_AUTH_USER) im Store angelegt bzw. sein
+    Passwort aktualisiert - so greift die Env-Aenderung auch gegen einen bestehenden Store
+    aus einem frueheren Start (sonst wuerde der Store gewinnen und das neue Passwort nicht
+    ziehen). Ohne ORGT_AUTH_PASS und leerem Store: Zufallspasswort in
+    initial-admin-password.txt (0600, nie ins Log)."""
+    users = load_users(data_dir)
+    if settings.auth_pass:
+        salt_hex, digest = hash_password(settings.auth_pass)
+        rec = users.get(settings.auth_user)
+        if not rec or rec.get("hash") != digest or rec.get("role") != "admin":
+            users[settings.auth_user] = {"salt": salt_hex, "hash": digest, "role": "admin"}
+            save_users(data_dir, users)
+        with suppress(FileNotFoundError):
+            os.remove(Path(data_dir) / INITIAL_PASSWORD_FILE)
+        return
+    if users:
+        return
     password = secrets.token_urlsafe(16)
     salt_hex, digest = hash_password(password)
     save_users(data_dir, {settings.auth_user: {"salt": salt_hex, "hash": digest, "role": "admin"}})

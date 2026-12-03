@@ -19,7 +19,8 @@ step "pytest + coverage (fail_under in pyproject.toml)"
 uv run pytest -q -p no:cacheprovider --cov=app --cov-branch --cov-report=term
 
 step "npm ci + UI-DOM-Check"
-npm ci --no-audit --no-fund
+# Retries gegen Registry-Timeouts (CI-Runner: npm EIDLETIMEOUT bei registry.npmjs.org)
+npm ci --no-audit --no-fund --fetch-retries=5 --fetch-retry-mintimeout=10000 --fetch-retry-maxtimeout=120000
 node tests/ui_dom_check.mjs
 
 step "eslint"

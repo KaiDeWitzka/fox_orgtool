@@ -741,3 +741,8 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **v1-API erste schreibende Endpunkte** (Backlog aus D-40, einzeln und bewusst): `POST /api/v1/documents` (Upload) und `POST /api/v1/documents/{uuid}/pseudonymize`, beide mit Rolle `editor`; Rest bleibt 404/405. Vertrag per OpenAPI gepinnt (`test_nacharbeit_w10.py`, `test_api_v1.py`)
 - **Logo als Favicon:** `<link rel="icon" href="/static/logo.svg">`; `favicon.svg` = `logo.svg`
 - **Release 1.0.0** (Kai ordnet den Bump an): `__version__ = "1.0.0"`, CHANGELOG `[1.0.0]`, README v1.0.0, Veröffentlichung im Runtipi-Store `foxhole` inkl. Store-Icon (`apps/fox_orgtool/metadata/logo.jpg`)
+
+### D-64-Nacharbeit (2026-12-03, Kai: Login mit ORGT_AUTH_PASS zog nicht nach 1.0.0)
+
+- **Ursache:** erster Start hatte `users.json` mit Zufallspasswort angelegt; der Store gewann danach gegen die Env — `ORGT_AUTH_PASS` griff nicht mehr
+- **Fix (analog fox_netmap):** `ensure_default_user` legt den Env-Admin (`ORGT_AUTH_USER`) bei gesetztem `ORGT_AUTH_PASS` im Store an bzw. aktualisiert sein Passwort — auch gegen einen bestehenden Store; ohne Env-Passwort bleibt das Zufallspasswort in `initial-admin-password.txt` (0600). R8-Tests an das Seed-Verhalten angepasst; neuer Regressionstest `test_env_pass_ueberschreibt_bestehenden_store`

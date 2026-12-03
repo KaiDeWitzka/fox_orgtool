@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fix: ORGT_AUTH_PASS greift auch gegen bestehenden User-Store (2026-12-03, D-64-Nacharbeit)
+
+- `ensure_default_user` seedet/aktualisiert den Env-Admin im Store (wie fox_netmap) — nach dem ersten Start mit Zufallspasswort zieht ein geaendertes ORGT_AUTH_PASS jetzt trotzdem
+- Regressionstest `tests/test_login.py::test_env_pass_ueberschreibt_bestehenden_store`; R8-/Freigabe-Tests angepasst
+
 ## [1.0.0] — 2026-12-03 — erstes Release (Kai)
 
 - **Login-Pflicht** auf der Webseite wie fox_netmap (D-64): Session-Cookie über Login-Seite (`/login`, `/api/login`), Basic Auth bleibt für API-Clients; ohne Anmeldung Seite → 303 `/login`, API → 401. Erster Start ohne User-Store legt `admin` an (ORGT_AUTH_PASS oder Zufallspasswort in `initial-admin-password.txt`, 0600). `ORGT_AUTH_ENABLED` default jetzt `true`
