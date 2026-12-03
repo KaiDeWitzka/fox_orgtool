@@ -34,11 +34,11 @@ def test_logo_und_favicon_dateien() -> None:
 
 
 def test_logo_in_kopfzeile_und_head(tmp_path) -> None:
-    c = TestClient(create_app(effective_settings(data_dir=str(tmp_path))))
+    c = TestClient(create_app(effective_settings(data_dir=str(tmp_path), auth_enabled=False)))
     html = c.get("/").text
     # dekorativ neben dem Namen: leerer Alt-Text, feste Groesse gegen Layout-Sprung
     assert re.search(r'<img class="brand-logo" src="/static/logo.svg" alt="" width="\d+" height="\d+"', html)
-    assert '<link rel="icon" href="/static/favicon.svg" type="image/svg+xml"' in html
+    assert '<link rel="icon" href="/static/logo.svg" type="image/svg+xml"' in html  # D-64: Logo als Tab-Icon
     assert '<link rel="apple-touch-icon" href="/static/apple-touch-icon.png"' in html
     for path, ctype in (("/static/logo.svg", "image/svg+xml"), ("/static/apple-touch-icon.png", "image/png")):
         r = c.get(path)

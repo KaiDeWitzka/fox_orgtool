@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     data_dir: str = "./data"
     host: str = "127.0.0.1"
     port: int = 8477
-    auth_enabled: bool = False
+    auth_enabled: bool = True  # Login-Pflicht Default an (wie fox_netmap); nur explizit false deaktiviert (Dev)
     auth_user: str = "admin"
     auth_pass: str = ""
     lang: str = "de"

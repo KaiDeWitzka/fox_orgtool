@@ -1,6 +1,6 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-03, main `f74e328` (bis #75 gemerged, W20 D-62). W21 Design „Ruhige Werkbank“ Welle 2 (D-63) auf `vibe/design-karten-164fb6`.
+Stand: 2026-12-03, main `08838b3` (bis #76 gemerged, W13–W21 erledigt). D-64 in Arbeit: Login-Pflicht + v1 schreibend + Tab-Icon + Release 1.0.0 + Store-Eintrag foxhole (inkl. Store-Icon).
 
 CI-Monitoring: alle PRs #25–#51 laufend beobachtet — durchgehend grün (gitleaks, codeql ×3, ci mit test 3.12/3.13 + docker, scan ×2). Von Vibe gefixt: PR #40 (Konflikt/D-Nummern nach #41/#42), #45 (prettier + D-42-Kollision), #48 (prettier nach main-Merge + D-44→D-45). Kampagne W0–W12 produktionsreif; alle Review-Runden R2–R10 erledigt; Release-Blocker (D-40) behoben und vom Reviewer bestätigt.
 

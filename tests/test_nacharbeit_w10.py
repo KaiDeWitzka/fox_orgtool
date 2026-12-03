@@ -70,19 +70,29 @@ def test_pro_ebene_nach_rank_mit_namen() -> None:
 # --- R7: v1 nur lesend -------------------------------------------------------------------
 
 
+# D-64: zusaetzlich die beiden bewusst freigegebenen Schreibpfade (POST)
+V1_WRITE = {"/documents", "/documents/{uuid}/pseudonymize"}
+
+
 def test_v1_exakt_die_lesende_liste(client) -> None:
     paths = client.get("/api/v1/openapi.json").json()["paths"]
-    assert set(paths) == V1_READONLY, f"v1-Pfade weichen ab: {set(paths) ^ V1_READONLY}"
-    assert all(set(paths[p]) == {"get"} for p in paths)
+    assert set(paths) == V1_READONLY | V1_WRITE, f"v1-Pfade weichen ab: {set(paths) ^ (V1_READONLY | V1_WRITE)}"
+    for p in paths:
+        expected = (
+            {"get"}
+            if p in V1_READONLY and p not in V1_WRITE
+            else {"get", "post"}
+            if p in V1_WRITE and p in V1_READONLY
+            else {"post"}
+        )
+        assert set(paths[p]) == expected, f"{p}: {set(paths[p])} != {expected}"
 
 
 def test_v1_schreibzugriffe_404_405(client) -> None:
     uuid = _upload(client)
     checks = [
-        ("POST", "/api/v1/documents"),
         ("DELETE", f"/api/v1/documents/{uuid}"),
         ("POST", f"/api/v1/documents/{uuid}/status"),
-        ("POST", f"/api/v1/documents/{uuid}/pseudonymize"),
         ("POST", "/api/v1/check"),
         ("POST", "/api/v1/format"),
         ("GET", "/api/v1/users"),

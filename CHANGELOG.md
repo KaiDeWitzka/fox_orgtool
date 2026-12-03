@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.0.0] — 2026-12-03 — erstes Release (Kai)
+
+- **Login-Pflicht** auf der Webseite wie fox_netmap (D-64): Session-Cookie über Login-Seite (`/login`, `/api/login`), Basic Auth bleibt für API-Clients; ohne Anmeldung Seite → 303 `/login`, API → 401. Erster Start ohne User-Store legt `admin` an (ORGT_AUTH_PASS oder Zufallspasswort in `initial-admin-password.txt`, 0600). `ORGT_AUTH_ENABLED` default jetzt `true`
+- **API v1 erste schreibende Endpunkte** (D-64): `POST /api/v1/documents` (Upload) und `POST /api/v1/documents/{uuid}/pseudonymize` — einzeln freigegeben, Rolle editor nötig; Vertrag per OpenAPI-Test gepinnt
+- **Logo als Browser-Tab-Icon** (`<link rel="icon" href="/static/logo.svg">`, favicon.svg = logo.svg)
+- Alle bisherigen Unreleased-Einträge (D-48 … D-63: W13–W21, Design „Ruhige Werkbank“, Bedienung, Organisationsmodell) sind in diesem Release enthalten
+
 ### Design „Ruhige Werkbank“, Welle 2: Karten, Bericht, Prüfschritt (2026-12-03, W21, D-63)
 
 - **Karten in der SVG-Karte:** Kopfzeile mit Kürzel-Chip und Typ (klein, Großbuchstaben), Name darunter, linksbündig; Rundung 12, feiner Rand und leichter Schatten. Hauptorganisation in Akzentfarbe. Ein Farbschema färbt den Chip (ohne Kürzel einen Punkt), nicht mehr die ganze Karte; Dokumentfarben füllen weiter die Karte

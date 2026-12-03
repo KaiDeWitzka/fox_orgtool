@@ -1,13 +1,14 @@
-"""UC6 / Welle 7 + W10 (R7, Kai-Entscheidung D-40): versionierte REST-API /api/v1 — NUR LESEND.
+"""UC6 / Welle 7 + W10 (R7, D-40) + D-64: versionierte REST-API /api/v1.
 
 Die v1 wird als eigene FastAPI-Sub-App unter /api/v1 gemountet und hat ein eigenes
 OpenAPI-Schema (/api/v1/openapi.json). W10/R7: v1 registriert NICHT mehr denselben Router
-wie v0, sondern eine explizite Allowlist nur lesender GET-Endpunkte (V1_READONLY_PATHS) —
-so aendert eine kuenftige v0-Aenderung den v1-Vertrag nie implizit (das Gegenteil war beim
-Router-Spiegel der Fall, siehe Review Runde 7). Schreibende Endpunkte (Upload, Delete, Status,
-Pseudonymize, Check/Format, Users, Settings) existieren in v1 nicht (404/405) und werden
-von dort auch kuenftig nicht gespiegelt; v0 (/api) bleibt der volle Vertrag fuer UI und
-lokalen Einsatz. Auth/CSRF/Security-Header der Haupt-App gelten auch fuer das Mount.
+wie v0, sondern explizite Allowlists (V1_READONLY_PATHS, V1_WRITE_PATHS) — so aendert eine
+kuenftige v0-Aenderung den v1-Vertrag nie implizit. D-64 (Kai, vor Release 1.0.0): erste
+schreibende v1-Endpunkte fuer externe Nutzung, einzeln und bewusst aufgenommen:
+POST /documents (Upload) und POST /documents/{uuid}/pseudonymize — beide brauchen Rolle
+editor (require_role in den v0-Handlern); alle uebrigen Schreibzugriffe bleiben in v1
+404/405. v0 (/api) bleibt der volle Vertrag fuer UI und lokalen Einsatz.
+Auth (Session/Basic)/CSRF/Security-Header der Haupt-App gelten auch fuer das Mount.
 """
 
 import sqlite3
@@ -38,6 +39,15 @@ V1_READONLY_PATHS = frozenset(
 )
 
 
+# D-64: erste schreibende v1-Endpunkte (externe Nutzung), einzeln freigegeben
+V1_WRITE_PATHS = frozenset(
+    {
+        ("POST", "/documents"),
+        ("POST", "/documents/{uuid}/pseudonymize"),
+    }
+)
+
+
 def create_v1_app(settings: Settings, conn: sqlite3.Connection) -> FastAPI:
     app = FastAPI(
         title="fox_orgtool API v1",
@@ -50,7 +60,12 @@ def create_v1_app(settings: Settings, conn: sqlite3.Connection) -> FastAPI:
     app.state.conn = conn
     router_v1 = APIRouter()
     for route in api.router.routes:
-        if isinstance(route, APIRoute) and route.methods == {"GET"} and route.path in V1_READONLY_PATHS:
+        if not isinstance(route, APIRoute):
+            continue
+        methods = route.methods or set()
+        if (methods == {"GET"} and route.path in V1_READONLY_PATHS) or any(
+            (m, route.path) in V1_WRITE_PATHS for m in methods
+        ):
             router_v1.routes.append(route)
     app.include_router(router_v1)
     return app

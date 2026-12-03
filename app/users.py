@@ -9,11 +9,15 @@ gewinnt er (Env-Fallback dann inaktiv).
 import hashlib
 import hmac
 import json
+import logging
 import os
+import secrets
 from pathlib import Path
 from typing import Any
 
 from .config import Settings
+
+log = logging.getLogger("fox_orgtool")
 
 ROLES = ("view", "editor", "admin")
 RANK = {"view": 1, "editor": 2, "admin": 3}
@@ -86,6 +90,30 @@ def verify_user(data_dir: str | Path, settings: Settings, user: str, password: s
     ):
         return "admin"
     return None
+
+
+INITIAL_PASSWORD_FILE = "initial-admin-password.txt"  # noqa: S105 - Dateiname, kein Secret
+
+
+def ensure_default_user(data_dir: str | Path, settings: Settings) -> None:
+    """Erster Start mit leerem User-Store (Login-Pflicht, Default an): admin anlegen.
+
+    Mit ORGT_AUTH_PASS aus der Umgebung; sonst Zufallspasswort in initial-admin-password.txt
+    (0600, nie ins Log) - analog fox_netmap."""
+    if load_users(data_dir) or settings.auth_pass:
+        return  # Store da ODER Env-Fallback (ORGT_AUTH_PASS) greift bereits
+    password = secrets.token_urlsafe(16)
+    salt_hex, digest = hash_password(password)
+    save_users(data_dir, {settings.auth_user: {"salt": salt_hex, "hash": digest, "role": "admin"}})
+    path = Path(data_dir) / INITIAL_PASSWORD_FILE
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write(f"Benutzer: {settings.auth_user}\nPasswort: {password}\n")
+    log.warning(
+        "ORGT_AUTH_PASS nicht gesetzt: Startpasswort fuer '%s' liegt in %s (nur App-UID lesbar).",
+        settings.auth_user,
+        path,
+    )
 
 
 def public_user_list(users: dict[str, dict[str, str]]) -> list[dict[str, Any]]:

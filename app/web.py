@@ -11,9 +11,11 @@ from fastapi.staticfiles import StaticFiles
 
 from . import api, api_v1, db, pseudonym
 from .auth import auth_middleware
+from .auth import router as auth_router
 from .config import Settings
 from .logsetup import get_logger
 from .security import STATIC_HEADERS
+from .users import ensure_default_user
 
 logger = get_logger("web")
 
@@ -68,6 +70,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
         conn.close()
 
+    ensure_default_user(settings.data_dir, settings)  # Login-Pflicht: erster Start legt admin an
+
     app = FastAPI(
         title="fox_orgtool",
         docs_url=None,
@@ -89,15 +93,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return response
 
     app.include_router(api.router, prefix="/api")
+    app.include_router(auth_router)  # /api/login, /api/logout (Login-Pflicht)
     app.mount("/api/v1", api_v1.create_v1_app(settings, conn))  # versionierter Vertrag (UC6 / W7)
 
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:
         return FileResponse(STATIC_DIR / "index.html")
 
+    @app.get("/login", include_in_schema=False)
+    def login_page() -> FileResponse:
+        return FileResponse(STATIC_DIR / "login.html")
+
     @app.get("/favicon.ico", include_in_schema=False)
     def favicon() -> FileResponse:
-        return FileResponse(STATIC_DIR / "favicon.svg", media_type="image/svg+xml")
+        return FileResponse(STATIC_DIR / "logo.svg", media_type="image/svg+xml")
 
     app.mount("/static", NoCacheStaticFiles(directory=STATIC_DIR), name="static")
 
