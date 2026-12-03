@@ -13,7 +13,7 @@ app/writer.py ── OrgDocument → JSON/TTL (Gegenstück zu parsers.py, verlus
 app/pdfimport.py ─ PDF → Vorschlag (eingebettete Quelle oder Layout via pdfminer.six), Prüfregeln
 app/wizard.py ─── Assistent (W15): Vorlagen je Träger aus dem Organisationsmodell, Antworten → OrgDocument
 app/models.py ─ Unit/Position/OrgDocument (pydantic)
-app/layout.py ─ tidy Tree + Indented Tree → Boxen
+app/layout.py ─ tidy Tree + Indented Tree → Boxen (Anbindung „angebunden“ seitlich wie ein Stab, D-61)
 app/svg.py ───── barrierefreies SVG (eigene Theme-CSS-Variablen)
 app/pdf.py ───── reportlab, Papier A0–A4, Metadaten
 app/db.py + app/storage.py ─ SQLite (Metadaten) + uploads/ (Originaldateien) im Daten-Volume

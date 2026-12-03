@@ -361,6 +361,11 @@ const I18N = {
     wiz_lbl_type: "Typ von",
     wiz_lbl_below: "unter",
     wiz_lbl_subtree: "mit allen Untereinheiten",
+    rel_angebunden: "angebunden an",
+    kind_anbindung_nicht_gezeichnet: "Anbindung nicht gezeichnet",
+    import_col_attach: "Angebunden an",
+    import_attach_none: "— nicht angebunden —",
+    import_attach_missing: "{n} Anbindung(en) an eine ausgeschlossene Einheit.",
   },
   en: {
     skip: "Skip to content",
@@ -721,6 +726,11 @@ const I18N = {
     wiz_lbl_type: "Type of",
     wiz_lbl_below: "below",
     wiz_lbl_subtree: "with all sub-units",
+    rel_angebunden: "attached to",
+    kind_anbindung_nicht_gezeichnet: "Attachment not drawn",
+    import_col_attach: "Attached to",
+    import_attach_none: "— not attached —",
+    import_attach_missing: "{n} attachment(s) to an excluded unit.",
   },
 };
 

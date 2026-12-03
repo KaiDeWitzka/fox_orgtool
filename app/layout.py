@@ -317,6 +317,22 @@ def _tree_rows(doc: OrgDocument, staff: dict[str, str], with_positions: bool) ->
     return row, tops
 
 
+def _with_attached(doc: OrgDocument, attach: dict[str, str]) -> OrgDocument:
+    """Nur fuers Platzieren: angebundene Wurzeln als erste Kinder ihres Ziels (direkt neben dem
+    Ziel, Staebe weiter aussen). Das Dokument selbst bleibt unveraendert - keine Unterstellung."""
+    lay = doc.model_copy(deep=True)
+    moved = {r.id: r for r in lay.organisations if r.id in attach}
+    lay.organisations = [r for r in lay.organisations if r.id not in attach]
+    by_target: dict[str, list[Unit]] = {}
+    for sid, tid in attach.items():
+        by_target.setdefault(tid, []).append(moved[sid])
+    for tid, units in by_target.items():
+        target = lay.find(tid)
+        if target is not None:
+            target.children[0:0] = units
+    return lay
+
+
 def tree_layout(doc: OrgDocument, with_positions: bool = False) -> Layout:
     """Klassischer Organigramm-Baum.
 
@@ -332,10 +348,13 @@ def tree_layout(doc: OrgDocument, with_positions: bool = False) -> Layout:
     horizontaler Eltern stehen in einer Spalte rechts daneben -> schmaler statt breiter.
     with_positions=True (PDF-Druck) rendert Posten (Person, Rolle) inline im Kasten.
     """
-    staff = staff_beside(doc)
-    row, tops = _tree_rows(doc, staff, with_positions)
+    attach = doc.attached_map()
+    lay = _with_attached(doc, attach) if attach else doc
+    staff = staff_beside(lay)
+    staff.update(attach)  # angebundene Einheiten stehen wie Staebe seitlich am Ziel (D-61)
+    row, tops = _tree_rows(lay, staff, with_positions)
     ctx = _Ctx(staff=staff, row=row, row_top=tops, with_positions=with_positions)
-    subs = [_measure(r, ctx) for r in doc.organisations]
+    subs = [_measure(r, ctx) for r in lay.organisations]
     main = [s for s in subs if s.kids or s.left_staff or s.right_staff]
     leaf_roots = [s for s in subs if s not in main]
     x = float(MARGIN)

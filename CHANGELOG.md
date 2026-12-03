@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Anbindung freistehender Einheiten (2026-12-03, W19, D-61)
+
+- **Neue Beziehungsart `angebunden`** (JSON `relations`, TTL-Prädikat `angebunden`): eine freistehende Einheit, etwa eine Parlamentarische Staatssekretärin, ein Gremium oder Beauftragte, steht im Baum seitlich neben ihrem Ziel und ist mit ihm durch eine Linie verbunden, wie ein Stab (D-30)
+- **Keine Unterstellung:** Die Einheit bleibt Wurzel; Bericht, Kennzahlen und Ebenen ändern sich nicht. Angebundene Einheiten stehen direkt am Ziel, Stäbe weiter außen
+- Gilt nur für Wurzeln ohne Untereinheiten, nicht für die Hauptorganisation und nicht als Kette; sonst Hinweis „Anbindung nicht gezeichnet“ im Bericht
+- **Prüfschritt:** neue Spalte „Angebunden an“, wählbar für Einheiten ohne übergeordnete Einheit; der Server prüft Ziel und Regeln beim Speichern
+- **PDF:** angebundene Einheiten bleiben auf der Seite ihres Ziels; Seiten-Unterdokumente tragen jetzt auch ihre Beziehungen
+- Tests: `tests/test_anbindung.py` (7), UI-DOM erweitert. Doku: Handbuch Abschnitte 15 und 16 de+en, Organisationsmodell, Architektur, Anforderungen
+
 ### W15: Assistent „Daten → Orga“ im Tab „Erstellen“ (2026-12-02, D-59)
 
 - **Zweiter Einstieg im Tab „Erstellen“** (D-57): Umschalter „Aus PDF“ / „Mit dem Assistenten“

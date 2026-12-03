@@ -93,6 +93,9 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
   Kästen, Kürzel-Hierarchie, Verbindungslinien, Lage), `app/writer.py` (JSON/TTL verlustfrei),
   `POST /api/import/pdf/{uuid}/analyse` und `/save`, Tab „Erstellen“. Tests:
   `tests/test_pdfimport.py`, UI-DOM
+- **Anbindung freistehender Einheiten (W19, D-61, Kai 2026-12-03):** Beziehung `angebunden`
+  (keine Unterstellung), Spalte „Angebunden an“ im Prüfschritt, im Baum seitlich am Ziel mit Linie
+  (z. B. Parlamentarische Staatssekretäre am Minister). Tests: `tests/test_anbindung.py`
 - Danach möglich (bisher bis nach W13 zurückgestellt): vollständiges Tagging des barrierefreien
   PDFs durch Neu-Rendern aus der Quelle (W14) und Pseudonymisieren von PDFs
 

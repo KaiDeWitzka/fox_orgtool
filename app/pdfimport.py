@@ -25,7 +25,7 @@ from pdfminer.high_level import extract_pages
 from pdfminer.layout import LAParams, LTCurve, LTRect, LTTextBox, LTTextLine
 
 from .colors import RANK_REFERAT, type_rank
-from .models import OrgDocument, Position, Unit
+from .models import OrgDocument, Position, Relation, Unit
 from .orgmodell import kategorie, schluessel
 from .parsers import ParseError, parse_document
 
@@ -538,6 +538,23 @@ def analyse_pdf(raw: bytes) -> dict[str, Any]:
 # --- Speichern ------------------------------------------------------------------------------------
 
 
+def _attachments(
+    units_in: list[dict[str, Any]], known: set[str], parent_of: dict[str, str], nodes: dict[str, Unit]
+) -> list[Relation]:
+    """Spalte "Angebunden an" (D-61): Beziehung "angebunden", keine Unterstellung."""
+    out = []
+    for u in units_in:
+        key, target = str(u["key"]), str(u.get("attached") or "")
+        if not target:
+            continue
+        if target not in known or target == key:
+            raise PdfImportError(f"Anbindung: Ziel fehlt oder ist ausgeschlossen bei „{nodes[key].name}“")
+        if parent_of.get(key) or nodes[key].is_main:
+            raise PdfImportError(f"Anbindung nur ohne übergeordnete Einheit möglich: „{nodes[key].name}“")
+        out.append(Relation(kind="angebunden", source=key, target=target))
+    return out
+
+
 def build_document(payload: dict[str, Any]) -> OrgDocument:
     """Bestaetigten Vorschlag in ein Organigramm uebersetzen. Prueft serverseitig die Regel
     "nie raten": eine unsichere Einheit muss bestaetigt sein, sonst wird nichts gespeichert."""
@@ -587,7 +604,9 @@ def build_document(payload: dict[str, Any]) -> OrgDocument:
             roots.append(nodes[key])
     if not any(r.is_main for r in roots):
         roots[0].is_main = True
+    relations = _attachments(units_in, known, parent_of, nodes)
     return OrgDocument(
+        relations=relations,
         title=str(payload.get("title") or "").strip() or "Organigramm aus PDF",
         version=str(payload.get("version") or "").strip(),
         note="Aus PDF ausgelesen und im Prüfschritt bestätigt (W13)",

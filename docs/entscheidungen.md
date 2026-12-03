@@ -662,3 +662,18 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Datenschutz:** Eingaben nur im Arbeitsspeicher des Browsers, kein localStorage; Personen sind
   optional und nur, wenn sie veröffentlicht werden dürfen (Hinweis im Schritt).
 - **Writer erweitert** um Personen, Kontakt, Anschrift und AGS, die der W13-Import nicht brauchte.
+
+## D-61: Anbindung freistehender Einheiten (2026-12-03, Kai)
+
+- **Anlass:** Parlamentarische Staatssekretäre und Gremien stehen im Original oben frei, gehören
+  aber sichtbar zur Leitung (Darstellung im Who-is-Who: seitlich am Minister). Kai: „eigenes Feld,
+  keine Unterstellung“.
+- **Umsetzung als Beziehung** `angebunden` im bestehenden Muster aus D-54 (wie „betreut“ und die
+  Aufsicht), nicht als Feld an der Einheit: JSON und TTL lesen und schreiben Beziehungen schon,
+  der Bericht prüft sie, die Detailansicht zeigt sie.
+- **Darstellung:** nur im Baum (auch PDF) seitlich am Ziel mit Linie, über dieselbe Mechanik wie
+  Stäbe (D-30). Angebundene Einheiten stehen direkt am Ziel, Stäbe außen. Die übrigen Layouts
+  bleiben unverändert.
+- **Grenzen:** nur Wurzeln ohne Untereinheiten (seitlich lässt sich kein Teilbaum stellen), nicht
+  die Hauptorganisation, keine Ketten, je Einheit eine Anbindung. Verstöße bleiben gespeichert,
+  werden aber nicht gezeichnet und als Hinweis gemeldet.

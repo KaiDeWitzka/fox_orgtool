@@ -287,6 +287,13 @@ D-54). Quelldateien dürfen zusätzliche Angaben enthalten, alle optional:
   durch den Kreis. Steht eine Zuständigkeit nur im Namen einer Leitungsfunktion („Parlamentarische
   Staatssekretärin (Abteilungen A und B)“), legt das Tool die Beziehung an und markiert sie als
   abgeleitet.
+- **Anbindung** (`angebunden`, D-61): Eine freistehende Einheit, etwa eine Parlamentarische
+  Staatssekretärin, ein Gremium oder Beauftragte, steht im Baum seitlich neben der Einheit, an die
+  sie angebunden ist, und ist mit ihr durch eine Linie verbunden, wie ein Stab. Sie ist dieser
+  Einheit nicht unterstellt: Bericht, Kennzahlen und Ebenen zählen sie weiter als eigene Wurzel. Das
+  gilt nur für Einheiten ohne übergeordnete Einheit und ohne eigene Untereinheiten, nicht für die
+  Hauptorganisation und nicht als Kette; sonst meldet der Bericht „Anbindung nicht gezeichnet“. Im
+  PDF bleibt die Einheit auf der Seite ihres Ziels. Die übrigen Layouts zeigen sie weiter frei.
 
 Im Detail-Panel der Karte erscheinen diese Angaben, wenn die Quelle sie liefert, dazu die
 Beziehungen der gewählten Einheit. Die Suche findet auch Vertretung und Bemerkung, der
@@ -308,7 +315,9 @@ die Aktion **Auslesen**.
    Text im Kasten ergibt Name, Typ, Kürzel und Posten; die übergeordnete Einheit kommt aus den
    Kürzeln („Referat DS I 5“ unter „Unterabteilung DS I“), sonst aus den Verbindungslinien,
    zuletzt aus der Lage auf der Seite.
-2. **Prüfen.** Die Tabelle zeigt jede erkannte Einheit mit **Sicherheit** und dem Grund. **Unsicher**
+2. **Prüfen.** Die Tabelle zeigt jede erkannte Einheit mit **Sicherheit** und dem Grund. In der
+   Spalte **Angebunden an** lässt sich eine freistehende Einheit (ohne übergeordnete Einheit) an eine
+   andere anbinden, siehe Abschnitt 15. **Unsicher**
    ist eine Einheit, wenn ihre übergeordnete Einheit nur aus der Lage geschlossen wurde, mehrere
    Verbindungen möglich waren, Kürzel und Linie sich widersprechen, der Typ nicht erkannt oder der
    Text im PDF gekürzt ist. Name, Typ, Kürzel und übergeordnete Einheit lassen sich in der Tabelle

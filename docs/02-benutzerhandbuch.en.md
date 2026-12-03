@@ -267,6 +267,13 @@ D-54). Source files may carry additional, optional fields:
   a town. If a responsibility is only part of a leadership unit's name ("Parlamentarische
   Staatssekretärin (Abteilungen A und B)"), the tool creates the relation and marks it as
   derived.
+- **Attachment** (`angebunden`): a free-standing unit, such as a parliamentary state secretary, a
+  committee or officers, is drawn in the tree beside the unit it is attached to and connected to it
+  by a line, like a staff unit. It is not subordinate to that unit: report, metrics and levels still
+  count it as a root of its own. This only works for units without a parent and without sub-units,
+  not for the main organisation and not as a chain; otherwise the report shows "Attachment not
+  drawn". In the PDF the unit stays on its target's page. The other layouts still show it
+  free-standing.
 
 The map's detail panel shows these fields when the source provides them, plus the relations of
 the selected unit. Search also covers deputy and remark; the version comparison reports a change
@@ -286,7 +293,9 @@ chart from this PDF**; in the history every PDF row has the action **Read out**.
    box gives name, type, abbreviation and positions; the parent comes from the abbreviations
    ("Referat DS I 5" below "Unterabteilung DS I"), otherwise from the connector lines, finally from
    the position on the page.
-2. **Check.** The table shows each recognised unit with its **certainty** and the reason. A unit is
+2. **Check.** The table shows each recognised unit with its **certainty** and the reason. In the
+   column **Attached to** a free-standing unit (without a parent) can be attached to another one,
+   see section 15. A unit is
    **uncertain** if its parent was only inferred from the position, several connections were
    possible, abbreviation and line contradict each other, the type was not recognised or the text
    is truncated in the PDF. Name, type, abbreviation and parent can be corrected in the table, rows

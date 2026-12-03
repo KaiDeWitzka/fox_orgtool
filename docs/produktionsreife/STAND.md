@@ -122,6 +122,7 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W14   | UC 10 PDF barrierefrei (D-50)                                   | erledigt            | `tests/test_pdfua.py`                                         |
 | W16   | Organisationsmodell: Kategorien + Hinweise (D-52)               | erledigt            | `tests/test_orgmodell.py`                                     |
 | W17   | Organisationsmodell: Träger, Relationen, Positionsfelder (D-54) | erledigt            | `tests/test_organisationsmodell_w17.py`                       |
+| W19   | Anbindung freistehender Einheiten (D-61)                        | PR offen            | `tests/test_anbindung.py`, UI-DOM                             |
 | UX-1  | Bedienung aus Nutzersicht, schnelle Punkte (D-55)               | erledigt            | `tests/test_ui_styles.py`, UI-DOM                             |
 | UX-2  | Bedienung: aktuelles Organigramm, Karte nach oben (D-56)        | erledigt            | `tests/test_bedienung.py`, UI-DOM                             |
 
