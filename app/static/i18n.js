@@ -363,6 +363,11 @@ const I18N = {
     wiz_lbl_subtree: "mit allen Untereinheiten",
     import_extra: "Zusatzinformation",
     import_sum_extra: "Dazu {n} Zusatzinformation(en) aus freiem Text (Beauftragte, Personalrat und Ähnliches), ebenfalls zu prüfen.",
+    rel_angebunden: "angebunden an",
+    kind_anbindung_nicht_gezeichnet: "Anbindung nicht gezeichnet",
+    import_col_attach: "Angebunden an",
+    import_attach_none: "— nicht angebunden —",
+    import_attach_missing: "{n} Anbindung(en) an eine ausgeschlossene Einheit.",
   },
   en: {
     skip: "Skip to content",
@@ -725,6 +730,11 @@ const I18N = {
     wiz_lbl_subtree: "with all sub-units",
     import_extra: "Additional information",
     import_sum_extra: "Plus {n} additional item(s) from free text (officers, staff council and similar), also to be checked.",
+    rel_angebunden: "attached to",
+    kind_anbindung_nicht_gezeichnet: "Attachment not drawn",
+    import_col_attach: "Attached to",
+    import_attach_none: "— not attached —",
+    import_attach_missing: "{n} attachment(s) to an excluded unit.",
   },
 };
 

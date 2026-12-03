@@ -16,7 +16,7 @@ from typing import Any
 from rdflib import Graph, Literal, Namespace
 from rdflib.namespace import DCTERMS, ORG, RDF, RDFS, SKOS
 
-from .models import OrgDocument, Position, Relation, Unit
+from .models import RELATION_ARTEN, OrgDocument, Position, Relation, Unit
 from .pdfua import PdfRemediationError, pdf_title
 
 VCARD = Namespace("http://www.w3.org/2006/vcard/ns#")
@@ -471,7 +471,7 @@ def _assemble_tree(g: Graph, unit_subjects: list[Any], organogram: Any, nodes: d
     return roots
 
 
-_RELATION_PREDICATES = ("betreut", "dienstaufsicht", "rechtsaufsicht", "fachaufsicht")
+_RELATION_PREDICATES = RELATION_ARTEN
 
 
 def _ttl_relations(g: Graph, nodes: dict[str, Unit]) -> list[Relation]:

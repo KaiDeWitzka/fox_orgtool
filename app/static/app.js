@@ -1135,10 +1135,12 @@
     const keys = new Set(used.map((u) => u.key));
     const open = used.filter((u) => u.confidence === "unsicher" && !u.confirmed).length;
     const orphan = used.filter((u) => u.parent && !keys.has(u.parent)).length;
+    const loose = used.filter((u) => u.attached && !keys.has(u.attached)).length;
     const msgs = [];
     if (!used.length) msgs.push(t("import_need_one"));
     if (open) msgs.push(t("import_open").replace("{n}", String(open)));
     if (orphan) msgs.push(t("import_orphan").replace("{n}", String(orphan)));
+    if (loose) msgs.push(t("import_attach_missing").replace("{n}", String(loose)));
     $("#import-check").textContent = msgs.join(" ");
     $("#import-save").disabled = msgs.length > 0;
   }
@@ -1211,11 +1213,36 @@
         sel.appendChild(o);
       }
       sel.value = u.parent || "";
+      // Anbindung (D-61): nur fuer freistehende Einheiten (ohne uebergeordnete Einheit, nicht die
+      // Hauptorganisation); seitlich am Ziel gezeichnet, ohne Unterstellung
+      const att = document.createElement("select");
+      att.setAttribute("aria-label", t("import_col_attach") + ": " + u.name);
+      for (const [k, label] of [["", t("import_attach_none")], ...res.units.map((x) => [x.key, x.name])]) {
+        if (k === u.key) continue;
+        const o = document.createElement("option");
+        o.value = k;
+        o.textContent = label;
+        att.appendChild(o);
+      }
+      const attachable = () => !u.parent && !u.main;
+      if (!attachable()) u.attached = "";
+      att.value = u.attached || "";
+      att.disabled = !attachable();
+      att.addEventListener("change", () => {
+        u.attached = att.value;
+        importCheck();
+      });
       sel.addEventListener("change", () => {
         u.parent = sel.value;
+        if (!attachable()) {
+          u.attached = "";
+          att.value = "";
+        }
+        att.disabled = !attachable();
         importCheck();
       });
       cell(sel);
+      cell(att);
       const ok = document.createElement("input");
       ok.type = "checkbox";
       ok.checked = !!u.confirmed;

@@ -22,6 +22,8 @@ Organisationsmodell Teil 2 (D-54):
 - relation_unbekannt (Warnung): Beziehung verweist auf eine Einheit, die es nicht gibt
 - relation_art (Hinweis):       Art der Beziehung ist weder betreut noch Dienst-/Rechts-/Fachaufsicht
 - betreut_abgeleitet (Hinweis): Zustaendigkeit aus dem Namen einer Leitungsfunktion abgeleitet
+- anbindung_nicht_gezeichnet (Hinweis): "angebunden" gilt nur fuer freistehende Einheiten ohne
+                                 Untereinheiten (D-61); sonst bleibt die Einheit, wo sie ist
 - angabe_unbekannt (Hinweis):   Traeger, Behoerdenstufe oder AGS nicht erkannt
 - traeger_unklar (Hinweis):     kein Traeger angegeben und nicht als Bund erkennbar
 - status_als_bemerkung (Hinweis): Statustext ist eine Rolle/Bemerkung, kein Status
@@ -213,6 +215,7 @@ def _angaben_findings(u: Unit) -> list[Finding]:
 
 def _relation_findings(doc: OrgDocument, by_id: dict[str, Unit]) -> list[Finding]:
     out: list[Finding] = []
+    drawn = doc.attached_map()
     for r in doc.relations:
         art = schluessel(r.kind)
         src = by_id.get(r.source)
@@ -232,6 +235,12 @@ def _relation_findings(doc: OrgDocument, by_id: dict[str, Unit]) -> list[Finding
         if fehlt:
             detail = f"{r.kind} → {r.target}: Einheit(en) {', '.join(fehlt)} gibt es im Dokument nicht"
             out.append(Finding("relation_unbekannt", "warnung", r.source, src_name, detail))
+        elif art == "angebunden" and drawn.get(r.source) != r.target and src:
+            detail = (
+                f"angebunden an „{by_id[r.target].name}“ wird nicht seitlich gezeichnet: nur freistehende "
+                "Einheiten ohne Untereinheiten (nicht die Hauptorganisation, keine Kette) lassen sich anbinden"
+            )
+            out.append(Finding("anbindung_nicht_gezeichnet", "hinweis", src.id, src.name, detail))
         elif r.origin == "abgeleitet" and src:
             detail = f"betreut „{by_id[r.target].name}“ (aus dem Namen abgeleitet, bitte bestätigen)"
             out.append(Finding("betreut_abgeleitet", "hinweis", src.id, src.name, detail))

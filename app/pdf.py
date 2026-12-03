@@ -96,7 +96,9 @@ def render_pdf(
 
     pages = _paginate(doc)
     for i, roots in enumerate(pages):
-        sub = OrgDocument(title=doc.title, version=doc.version, organisations=roots)
+        ids = {u.id for r in roots for u in r.iter_units()}
+        rels = [r for r in doc.relations if r.source in ids and r.target in ids]
+        sub = OrgDocument(title=doc.title, version=doc.version, organisations=roots, relations=rels)
         lay = make_layout(sub, layout, with_positions=True)  # gewaehltes Layout; Posten inline wie im Ziel-PDF
         _draw_page(c, doc, sub, lay, pw, ph, page_no=i + 1, page_count=len(pages), scheme=scheme)
         c.showPage()
@@ -111,10 +113,16 @@ def _paginate(doc: OrgDocument) -> list[list[Unit]]:
     if len(doc.organisations) <= 1 or doc.unit_count <= 160:
         return [list(doc.organisations)]
     main = [r for r in doc.organisations if r.children]
-    leaves = [r for r in doc.organisations if not r.children]
+    attach = doc.attached_map()
+    leaves = [r for r in doc.organisations if not r.children and r.id not in attach]
     if not main:
         return [list(doc.organisations)]
-    return [[main[0], *leaves], *[[r] for r in main[1:]]]
+    pages = [[main[0], *leaves], *[[r] for r in main[1:]]]
+    for sid, tid in attach.items():  # angebundene Einheit auf die Seite ihres Ziels (D-61)
+        unit = next(r for r in doc.organisations if r.id == sid)
+        page = next((p for p in pages if any(r.find(tid) is not None for r in p)), pages[0])
+        page.append(unit)
+    return pages
 
 
 def _draw_page(

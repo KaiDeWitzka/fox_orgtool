@@ -99,6 +99,9 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
   Vertretung als Posten, Zuständigkeit des Staatssekretärs, „Stand:“ als Version, Fußnote mit
   Stern, Zusatzinformationen aus freiem Text (Beauftragte, Personalrat, Gleichstellung) im
   Prüfschritt. Tests: `tests/test_pdfimport_bund.py`
+- **Anbindung freistehender Einheiten (W19, D-61, Kai 2026-12-03):** Beziehung `angebunden`
+  (keine Unterstellung), Spalte „Angebunden an“ im Prüfschritt, im Baum seitlich am Ziel mit Linie
+  (z. B. Parlamentarische Staatssekretäre am Minister). Tests: `tests/test_anbindung.py`
 - Danach möglich (bisher bis nach W13 zurückgestellt): vollständiges Tagging des barrierefreien
   PDFs durch Neu-Rendern aus der Quelle (W14) und Pseudonymisieren von PDFs
 

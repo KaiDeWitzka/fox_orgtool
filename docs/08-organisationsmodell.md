@@ -231,8 +231,8 @@ Englische Schlüssel wie im Export, die deutschen Namen aus Abschnitt 9 gelten a
 | Position              | `remark`         | `bemerkung`            | Freitext                                                                            |
 | Dokument              | `relations`      | `relationen`           | Liste, siehe unten                                                                  |
 
-Eine Relation hat `type` (`art`): `betreut`, `dienstaufsicht`, `rechtsaufsicht` oder
-`fachaufsicht`; `from` (`von`) und `to` (`zu`) mit Einheiten-IDs; optional `origin` (`herkunft`)
+Eine Relation hat `type` (`art`): `betreut`, `dienstaufsicht`, `rechtsaufsicht`, `fachaufsicht`
+oder `angebunden` (D-61: freistehende Einheit `from` steht seitlich an `to`, ohne Unterstellung); `from` (`von`) und `to` (`zu`) mit Einheiten-IDs; optional `origin` (`herkunft`)
 und, für eine Organisation außerhalb des Dokuments, `fromLabel` bzw. `toLabel`. Richtung: `from`
 übt die Aufsicht über `to` aus bzw. betreut `to`.
 
@@ -251,7 +251,7 @@ Das Tool liest Prädikate über ihren lokalen Namen, der Namensraum ist frei wä
 (Beispiel: `orgt:` in `tests/fixtures/w17.ttl`). An der Einheit: `traeger`, `behoerdenstufe`,
 `bundesland`, `ags`, `rechtsform`, `ebenenLabel`, `kgstKennziffer`. Am Posten: `vertretung`,
 `bemerkung`. Relationen sind Prädikate zwischen zwei Ressourcen: `betreut`, `dienstaufsicht`,
-`rechtsaufsicht`, `fachaufsicht`. Eine Ressource, die keine Einheit des Dokuments ist, gilt als
+`rechtsaufsicht`, `fachaufsicht`, `angebunden`. Eine Ressource, die keine Einheit des Dokuments ist, gilt als
 Organisation außerhalb und wird mit ihrem `rdfs:label` geführt. Ein Wert darf ein Literal oder
 eine Ressource mit Label sein (`orgt:traeger bundorgs:Bund`).
 

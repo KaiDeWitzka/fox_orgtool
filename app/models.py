@@ -103,7 +103,9 @@ class Unit(BaseModel):
 
 Unit.model_rebuild()
 
-RELATION_ARTEN = ("betreut", "dienstaufsicht", "rechtsaufsicht", "fachaufsicht")
+# "angebunden" (D-61): freistehende Einheit haengt seitlich an einer anderen, ohne ihr unterstellt
+# zu sein (z. B. Parlamentarische Staatssekretaere am Minister, ein Gremium an der Leitung)
+RELATION_ARTEN = ("betreut", "dienstaufsicht", "rechtsaufsicht", "fachaufsicht", "angebunden")
 
 
 class Relation(BaseModel):
@@ -153,6 +155,25 @@ class OrgDocument(BaseModel):
             if found is not None:
                 return found
         return None
+
+    def attached_map(self) -> dict[str, str]:
+        """Anbindung (D-61): freistehende Einheit -> Ziel-Einheit, wie sie der Baum zeichnet.
+
+        Gilt nur fuer Wurzeln ohne Untereinheiten, die nicht die Hauptorganisation sind (sie stehen
+        dann seitlich neben dem Ziel wie ein Stab, D-30). Das Ziel muss im Dokument stehen und darf
+        selbst nicht angebunden sein (keine Ketten); je Einheit zaehlt die erste Anbindung. Die
+        Anbindung ist keine Unterstellung: Bericht, Kennzahlen und Ebenen sehen weiter eine Wurzel."""
+        roots = {r.id: r for r in self.organisations}
+        ids = {u.id for u in self.iter_units()}
+        out: dict[str, str] = {}
+        for r in self.relations:
+            if r.kind.strip().lower() != "angebunden" or r.source in out:
+                continue
+            src = roots.get(r.source)
+            if src is None or src.is_main or src.children or r.target not in ids or r.target == r.source:
+                continue
+            out[r.source] = r.target
+        return {s: t for s, t in out.items() if t not in out}
 
     def parent_map(self) -> dict[str, str]:
         """Kind-ID -> Eltern-ID (leere Wurzeln fehlen)."""

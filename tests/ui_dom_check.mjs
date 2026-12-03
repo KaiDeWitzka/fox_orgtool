@@ -591,7 +591,16 @@ check("Pruefschritt: Namen als Text (kein HTML/XSS)", doc.querySelector("#import
 check("Unsichere Zeile markiert, sichere nicht bestaetigbar", doc.querySelectorAll("#import-body tr.import-unsure").length === 2 && doc.querySelectorAll("#import-body input[type=checkbox]:disabled").length === 1);
 check("Speichern gesperrt, solange Unsicheres offen ist (nie raten)", doc.querySelector("#import-save").disabled && doc.querySelector("#import-check").textContent.includes("2 unsichere"));
 check("Kein Knopf zum Sammel-Bestaetigen", !doc.querySelector("#import-confirm-all"));
-for (const okBox of doc.querySelectorAll("#import-body tr.import-unsure td:nth-child(7) input")) {
+// Spalte "Angebunden an" (D-61): nur fuer freistehende Einheiten waehlbar
+const attachSel = (i) => doc.querySelectorAll("#import-body tr")[i].querySelector("td:nth-child(7) select");
+check("Anbindung: gesperrt fuer Hauptorganisation und Einheit mit uebergeordneter", attachSel(0).disabled && attachSel(1).disabled && !attachSel(2).disabled && doc.querySelector("#import-table th:nth-child(7)").textContent === "Angebunden an");
+const parentSel = doc.querySelectorAll("#import-body tr")[1].querySelector("td:nth-child(6) select");
+parentSel.value = "";
+parentSel.dispatchEvent(new w.Event("change", { bubbles: true }));
+attachSel(1).value = "m";
+attachSel(1).dispatchEvent(new w.Event("change", { bubbles: true }));
+check("Anbindung waehlbar, sobald die Einheit freistehend ist", !attachSel(1).disabled && attachSel(1).value === "m");
+for (const okBox of doc.querySelectorAll("#import-body tr.import-unsure td:nth-child(8) input")) {
   okBox.checked = true;
   okBox.dispatchEvent(new w.Event("change", { bubbles: true }));
 }
@@ -603,6 +612,7 @@ doc.querySelector("#import-format").value = "ttl";
 doc.querySelector("#import-save").click();
 await sleep(100);
 check("Speichern schickt bestaetigten Vorschlag als TTL", (() => { try { const b = JSON.parse(w.__importBody); return b.format === "ttl" && b.units.length === 3 && b.units[1].confirmed === true && b.units[0].positions[0].person === "Dr. <i>Muster</i>"; } catch (e) { return false; } })());
+check("Speichern schickt die Anbindung mit", (() => { try { const b = JSON.parse(w.__importBody); return b.units[1].attached === "m" && b.units[1].parent === "" && !b.units[0].attached; } catch (e) { return false; } })());
 check("Nach dem Speichern: neues Organigramm in der Karte", doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm" && doc.querySelector("#viewer").hidden === false);
 
 // --- Erstellen: Assistent (W15 / UC 11) ---------------------------------------------------

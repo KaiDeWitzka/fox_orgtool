@@ -1,6 +1,6 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-03, main `d3ac75b` (bis #71 gemerged, W15 D-59). PDF-Import Bundesschema (W18, D-60) auf `vibe/import-bund-164fb6`; danach Anbindung freischwebender Einheiten.
+Stand: 2026-12-03, main `4106575` (bis #72 gemerged, W18 D-60). W19 Anbindung (D-61) auf `vibe/anbindung-164fb6` (#73).
 
 CI-Monitoring: alle PRs #25–#51 laufend beobachtet — durchgehend grün (gitleaks, codeql ×3, ci mit test 3.12/3.13 + docker, scan ×2). Von Vibe gefixt: PR #40 (Konflikt/D-Nummern nach #41/#42), #45 (prettier + D-42-Kollision), #48 (prettier nach main-Merge + D-44→D-45). Kampagne W0–W12 produktionsreif; alle Review-Runden R2–R10 erledigt; Release-Blocker (D-40) behoben und vom Reviewer bestätigt.
 
@@ -119,10 +119,11 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W14   | UC 10: PDF-Upload barrierefrei remediieren (D-50)               | erledigt            | `tests/test_pdfua.py`, Branch `vibe/orgtool-w14-pdfua-8afaf6` |
 | W13   | UC 9 Organigramm aus PDF, Tab „Erstellen“ (D-57, D-58)          | erledigt            | `tests/test_pdfimport.py`, UI-DOM                             |
 | W15   | UC 11 Assistent, zweiter Einstieg im Tab „Erstellen“ (D-59)     | erledigt            | `tests/test_wizard.py`, UI-DOM                                |
-| W18   | PDF-Import Bundesschema + Zusatzinformationen (D-60)            | PR offen            | `tests/test_pdfimport_bund.py`, UI-DOM                        |
+| W18   | PDF-Import Bundesschema + Zusatzinformationen (D-60)            | erledigt            | `tests/test_pdfimport_bund.py`, UI-DOM                        |
 | W14   | UC 10 PDF barrierefrei (D-50)                                   | erledigt            | `tests/test_pdfua.py`                                         |
 | W16   | Organisationsmodell: Kategorien + Hinweise (D-52)               | erledigt            | `tests/test_orgmodell.py`                                     |
 | W17   | Organisationsmodell: Träger, Relationen, Positionsfelder (D-54) | erledigt            | `tests/test_organisationsmodell_w17.py`                       |
+| W19   | Anbindung freistehender Einheiten (D-61)                        | PR offen            | `tests/test_anbindung.py`, UI-DOM                             |
 | UX-1  | Bedienung aus Nutzersicht, schnelle Punkte (D-55)               | erledigt            | `tests/test_ui_styles.py`, UI-DOM                             |
 | UX-2  | Bedienung: aktuelles Organigramm, Karte nach oben (D-56)        | erledigt            | `tests/test_bedienung.py`, UI-DOM                             |
 
