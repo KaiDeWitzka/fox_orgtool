@@ -2,10 +2,10 @@
 
 ## [Unreleased]
 
-### Fix: ORGT_AUTH_PASS greift auch gegen bestehenden User-Store (2026-12-03, D-64-Nacharbeit)
+## [1.0.1] — 2026-12-03
 
-- `ensure_default_user` seedet/aktualisiert den Env-Admin im Store (wie fox_netmap) — nach dem ersten Start mit Zufallspasswort zieht ein geaendertes ORGT_AUTH_PASS jetzt trotzdem
-- Regressionstest `tests/test_login.py::test_env_pass_ueberschreibt_bestehenden_store`; R8-/Freigabe-Tests angepasst
+- **Fix (D-64-Nacharbeit, Kai):** `ORGT_AUTH_PASS` greift auch gegen einen bestehenden User-Store — `ensure_default_user` seedet/aktualisiert den Env-Admin im Store (wie fox_netmap); nach dem ersten Start mit Zufallspasswort zieht ein geaendertes Env-Passwort jetzt trotzdem. Regressionstest `tests/test_login.py::test_env_pass_ueberschreibt_bestehenden_store`
+- **CI:** `npm ci` im Gate mit Fetch-Retries gegen Registry-Timeouts (EIDLETIMEOUT)
 
 ## [1.0.0] — 2026-12-03 — erstes Release (Kai)
 
