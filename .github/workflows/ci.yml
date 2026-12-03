@@ -41,6 +41,7 @@ jobs:
       COMPOSE_PROJECT_NAME: foxci
       IMAGE: foxci-orgtool
       ORGTOOL_PORT: "8477"
+      ORGT_AUTH_PASS: ci-smoke  # Smoke-Test-Login (D-64: Login-Pflicht default an)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Image bauen
@@ -98,16 +99,22 @@ jobs:
           if docker exec fox-orgtool touch /should-fail 2>/dev/null; then
             echo "Root-Dateisystem ist beschreibbar"; exit 1
           fi
-      - name: Endpunkte auf 127.0.0.1 (Upload -> History -> SVG -> PDF)
+      - name: Endpunkte auf 127.0.0.1 (Login-Pflicht + Upload -> History -> SVG -> PDF)
         run: |
           set -eu
           curl -sf http://127.0.0.1:8477/api/health
-          curl -sf http://127.0.0.1:8477/ | grep -q 'id="theme-toggle"'
-          curl -sf -F "files=@examples/organigramm-beispiel.json" -F "files=@examples/organigramm-beispiel.ttl" \
+          # D-64 Login-Pflicht: ohne Session Seite -> 303 /login, API -> 401
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8477/)" = "303" ]
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8477/api/documents)" = "401" ]
+          # Login setzt Session-Cookie
+          curl -sf -c /tmp/cj -H 'Content-Type: application/json' \
+            -d '{"username":"admin","password":"ci-smoke"}' http://127.0.0.1:8477/api/login
+          curl -sf -b /tmp/cj http://127.0.0.1:8477/ | grep -q 'id="theme-toggle"'
+          curl -sf -b /tmp/cj -F "files=@examples/organigramm-beispiel.json" -F "files=@examples/organigramm-beispiel.ttl" \
             http://127.0.0.1:8477/api/documents | grep -q '"created"'
-          uuid=$(curl -sf http://127.0.0.1:8477/api/documents | python3 -c 'import sys,json; print(json.load(sys.stdin)["documents"][0]["uuid"])')
-          curl -sf "http://127.0.0.1:8477/api/documents/$uuid/svg" | grep -q 'ot-node'
-          curl -sf "http://127.0.0.1:8477/api/documents/$uuid/pdf?paper=A3" | head -c 5 | grep -q '%PDF'
+          uuid=$(curl -sf -b /tmp/cj http://127.0.0.1:8477/api/documents | python3 -c 'import sys,json; print(json.load(sys.stdin)["documents"][0]["uuid"])')
+          curl -sf -b /tmp/cj "http://127.0.0.1:8477/api/documents/$uuid/svg" | grep -q 'ot-node'
+          curl -sf -b /tmp/cj "http://127.0.0.1:8477/api/documents/$uuid/pdf?paper=A3" | head -c 5 | grep -q '%PDF'
           echo "Smoke-Test ok (uuid=$uuid)"
       - name: Aufraeumen
         if: always()
