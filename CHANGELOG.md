@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.2] — 2026-12-03
+
 ### UI-Fixes (2026-12-03, D-65)
 
 - **PDF-Upload:** ausgewähltes PDF wird selbst im Viewer angezeigt (`<embed>` auf `/file`), statt nur Titel über leerer Karte; Layout-Toolbar für PDFs ausgeblendet
