@@ -327,7 +327,29 @@ die Aktion **Auslesen**.
    **Bestätigte Fassung speichern** möglich, als JSON oder TTL. Der Server prüft das noch einmal.
    Das neue Organigramm liegt als Entwurf im Verlauf und öffnet sich in der Karte.
 
-Personennamen liest das Werkzeug nicht aus; Zeilen unter Name und Typ werden zu Posten (Rolle).
+**Organigramme aus der Bundesverwaltung** haben einen festen
+Kastenaufbau: oben fett das Kürzel oder das Typwort („Abteilung S“, „SB I 2“, „Stabstelle“), darunter
+der Name, darunter fett die Person mit Amtsbezeichnung. Das Werkzeug liest das so:
+
+- Der **Typ** kommt aus dem Kopfwort oder dem Kürzel („S 1“ ist ein Referat, „SB I“ eine
+  Unterabteilung), die **Person** nur aus der fetten Zeile mit Amtsbezeichnung (MinDir, MinR, RD,
+  ORR, TB …). „N.N.“ wird zum unbesetzten Posten, ein Stern mit Fußnote („* Ansprechperson bis
+  auf Weiteres“) zur Bemerkung am Posten.
+- Leitungskästen (Minister, Staatssekretär, Parlamentarische Staatssekretäre) liefern Titel, Person,
+  „Pers. Ref.“ und die Zuständigkeit „(Abteilungen …)“. Beim Staatssekretär stehen die genannten
+  Abteilungen sicher unter ihm; bei Parlamentarischen Staatssekretären ist das nur eine Bemerkung.
+- Eine **gestrichelte Linie** quer durch einen Kasten trennt zwei Einheiten. Der Kasten **Ständige
+  Vertretung der Abteilungsleitung** wird ein Posten der Abteilung, keine eigene Einheit.
+- Unsichtbarer Text, den Office beim PDF-Export zusätzlich ablegt, wird ignoriert; umbrochene
+  Wörter werden zusammengesetzt („Parlaments-“ und „angelegenheiten“), „Stand: TT.MM.JJJJ“ wird
+  die Version.
+
+**Zusatzinformationen.** Freier Text ohne Kasten zu Beauftragten, Personalrat, Gleichstellung,
+Datenschutz und Ähnlichem erscheint als eigene Zeile mit dem Hinweis **Zusatzinformation**, immer
+unsicher und ohne übergeordnete Einheit. Einträge wie „Beauftragter für den Datenschutz - RD …“
+oder „ORR … (Vors.)“ werden zu Posten mit Rolle und Person.
+
+Personen übernimmt das Werkzeug nur von diesen festen Stellen; alles andere bleibt Rollen-Text.
 Grenzen: höchstens 20 Seiten und 2000 Einheiten je PDF. API: `POST
 /api/import/pdf/{uuid}/analyse` (Vorschlag, speichert nichts) und `POST /api/import/pdf/{uuid}/save`
 (`{format, title, version, units}` oder `{embedded: true}`), beide ab Rolle editor.

@@ -18,6 +18,12 @@ Bezug IT-Grundschutz: APP.3.1 (Webanwendungen), APP.3.2 (Webserver), ORP.4
   konstante Zeitvergleich (`hmac.compare_digest`), Login-Drosselung pro IP und
   IP+Benutzer (5/20 Fehlversuche in 15 Min → 15 Min Sperre), `/api/health` und
   `/static/` bleiben öffentlich. Rollen/Freigabeprozess: Welle 8
+- PDF-Import, Bundesschema (W18, D-60): Personen werden nur aus festen Stellen im Kasten
+  übernommen (fette Zeile mit Amtsbezeichnung, Leitungskasten, freie Zusatzblöcke zu Beauftragten
+  und Personalrat) und stehen im Prüfschritt sichtbar zur Kontrolle; gespeichert wird erst nach
+  Bestätigung (DSGVO: nur, was das PDF selbst veröffentlicht). Unsichtbarer Text wird nicht
+  gelesen. Posten-Felder sind auf 300 Zeichen begrenzt, der Status nur besetzt, unbesetzt oder
+  vertreten
 - PDF-Import (W13): höchstens 20 Seiten und 2000 Einheiten je PDF; Fehler von pdfminer.six werden
   abgefangen und nur als bereinigte Meldung gezeigt; die eingebettete Quelldatei wird beim Speichern
   serverseitig neu gelesen (nie vom Client übernommen); unsichere Erkennungen müssen bestätigt sein

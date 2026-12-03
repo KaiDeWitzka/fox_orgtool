@@ -1151,3 +1151,13 @@ input[type="search"] {
 #create-wiz [hidden] {
   display: none !important;
 }
+
+/* Import: Posten mit Person als kurze Liste (D-60) */
+.import-posts {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 13px;
+}
+.import-posts li {
+  margin: 1px 0;
+}

@@ -305,7 +305,29 @@ chart from this PDF**; in the history every PDF row has the action **Read out**.
    becomes available, as JSON or TTL. The server checks this again. The new org chart is added to the
    history as a draft and opens in the map.
 
-The tool does not read person names; lines below name and type become positions (role). Limits: at
+**Org charts of the German federal administration** have a fixed box layout: the abbreviation or
+type word in bold at the top ("Abteilung S", "SB I 2", "Stabstelle"), the name below, and the person
+with official title in bold below that. The tool reads it like this:
+
+- The **type** comes from the type word or the abbreviation ("S 1" is a Referat, "SB I" an
+  Unterabteilung), the **person** only from the bold line with an official title (MinDir, MinR, RD,
+  ORR, TB …). "N.N." becomes a vacant post, an asterisk with footnote ("* Ansprechperson bis auf
+  Weiteres") a remark on the post.
+- Leadership boxes (minister, state secretary, parliamentary state secretaries) give title, person,
+  personal assistant ("Pers. Ref.") and the responsibility "(Abteilungen …)". For the state secretary
+  the listed departments are reliably placed below him; for parliamentary state secretaries it is
+  only a remark.
+- A **dashed line** across a box separates two units. The box **Ständige Vertretung der
+  Abteilungsleitung** becomes a post of the department, not a unit of its own.
+- Invisible text that Office adds when exporting a PDF is ignored; hyphenated words are joined
+  ("Parlaments-" and "angelegenheiten"), "Stand: DD.MM.YYYY" becomes the version.
+
+**Additional information.** Free text without a box about officers, staff council, equal
+opportunities, data protection and similar appears as a row of its own marked **Additional
+information**, always uncertain and without a parent. Entries such as "Beauftragter für den
+Datenschutz - RD …" or "ORR … (Vors.)" become posts with role and person.
+
+The tool only takes people from these fixed places; everything else stays role text. Limits: at
 most 20 pages and 2000 units per PDF. API: `POST /api/import/pdf/{uuid}/analyse` (proposal, saves
 nothing) and `POST /api/import/pdf/{uuid}/save` (`{format, title, version, units}` or
 `{embedded: true}`), both from role editor.

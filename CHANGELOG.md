@@ -11,6 +11,20 @@
 - **PDF:** angebundene Einheiten bleiben auf der Seite ihres Ziels; Seiten-Unterdokumente tragen jetzt auch ihre Beziehungen
 - Tests: `tests/test_anbindung.py` (7), UI-DOM erweitert. Doku: Handbuch Abschnitte 15 und 16 de+en, Organisationsmodell, Architektur, Anforderungen
 
+### PDF-Import für Bundes-Organigramme und Zusatzinformationen (2026-12-03, W18, D-60)
+
+- **Bundesschema im Kasten:** Kopf fett (Kürzel oder Typwort), Name normal, Person fett mit Amtsbezeichnung. Der Typ kommt aus dem Kopfwort oder dem Kürzel („S 1“ = Referat, „SB I“ = Unterabteilung), „Stabstelle“ (mit einem s) wird zur Stabsstelle und steht damit wieder seitlich neben ihrer Einheit
+- **Personen** nur aus festen Stellen: fette Zeile mit Amtsbezeichnung, mehrere Personen in einer Zeile getrennt, „N.N.“ als unbesetzter Posten, Zusatzfunktion unter der Person als eigener Posten
+- **Leitungskästen:** Titel, Person, „Pers. Ref.“ und Zuständigkeit „(Abteilungen …)“; beim Staatssekretär hängen die genannten Abteilungen sicher unter ihm, bei Parlamentarischen Staatssekretären nur als Bemerkung
+- **Unsichtbare Textebene** (Darstellungsmodus 3, Office-Export) wird ignoriert: keine Dubletten mehr in den Posten
+- **Gestrichelte Linie** quer durch einen Kasten trennt zwei Einheiten; **Ständige Vertretung der Abteilungsleitung** wird Posten der Abteilung statt eigener Einheit
+- **Silbentrennung** zusammengesetzt, **„Stand: TT.MM.JJJJ“** als Version, **Fußnote mit Stern** als Bemerkung am Posten
+- **Zusatzinformationen:** freier Text zu Beauftragten, Personalrat, Gleichstellung, Datenschutz und Ähnlichem erscheint im Prüfschritt als eigene, unsichere Zeile mit Hinweis „Zusatzinformation“; Einträge werden Posten mit Rolle und Person
+- Prüftabelle zeigt Posten mit Person, Status und Bemerkung; Speichern übernimmt sie (Status nur besetzt, unbesetzt, vertreten)
+- Leeres Strichmuster („[] 0 d“) gilt nicht mehr als gestrichelt
+- Gemessen am öffentlichen BMDS-Organigramm (nur lokal): vorher 17 von 82 Typen, 299 Posten davon 79 Dubletten; jetzt 84 Einheiten mit Typ bis auf 2, 102 Posten mit 100 Personen, 11 unsicher (oberste Ebene ohne Linien und die 3 Zusatzblöcke)
+- Tests: `tests/test_pdfimport_bund.py` (10, nachgebautes PDF mit erfundenen Namen), UI-DOM erweitert. Doku: Handbuch Abschnitt 16 de+en, Sicherheit, Architektur, Anforderungen
+
 ### W15: Assistent „Daten → Orga“ im Tab „Erstellen“ (2026-12-02, D-59)
 
 - **Zweiter Einstieg im Tab „Erstellen“** (D-57): Umschalter „Aus PDF“ / „Mit dem Assistenten“

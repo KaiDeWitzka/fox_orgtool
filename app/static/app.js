@@ -1117,9 +1117,11 @@
     $("#import-layout").hidden = embedded;
     const n = res.units.length;
     const unsure = res.units.filter((u) => u.confidence === "unsicher").length;
+    const extras = res.units.filter((u) => u.extra).length;
     $("#import-summary").textContent = embedded
       ? t("import_sum_embedded").replace("{n}", String(n)).replace("{file}", res.embedded_name || "")
-      : t("import_sum_layout").replace("{n}", String(n)).replace("{u}", String(unsure));
+      : t("import_sum_layout").replace("{n}", String(n)).replace("{u}", String(unsure)) +
+        (extras ? " " + t("import_sum_extra").replace("{n}", String(extras)) : "");
     if (!embedded) {
       $("#import-title").value = res.title || "";
       $("#import-version").value = res.version || "";
@@ -1174,6 +1176,13 @@
       badge.className = "badge " + (u.confidence === "unsicher" ? "warn" : "ok");
       badge.textContent = t("conf_" + u.confidence);
       conf.appendChild(badge);
+      if (u.extra) {
+        // Zusatzinformation aus freiem Text (Beauftragte, Personalrat, Gleichstellung)
+        const ex = document.createElement("span");
+        ex.className = "badge mut";
+        ex.textContent = t("import_extra");
+        conf.appendChild(ex);
+      }
       const why = document.createElement("div");
       why.className = "import-reasons";
       why.textContent = (u.reasons || []).join(" · ");
@@ -1244,8 +1253,20 @@
         importCheck();
       });
       cell(ok);
-      const pos = document.createElement("span");
-      pos.textContent = (u.positions || []).map((p) => p.role).join(", ") || "—";
+      // Posten: Rolle, Person, Status, Bemerkung (nur Text, nie HTML)
+      const posts = u.positions || [];
+      const pos = document.createElement(posts.length ? "ul" : "span");
+      pos.className = "import-posts";
+      if (!posts.length) pos.textContent = "—";
+      for (const p of posts) {
+        const li = document.createElement("li");
+        let txt = p.role || "";
+        if (p.person) txt += ": " + p.person;
+        if (p.status) txt += " (" + t("pstatus_" + p.status) + ")";
+        if (p.remark) txt += " · " + p.remark;
+        li.textContent = txt;
+        pos.appendChild(li);
+      }
       cell(pos);
       body.appendChild(tr);
     }
