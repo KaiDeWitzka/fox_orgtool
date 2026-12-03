@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="de" data-theme="hell">
+<head>
+<meta charset="utf-8" />
+<title>fox_orgtool — Design-Vorschlag (Mockup)</title>
+<style>
+  :root {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --bg: #f8fafc; --fg: #0f172a; --mut: #64748b; --line: #e2e8f0; --card: #ffffff;
+    --accent: #4f46e5; --accent-fg: #ffffff; --accent-soft: rgba(79, 70, 229, 0.25);
+    --brand: #ea580c;
+    --ok: #15803d; --warn: #b45309; --mut2: #64748b;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.07);
+    --r-s: 6px; --r-m: 10px; --r-l: 14px;
+  }
+  html[data-theme="dunkel"] {
+    --bg: #0b1120; --fg: #e2e8f0; --mut: #94a3b8; --line: #1e293b; --card: #111a2e;
+    --accent: #818cf8; --accent-fg: #0b1120; --accent-soft: rgba(129, 140, 248, 0.3);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; font-feature-settings: "cv11"; }
+  .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; padding: 10px 24px;
+    background: color-mix(in srgb, var(--card) 82%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; }
+  .brand-logo { width: 32px; height: 32px; border-radius: 9px; background: var(--brand); display: grid; place-items: center; color: #fff; font-weight: 800; box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent); }
+  .brand-ver { font-size: 0.75rem; font-weight: 600; color: var(--mut); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+  .tabs-frame { display: flex; align-items: center; gap: 6px; margin-left: auto; padding: 4px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); }
+  .menu-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mut); padding: 0 8px 0 10px; }
+  .tab { border: none; background: transparent; color: var(--mut); border-radius: 999px; padding: 6px 13px; font: inherit; font-size: 0.9rem; cursor: pointer; transition: all 160ms var(--ease-out); }
+  .tab:hover { color: var(--fg); }
+  .tab.active { background: var(--accent); color: var(--accent-fg); font-weight: 600; box-shadow: 0 2px 8px var(--accent-soft); }
+  .btn { border: 1px solid var(--line); background: var(--card); color: var(--fg); border-radius: var(--r-m); padding: 7px 14px;
+    font: inherit; font-size: 0.9rem; cursor: pointer; transition: all 160ms var(--ease-out); box-shadow: var(--shadow); }
+  .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 92%, #fff), var(--accent)); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 1.35rem; font-weight: 650; letter-spacing: -0.01em; margin: 8px 0 16px; }
+  .upload-row { display: flex; gap: 16px; align-items: stretch; }
+  .dropzone { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 130px;
+    border: 2px dashed var(--accent); border-radius: var(--r-l); background: color-mix(in srgb, var(--accent) 4%, var(--card)); color: var(--mut); }
+  .dropzone:hover { background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
+  .upload-ico { width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); display: grid; place-items: center; color: var(--accent); font-size: 17px; }
+  #quick-pick { flex: 0 0 330px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: var(--shadow); padding: 12px 14px; }
+  .tool-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mut); }
+  .quick-item { display: block; width: 100%; text-align: left; margin-top: 8px; border: 1px solid var(--line); border-radius: var(--r-m);
+    background: var(--bg); padding: 8px 10px; font: inherit; font-size: 0.85rem; cursor: pointer; transition: all 150ms var(--ease-out); }
+  .quick-item:hover { border-color: var(--accent); box-shadow: var(--shadow); transform: translateY(-1px); }
+  .badge { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 0.72rem; font-weight: 700; }
+  .badge.ok { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+  .badge.mut { background: color-mix(in srgb, var(--mut2) 14%, transparent); color: var(--mut2); }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 20px 0 12px; padding: 6px 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); width: fit-content; }
+  .tool-group { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; }
+  select, input[type="search"] { font: inherit; font-size: 0.88rem; border: none; background: transparent; color: var(--fg); outline: none; }
+  .viewer { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: var(--shadow); padding: 18px; min-height: 300px; margin-top: 6px; }
+  .node { fill: var(--card); stroke: var(--line); }
+  .table-wrap { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: var(--shadow); overflow: hidden; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+  thead th { position: sticky; top: 0; text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mut);
+    background: var(--bg); padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+  .panel { position: fixed; right: 0; top: 0; bottom: 0; width: min(420px, 100%); background: var(--card); border-left: 1px solid var(--line);
+    box-shadow: -12px 0 32px rgba(15, 23, 42, 0.18); border-radius: var(--r-l) 0 0 var(--r-l); padding: 18px; transform: translateX(0); }
+  fieldset { border: 1px solid var(--line); border-radius: var(--r-m); margin: 12px 0; padding: 8px 12px 12px; }
+  legend { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mut); padding: 0 6px; }
+  .hint { color: var(--mut); font-size: 0.85rem; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-logo">🦊</span> fox_orgtool <span class="brand-ver">v0.4.2</span></div>
+  <div class="tabs-frame">
+    <span class="menu-label">Menü</span>
+    <button class="tab active">Organigramm</button><button class="tab">Bericht</button><button class="tab">Editor</button>
+    <button class="tab">Versionsvergleich</button><button class="tab">Pseudonymisieren</button><button class="tab">Freigabe</button>
+    <button class="tab">Einstellungen</button>
+  </div>
+  <button class="btn" title="Hell/Dunkel">🌗</button>
+</header>
+<main>
+  <h1>Organigramm</h1>
+  <div class="upload-row">
+    <div class="dropzone">
+      <span class="upload-ico">⬆</span>
+      <p style="margin:0">Dateien hierher ziehen oder klicken zum Auswählen</p>
+      <span class="btn primary">Dateien auswählen</span>
+    </div>
+    <aside id="quick-pick">
+      <span class="tool-label">Schnellauswahl</span>
+      <button class="quick-item">Bundesministerium für Digitales · 2026-11-26 · json · <span class="mono">#21b04d00</span> <span class="badge ok">freigegeben</span></button>
+      <button class="quick-item">Organigramm Entwurf B · 2026-11-25 · ttl · <span class="mono">#9f3ac1e7</span> <span class="badge mut">Entwurf</span></button>
+    </aside>
+  </div>
+  <div class="toolbar">
+    <span class="menu-label">Optionen</span>
+    <label class="tool-group"><span class="tool-label">Layout</span><select><option>Baum</option></select></label>
+    <label class="tool-group"><span class="tool-label">Farbschema</span><select><option>Ebenen</option></select></label>
+    <span class="tool-group"><span class="tool-label">Suche</span><input type="search" placeholder="…" /></span>
+    <span class="tool-group"><span class="tool-label">Zoom</span><button class="btn">−</button><button class="btn">100 %</button><button class="btn">+</button></span>
+    <span class="tool-group"><span class="tool-label">Export</span><select><option>DIN A3</option></select><a class="btn">SVG</a><a class="btn">PDF</a></span>
+  </div>
+  <div class="viewer">
+    <h2 style="margin-top:0">Bundesministerium für Digitales <span class="badge ok">freigegeben</span></h2>
+    <svg viewBox="0 0 900 260" width="100%">
+      <g stroke="#cbd5e1" stroke-width="1.5">
+        <line x1="450" y1="60" x2="450" y2="90"/><line x1="450" y1="90" x2="180" y2="90"/><line x1="450" y1="90" x2="720" y2="90"/>
+        <line x1="180" y1="90" x2="180" y2="120"/><line x1="450" y1="90" x2="450" y2="120"/><line x1="720" y1="90" x2="720" y2="120"/>
+      </g>
+      <g font-family="system-ui" font-size="12" text-anchor="middle">
+        <rect class="node" x="360" y="20" width="180" height="40" rx="10"/><text x="450" y="44" fill="#0f172a">BMDS</text>
+        <rect class="node" x="90" y="120" width="180" height="40" rx="10" fill="#eef2ff" stroke="#4f46e5"/><text x="180" y="144" fill="#0f172a">Abteilung I</text>
+        <rect class="node" x="360" y="120" width="180" height="40" rx="10"/><text x="450" y="144" fill="#0f172a">Abteilung II</text>
+        <rect class="node" x="630" y="120" width="180" height="40" rx="10"/><text x="720" y="144" fill="#0f172a">Stab</text>
+      </g>
+    </svg>
+  </div>
+  <h1 style="margin-top:28px">Verlauf: hochgeladene Organigramme</h1>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Titel</th><th>Version</th><th>Status</th><th>Format</th><th>Einheiten</th><th>Posten</th><th>Hochgeladen</th><th>Aktionen</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">21b04d00</td><td>Bundesministerium für Digitales</td><td>2026-08-15</td><td><span class="badge ok">freigegeben</span></td><td>json</td><td>84</td><td>100</td><td>2026-11-26 16:57</td><td><button class="btn">Anzeigen</button></td></tr>
+        <tr><td class="mono">9f3ac1e7</td><td>Organigramm Entwurf B</td><td>—</td><td><span class="badge mut">Entwurf</span></td><td>ttl</td><td>12</td><td>14</td><td>2026-11-25 09:12</td><td><button class="btn">Anzeigen</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>
