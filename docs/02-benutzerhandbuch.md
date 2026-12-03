@@ -170,11 +170,15 @@ pseudonymisiert. Siehe [docs/04-datenschutz.md](docs/04-datenschutz.md).
 
 ## 9. Bericht (Konsistenz-Report)
 
-Im Tab **Bericht** wählst du ein hochgeladenes Organigramm; der Report listet Befunde mit
-Schwere (Warnung/Hinweis), Prüfung, Einheit und Detail: **Referat ohne Leitung**,
+Der Tab **Bericht** gilt für das aktuelle Organigramm (Name und Version stehen über der
+Überschrift). Oben stehen fünf Kennzahl-Kacheln (Einheiten mit Tiefe, Posten mit unbesetzten,
+Ø Referate je Abteilung, Vakanzquote, Breite), darunter links die **Befunde**, nach Schwere
+gruppiert (erst Warnungen, dann Hinweise) und über **Alle / Warnungen / Hinweise** filterbar,
+rechts **Einheiten je Ebene** als Balken mit Zahl. Jeder Befund zeigt Kürzel, Einheit, Prüfung
+und Detail: **Referat ohne Leitung**,
 **doppelte Leitungsrolle**, **N.N.-Markierung**, **fehlende Elterndaten** (TTL:
-`org:unitOf` auf unbekannte Einheit), **Einheit ohne Posten**. Über „Im Organigramm
-anzeigen“ springst du direkt zur markierten Einheit in der Karte. API:
+`org:unitOf` auf unbekannte Einheit), **Einheit ohne Posten**. Über **In Karte zeigen →**
+springst du direkt zur markierten Einheit in der Karte. API:
 `GET /api/documents/{uuid}/report`.
 
 Dazu kommen Hinweise aus dem [Organisationsmodell](08-organisationsmodell.md) (D-52):
@@ -185,7 +189,7 @@ als 5 Referate). Das sind Hinweise, keine Fehler. Eine doppelte Leitungsrolle is
 Hinweis, weil Doppelspitzen zulässig sind. Unter `by_kategorie` zählt der Report die Einheiten je
 Kategorie (Linie, Stab, Leitungsfunktion, Gremium, Beauftragte usw.).
 
-Der Bericht zeigt zusätzlich einen Block **Kennzahlen** (UC 4): Einheiten gesamt, Posten
+Unter **Alle Kennzahlen als Tabelle** (aufklappbar) stehen die **Kennzahlen** (UC 4) vollständig: Einheiten gesamt, Posten
 gesamt, Tiefe/Breite des Baums, **Einheiten auf Ebene …** je D-30-Ebene mit Namen (z. B. Leitung, Abteilung, Referat — dieselben Ebenen wie Farbschema und Baum, W10/R4; tiefer liegende Einheiten heißen „unter Referat“), dazu **Einheiten vom Typ Abteilung** bzw. **vom Typ Referat** exakt nach Typ. Beide Zahlen können verschieden sein: Auf der Abteilungsebene stehen auch Einheiten anderer Typen (Referatsgruppe/Stabsreferat zählen nicht als Referat), Ø Referate pro
 Abteilung, vakante Posten und Vakanzquote. Über **„Kennzahlen als CSV (für Excel) exportieren“**
 lädtst du sie als CSV (UTF-8-BOM, Semikolon — öffnet direkt in Excel; `?sep=comma` optional).
@@ -319,16 +323,17 @@ die Aktion **Auslesen**.
    Text im Kasten ergibt Name, Typ, Kürzel und Posten; die übergeordnete Einheit kommt aus den
    Kürzeln („Referat DS I 5“ unter „Unterabteilung DS I“), sonst aus den Verbindungslinien,
    zuletzt aus der Lage auf der Seite.
-2. **Prüfen.** Die Tabelle zeigt jede erkannte Einheit mit **Sicherheit** und dem Grund. In der
-   Spalte **Angebunden an** lässt sich eine freistehende Einheit (ohne übergeordnete Einheit) an eine
+2. **Prüfen.** Ein Balken zeigt, wie viele Einheiten schon geprüft sind. Jede Einheit steht als
+   Karte mit **Sicherheit** und Grund und den Feldern Name, Typ, Kürzel, Übergeordnet und
+   Angebunden an. Vorgewählt ist **Nur unsichere zeigen**. Im Feld **Angebunden an** lässt sich eine freistehende Einheit (ohne übergeordnete Einheit) an eine
    andere anbinden, siehe Abschnitt 15. **Unsicher**
    ist eine Einheit, wenn ihre übergeordnete Einheit nur aus der Lage geschlossen wurde, mehrere
    Verbindungen möglich waren, Kürzel und Linie sich widersprechen, der Typ nicht erkannt oder der
-   Text im PDF gekürzt ist. Name, Typ, Kürzel und übergeordnete Einheit lassen sich in der Tabelle
-   korrigieren, Zeilen lassen sich ausschließen. **nur unsichere zeigen** blendet den Rest aus.
-3. **Bestätigen und speichern.** Jede unsichere Einheit wird einzeln bestätigt oder
-   ausgeschlossen; einen Sammel-Knopf gibt es bewusst nicht (Regel „nie raten“). Erst dann ist
-   **Bestätigte Fassung speichern** möglich, als JSON oder TTL. Der Server prüft das noch einmal.
+   Text im PDF gekürzt ist. Die Felder lassen sich in der Karte korrigieren; **Ausschließen** nimmt
+   eine Einheit heraus (**Wieder aufnehmen** macht das rückgängig).
+3. **Bestätigen und speichern.** Jede unsichere Einheit wird einzeln mit **Bestätigen** bestätigt
+   oder ausgeschlossen; einen Sammel-Knopf gibt es bewusst nicht (Regel „nie raten“). Die Leiste
+   am unteren Rand nennt, was noch offen ist. Erst dann ist **Bestätigte Fassung speichern** möglich, als JSON oder TTL. Der Server prüft das noch einmal.
    Das neue Organigramm liegt als Entwurf im Verlauf und öffnet sich in der Karte.
 
 **Organigramme aus der Bundesverwaltung** haben einen festen
@@ -349,7 +354,7 @@ der Name, darunter fett die Person mit Amtsbezeichnung. Das Werkzeug liest das s
   die Version.
 
 **Zusatzinformationen.** Freier Text ohne Kasten zu Beauftragten, Personalrat, Gleichstellung,
-Datenschutz und Ähnlichem erscheint als eigene Zeile mit dem Hinweis **Zusatzinformation**, immer
+Datenschutz und Ähnlichem erscheint als eigene Karte mit dem Hinweis **Zusatzinformation**, immer
 unsicher und ohne übergeordnete Einheit. Einträge wie „Beauftragter für den Datenschutz - RD …“
 oder „ORR … (Vors.)“ werden zu Posten mit Rolle und Person.
 
@@ -408,5 +413,12 @@ Seit W20 (D-62) hat die App eine ruhige, sachliche Hülle:
 - **Schrift und Farben:** Inter, lokal mitgeliefert (keine Schrift von fremden Servern), und
   neue Grundwerte für hell und dunkel. Alle Text- und Fokusfarben sind auf Kontrast geprüft
   (WCAG 2.1 AA, Test `tests/test_ui_tokens.py`).
+- **Karten (W21):** Jede Einheit ist eine Karte mit Kopfzeile aus Kürzel und Typ (klein, in
+  Großbuchstaben) und dem Namen darunter. Die Hauptorganisation steht in der Akzentfarbe. Ein
+  Farbschema färbt den Kürzel-Chip (ohne Kürzel einen Punkt), nicht die ganze Karte; eigene
+  Dokumentfarben füllen weiter die Karte. Die gewählte Einheit hat einen Akzentrand mit weichem
+  Ring. Linien erreichen mindestens 3:1 Kontrast. Der PDF-Druck behält seine Kästen mit Posten.
+- **Bericht und Prüfschritt (W21):** Kennzahl-Kacheln, gruppierte Befunde und Balken je Ebene
+  (Abschnitt 9); im Prüfschritt eine Karte je Einheit mit fester Fußleiste (Abschnitt 16).
 - **Bewegung:** Panels und Menüs blenden in 150–200 ms ein. Ist im System „Bewegung reduzieren“
   gesetzt, wird nur überblendet.

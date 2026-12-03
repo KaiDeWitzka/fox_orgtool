@@ -11,8 +11,7 @@ uv sync && npm ci
 uv run python -m app web    # http://127.0.0.1:8477 (loopback only)
 ```
 
-In the **Organigramm** tab, drag `examples/organigramm-beispiel.json` into the dropzone (or click
-and select it). Without a server, use the CLI:
+Drag `examples/organigramm-beispiel.json` onto the window or click **+ Upload** in the header. Without a server, use the CLI:
 
 ```bash
 uv run python -m app parse examples/organigramm-beispiel.json --svg karte.svg --pdf karte.pdf
@@ -22,12 +21,13 @@ uv run python -m app parse examples/organigramm-beispiel.json --svg karte.svg --
 
 ## 2. The interface at a glance
 
-- **Tabs:** Organigramm · Bericht · Editor · Versionsvergleich · Pseudonymisieren · Freigabe ·
-  Einstellungen
-- **Framed tool groups on top:** layout, color scheme, search, export — the export group has two
-  rows: DIN paper size (A4–A0) on top, the **SVG** and **PDF/A** buttons below
-- **H/D switch** for light/dark (persisted; default: system setting or the setting from the
-  settings tab)
+- **Sidebar:** View (Org chart, Report, Version comparison) · Create (Create, Editor,
+  Pseudonymize) · Manage (Approval, Settings), at the bottom the **Light / Dark** switch (persisted;
+  default: system setting or the setting from the settings tab)
+- **Header:** current org chart, **+ Upload**, search (`Ctrl`+`K`, macOS `⌘`+`K`) and the
+  **Export** menu (DIN A4–A0, **PDF/A**, **SVG**)
+- **Map:** full area, the floating view bar with layout, color scheme and zoom at the bottom; each
+  unit as a card with abbreviation, type and name (manual section 18)
 
 ## 3. Exploring the map: layouts
 
@@ -50,14 +50,14 @@ the same sample data in four views:
 
 ## 4. Search and find
 
-Type e.g. `Referat` into the framed **search** field on top: the result list appears directly
+Type e.g. `Referat` into the search in the header (`Ctrl`+`K`): the result list appears directly
 below the field (server-side search: `GET /api/documents/{uuid}/search?q=...` across units,
 roles, purposes, contacts). Clicking a hit jumps to the detail panel including the reachability
 finder via the deputy chain (`GET .../reachability?unit=...`).
 
 ## 5. Export (SVG, PDF/A, source file)
 
-Two-row export group: choose **DIN A4–A0** on top, then click **SVG** or **PDF/A** below. The PDF
+**Export** menu in the header: choose **DIN A4–A0**, then click **PDF/A** or **SVG**. The PDF
 is always **PDF/A-3b** with the source file embedded (D-34) — with `?pseudo=1` it embeds only the **pseudonymized** source (`-pseudonymisiert`, W9/D-41). The original file is available via
 `GET /api/documents/{uuid}/file`; pseudonymized exports use `?pseudo=1` and the filename suffix
 `-pseudonymisiert`.
@@ -65,8 +65,8 @@ is always **PDF/A-3b** with the source file embedded (D-34) — with `?pseudo=1`
 ## 6. Report and key figures
 
 **Bericht** tab: consistency report (unit without leadership, duplicate leadership roles, N.N.
-markers, missing parent data) plus a metrics box (units/positions, depth, width, departments,
-sub-units, vacancy rate) and a CSV download (`GET .../metrics.csv`, UTF-8 BOM, semicolon — opens
+markers, missing parent data), grouped into warnings and notes and filterable, plus key-figure
+tiles, units per level as bars, the full key-figure table to expand and a CSV download (`GET .../metrics.csv`, UTF-8 BOM, semicolon — opens
 directly in Excel).
 
 ## 7. PDF/A and pseudonymization

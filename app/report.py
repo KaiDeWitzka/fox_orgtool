@@ -60,6 +60,7 @@ class Finding:
     unit_id: str
     unit_name: str
     detail: str
+    unit_code: str = ""  # Kuerzel der Einheit fuer die Anzeige im Bericht (Design D-63)
 
     def as_dict(self) -> dict[str, str]:
         return {
@@ -67,6 +68,7 @@ class Finding:
             "severity": self.severity,
             "unit_id": self.unit_id,
             "unit_name": self.unit_name,
+            "unit_code": self.unit_code,
             "detail": self.detail,
         }
 
@@ -330,6 +332,9 @@ def build_report(doc: OrgDocument) -> Report:
     findings.extend(_modell_findings(doc))
     findings.extend(_modell2_findings(doc))
     findings.sort(key=lambda f: (SEVERITY_ORDER.get(f.severity, 9), f.kind, f.unit_name.lower()))
+    codes = {u.id: u.alt_name for u in doc.iter_units() if u.alt_name}
+    for f in findings:
+        f.unit_code = f.unit_code or codes.get(f.unit_id, "")
     by_kat: dict[str, int] = {}
     for k in kategorien(doc).values():
         by_kat[k] = by_kat.get(k, 0) + 1

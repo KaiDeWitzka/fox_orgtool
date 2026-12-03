@@ -11,8 +11,8 @@ uv sync && npm ci
 uv run python -m app web    # http://127.0.0.1:8477 (loopback only)
 ```
 
-Im Tab **Organigramm** die Datei `examples/organigramm-beispiel.json` per Drag & Drop in die
-Dropzone ziehen (oder anklicken und auswählen). Ohne Server geht es per CLI:
+Die Datei `examples/organigramm-beispiel.json` ins Fenster ziehen oder in der Kopfzeile auf
+**+ Hochladen** klicken. Ohne Server geht es per CLI:
 
 ```bash
 uv run python -m app parse examples/organigramm-beispiel.json --svg karte.svg --pdf karte.pdf
@@ -22,12 +22,14 @@ uv run python -m app parse examples/organigramm-beispiel.json --svg karte.svg --
 
 ## 2. Die Oberfläche im Überblick
 
-- **Tabs:** Organigramm · Bericht · Editor · Versionsvergleich · Pseudonymisieren · Freigabe ·
-  Einstellungen
-- **Gerahmte Werkzeuggruppen oben:** Layout, Farbschema, Suche, Export — die Export-Gruppe ist
-  zweizeilig: oben das DIN-Papierformat (A4–A0), darunter die Buttons **SVG** und **PDF/A**
-- **H/D-Schalter** für Hell/Dunkel (persistiert; Default: Systemeinstellung bzw. Einstellung aus
-  dem Tab Einstellungen)
+- **Seitenleiste:** Ansehen (Organigramm, Bericht, Versionsvergleich) · Erstellen (Erstellen,
+  Editor, Pseudonymisieren) · Verwalten (Freigabe, Einstellungen), unten der Schalter
+  **Hell / Dunkel** (persistiert; Default: Systemeinstellung bzw. Einstellung aus dem Tab
+  Einstellungen)
+- **Kopfzeile:** aktuelles Organigramm, **+ Hochladen**, Suche (`Strg`+`K`, macOS `⌘`+`K`) und
+  das Menü **Exportieren** (DIN A4–A0, **PDF/A**, **SVG**)
+- **Karte:** ganze Fläche, unten die schwebende Ansichtsleiste mit Layout, Farbschema und Zoom;
+  jede Einheit als Karte mit Kürzel, Typ und Name (Handbuch Abschnitt 18)
 
 ## 3. Karte erkunden: Layouts
 
@@ -50,14 +52,14 @@ dieselben Beispieldaten in vier Ansichten:
 
 ## 4. Suchen und finden
 
-Im gerahmten **Suche**-Feld oben z. B. `Referat` eingeben: Die Trefferliste erscheint direkt
+In der Suche der Kopfzeile (`Strg`+`K`) z. B. `Referat` eingeben: Die Trefferliste erscheint direkt
 unter dem Feld (serverseitige Suche: `GET /api/documents/{uuid}/search?q=...` über Einheiten,
 Rollen, Zwecke, Kontakte). Klick auf einen Treffer springt zum Detail-Panel inkl.
 Erreichbarkeitsfinder über die Stellvertretungskette (`GET .../reachability?unit=...`).
 
 ## 5. Exportieren (SVG, PDF/A, Originaldatei)
 
-Zweizeilige Export-Gruppe: oben **DIN A4–A0** wählen, darunter **SVG** und **PDF/A** klicken.
+Menü **Exportieren** in der Kopfzeile: **DIN A4–A0** wählen, dann **PDF/A** oder **SVG** klicken.
 Das PDF ist immer **PDF/A-3b** mit eingebetteter Quelldatei (D-34) — mit `?pseudo=1` bettet es nur die **pseudonymisierte** Quelle ein (`-pseudonymisiert`, W9/D-41). Die Originaldatei gibt es
 über `GET /api/documents/{uuid}/file`; pseudonymisierte Exporte tragen `?pseudo=1` und den
 Dateinamen-Suffix `-pseudonymisiert`.
@@ -65,8 +67,9 @@ Dateinamen-Suffix `-pseudonymisiert`.
 ## 6. Bericht und Kennzahlen
 
 Tab **Bericht**: Konsistenz-Report (Referat ohne Leitung, doppelte Leitungsrollen,
-N.N.-Markierungen, fehlende Elterndaten) plus Kennzahlen-Box (Einheiten/Posten, Tiefe, Breite,
-Abteilungen, Referate, Vakanzquote) und CSV-Download (`GET .../metrics.csv`, UTF-8-BOM,
+N.N.-Markierungen, fehlende Elterndaten), nach Warnungen und Hinweisen gruppiert und filterbar,
+dazu Kennzahl-Kacheln, Einheiten je Ebene als Balken, die volle Kennzahlentabelle zum Aufklappen
+und CSV-Download (`GET .../metrics.csv`, UTF-8-BOM,
 Semikolon — öffnet direkt in Excel).
 
 ## 7. PDF/A und Pseudonymisieren

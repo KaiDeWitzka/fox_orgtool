@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Design „Ruhige Werkbank“, Welle 2: Karten, Bericht, Prüfschritt (2026-12-03, W21, D-63)
+
+- **Karten in der SVG-Karte:** Kopfzeile mit Kürzel-Chip und Typ (klein, Großbuchstaben), Name darunter, linksbündig; Rundung 12, feiner Rand und leichter Schatten. Hauptorganisation in Akzentfarbe. Ein Farbschema färbt den Chip (ohne Kürzel einen Punkt), nicht mehr die ganze Karte; Dokumentfarben füllen weiter die Karte
+- **Auswahl** mit Akzentrand und weichem Ring; Linien mit mindestens 3:1 Kontrast (WCAG 1.4.11), daher etwas kräftiger als im Entwurf
+- **Kartenbreite** rechnet die Kopfzeile ein, damit der Typ nicht unnötig gekürzt wird (nur Bildschirm-Karte; PDF-Druck unverändert)
+- **Bericht:** Untertitel mit Organigramm und Version, fünf Kennzahl-Kacheln, Befunde nach Warnungen und Hinweisen gruppiert mit Filter, Kürzel je Befund (`unit_code` im Report), „Einheiten je Ebene“ als Balken, volle Kennzahlentabelle zum Aufklappen
+- **Prüfschritt:** Fortschrittsbalken (`role="progressbar"`), eine Karte je Einheit mit sichtbar beschrifteten Feldern, **Ausschließen** / **Wieder aufnehmen** und **Bestätigen** (Umschalter mit `aria-pressed`, Fokus bleibt), „Nur unsichere zeigen“ vorgewählt, feste Fußleiste mit offenem Stand und Speichern
+- **Fix:** `Esc` schließt das Detail-Panel auch, wenn der Fokus auf der gewählten Einheit in der Karte liegt (Regressionstest im UI-Check)
+- Alte Fußzeile entfernt (doppelte Angabe zur Seitenleiste; ließ am Seitenende die Seitenleiste mitrutschen)
+- Tests: `tests/test_karten_stil.py` (22), `tests/test_report.py` (Kürzel), UI-DOM für Bericht und Prüfschritt. Doku: Handbuch Abschnitte 9, 16, 18 de+en, bebildertes Handbuch mit neuen Bildern, Architektur
+
 ### Design „Ruhige Werkbank“, Welle 1: App-Hülle (2026-12-03, W20, D-62)
 
 - **Seitenleiste** mit drei Gruppen (Ansehen, Erstellen, Verwalten) statt der Tab-Reihe; unten Hinweis „Daten bleiben lokal“ und Schalter **Hell / Dunkel**

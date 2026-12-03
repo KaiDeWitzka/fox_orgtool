@@ -1,6 +1,6 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-03, main `1303fcb` (bis #73 gemerged, W19 D-61). W20 Design „Ruhige Werkbank“ Welle 1 (D-62) auf `vibe/design-shell-164fb6`; Welle 2 erst nach Go von Kai.
+Stand: 2026-12-03, main `f74e328` (bis #75 gemerged, W20 D-62). W21 Design „Ruhige Werkbank“ Welle 2 (D-63) auf `vibe/design-karten-164fb6`.
 
 CI-Monitoring: alle PRs #25–#51 laufend beobachtet — durchgehend grün (gitleaks, codeql ×3, ci mit test 3.12/3.13 + docker, scan ×2). Von Vibe gefixt: PR #40 (Konflikt/D-Nummern nach #41/#42), #45 (prettier + D-42-Kollision), #48 (prettier nach main-Merge + D-44→D-45). Kampagne W0–W12 produktionsreif; alle Review-Runden R2–R10 erledigt; Release-Blocker (D-40) behoben und vom Reviewer bestätigt.
 
@@ -100,33 +100,34 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 
 ## Wellen-Log (eine Zeile je Welle)
 
-| Welle | Thema                                                           | Status              | Nachweis                                                      |
-| ----- | --------------------------------------------------------------- | ------------------- | ------------------------------------------------------------- |
-| W0    | Fundament (Stack, CI, Docker, Doku, Parser, Guard)              | erledigt            | `bash scripts/gate.sh` grün, Commit siehe Log                 |
-| W1    | UC 1a Visualisierung (Upload, SVG-Karte, H/D, Exporte, API v0)  | erledigt            | `tests/test_api.py`, `tests/ui_dom_check.mjs`                 |
-| W2    | UC 2 Konsistenz-Reports                                         | erledigt 2026-11-28 | `tests/test_report.py`, UI-DOM Bericht                        |
-| W3    | UC 1b Versionsvergleich                                         | erledigt            | `tests/test_compare.py`, UI-DOM Vergleich                     |
-| W4    | UC 3 Suche & Erreichbarkeit                                     | erledigt            | `tests/test_search.py`, UI-DOM Trefferliste                   |
-| W5    | UC 4 Kennzahlen + CSV/Excel                                     | erledigt            | `tests/test_metrics.py`, UI-DOM Kennzahlen                    |
-| W6    | UC 5 PDF/A-3b + Pseudonymisierung                               | erledigt            | `tests/test_pdfa.py`, `tests/test_pseudonym.py`               |
-| W7    | UC 6 REST-API /api/v1 (versionierter Vertrag)                   | erledigt            | `tests/test_api_v1.py`                                        |
-| W8    | UC 7 Freigabeprozess + Rollen                                   | erledigt            | `tests/test_freigabe.py`, UI-DOM Freigabe                     |
-| W9    | UC 8 Syntax-Check & Editor + Laufzeit-Einstellungen (D-38)      | erledigt            | PR #41, `tests/test_editor.py`, `test_settings.py`            |
-| W10   | Nacharbeit Review R4+R7+R9 (D-42)                               | erledigt            | PR #46, `tests/test_nacharbeit_w10.py`                        |
-| W11   | Nacharbeit Review R10 + Parität auf Nummern (D-43)              | erledigt            | PR #47, `tests/test_repro.py`                                 |
-| W12   | Pseudo-Prozess (D-45) + DSGVO Mapping-Löschung                  | erledigt            | PR #48, `tests/test_nacharbeit_w12.py`                        |
-| —     | Logo Fuchskopf (D-44)                                           | erledigt            | PR #49                                                        |
-| W14   | UC 10: PDF-Upload barrierefrei remediieren (D-50)               | erledigt            | `tests/test_pdfua.py`, Branch `vibe/orgtool-w14-pdfua-8afaf6` |
-| W13   | UC 9 Organigramm aus PDF, Tab „Erstellen“ (D-57, D-58)          | erledigt            | `tests/test_pdfimport.py`, UI-DOM                             |
-| W15   | UC 11 Assistent, zweiter Einstieg im Tab „Erstellen“ (D-59)     | erledigt            | `tests/test_wizard.py`, UI-DOM                                |
-| W18   | PDF-Import Bundesschema + Zusatzinformationen (D-60)            | erledigt            | `tests/test_pdfimport_bund.py`, UI-DOM                        |
-| W14   | UC 10 PDF barrierefrei (D-50)                                   | erledigt            | `tests/test_pdfua.py`                                         |
-| W16   | Organisationsmodell: Kategorien + Hinweise (D-52)               | erledigt            | `tests/test_orgmodell.py`                                     |
-| W17   | Organisationsmodell: Träger, Relationen, Positionsfelder (D-54) | erledigt            | `tests/test_organisationsmodell_w17.py`                       |
-| W19   | Anbindung freistehender Einheiten (D-61)                        | erledigt            | `tests/test_anbindung.py`, UI-DOM                             |
-| W20   | Design „Ruhige Werkbank“, Welle 1 App-Hülle (D-62)              | PR offen            | `tests/test_ui_tokens.py`, UI-DOM                             |
-| UX-1  | Bedienung aus Nutzersicht, schnelle Punkte (D-55)               | erledigt            | `tests/test_ui_styles.py`, UI-DOM                             |
-| UX-2  | Bedienung: aktuelles Organigramm, Karte nach oben (D-56)        | erledigt            | `tests/test_bedienung.py`, UI-DOM                             |
+| Welle | Thema                                                                 | Status              | Nachweis                                                      |
+| ----- | --------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------- |
+| W0    | Fundament (Stack, CI, Docker, Doku, Parser, Guard)                    | erledigt            | `bash scripts/gate.sh` grün, Commit siehe Log                 |
+| W1    | UC 1a Visualisierung (Upload, SVG-Karte, H/D, Exporte, API v0)        | erledigt            | `tests/test_api.py`, `tests/ui_dom_check.mjs`                 |
+| W2    | UC 2 Konsistenz-Reports                                               | erledigt 2026-11-28 | `tests/test_report.py`, UI-DOM Bericht                        |
+| W3    | UC 1b Versionsvergleich                                               | erledigt            | `tests/test_compare.py`, UI-DOM Vergleich                     |
+| W4    | UC 3 Suche & Erreichbarkeit                                           | erledigt            | `tests/test_search.py`, UI-DOM Trefferliste                   |
+| W5    | UC 4 Kennzahlen + CSV/Excel                                           | erledigt            | `tests/test_metrics.py`, UI-DOM Kennzahlen                    |
+| W6    | UC 5 PDF/A-3b + Pseudonymisierung                                     | erledigt            | `tests/test_pdfa.py`, `tests/test_pseudonym.py`               |
+| W7    | UC 6 REST-API /api/v1 (versionierter Vertrag)                         | erledigt            | `tests/test_api_v1.py`                                        |
+| W8    | UC 7 Freigabeprozess + Rollen                                         | erledigt            | `tests/test_freigabe.py`, UI-DOM Freigabe                     |
+| W9    | UC 8 Syntax-Check & Editor + Laufzeit-Einstellungen (D-38)            | erledigt            | PR #41, `tests/test_editor.py`, `test_settings.py`            |
+| W10   | Nacharbeit Review R4+R7+R9 (D-42)                                     | erledigt            | PR #46, `tests/test_nacharbeit_w10.py`                        |
+| W11   | Nacharbeit Review R10 + Parität auf Nummern (D-43)                    | erledigt            | PR #47, `tests/test_repro.py`                                 |
+| W12   | Pseudo-Prozess (D-45) + DSGVO Mapping-Löschung                        | erledigt            | PR #48, `tests/test_nacharbeit_w12.py`                        |
+| —     | Logo Fuchskopf (D-44)                                                 | erledigt            | PR #49                                                        |
+| W14   | UC 10: PDF-Upload barrierefrei remediieren (D-50)                     | erledigt            | `tests/test_pdfua.py`, Branch `vibe/orgtool-w14-pdfua-8afaf6` |
+| W13   | UC 9 Organigramm aus PDF, Tab „Erstellen“ (D-57, D-58)                | erledigt            | `tests/test_pdfimport.py`, UI-DOM                             |
+| W15   | UC 11 Assistent, zweiter Einstieg im Tab „Erstellen“ (D-59)           | erledigt            | `tests/test_wizard.py`, UI-DOM                                |
+| W18   | PDF-Import Bundesschema + Zusatzinformationen (D-60)                  | erledigt            | `tests/test_pdfimport_bund.py`, UI-DOM                        |
+| W14   | UC 10 PDF barrierefrei (D-50)                                         | erledigt            | `tests/test_pdfua.py`                                         |
+| W16   | Organisationsmodell: Kategorien + Hinweise (D-52)                     | erledigt            | `tests/test_orgmodell.py`                                     |
+| W17   | Organisationsmodell: Träger, Relationen, Positionsfelder (D-54)       | erledigt            | `tests/test_organisationsmodell_w17.py`                       |
+| W19   | Anbindung freistehender Einheiten (D-61)                              | erledigt            | `tests/test_anbindung.py`, UI-DOM                             |
+| W20   | Design „Ruhige Werkbank“, Welle 1 App-Hülle (D-62)                    | erledigt            | `tests/test_ui_tokens.py`, UI-DOM                             |
+| W21   | Design „Ruhige Werkbank“, Welle 2 Karten, Bericht, Prüfschritt (D-63) | PR offen            | `tests/test_karten_stil.py`, UI-DOM                           |
+| UX-1  | Bedienung aus Nutzersicht, schnelle Punkte (D-55)                     | erledigt            | `tests/test_ui_styles.py`, UI-DOM                             |
+| UX-2  | Bedienung: aktuelles Organigramm, Karte nach oben (D-56)              | erledigt            | `tests/test_bedienung.py`, UI-DOM                             |
 
 Fix (2026-11-28, Screenshots): Titel im Sunburst wird per fit_text() mit Ellipsis auf die
 viewBox-Breite gekuerzt (nicht mehr abgeschnitten); Typ-Zeile im Baum wird gekuerzt (Ellipsis)

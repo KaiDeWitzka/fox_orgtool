@@ -156,11 +156,15 @@ up in the repo or in logs; the samples in `examples/` are pseudonymized. See
 
 ## 9. Report (consistency report)
 
-In the **Report** tab, choose an uploaded org chart; the report lists findings with
-severity (warning/note), check, unit and detail: **unit of type Referat without a
+The **Report** tab applies to the current org chart (name and version appear above the
+heading). At the top are five key-figure tiles (units with depth, positions with vacancies,
+Ø Referate per Abteilung, vacancy rate, width); below, on the left, the **findings** grouped by
+severity (warnings first, then notes) and filterable via **All / Warnings / Notes**, on the right
+**Units per level** as bars with numbers. Each finding shows abbreviation, unit, check and detail:
+**unit of type Referat without a
 leadership role**, **duplicate leadership role**, **N.N. marker**, **missing parent data**
-(TTL: `org:unitOf` pointing to an unknown unit), **unit without positions**. "Show in org
-chart" jumps straight to the highlighted unit in the map. API:
+(TTL: `org:unitOf` pointing to an unknown unit), **unit without positions**. **Show in map →**
+jumps straight to the highlighted unit in the map. API:
 `GET /api/documents/{uuid}/report`.
 
 Notes from the [organisation model](08-organisationsmodell.md) (D-52, German) are added:
@@ -299,15 +303,17 @@ chart from this PDF**; in the history every PDF row has the action **Read out**.
    box gives name, type, abbreviation and positions; the parent comes from the abbreviations
    ("Referat DS I 5" below "Unterabteilung DS I"), otherwise from the connector lines, finally from
    the position on the page.
-2. **Check.** The table shows each recognised unit with its **certainty** and the reason. In the
-   column **Attached to** a free-standing unit (without a parent) can be attached to another one,
+2. **Check.** A bar shows how many units are already checked. Each unit is a card with its
+   **certainty** and reason and the fields name, type, abbreviation, parent and attached to.
+   **Show only uncertain** is preselected. In the field **Attached to** a free-standing unit (without a parent) can be attached to another one,
    see section 15. A unit is
    **uncertain** if its parent was only inferred from the position, several connections were
    possible, abbreviation and line contradict each other, the type was not recognised or the text
-   is truncated in the PDF. Name, type, abbreviation and parent can be corrected in the table, rows
-   can be excluded. **show only uncertain** hides the rest.
-3. **Confirm and save.** Each uncertain unit is confirmed or excluded individually; there is
-   deliberately no "confirm all" button (rule "never guess"). Only then **Save confirmed version**
+   is truncated in the PDF. The fields can be corrected in the card; **Exclude** takes a unit out
+   (**Include again** undoes it).
+3. **Confirm and save.** Each uncertain unit is confirmed with **Confirm** or excluded
+   individually; there is deliberately no "confirm all" button (rule "never guess"). The bar at the
+   bottom says what is still open. Only then **Save confirmed version**
    becomes available, as JSON or TTL. The server checks this again. The new org chart is added to the
    history as a draft and opens in the map.
 
@@ -387,5 +393,12 @@ Since W20 (D-62) the app has a calm, matter-of-fact shell:
 - **Type and colours:** Inter, shipped locally (no fonts from external servers), and new base
   values for light and dark. All text and focus colours are contrast-checked (WCAG 2.1 AA, test
   `tests/test_ui_tokens.py`).
+- **Cards (W21):** each unit is a card with a header of abbreviation and type (small, upper case)
+  and the name below. The main organisation is shown in the accent colour. A colour scheme colours
+  the abbreviation chip (a dot when there is no abbreviation), not the whole card; the document's
+  own colours still fill the card. The selected unit has an accent border with a soft ring. Lines
+  reach at least 3:1 contrast. The PDF print keeps its boxes with positions.
+- **Report and check step (W21):** key-figure tiles, grouped findings and bars per level (section
+  9); in the check step one card per unit with a fixed bottom bar (section 16).
 - **Motion:** panels and menus fade in within 150–200 ms. With "reduce motion" set in the OS, they
   only cross-fade.

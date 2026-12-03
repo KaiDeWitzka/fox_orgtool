@@ -29,6 +29,7 @@ from .layout import (
     spine_start,
     staff_edges,
     sunburst_label,
+    type_width,
     wrap_text,
 )
 from .models import OrgDocument, Unit
@@ -36,29 +37,35 @@ from .models import OrgDocument, Unit
 # Theme: Systemeinstellung (prefers-color-scheme), uebersteuerbar per data-theme=hell|dunkel
 # direkt am <svg>-Element (zusammengesetzter Selektor .ot[...], kein Nachfahren-Selektor)
 _CSS = """
-.ot{--ot-bg:#ffffff;--ot-fg:#1b1f24;--ot-card:#f6f8fa;--ot-line:#c9d1d9;--ot-mut:#57606a;--ot-accent:#1d4ed8;--ot-edge:#8b949e;--ot-sel:#b45309;--ot-match:#1a7f37}
-@media (prefers-color-scheme: dark){.ot:not([data-theme=hell]){--ot-bg:#0d1117;--ot-fg:#e6edf3;--ot-card:#161b22;--ot-line:#30363d;--ot-mut:#9da7b3;--ot-accent:#8ab4ff;--ot-edge:#6e7681;--ot-sel:#f0b35c;--ot-match:#3fb950}}
-.ot[data-theme=hell]{--ot-bg:#ffffff;--ot-fg:#1b1f24;--ot-card:#f6f8fa;--ot-line:#c9d1d9;--ot-mut:#57606a;--ot-accent:#1d4ed8;--ot-edge:#8b949e;--ot-sel:#b45309;--ot-match:#1a7f37}
-.ot[data-theme=dunkel]{--ot-bg:#0d1117;--ot-fg:#e6edf3;--ot-card:#161b22;--ot-line:#30363d;--ot-mut:#9da7b3;--ot-accent:#8ab4ff;--ot-edge:#6e7681;--ot-sel:#f0b35c;--ot-match:#3fb950}
-.ot{background:var(--ot-bg);color:var(--ot-fg);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.ot{--ot-bg:#f4f6f8;--ot-fg:#14181f;--ot-card:#ffffff;--ot-line:#e3e6eb;--ot-mut:#5b6472;--ot-accent:#1f5fd1;--ot-on-acc:#ffffff;--ot-chip:#eef1f4;--ot-edge:#848e9c;--ot-ring:#d5e3fb;--ot-match:#1a7f37}
+@media (prefers-color-scheme: dark){.ot:not([data-theme=hell]){--ot-bg:#0e1116;--ot-fg:#e6e9ee;--ot-card:#161a21;--ot-line:#2a313c;--ot-mut:#9aa3b2;--ot-accent:#8db4ff;--ot-on-acc:#0b1220;--ot-chip:#1d222b;--ot-edge:#5d6778;--ot-ring:#1b2740;--ot-match:#3fb950}}
+.ot[data-theme=hell]{--ot-bg:#f4f6f8;--ot-fg:#14181f;--ot-card:#ffffff;--ot-line:#e3e6eb;--ot-mut:#5b6472;--ot-accent:#1f5fd1;--ot-on-acc:#ffffff;--ot-chip:#eef1f4;--ot-edge:#848e9c;--ot-ring:#d5e3fb;--ot-match:#1a7f37}
+.ot[data-theme=dunkel]{--ot-bg:#0e1116;--ot-fg:#e6e9ee;--ot-card:#161a21;--ot-line:#2a313c;--ot-mut:#9aa3b2;--ot-accent:#8db4ff;--ot-on-acc:#0b1220;--ot-chip:#1d222b;--ot-edge:#5d6778;--ot-ring:#1b2740;--ot-match:#3fb950}
+.ot{background:var(--ot-bg);color:var(--ot-fg);font:14px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 .ot .ot-edge{stroke:var(--ot-edge);stroke-width:1.5;fill:none}
 .ot .ot-spine{stroke:var(--ot-edge);stroke-width:1.5;fill:none}
 .ot .ot-node{cursor:pointer;outline:none}
-.ot .ot-node rect{fill:var(--ot-card);stroke:var(--ot-line);stroke-width:1.2;rx:8}
+.ot .ot-node .ot-card{fill:var(--ot-card);stroke:var(--ot-line);stroke-width:1;filter:url(#ot-shadow)}
+.ot .ot-node .ot-chip,.ot .ot-node .ot-dot{fill:var(--ot-chip)}
 .ot .ot-node path,.ot .ot-node circle{fill:var(--ot-card);stroke:var(--ot-line);stroke-width:1.2}
-.ot .ot-node:hover rect,.ot .ot-node:hover path,.ot .ot-node:hover circle,.ot .ot-node:focus-visible rect,.ot .ot-node:focus-visible path,.ot .ot-node:focus-visible circle{stroke:var(--ot-accent);stroke-width:2}
+.ot .ot-node[data-root] .ot-card{fill:var(--ot-accent);stroke:var(--ot-accent)}
+.ot .ot-node[data-root] .ot-name,.ot .ot-node[data-root] .ot-type{fill:var(--ot-on-acc)}
+.ot .ot-node:hover .ot-card,.ot .ot-node:hover path,.ot .ot-node:hover circle,.ot .ot-node:focus-visible .ot-card,.ot .ot-node:focus-visible path,.ot .ot-node:focus-visible circle{stroke:var(--ot-accent);stroke-width:1.5}
 .ot .ot-node:focus-visible{outline:3px solid var(--ot-accent);outline-offset:2px}
-.ot .ot-node.ot-sel rect,.ot .ot-node.ot-sel path,.ot .ot-node.ot-sel circle{stroke:var(--ot-sel);stroke-width:2.5}
-.ot .ot-node.ot-match rect,.ot .ot-node.ot-match path,.ot .ot-node.ot-match circle{stroke:var(--ot-match);stroke-width:2.5;stroke-dasharray:5 3}
-.ot .ot-node.ot-mark-neu rect,.ot .ot-node.ot-mark-neu path,.ot .ot-node.ot-mark-neu circle{stroke:#16a34a;stroke-width:3}
-.ot .ot-node.ot-mark-verschoben rect,.ot .ot-node.ot-mark-verschoben path,.ot .ot-node.ot-mark-verschoben circle{stroke:#a16207;stroke-width:3;stroke-dasharray:6 3}
-.ot .ot-node.ot-mark-geaendert rect,.ot .ot-node.ot-mark-geaendert path,.ot .ot-node.ot-mark-geaendert circle{stroke:#2563eb;stroke-width:3}
+.ot .ot-node.ot-sel .ot-card,.ot .ot-node.ot-sel path,.ot .ot-node.ot-sel circle{stroke:var(--ot-accent);stroke-width:2;filter:url(#ot-ring)}
+.ot .ot-node.ot-match .ot-card,.ot .ot-node.ot-match path,.ot .ot-node.ot-match circle{stroke:var(--ot-match);stroke-width:2.5;stroke-dasharray:5 3}
+.ot .ot-node.ot-mark-neu .ot-card,.ot .ot-node.ot-mark-neu path,.ot .ot-node.ot-mark-neu circle{stroke:#16a34a;stroke-width:3}
+.ot .ot-node.ot-mark-verschoben .ot-card,.ot .ot-node.ot-mark-verschoben path,.ot .ot-node.ot-mark-verschoben circle{stroke:#a16207;stroke-width:3;stroke-dasharray:6 3}
+.ot .ot-node.ot-mark-geaendert .ot-card,.ot .ot-node.ot-mark-geaendert path,.ot .ot-node.ot-mark-geaendert circle{stroke:#2563eb;stroke-width:3}
 .ot .ot-sun-label{fill:var(--ot-fg);font-size:11px;font-weight:600;pointer-events:none}
 .ot .ot-rad-label{fill:var(--ot-fg);font-size:11px;pointer-events:none}
 .ot .ot-name{fill:var(--ot-fg);font-weight:600;font-size:13px}
-.ot .ot-type{fill:var(--ot-mut);font-size:11px}
+.ot .ot-type{fill:var(--ot-mut);font-size:10px;font-weight:600;letter-spacing:0.06em}
+.ot .ot-ring-c{flood-color:var(--ot-ring)}
+.ot .ot-code{fill:var(--ot-fg);font-size:11px;font-weight:700}
 .ot .ot-head{font-size:20px;font-weight:700;fill:var(--ot-fg)}
 .ot .ot-sub{font-size:12px;fill:var(--ot-mut)}
+@media (prefers-reduced-motion: no-preference){.ot .ot-node .ot-card{transition:stroke 150ms ease-out}}
 """
 
 # Farbschemata (hell/dunkel als CSS-Variablen, damit der Kontrast zum Text in beiden Themes stimmt)
@@ -73,7 +80,8 @@ _SCHEME_CSS = (
     + "".join(f"--sc{i}:{c};" for i, c in enumerate(PALETTE_DARK))
     + "}"
     + "".join(
-        f".ot .ot-fill-{i} rect,.ot .ot-fill-{i} path,.ot .ot-fill-{i} circle{{fill:var(--sc{i})}}" for i in range(10)
+        f".ot .ot-fill-{i} .ot-chip,.ot .ot-fill-{i} .ot-dot,.ot .ot-fill-{i} path,.ot .ot-fill-{i} circle{{fill:var(--sc{i})}}"
+        for i in range(10)
     )
 )
 _CSS = _CSS + _SCHEME_CSS
@@ -109,6 +117,7 @@ def render_svg(
         f", Version {escape(doc.version or '-')}, {doc.unit_count} Einheiten, {doc.position_count} Posten.</desc>"
     )
     parts.append(f"<style>{_CSS}</style>")
+    parts.append(_DEFS)
     head_y = 0.0
     head_title = fit_text(doc.title or "Organigramm", 20.0, w - 48)
     head_sub = fit_text(
@@ -151,45 +160,100 @@ def render_svg(
             c_cy = kb.y + offset_y + kb.h / 2
             d += f" M {spine_x:.1f} {c_cy:.1f} H {kb.x:.1f}"
         parts.append(f'<path class="ot-edge ot-spine" data-side="{side}" d="{d}"/>')
+    root_ids = _root_ids(doc)
     for unit in doc.iter_units():
         box = layout.boxes.get(unit.id)
         if box is None:
             continue
-        x = box.x
-        y = box.y + offset_y
-        name_lines = _text_lines(unit.name, unit.alt_name)
-        role_summary = f"{len(unit.positions)} Posten"
-        label = f"{unit.name}, {unit.type or 'Einheit'}, {role_summary}"
-        cls = _node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc), marks)
         fill = _node_fill(unit, scheme)
+        cls = _node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc), marks)
+        # Hauptorganisation in Akzentfarbe (Design D-63), nicht bei eigener Dokumentfarbe
+        root_attr = ' data-root="1"' if unit.id in root_ids and not fill else ""
+        label = f"{unit.name}, {unit.type or 'Einheit'}, {len(unit.positions)} Posten"
         parts.append(
-            f'<g class="{cls}" data-id="{escape(unit.id)}" tabindex="0" role="button" '
+            f'<g class="{cls}" data-id="{escape(unit.id)}"{root_attr} tabindex="0" role="button" '
             f'aria-label="{escape(label)}" transform="translate(0,0)">'
-            f'<rect x="{x:.1f}" y="{y:.1f}" width="{box.w:.1f}" height="{box.h:.1f}" rx="8"{fill}/>'
         )
-        # Text passt in den Kasten: bei Ueberbreite Schriftgroesse des Knotens verkleinern;
-        # Typ-Zeile wird wie im Layout-Model gekuerzt (Ellipsis), nie mitten im Wort abgeschnitten
-        lines = box_lines(unit, with_positions=False)
-        name_count = len(name_lines)
-        est = max((est_text_width(line) for line in lines), default=0.0)
-        avail = box.w - 20.0
-        fs = 13.0 if est <= avail else max(9.0, 13.0 * avail / est)
-        fs_style = "" if fs >= 12.99 else f' style="font-size:{fs:.1f}px"'
-        fs_type_style = "" if fs >= 12.99 else f' style="font-size:{fs * 11 / 13:.1f}px"'
-        ty = y + 22
-        for i, line in enumerate(lines):
-            if i < name_count:
-                parts.append(
-                    f'<text class="ot-name" x="{x + box.w / 2:.1f}" y="{ty:.1f}" text-anchor="middle"{fs_style}>{escape(line)}</text>'
-                )
-            else:
-                parts.append(
-                    f'<text class="ot-type" x="{x + box.w / 2:.1f}" y="{ty + 2:.1f}" text-anchor="middle"{fs_type_style}>{escape(line)}</text>'
-                )
-            ty += LINE_H
+        parts.append(_card(unit, box.x, box.y + offset_y, box.w, box.h, fill, scheme != "aus"))
         parts.append("</g>")
     parts.append("</svg>")
     return "".join(parts)
+
+
+# Karten-Stil (Design D-63): Schatten fuer alle Karten, weicher Ring fuer die Auswahl.
+# Beides als Filter, damit die Geometrie aus dem Layout unveraendert bleibt.
+_DEFS = (
+    "<defs>"
+    '<filter id="ot-shadow" x="-10%" y="-10%" width="120%" height="140%">'
+    '<feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#0f172a" flood-opacity="0.08"/></filter>'
+    '<filter id="ot-ring" x="-10%" y="-20%" width="120%" height="140%">'
+    '<feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d"/>'
+    '<feFlood class="ot-ring-c" flood-color="#d5e3fb"/><feComposite in2="d" operator="in" result="r"/>'
+    '<feMerge><feMergeNode in="r"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+    "</defs>"
+)
+
+PAD_X = 12.0
+HEAD_H = 12.0  # Kopfzeile (Kuerzel + Typ), 10/11 px
+HEAD_GAP = 5.0
+
+
+def _root_ids(doc: OrgDocument) -> set[str]:
+    """Hauptorganisation(en): is_main, sonst die erste Wurzel."""
+    mains = {u.id for u in doc.organisations if u.is_main}
+    if mains:
+        return mains
+    return {doc.organisations[0].id} if doc.organisations else set()
+
+
+def _fit_type(text: str, max_w: float) -> str:
+    if type_width(text) <= max_w:
+        return text
+    out = text
+    while out and type_width(out + "…") > max_w:
+        out = out[:-1]
+    return out + "…" if out else ""
+
+
+def _card(unit: Unit, x: float, y: float, w: float, h: float, fill: str, scheme_on: bool = False) -> str:
+    """Einheit als Karte: Kopfzeile mit Kuerzel-Chip und Typ (klein, Grossbuchstaben),
+    darunter der Name. Gleiche Zeilenzahl wie box_lines, damit das Layout passt."""
+    out = [f'<rect class="ot-card" x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="12"{fill}/>']
+    lines = box_lines(unit, with_positions=False)
+    label = unit.name or unit.alt_name or unit.type or unit.id
+    name_lines = lines[:-1] if (unit.type and unit.type != label and len(lines) > 1) else lines
+    type_text = lines[-1] if len(name_lines) < len(lines) else ""
+    code = unit.alt_name if unit.alt_name and unit.alt_name != label else ""
+    has_head = bool(type_text)
+    block_h = (HEAD_H + HEAD_GAP if has_head else 0.0) + LINE_H * len(name_lines)
+    top = y + max(8.0, (h - block_h) / 2)
+    tx = x + PAD_X
+    avail = w - 2 * PAD_X
+    if has_head:
+        hx = tx
+        if code:
+            code_txt = fit_text(code, 11.0, avail * 0.5)
+            cw = est_text_width(code_txt, 11.0) + 12.0
+            out.append(f'<rect class="ot-chip" x="{hx:.1f}" y="{top - 1:.1f}" width="{cw:.1f}" height="15" rx="6"/>')
+            out.append(f'<text class="ot-code" x="{hx + 6:.1f}" y="{top + 10:.1f}">{escape(code_txt)}</text>')
+            hx += cw + 6.0
+        elif scheme_on:
+            # ohne Kuerzel zeigt ein Punkt die Schemafarbe (Farbe nie allein: Typ steht daneben)
+            out.append(f'<rect class="ot-dot" x="{hx:.1f}" y="{top + 2:.1f}" width="8" height="8" rx="4"/>')
+            hx += 14.0
+        typ = _fit_type(unit.type, x + w - PAD_X - hx)
+        if typ:
+            out.append(f'<text class="ot-type" x="{hx:.1f}" y="{top + 10:.1f}">{escape(typ.upper())}</text>')
+        ny = top + HEAD_H + HEAD_GAP + 11.0
+    else:
+        ny = top + 12.0
+    est = max((est_text_width(line) for line in name_lines), default=0.0)
+    fs = 13.0 if est <= avail else max(9.0, 13.0 * avail / est)
+    fs_style = "" if fs >= 12.99 else f' style="font-size:{fs:.1f}px"'
+    for line in name_lines:
+        out.append(f'<text class="ot-name" x="{tx:.1f}" y="{ny:.1f}"{fs_style}>{escape(line)}</text>')
+        ny += LINE_H
+    return "".join(out)
 
 
 def re_valid_color(value: str) -> bool:

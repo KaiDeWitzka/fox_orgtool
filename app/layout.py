@@ -132,9 +132,26 @@ def fit_text(text: str, font_px: float, max_w: float) -> str:
     return out + "…"
 
 
+def type_width(text: str) -> float:
+    """Breite der Typ-Zeile der Karte (Design D-63): Grossbuchstaben 10 px, 0,06 em Sperrung."""
+    return est_text_width(text.upper(), 10.0) + 0.6 * len(text)
+
+
+def head_width(unit: Unit) -> float:
+    """Breite der Kopfzeile (Kuerzel-Chip + Typ) in der Bildschirm-Karte; 0 ohne Typzeile."""
+    label = unit.name or unit.alt_name or unit.type or unit.id
+    if not unit.type or unit.type == label:
+        return 0.0
+    chip = est_text_width(unit.alt_name, 11.0) + 18.0 if unit.alt_name and unit.alt_name != label else 14.0
+    return chip + type_width(unit.type) + 4.0  # etwas Luft, die Schaetzung ist knapp
+
+
 def node_size(unit: Unit, with_positions: bool = False) -> tuple[float, float]:
     lines = box_lines(unit, with_positions)
-    w = max(140.0, min(float(NODE_MAX_W), max(est_text_width(line) for line in lines) + 24.0))
+    text_w = max(est_text_width(line) for line in lines)
+    if not with_positions:  # Bildschirm-Karte: Kopfzeile darf nicht gekuerzt werden, wenn Platz ist
+        text_w = max(text_w, head_width(unit))
+    w = max(140.0, min(float(NODE_MAX_W), text_w + 24.0))
     h = max(float(NODE_H), 16.0 + LINE_H * len(lines) + 6.0)
     return w, h
 

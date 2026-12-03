@@ -107,7 +107,7 @@ const w0 = (() => {
       return json({ unit_count: 2, position_count: 2, finding_count: 2, by_kind: { referat_ohne_leitung: 1, nn_markierung: 1 }, by_severity: { warnung: 1, hinweis: 1 },
         metrics: { unit_count: 2, position_count: 2, tiefe: 2, breite: 1, pro_ebene: [{ ebene: 0, name: "Leitung", einheiten: 1 }, { ebene: 2, name: "Abteilung", einheiten: 1 }], abteilungen: 1, referate: 1, referate_pro_abteilung: 1.0, posten_vakant: 1, vakanz_quote: 0.5 },
         findings: [
-          { kind: "referat_ohne_leitung", severity: "warnung", unit_id: "dep1", unit_name: "Abteilung A", detail: "Typ Referat, aber kein Posten mit Leitungsrolle" },
+          { kind: "referat_ohne_leitung", severity: "warnung", unit_id: "dep1", unit_name: "Abteilung A", unit_code: "A<b>1</b>", detail: "Typ Referat, aber kein Posten mit Leitungsrolle" },
           { kind: "nn_markierung", severity: "hinweis", unit_id: "dep1", unit_name: "Abteilung A", detail: "Posten N.N." },
         ] });
     if (u.startsWith("/api/documents/abc123/search")) {
@@ -361,6 +361,14 @@ check("Detail zeigt abgeleitete betreut-Beziehung", doc.querySelector("#detail")
 check("Detail sichtbar bei Auswahl, mit Schliessen-Knopf", !doc.querySelector("#detail").hidden && !!doc.querySelector("#detail .detail-close"));
 doc.querySelector("#detail .detail-close").click();
 check("Schliessen verbirgt Detail und hebt die Auswahl auf", doc.querySelector("#detail").hidden && !doc.querySelector("#svg-zoom .ot-node.ot-sel"));
+// Esc mit Fokus auf der gewaehlten Einheit in der Karte schliesst das Detail ebenfalls
+const liveDep = () => doc.querySelector('#svg-zoom .ot-node[data-id="dep1"]');
+liveDep().dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+await sleep(10);
+check("Klick auf Einheit oeffnet das Detail wieder", !doc.querySelector("#detail").hidden);
+liveDep().dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+await sleep(10);
+check("Esc auf der Einheit in der Karte schliesst das Detail", doc.querySelector("#detail").hidden && !doc.querySelector("#svg-zoom .ot-node.ot-sel"));
 
 // Layout-Wechsel ruft API mit layout=indented
 doc.querySelector("#layout-select").value = "indented";
@@ -428,9 +436,16 @@ berichtTab.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
 await sleep(60);
 check("Bericht-Section sichtbar, Organigramm versteckt", doc.querySelector("#tab-bericht").hidden === false && doc.querySelector("#tab-organigramm").hidden === true);
 check("Bericht fetchte /report", calls.some((c) => c.url.includes("/api/documents/abc123/report")));
-check("Bericht rendert 2 Befund-Zeilen", doc.querySelectorAll("#bericht-body tr").length === 2);
+check("Bericht rendert 2 Befunde in zwei Gruppen", doc.querySelectorAll("#bericht-body .finding").length === 2 && [...doc.querySelectorAll("#bericht-body .finding-group")].map((g) => g.dataset.sev).join(",") === "warnung,hinweis");
+check("Befund zeigt Kuerzel als Text", doc.querySelector("#bericht-body .code-chip").textContent === "A<b>1</b>" && !doc.querySelector("#bericht-body b"));
+check("Untertitel nennt Organigramm und Version", doc.querySelector("#bericht-sub").textContent.includes("Beispielbehoerde") && doc.querySelector("#bericht-sub").textContent.includes("2026-08-15"));
 check("Bericht nutzt das aktuelle Organigramm", calls.some((c) => c.url === "/api/documents/abc123/report"));
-check("Bericht zeigt Chips", doc.querySelectorAll("#bericht-summary .chip").length >= 2);
+check("Filter: Alle, Warnungen 1, Hinweise 1", [...doc.querySelectorAll("#bericht-filter .seg-chip")].map((b) => b.textContent).join("|") === "Alle|Warnungen 1|Hinweise 1" && doc.querySelector('#bericht-filter [data-filter="alle"]').getAttribute("aria-pressed") === "true");
+doc.querySelector('#bericht-filter [data-filter="hinweis"]').click();
+check("Filter Hinweise zeigt nur Hinweise", doc.querySelectorAll("#bericht-body .finding").length === 1 && doc.querySelector("#bericht-body .finding-group").dataset.sev === "hinweis" && doc.querySelector('#bericht-filter [data-filter="hinweis"]').getAttribute("aria-pressed") === "true");
+doc.querySelector('#bericht-filter [data-filter="alle"]').click();
+check("Kennzahl-Kacheln: 5, Einheiten mit Tiefe", doc.querySelectorAll("#metrics-kpis .kpi").length === 5 && doc.querySelector("#metrics-kpis .kpi").textContent.includes("2 Ebenen tief"));
+check("Einheiten je Ebene als Balken mit Zahl", doc.querySelectorAll("#metrics-levels .level").length === 2 && doc.querySelector("#metrics-levels .level-n").textContent === "1" && doc.querySelector("#metrics-levels .level-bar").getAttribute("aria-hidden") === "true");
 check("Kennzahlen im Bericht gerendert", !doc.querySelector("#metrics-box").hidden && doc.querySelectorAll("#metrics-body tr").length >= 8);
 check("CSV/Excel-Export-Link im Bericht", (doc.querySelector("#metrics-csv").getAttribute("href") || "").includes("/metrics.csv"));
 check("CSV-Button ehrlich beschriftet (CSV für Excel, W10/R4)", doc.querySelector("#metrics-csv").textContent.includes("CSV (für Excel)"));
@@ -438,6 +453,7 @@ check("Kennzahlen zeigen D-30-Ebenennamen (W10/R4)", [...doc.querySelectorAll("#
 // Ebene und Typ getrennt benannt (vorher "Abteilung 7" neben "Abteilungen 6")
 check("Kennzahlen: Ebene und Typ eindeutig benannt", [...doc.querySelectorAll("#metrics-body tr")].some((tr) => tr.textContent.startsWith("Einheiten auf Ebene Abteilung")) && [...doc.querySelectorAll("#metrics-body tr")].some((tr) => tr.textContent.startsWith("Einheiten vom Typ Abteilung")));
 const showBtn = doc.querySelector("#bericht-body .btn");
+check("Aktion traegt die Einheit im Namen", showBtn.getAttribute("aria-label") === "In Karte zeigen: Abteilung A");
 showBtn.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
 await sleep(80);
 check("Befund-Aktion wechselt zurueck zur Karte", doc.querySelector("#tab-organigramm").hidden === false && doc.querySelector("#tab-bericht").hidden === true);
@@ -598,30 +614,41 @@ await sleep(30);
 check("Tab Erstellen: nur PDFs zur Auswahl", doc.querySelector("#tab-erstellen").hidden === false && [...doc.querySelectorAll("#import-pdf option")].map((o) => o.value).join(",") === "pdf111");
 doc.querySelector("#import-run").click();
 await sleep(80);
-check("Auslesen ruft analyse und zeigt den Pruefschritt", calls.some((c) => c.url === "/api/import/pdf/pdf111/analyse" && c.method === "POST") && doc.querySelectorAll("#import-body tr").length === 3 && doc.querySelector("#import-version").value === "2026-12-01");
+check("Auslesen ruft analyse und zeigt den Pruefschritt (nur unsichere vorgewaehlt)", calls.some((c) => c.url === "/api/import/pdf/pdf111/analyse" && c.method === "POST") && doc.querySelector("#import-only-unsure").checked && doc.querySelectorAll("#import-body .import-card").length === 2 && doc.querySelector("#import-version").value === "2026-12-01");
+check("Fortschritt: 1 von 3 geprueft, als progressbar", doc.querySelector("#import-bar").getAttribute("role") === "progressbar" && doc.querySelector("#import-bar").getAttribute("aria-valuenow") === "1" && doc.querySelector("#import-bar").getAttribute("aria-valuemax") === "3" && doc.querySelector("#import-progress-text").textContent.startsWith("1 von 3"));
+doc.querySelector("#import-only-unsure").checked = false;
+doc.querySelector("#import-only-unsure").dispatchEvent(new w.Event("change", { bubbles: true }));
+check("Filter aus: alle drei Karten", doc.querySelectorAll("#import-body .import-card").length === 3);
+const card = (key) => doc.querySelector(`#import-body .import-card[data-key="${key}"]`);
 check("Zusatzinformation markiert und in der Zusammenfassung", [...doc.querySelectorAll("#import-body .badge.mut")].some((b) => b.textContent === "Zusatzinformation") && doc.querySelector("#import-summary").textContent.includes("1 Zusatzinformation"));
 check("Posten mit Person, Status und Bemerkung als Text", (() => { const items = [...doc.querySelectorAll("#import-body .import-posts li")].map((li) => li.textContent); return items.includes("Leitung: Dr. <i>Muster</i>") && items.includes("Referatsleitung (unbesetzt)") && items.includes("Vorsitz: ORR Muster · Ansprechperson bis auf Weiteres") && doc.querySelector("#import-body .import-posts i") === null; })());
-check("Pruefschritt: Namen als Text (kein HTML/XSS)", doc.querySelector("#import-body b") === null && [...doc.querySelectorAll("#import-body input[type=text]")].some((i) => i.value === "Abteilung <b>A</b>"));
-check("Unsichere Zeile markiert, sichere nicht bestaetigbar", doc.querySelectorAll("#import-body tr.import-unsure").length === 2 && doc.querySelectorAll("#import-body input[type=checkbox]:disabled").length === 1);
+check("Pruefschritt: Namen als Text (kein HTML/XSS)", doc.querySelector("#import-body b") === null && [...doc.querySelectorAll("#import-body input[type=text]")].some((i) => i.value === "Abteilung <b>A</b>") && card("a").querySelector(".import-card-title").textContent === "Abteilung <b>A</b>");
+check("Felder sichtbar beschriftet", [...card("a").querySelectorAll(".import-fields label > span")].map((s) => s.textContent).join("|") === "Name|Typ|Kürzel|Übergeordnet|Angebunden an");
+check("Unsichere Karte markiert, sichere ohne Bestaetigen", doc.querySelectorAll("#import-body .import-card.import-unsure").length === 2 && !card("m").querySelector(".import-confirm") && !!card("m").querySelector(".import-sure"));
 check("Speichern gesperrt, solange Unsicheres offen ist (nie raten)", doc.querySelector("#import-save").disabled && doc.querySelector("#import-check").textContent.includes("2 unsichere"));
 check("Kein Knopf zum Sammel-Bestaetigen", !doc.querySelector("#import-confirm-all"));
-// Spalte "Angebunden an" (D-61): nur fuer freistehende Einheiten waehlbar
-const attachSel = (i) => doc.querySelectorAll("#import-body tr")[i].querySelector("td:nth-child(7) select");
-check("Anbindung: gesperrt fuer Hauptorganisation und Einheit mit uebergeordneter", attachSel(0).disabled && attachSel(1).disabled && !attachSel(2).disabled && doc.querySelector("#import-table th:nth-child(7)").textContent === "Angebunden an");
-const parentSel = doc.querySelectorAll("#import-body tr")[1].querySelector("td:nth-child(6) select");
+// Feld "Angebunden an" (D-61): nur fuer freistehende Einheiten waehlbar
+const attachSel = (key) => card(key).querySelector('select[data-field="attached"]');
+check("Anbindung: gesperrt fuer Hauptorganisation und Einheit mit uebergeordneter", attachSel("m").disabled && attachSel("a").disabled && !attachSel("zusatz-pr").disabled);
+const parentSel = card("a").querySelector('select[data-field="parent"]');
 parentSel.value = "";
 parentSel.dispatchEvent(new w.Event("change", { bubbles: true }));
-attachSel(1).value = "m";
-attachSel(1).dispatchEvent(new w.Event("change", { bubbles: true }));
-check("Anbindung waehlbar, sobald die Einheit freistehend ist", !attachSel(1).disabled && attachSel(1).value === "m");
-for (const okBox of doc.querySelectorAll("#import-body tr.import-unsure td:nth-child(8) input")) {
-  okBox.checked = true;
-  okBox.dispatchEvent(new w.Event("change", { bubbles: true }));
-}
-check("Nach Bestaetigung speicherbar", !doc.querySelector("#import-save").disabled);
+attachSel("a").value = "m";
+attachSel("a").dispatchEvent(new w.Event("change", { bubbles: true }));
+check("Anbindung waehlbar, sobald die Einheit freistehend ist", !attachSel("a").disabled && attachSel("a").value === "m");
+// Ausschliessen und wieder aufnehmen
+const exA = card("a").querySelector(".import-exclude");
+exA.click();
+check("Ausschliessen: Karte gestrichelt, Bestaetigen gesperrt, Etikett ausgeschlossen", card("a").classList.contains("is-excluded") && card("a").querySelector(".import-confirm").disabled && card("a").querySelector(".badge").textContent === "ausgeschlossen" && exA.textContent === "Wieder aufnehmen");
+check("Fokus bleibt auf dem Knopf (kein Neuaufbau)", card("a").querySelector(".import-exclude") === exA);
+exA.click();
+check("Wieder aufgenommen", !card("a").classList.contains("is-excluded") && exA.textContent === "Ausschließen");
+for (const btn of doc.querySelectorAll("#import-body .import-card.import-unsure .import-confirm")) btn.click();
+check("Bestaetigen: aria-pressed, Etikett bestaetigt, Text bleibt", [...doc.querySelectorAll("#import-body .import-confirm")].every((b) => b.getAttribute("aria-pressed") === "true" && b.textContent === "Bestätigen") && card("a").querySelector(".badge").textContent === "bestätigt" && card("a").classList.contains("is-confirmed"));
+check("Nach Bestaetigung speicherbar, Fortschritt voll", !doc.querySelector("#import-save").disabled && doc.querySelector("#import-bar").getAttribute("aria-valuenow") === "3" && doc.querySelector("#import-check").textContent.startsWith("Alles geprüft"));
 doc.querySelector("#import-only-unsure").checked = true;
 doc.querySelector("#import-only-unsure").dispatchEvent(new w.Event("change", { bubbles: true }));
-check("Filter nur unsichere", doc.querySelectorAll("#import-body tr").length === 2);
+check("Filter nur unsichere", doc.querySelectorAll("#import-body .import-card").length === 2);
 doc.querySelector("#import-format").value = "ttl";
 doc.querySelector("#import-save").click();
 await sleep(100);
