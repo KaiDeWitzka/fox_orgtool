@@ -361,6 +361,8 @@ const I18N = {
     wiz_lbl_type: "Typ von",
     wiz_lbl_below: "unter",
     wiz_lbl_subtree: "mit allen Untereinheiten",
+    import_extra: "Zusatzinformation",
+    import_sum_extra: "Dazu {n} Zusatzinformation(en) aus freiem Text (Beauftragte, Personalrat und Ähnliches), ebenfalls zu prüfen.",
   },
   en: {
     skip: "Skip to content",
@@ -721,6 +723,8 @@ const I18N = {
     wiz_lbl_type: "Type of",
     wiz_lbl_below: "below",
     wiz_lbl_subtree: "with all sub-units",
+    import_extra: "Additional information",
+    import_sum_extra: "Plus {n} additional item(s) from free text (officers, staff council and similar), also to be checked.",
   },
 };
 
