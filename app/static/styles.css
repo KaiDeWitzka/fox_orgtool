@@ -139,6 +139,14 @@ body {
   background: var(--bg);
   color: var(--fg);
 }
+/* PDF-Upload (W14): hochgeladenes PDF selbst im Viewer zeigen */
+.pdf-embed {
+  width: 100%;
+  height: 70vh;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
 .skip-link {
   position: absolute;
   left: 8px;
