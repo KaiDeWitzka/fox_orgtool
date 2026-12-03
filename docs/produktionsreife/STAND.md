@@ -1,6 +1,6 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-03, main `1303fcb` (bis #73 gemerged, W19 D-61). W20 Design „Ruhige Werkbank“ Welle 1 (D-62) auf `vibe/design-shell-164fb6` (#75); W21 Welle 2 (D-63) auf `vibe/design-karten-164fb6`, baut auf #75 auf.
+Stand: 2026-12-03, main `f74e328` (bis #75 gemerged, W20 D-62). W21 Design „Ruhige Werkbank“ Welle 2 (D-63) auf `vibe/design-karten-164fb6`.
 
 CI-Monitoring: alle PRs #25–#51 laufend beobachtet — durchgehend grün (gitleaks, codeql ×3, ci mit test 3.12/3.13 + docker, scan ×2). Von Vibe gefixt: PR #40 (Konflikt/D-Nummern nach #41/#42), #45 (prettier + D-42-Kollision), #48 (prettier nach main-Merge + D-44→D-45). Kampagne W0–W12 produktionsreif; alle Review-Runden R2–R10 erledigt; Release-Blocker (D-40) behoben und vom Reviewer bestätigt.
 
@@ -124,7 +124,7 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W16   | Organisationsmodell: Kategorien + Hinweise (D-52)                     | erledigt            | `tests/test_orgmodell.py`                                     |
 | W17   | Organisationsmodell: Träger, Relationen, Positionsfelder (D-54)       | erledigt            | `tests/test_organisationsmodell_w17.py`                       |
 | W19   | Anbindung freistehender Einheiten (D-61)                              | erledigt            | `tests/test_anbindung.py`, UI-DOM                             |
-| W20   | Design „Ruhige Werkbank“, Welle 1 App-Hülle (D-62)                    | PR offen            | `tests/test_ui_tokens.py`, UI-DOM                             |
+| W20   | Design „Ruhige Werkbank“, Welle 1 App-Hülle (D-62)                    | erledigt            | `tests/test_ui_tokens.py`, UI-DOM                             |
 | W21   | Design „Ruhige Werkbank“, Welle 2 Karten, Bericht, Prüfschritt (D-63) | PR offen            | `tests/test_karten_stil.py`, UI-DOM                           |
 | UX-1  | Bedienung aus Nutzersicht, schnelle Punkte (D-55)                     | erledigt            | `tests/test_ui_styles.py`, UI-DOM                             |
 | UX-2  | Bedienung: aktuelles Organigramm, Karte nach oben (D-56)              | erledigt            | `tests/test_bedienung.py`, UI-DOM                             |
