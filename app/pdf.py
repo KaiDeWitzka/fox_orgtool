@@ -435,14 +435,25 @@ def _draw_radial_page(
             if pa in pos and ch in pos:
                 a, b = pos[pa], pos[ch]
                 c.line(a.x, -a.y, b.x, -b.y)
+        c.setDash(5, 4)  # Anbindungen gestrichelt (D-61, W26)
+        for pa, ch in layout.links:
+            if pa in pos and ch in pos:
+                a, b = pos[pa], pos[ch]
+                c.line(a.x, -a.y, b.x, -b.y)
+        c.setDash()
         for n in layout.nodes:
             unit = by_id[n.unit_id]
             c.setFillColor(_unit_fill(unit, sub, scheme))
             c.setStrokeColor(_k().line)
             c.setLineWidth(1.2)
             c.circle(n.x, -n.y, n.r, stroke=1, fill=1)
-            rlab = fit_text(unit.alt_name or unit.name or unit.id, 10.0, 140.0)
             c.setFillColor(_k().ink)
+            if layout.kind == "force" and n.label:  # platzierte Beschriftung wie im SVG (W26)
+                c.setFont("Vera", 10)
+                draw = {"start": c.drawString, "end": c.drawRightString}.get(n.anchor, c.drawCentredString)
+                draw(n.lx, -n.ly, n.label)
+                continue
+            rlab = fit_text(unit.alt_name or unit.name or unit.id, 10.0, 140.0)
             c.setFont("Vera", 10)
             c.drawCentredString(n.x, -n.y - n.r - 10, _clip(rlab, 30))
     c.restoreState()

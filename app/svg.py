@@ -17,6 +17,7 @@ from .layout import (
     SUN_FONT_MAX,
     Arc,
     Layout,
+    PolarNode,
     RadialLayout,
     box_lines,
     column_segments,
@@ -50,6 +51,13 @@ _CSS = """
 .ot .ot-node path,.ot .ot-node circle{fill:var(--ot-card);stroke:var(--ot-line);stroke-width:1.2}
 .ot .ot-node[data-root] .ot-card{fill:var(--ot-accent);stroke:var(--ot-accent)}
 .ot .ot-node[data-root] .ot-name,.ot .ot-node[data-root] .ot-type{fill:var(--ot-on-acc)}
+.ot .ot-node[data-root] circle{fill:var(--ot-accent);stroke:var(--ot-accent)}
+.ot .ot-attach{stroke-dasharray:5 4}
+.ot .ot-force-label{font-size:11px;paint-order:stroke;stroke:var(--ot-bg);stroke-width:3px;stroke-linejoin:round}
+.ot.ot-hood .ot-node:not(.ot-near){opacity:.5}
+.ot.ot-hood .ot-edge:not(.ot-near){opacity:.35}
+.ot.ot-hood .ot-edge.ot-near{stroke:var(--ot-accent);stroke-width:2}
+@media (prefers-reduced-motion: no-preference){.ot .ot-node,.ot .ot-edge{transition:opacity 150ms ease-out}}
 .ot .ot-node:hover .ot-card,.ot .ot-node:hover path,.ot .ot-node:hover circle,.ot .ot-node:focus-visible .ot-card,.ot .ot-node:focus-visible path,.ot .ot-node:focus-visible circle{stroke:var(--ot-accent);stroke-width:1.5}
 .ot .ot-node:focus-visible{outline:3px solid var(--ot-accent);outline-offset:2px}
 .ot .ot-node.ot-sel .ot-card,.ot .ot-node.ot-sel path,.ot .ot-node.ot-sel circle{stroke:var(--ot-accent);stroke-width:2;filter:url(#ot-ring)}
@@ -217,6 +225,33 @@ _DEFS = (
 PAD_X = 12.0
 HEAD_H = 12.0  # Kopfzeile (Kuerzel + Typ), 10/11 px
 HEAD_GAP = 5.0
+
+
+def _force_node(
+    unit: Unit,
+    n: PolarNode,
+    doc: OrgDocument,
+    selected: str | None,
+    matches: set[str],
+    scheme: str,
+    marks: dict[str, str],
+    is_root: bool,
+) -> str:
+    """Knoten der Physik-Ansicht (W26, D-70): Kreis, platzierte Beschriftung und ein eigener
+    Tooltip (vorher zeigte das Ueberfahren den Dokumenttitel)."""
+    fill = _node_fill(unit, scheme)
+    cls = _node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc), marks)
+    root_attr = ' data-root="1"' if is_root and not fill else ""
+    tip = unit.name or unit.alt_name or unit.id
+    if unit.type and unit.type != tip:
+        tip += f" ({unit.type})"
+    return (
+        f'<g class="{cls}" data-id="{escape(unit.id)}"{root_attr} tabindex="0" role="button" '
+        f'aria-label="{escape(_a11y_label(unit))}"><title>{escape(tip)}</title>'
+        f'<circle cx="{n.x:.1f}" cy="{n.y:.1f}" r="{n.r:.1f}"{fill}/>'
+        f'<text class="ot-rad-label ot-force-label" x="{n.lx:.1f}" y="{n.ly:.1f}" '
+        f'text-anchor="{n.anchor}">{escape(n.label)}</text></g>'
+    )
 
 
 def _root_ids(doc: OrgDocument) -> set[str]:
@@ -497,8 +532,19 @@ def _render_radial(
                     f'<line class="ot-edge" data-from="{escape(p)}" data-to="{escape(c)}" '
                     f'x1="{a.x:.1f}" y1="{a.y:.1f}" x2="{b.x:.1f}" y2="{b.y:.1f}"/>'
                 )
+        for p, c in layout.links:  # Anbindung ohne Unterstellung, gestrichelt (D-61, W26)
+            if p in pos and c in pos:
+                a, b = pos[p], pos[c]
+                parts.append(
+                    f'<line class="ot-edge ot-attach" data-from="{escape(p)}" data-to="{escape(c)}" '
+                    f'x1="{a.x:.1f}" y1="{a.y:.1f}" x2="{b.x:.1f}" y2="{b.y:.1f}"/>'
+                )
+        root_ids = _root_ids(doc) if layout.kind == "force" else set()
         for n in layout.nodes:
             unit = by_id[n.unit_id]
+            if layout.kind == "force":
+                parts.append(_force_node(unit, n, doc, selected, matches, scheme, marks, n.unit_id in root_ids))
+                continue
             label = wrap_text(unit.name or unit.alt_name or unit.type or unit.id)[0]
             lx, ly = polar(layout.cx, layout.cy, math.hypot(n.x - layout.cx, n.y - layout.cy) + n.r + 6, n.am)
             anchor = "start" if math.sin(n.am) >= 0 else "end"

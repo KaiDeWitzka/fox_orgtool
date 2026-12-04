@@ -31,13 +31,15 @@ const DOC = {
   ],
   relations: [{ kind: "betreut", source: "root", target: "dep1", origin: "abgeleitet" }],
 };
+const svgFor = () => SVG.replace('data-kind="force"', `data-kind="${w0ref.kind || "force"}"`);
+const w0ref = {};
 const SVG =
   '<svg class="ot" data-kind="force" role="img" aria-labelledby="ot-title ot-desc" viewBox="0 0 100 100">' +
   '<title id="ot-title">x</title><desc id="ot-desc">y</desc>' +
   '<path class="ot-edge" d="M 1 1"/>' +
   '<line class="ot-edge" data-from="root" data-to="dep1" x1="5" y1="5" x2="5" y2="20"/>' +
-  '<g class="ot-node" data-id="root" tabindex="0" role="button" aria-label="Ministerium"><rect x="0" y="0" width="10" height="10"/><text class="ot-name">Ministerium</text></g>' +
-  '<g class="ot-node" data-id="dep1" tabindex="0" role="button" aria-label="Abteilung A"><rect x="0" y="20" width="10" height="10"/><text class="ot-name">Abteilung A</text></g>' +
+  '<g class="ot-node" data-id="root" tabindex="0" role="button" aria-label="Ministerium"><circle cx="5" cy="5" r="4"/><text class="ot-name">Ministerium</text></g>' +
+  '<g class="ot-node" data-id="dep1" tabindex="0" role="button" aria-label="Abteilung A"><circle cx="5" cy="20" r="4"/><text class="ot-name">Abteilung A</text></g>' +
   "</svg>";
 
 const calls = [];
@@ -105,7 +107,7 @@ const w0 = (() => {
       return json({ documents: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: null, retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "freigegeben" }] });
     if (u === "/api/documents" && (!opts.method || opts.method === "GET"))
       return json({ documents: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" }] });
-    if (u.startsWith("/api/documents/abc123/svg")) return { ok: true, status: 200, text: async () => SVG };
+    if (u.startsWith("/api/documents/abc123/svg")) return { ok: true, status: 200, text: async () => svgFor() };
     if (u === "/api/documents/abc123/report")
       return json({ unit_count: 2, position_count: 2, finding_count: 2, by_kind: { referat_ohne_leitung: 1, nn_markierung: 1 }, by_severity: { warnung: 1, hinweis: 1 },
         metrics: { unit_count: 2, position_count: 2, tiefe: 2, breite: 1, pro_ebene: [{ ebene: 0, name: "Leitung", einheiten: 1 }, { ebene: 2, name: "Abteilung", einheiten: 1 }], abteilungen: 1, referate: 1, referate_pro_abteilung: 1.0, posten_vakant: 1, vakanz_quote: 0.5 },
@@ -190,7 +192,7 @@ const w0 = (() => {
         marks: { neu: ["neu1"], verschoben: ["dep1"], geaendert: [] },
       });
     if (u === "/api/documents/abc123") return json(DOC);
-    if (u.startsWith("/api/documents/pseudo1/svg")) return { ok: true, status: 200, text: async () => SVG };
+    if (u.startsWith("/api/documents/pseudo1/svg")) return { ok: true, status: 200, text: async () => svgFor() };
     if (u === "/api/documents/pseudo1") return json(DOC);
     if (u.startsWith("/api/documents/abc123/file") && u.includes("pseudo=1"))
       return { ok: true, status: 200, text: async () => '{"organisations":[],"pseudo":true}' };
@@ -330,8 +332,22 @@ check("Knoten fokussierbar (tabindex)", svg && svg.querySelector(".ot-node").get
   svg.dispatchEvent(new w.PointerEvent("pointermove", { bubbles: true, clientX: 140, clientY: 130 }));
   svg.dispatchEvent(new w.PointerEvent("pointerup", { bubbles: true, clientX: 140, clientY: 130 }));
   // viewBox-Breite 100 bei 200 px * scale 1 -> Faktor 0.5: dx=20, dy=15
-  check("Drag: Knoten-Transform gesetzt", (node.getAttribute("transform") || "") === "translate(20,15)");
-  check("Drag: Kante folgt dem Knoten", line.getAttribute("x1") === "25" && line.getAttribute("y1") === "20");
+  check("Drag: Knoten-Transform gesetzt", (node.getAttribute("transform") || "") === "translate(20.0,15.0)");
+  // W26: Blatt-Nachbar geht federnd mit (Faktor 0,85), Kante folgt beiden Enden
+  check("Drag: Blatt-Nachbar folgt federnd", (svg.querySelector('.ot-node[data-id="dep1"]').getAttribute("transform") || "") === "translate(17.0,12.8)");
+  check("Drag: Kante folgt dem Knoten", line.getAttribute("x1") === "25.0" && line.getAttribute("y1") === "20.0" && line.getAttribute("x2") === "22.0" && line.getAttribute("y2") === "32.8");
+  check("Drag: Anordnung zuruecksetzen sichtbar", doc.querySelector("#layout-reset").hidden === false);
+  // Tastatur: Alt+Pfeil verschiebt den fokussierten Knoten (WCAG 2.1.1)
+  node.dispatchEvent(new w.KeyboardEvent("keydown", { key: "ArrowRight", altKey: true, bubbles: true, cancelable: true }));
+  check("Tastatur: Alt+Pfeil rechts verschiebt um 16", (node.getAttribute("transform") || "") === "translate(36.0,15.0)" && node.getAttribute("aria-keyshortcuts").includes("Alt+ArrowRight"));
+  // Nachbarn hervorheben
+  node.dispatchEvent(new w.PointerEvent("pointerenter", { bubbles: false }));
+  // Regression: die Such-Klasse ot-dim blendet ein Element auf 25 % ab - am <svg> selbst waere alles blass
+check("Hover hebt Nachbarn hervor, Rest blass (ohne die Such-Klasse am SVG)", svg.classList.contains("ot-hood") && !svg.classList.contains("ot-dim") && svg.querySelector('.ot-node[data-id="dep1"]').classList.contains("ot-near") && line.classList.contains("ot-near"));
+  node.dispatchEvent(new w.PointerEvent("pointerleave", { bubbles: false }));
+  check("Verlassen ohne Auswahl hebt Hervorhebung auf", !svg.classList.contains("ot-hood"));
+  doc.querySelector("#layout-reset").click();
+  check("Zuruecksetzen: Knoten und Kante wieder am Ausgangspunkt", (node.getAttribute("transform") || "") === "translate(0.0,0.0)" && line.getAttribute("x1") === "5.0" && line.getAttribute("y2") === "20.0" && doc.querySelector("#layout-reset").hidden);
 }
 check("Viewer-Titel gesetzt", doc.querySelector("#viewer-title").textContent.includes("Beispielbehoerde"));
 check("Kartentitel zeigt Freigabestatus", doc.querySelector("#viewer-status").textContent === "Entwurf" && doc.querySelector("#viewer-status").classList.contains("badge"));
@@ -365,7 +381,8 @@ w.getComputedStyle = (el, ...rest) => {
   }
   return cs;
 };
-// Fall 1: Karte hoeher als das Fenster -> volle Breite, vertikal scrollen
+// Fall 1: Karte hoeher als das Fenster -> volle Breite, vertikal scrollen (Baum-Layout)
+w0ref.kind = "tree";
 setView(800, 600);
 doc.querySelector("#layout-select").dispatchEvent(new w.Event("change", { bubbles: true }));
 await sleep(30);
@@ -402,6 +419,16 @@ w.dispatchEvent(new w.Event("resize"));
 const wide = readTr();
 check("Fill: flache Karte fuellt die volle Hoehe (scale * 800 >= 1000)", wide.s * 800 >= 1000 - 0.5 && wide.s > 1);
 check("Fill: flache Karte ohne freien Rand (panX = 0, panY = 0)", wide.x === 0 && wide.y === 0);
+// W26: Physik-Karte passt beim Oeffnen ganz ins Fenster (vorher ragte sie nach unten hinaus)
+w0ref.kind = "force";
+setView(800, 600);
+doc.querySelector("#layout-select").dispatchEvent(new w.Event("change", { bubbles: true }));
+await sleep(30);
+{
+  const fit = readTr();
+  check("Physik: ganze Karte eingepasst und mittig (scale 0,75, panX 100)", Math.abs(fit.s - 0.75) < 1e-6 && Math.abs(fit.x - 100) < 1e-6 && fit.y === 0);
+}
+w0ref.kind = "tree";
 setView(800, 600);
 w.dispatchEvent(new w.Event("resize"));
 

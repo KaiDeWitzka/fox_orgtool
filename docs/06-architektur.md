@@ -68,6 +68,10 @@ app/db.py + app/storage.py ─ SQLite (Metadaten) + uploads/ (Originaldateien) i
   CSS-Variablen der App und, mit `brand_map`, die `--ot-*`-Variablen der Karte (höhere
   Spezifität als die Regeln im SVG). Exporte: `render_svg(brand_css=…)`, `render_pdf(brand=…)`
   über eine ContextVar je Aufruf. API in `app/api.py`, Auslieferung in `app/web.py`
+- Physik (W26, D-70): `force_layout` startet aus `radial_layout`, `_force_sim` (Raster-Abstoßung,
+  Federn, Kollision, Kraft zur Mitte), `_resolve_overlaps`, `_place_labels` (Beschriftung mit
+  Kollisionsprüfung gegen Kreise, Texte und Linien); `RadialLayout.links` für Anbindungen. Client:
+  federndes Ziehen, Nachbarn, `Alt`+Pfeile, Zurücksetzen (`wireNodeDrag` in `app.js`)
 - UI-Audit: `tests/ui_dom_check.mjs` (jsdom) prüft Struktur, aria-Attribute, Toggle,
   Tastatur- und Suche-Verhalten
 

@@ -135,7 +135,7 @@ const I18N = {
     m_referate_pro_abteilung: "Ø Referate pro Abteilung (nach Typ)",
     m_vacant: "Vakante Posten (N.N./unbesetzt)",
     m_vakanz_quote: "Vakanzquote",
-    viewer_hint: "Einheit in der Karte anklicken oder mit Tab fokussieren und Eingabe drücken.",
+    viewer_hint: "Einheit in der Karte anklicken oder mit Tab fokussieren und Eingabe drücken. In Physik und Radial verschieben Alt+Pfeiltasten die fokussierte Einheit.",
     export_svg: "SVG",
     export_pdf: "PDF",
     export_json: "JSON",
@@ -447,6 +447,7 @@ const I18N = {
     brand_reset_done: "Standard wiederhergestellt.",
     brand_logo_saved: "Logo gespeichert.",
     brand_logo_removed: "Logo entfernt.",
+    layout_reset: "Anordnung zurücksetzen",
   },
   en: {
     skip: "Skip to content",
@@ -581,7 +582,7 @@ const I18N = {
     m_referate_pro_abteilung: "Ø Referate per Abteilung (by type)",
     m_vacant: "Vacant positions (N.N./vacant)",
     m_vakanz_quote: "Vacancy rate",
-    viewer_hint: "Click a unit in the map or focus it with Tab and press Enter.",
+    viewer_hint: "Click a unit in the map or focus it with Tab and press Enter. In force and radial, Alt+arrow keys move the focused unit.",
     export_svg: "SVG",
     export_pdf: "PDF",
     export_json: "JSON",
@@ -893,6 +894,7 @@ const I18N = {
     brand_reset_done: "Standard restored.",
     brand_logo_saved: "Logo saved.",
     brand_logo_removed: "Logo removed.",
+    layout_reset: "Reset arrangement",
   },
 };
 

@@ -542,16 +542,146 @@
     wireNodeDrag(svg);
   }
 
-  // W24 (D-68): Drag&Drop in den Physik-/Radial-Ansichten (data-kind force|radial, wie
-  // fox_netmap): Knoten mit der Maus ziehen, Kanten (line[data-from/to]) folgen mit.
-  // Klick ohne Ziehen bleibt normale Auswahl.
+  // W24 (D-68), ueberarbeitet W26 (D-70): Knoten in Physik/Radial ziehen. Nachbarn gehen
+  // federnd mit (Blaetter staerker als verzweigte Knoten), Kanten folgen, die Anordnung bleibt
+  // beim Neuzeichnen erhalten, bis "Anordnung zuruecksetzen". Tastatur: Alt+Pfeile (Umschalt =
+  // feiner). Ueberfahren/Fokus/Auswahl hebt die direkten Nachbarn hervor.
+  const MOVABLE = ["radial", "force"];
+
+  function moveKey() {
+    return `${state.current || ""}|${state.layout}`;
+  }
+
+  function graphOf(svg) {
+    const adj = new Map();
+    const base = new Map();
+    svg.querySelectorAll("g.ot-node").forEach((g) => {
+      const c = g.querySelector("circle");
+      if (!c) return;
+      base.set(g.getAttribute("data-id"), [Number(c.getAttribute("cx")), Number(c.getAttribute("cy"))]);
+      adj.set(g.getAttribute("data-id"), new Set());
+    });
+    svg.querySelectorAll("line.ot-edge[data-from]").forEach((ln) => {
+      const a = ln.getAttribute("data-from");
+      const b = ln.getAttribute("data-to");
+      if (adj.has(a) && adj.has(b)) {
+        adj.get(a).add(b);
+        adj.get(b).add(a);
+      }
+    });
+    return { adj, base };
+  }
+
+  function offsetsFor() {
+    state.moves = state.moves || {};
+    const key = moveKey();
+    state.moves[key] = state.moves[key] || {};
+    return state.moves[key];
+  }
+
+  function applyOffsets(svg, graph, ids) {
+    const off = offsetsFor();
+    const touched = new Set(ids);
+    for (const id of touched) {
+      const g = svg.querySelector(`g.ot-node[data-id="${CSS.escape(id)}"]`);
+      const o = off[id] || [0, 0];
+      if (g) g.setAttribute("transform", `translate(${o[0].toFixed(1)},${o[1].toFixed(1)})`);
+    }
+    svg.querySelectorAll("line.ot-edge[data-from]").forEach((ln) => {
+      const a = ln.getAttribute("data-from");
+      const b = ln.getAttribute("data-to");
+      if (!touched.has(a) && !touched.has(b)) return;
+      const pa = graph.base.get(a);
+      const pb = graph.base.get(b);
+      if (!pa || !pb) return;
+      const oa = off[a] || [0, 0];
+      const ob = off[b] || [0, 0];
+      ln.setAttribute("x1", (pa[0] + oa[0]).toFixed(1));
+      ln.setAttribute("y1", (pa[1] + oa[1]).toFixed(1));
+      ln.setAttribute("x2", (pb[0] + ob[0]).toFixed(1));
+      ln.setAttribute("y2", (pb[1] + ob[1]).toFixed(1));
+    });
+    const reset = $("#layout-reset");
+    if (reset) reset.hidden = Object.keys(off).length === 0;
+  }
+
+  // Mitlauf-Faktoren: gezogener Knoten 1, Blatt-Nachbar 0,85, verzweigter Nachbar 0,4, weiter
+  // abnehmend; unter 0,1 bleibt alles stehen.
+  function followFactors(graph, id) {
+    const f = new Map([[id, 1]]);
+    const queue = [id];
+    while (queue.length) {
+      const cur = queue.shift();
+      for (const nb of graph.adj.get(cur) || []) {
+        if (f.has(nb)) continue;
+        const w = (graph.adj.get(nb) || new Set()).size <= 1 ? 0.85 : 0.4;
+        const val = f.get(cur) * w * (cur === id ? 1 : 0.9);
+        if (val < 0.1) continue;
+        f.set(nb, val);
+        queue.push(nb);
+      }
+    }
+    return f;
+  }
+
+  function moveNode(svg, graph, id, dx, dy, start) {
+    const off = offsetsFor();
+    const factors = followFactors(graph, id);
+    for (const [nid, k] of factors) {
+      const s0 = start.get(nid) || [0, 0];
+      off[nid] = [s0[0] + dx * k, s0[1] + dy * k];
+    }
+    applyOffsets(svg, graph, factors.keys());
+  }
+
+  function highlightNeighbours(svg, id) {
+    svg.querySelectorAll(".ot-near").forEach((el) => el.classList.remove("ot-near"));
+    if (!id) {
+      svg.classList.remove("ot-hood");
+      return;
+    }
+    const node = svg.querySelector(`g.ot-node[data-id="${CSS.escape(id)}"]`);
+    if (!node) {
+      svg.classList.remove("ot-hood");
+      return;
+    }
+    node.classList.add("ot-near");
+    svg.querySelectorAll("line.ot-edge[data-from]").forEach((ln) => {
+      const a = ln.getAttribute("data-from");
+      const b = ln.getAttribute("data-to");
+      if (a !== id && b !== id) return;
+      ln.classList.add("ot-near");
+      const other = svg.querySelector(`g.ot-node[data-id="${CSS.escape(a === id ? b : a)}"]`);
+      if (other) other.classList.add("ot-near");
+    });
+    svg.classList.add("ot-hood");
+  }
+
+  function resetMoves() {
+    const svg = $("#svg-zoom svg");
+    const off = offsetsFor();
+    const ids = Object.keys(off);
+    for (const k of ids) delete off[k];
+    if (svg) applyOffsets(svg, graphOf(svg), ids);
+  }
+
   function wireNodeDrag(svg) {
-    if (!["radial", "force"].includes(svg.getAttribute("data-kind"))) return;
+    const reset = $("#layout-reset");
+    if (!MOVABLE.includes(svg.getAttribute("data-kind"))) {
+      if (reset) reset.hidden = true;
+      return;
+    }
+    const graph = graphOf(svg);
+    applyOffsets(svg, graph, Object.keys(offsetsFor())); // Anordnung nach dem Neuzeichnen
+    const snapshot = () => {
+      const off = offsetsFor();
+      return new Map([...graph.base.keys()].map((k) => [k, (off[k] || [0, 0]).slice()]));
+    };
     let drag = null;
     svg.addEventListener("pointerdown", (ev) => {
       const g = ev.target && ev.target.closest ? ev.target.closest("g.ot-node") : null;
       if (!g || ev.button !== 0) return;
-      drag = { g, id: g.getAttribute("data-id"), x0: ev.clientX, y0: ev.clientY, moved: false };
+      drag = { id: g.getAttribute("data-id"), x0: ev.clientX, y0: ev.clientY, moved: false, start: snapshot() };
     });
     svg.addEventListener("pointermove", (ev) => {
       if (!drag) return;
@@ -559,38 +689,38 @@
       const wrap = $("#svg-wrap");
       if (!wrap || !wrap.clientWidth || !m[2]) return;
       const f = m[2] / (wrap.clientWidth * state.scale); // Bildschirm-px -> SVG-Einheiten
-      const dx = (ev.clientX - drag.x0) * f;
-      const dy = (ev.clientY - drag.y0) * f;
       if (!drag.moved && Math.hypot(ev.clientX - drag.x0, ev.clientY - drag.y0) < 4) return;
       drag.moved = true;
-      drag.g.setAttribute("transform", `translate(${dx},${dy})`);
-      svg
-        .querySelectorAll(`line.ot-edge[data-from="${drag.id}"], line.ot-edge[data-to="${drag.id}"]`)
-        .forEach((ln) => {
-          if (!ln.getAttribute("data-bx1")) {
-            ln.setAttribute("data-bx1", ln.getAttribute("x1"));
-            ln.setAttribute("data-by1", ln.getAttribute("y1"));
-            ln.setAttribute("data-bx2", ln.getAttribute("x2"));
-            ln.setAttribute("data-by2", ln.getAttribute("y2"));
-          }
-          if (ln.getAttribute("data-from") === drag.id) {
-            ln.setAttribute("x1", String(Number(ln.getAttribute("data-bx1")) + dx));
-            ln.setAttribute("y1", String(Number(ln.getAttribute("data-by1")) + dy));
-          } else {
-            ln.setAttribute("x2", String(Number(ln.getAttribute("data-bx2")) + dx));
-            ln.setAttribute("y2", String(Number(ln.getAttribute("data-by2")) + dy));
-          }
-        });
+      moveNode(svg, graph, drag.id, (ev.clientX - drag.x0) * f, (ev.clientY - drag.y0) * f, drag.start);
     });
     const stop = () => {
       if (drag && drag.moved) {
         state.suppressClick = true;
-        setTimeout(() => { state.suppressClick = false; }, 0);
+        setTimeout(() => {
+          state.suppressClick = false;
+        }, 0);
       }
       drag = null;
     };
     svg.addEventListener("pointerup", stop);
     svg.addEventListener("pointercancel", stop);
+    svg.querySelectorAll("g.ot-node").forEach((g) => {
+      const id = g.getAttribute("data-id");
+      g.setAttribute("aria-keyshortcuts", "Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown");
+      g.addEventListener("pointerenter", () => highlightNeighbours(svg, id));
+      g.addEventListener("pointerleave", () => highlightNeighbours(svg, state.selected));
+      g.addEventListener("focus", () => highlightNeighbours(svg, id));
+      g.addEventListener("blur", () => highlightNeighbours(svg, state.selected));
+      g.addEventListener("keydown", (ev) => {
+        const dirs = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+        if (!ev.altKey || !dirs[ev.key]) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        const step = ev.shiftKey ? 4 : 16;
+        moveNode(svg, graph, id, dirs[ev.key][0] * step, dirs[ev.key][1] * step, snapshot());
+      });
+    });
+    highlightNeighbours(svg, state.selected);
   }
 
   function selectUnit(id) {
@@ -598,6 +728,7 @@
     const svg = $("#svg-zoom svg");
     if (svg) {
       svg.querySelectorAll(".ot-node").forEach((n) => n.classList.toggle("ot-sel", n.getAttribute("data-id") === id));
+      if (MOVABLE.includes(svg.getAttribute("data-kind"))) highlightNeighbours(svg, id);
     }
     renderDetail(id);
   }
@@ -610,6 +741,7 @@
     state.selected = null;
     const svg = $("#svg-zoom svg");
     if (svg) svg.querySelectorAll(".ot-node.ot-sel").forEach((n) => n.classList.remove("ot-sel"));
+    if (svg && MOVABLE.includes(svg.getAttribute("data-kind"))) highlightNeighbours(svg, null);
   }
 
   function renderDetail(id) {
@@ -932,7 +1064,11 @@
       // kein Layout (z. B. jsdom ohne Groesse) oder kein viewBox: volle Breite
       state.scale = 1;
     } else {
-      state.scale = Math.min(8, Math.max(1, g.ch / g.baseH));
+      // Kreis-/Physik-Bilder ganz einpassen (W26): sonst ragte die Physik-Karte nach unten hinaus
+      const svgEl = $("#svg-zoom svg");
+      const compact = svgEl && ["force", "radial", "sunburst"].includes(svgEl.getAttribute("data-kind"));
+      state.scale = compact ? Math.min(1, g.ch / g.baseH) : Math.min(8, Math.max(1, g.ch / g.baseH));
+      if (compact) centerSmaller(g);
       g.wrap.scrollLeft = 0;
       g.wrap.scrollTop = 0;
     }
@@ -995,6 +1131,8 @@
     fitToView();
   }
   function wireZoom() {
+    const lr = $("#layout-reset");
+    if (lr) lr.addEventListener("click", resetMoves);
     $("#zoom-in").addEventListener("click", () => zoomBy(1.25));
     $("#zoom-out").addEventListener("click", () => zoomBy(0.8));
     $("#zoom-reset").addEventListener("click", resetZoom);
