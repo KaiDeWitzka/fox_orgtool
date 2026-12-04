@@ -126,7 +126,7 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W19   | Anbindung freistehender Einheiten (D-61)                              | erledigt            | `tests/test_anbindung.py`, UI-DOM                             |
 | W20   | Design „Ruhige Werkbank“, Welle 1 App-Hülle (D-62)                    | erledigt            | `tests/test_ui_tokens.py`, UI-DOM                             |
 | W21   | Design „Ruhige Werkbank“, Welle 2 Karten, Bericht, Prüfschritt (D-63) | erledigt            | `tests/test_karten_stil.py`, UI-DOM                           |
-| W22   | Export JSON+TTL, v0 + v1 lesend (D-66)                              | in Arbeit           | `tests/test_export.py`, UI-DOM                                 |
+| W22   | Export JSON+TTL, v0 + v1 lesend (D-66)                                | in Arbeit           | `tests/test_export.py`, UI-DOM                                |
 | UX-1  | Bedienung aus Nutzersicht, schnelle Punkte (D-55)                     | erledigt            | `tests/test_ui_styles.py`, UI-DOM                             |
 | UX-2  | Bedienung: aktuelles Organigramm, Karte nach oben (D-56)              | erledigt            | `tests/test_bedienung.py`, UI-DOM                             |
 
