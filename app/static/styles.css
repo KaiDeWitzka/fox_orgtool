@@ -1694,6 +1694,9 @@ th {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
+  /* absolut ab der Mitte verankert: ohne max-content stuende nur die halbe Breite zur
+     Verfuegung, und die Leiste braeche frueh um (W26) */
+  width: max-content;
   max-width: calc(100% - 32px);
   margin: 0;
   padding: 6px;

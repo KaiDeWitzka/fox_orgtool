@@ -60,7 +60,7 @@ The map uses the full screen width.
   the reference image) or **"Treemap"** (W23/D-67: tiles, area proportional to the leaf count of
   the subtree, squarified recursively — parents as a box with a title band around their children) or **"Force"** (W24/D-68: nodes repel,
   edges attract — computed server-side; in radial/force, nodes can be dragged with the mouse and
-  the edges follow). All layouts are rendered server-side, support zoom/pan and keyboard use.
+  the edges follow; details in section 20). All layouts are rendered server-side, support zoom/pan and keyboard use.
   (indented list with generous row spacing, well suited for screen readers). Units with
   `suborganizationOrientation: "vertical"` in the source document stack their sub-units
   **below each other** in the tree instead of side by side — the tree stays narrow and
@@ -430,3 +430,23 @@ Under **Settings › Appearance** the interface can be coloured in an organisati
 
 Profiles, logos and in-house fonts stay in the data volume (`./data/branding/`) and do not belong
 in the repo.
+
+## 20. Force view (W26)
+
+The force view (layout **Force**) shows the org chart as a network: units as circles, reporting
+lines as lines. Since W26 (D-70):
+
+- **Tidy from the start:** the computation starts from the tree arrangement, so branches do not
+  twist. Referate sit as a star around their (sub-)department, larger subtrees get more room.
+  Circles do not overlap. Free-standing units stay close to the main organisation, attached units
+  (section 15) sit next to their target and are joined by a dashed line.
+- **Labels:** placed on the side facing away from the parent, avoiding other labels, circles and
+  lines. Where there is no room, the abbreviation is shown. The full name is in the tooltip on
+  hover. The main organisation is shown in the accent colour.
+- **Fit:** the map fits the window completely when opened.
+- **Neighbours:** hovering, focusing or selecting a unit highlights its direct neighbours and
+  lines; everything else fades back.
+- **Moving:** drag nodes with the mouse; connected units follow with a spring (Referate more than
+  branching units). With the keyboard: focus a unit and press `Alt`+arrow keys (with `Shift` in
+  small steps). **Reset arrangement** in the view bar restores the computed arrangement. Moved
+  positions apply to this session only; SVG and PDF exports use the computed arrangement.

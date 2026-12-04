@@ -794,3 +794,21 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   Profiltexten. `/branding.css` und `/branding/logo` sind ohne Login abrufbar (Anmeldeseite);
   beide enthalten keine Organigramm-Daten. Ein SVG-Logo wird mit `sandbox`-CSP und `nosniff`
   ausgeliefert, damit es auch direkt aufgerufen kein Skript ausführt.
+
+## D-70: W26 — Physik-Ansicht überarbeitet (2026-12-04, Kai: „ja“)
+
+- **Anlass:** Kai mit Screenshot der Physik-Ansicht eines echten Plans: freistehende Einheiten am
+  Rand, verklumpte Referate, überlagerte Beschriftungen, Tooltip mit Dokumenttitel.
+- **Ursachen:** reine Abstoßung ohne Kraft zur Mitte, Abkühlung um 4 % je Schritt (nach etwa 100
+  von 300 Schritten eingefroren), Start vom Kreis ohne Hierarchie, Radius nicht berücksichtigt,
+  Beschriftung nach der Flächenmitte ausgerichtet (Radial-Logik), kein `<title>` je Knoten.
+- **Entscheidung:** Start aus dem Radial-Baum (deterministisch, ohne Verdrehungen), Federn je
+  Teilbaum, Kollision, schwache anisotrope Kraft zur Mitte (breiter als hoch, passend zum
+  Kartenfenster), Anbindung als Feder, Abstoßung im Raster (O(n) je Schritt), danach paarweises
+  Auflösen von Restüberlappungen. Beschriftung serverseitig platziert (8 Richtungen, erst frei von
+  Linien, dann nur frei von Texten und Kreisen, sonst Kürzel), damit SVG, PDF und Karte gleich
+  aussehen.
+- **Bedienung im Client:** federndes Mitziehen nach Graphabstand (Blätter 0,85, verzweigte 0,4,
+  abnehmend), Tastatur `Alt`+Pfeile (WCAG 2.1.1), Hervorhebung der Nachbarn, Zurücksetzen.
+  Gezogene Positionen gelten nur in der Sitzung; Exporte bleiben bei der berechneten Anordnung.
+  Positionen pro Dokument zu speichern wäre ein eigener Schritt.

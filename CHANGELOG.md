@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### W26: Physik-Ansicht überarbeitet (D-70)
+
+- **Berechnung:** Start aus der Baumanordnung statt vom Kreis, Federlänge je Teilbaum, Kollision mit Knotenradius, schwache Kraft zur Mitte, Anbindungen (D-61) als Feder zum Ziel, lineares Auslaufen statt Einfrieren nach etwa 100 Schritten; Abstoßung über ein Raster nur in der Nähe (300 Einheiten in 0,5 s statt 4,5 s). Fläche passt sich dem Inhalt an
+- **Fix:** freistehende Einheiten wurden an den Rand gedrückt und stauchten den Baum; Kreise überlappten; Beschriftung richtete sich nach der Mitte der Fläche und überlagerte sich; beim Überfahren erschien der Dokumenttitel statt der Einheit; die Karte ragte beim Öffnen nach unten hinaus
+- **Beschriftung** auf der vom Elternknoten abgewandten Seite mit Kollisionsprüfung gegen Texte, Kreise und Linien, Kürzel als Ersatz; Tooltip je Einheit; Hauptorganisation in Akzentfarbe; Anbindungen gestrichelt (auch im PDF)
+- **Bedienung:** Nachbarn gehen beim Ziehen federnd mit, **Anordnung zurücksetzen**, Hervorhebung der direkten Nachbarn bei Überfahren, Fokus und Auswahl, Verschieben per `Alt`+Pfeiltasten, Karte passt beim Öffnen ganz ins Fenster
+- Tests: `tests/test_layout_force.py` (keine Überlappung, freistehende nah, Beschriftungen ohne Überlappung und in der Fläche, Tooltip/Akzent, Anbindung, Laufzeit, leeres Dokument), UI-DOM (federndes Ziehen, Tastatur, Nachbarn, Zurücksetzen, Einpassen). Doku: Handbuch de+en Abschnitt 20
+
 ### W25: Branding-Profile mit Kontrastprüfung (D-69)
 
 - **Neu:** Einstellungen › **Erscheinungsbild**: Branding-Profil als JSON importieren, herunterladen (ohne Profil als Vorlage) und auf Standard zurücksetzen; Logo (SVG oder PNG) hochladen; Name in der Seitenleiste und im Fenstertitel aus dem Profil

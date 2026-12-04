@@ -545,6 +545,11 @@ class PolarNode:
     r: float
     depth: int
     am: float  # Mittelwinkel (rad, 0 = oben)
+    # Physik-Layout (W26, D-70): fertig platzierte Beschriftung (leer = wie Radial berechnen)
+    label: str = ""
+    lx: float = 0.0
+    ly: float = 0.0
+    anchor: str = "middle"
 
 
 @dataclass
@@ -557,6 +562,7 @@ class RadialLayout:
     arcs: list[Arc] = field(default_factory=list)  # sunburst
     nodes: list[PolarNode] = field(default_factory=list)  # radial
     edges: list[tuple[str, str]] = field(default_factory=list)  # radial: Eltern -> Kind
+    links: list[tuple[str, str]] = field(default_factory=list)  # Physik: Anbindung Ziel -> Einheit (D-61)
 
 
 def _leaf_count(u: Unit) -> int:
@@ -794,18 +800,225 @@ def radial_layout(doc: OrgDocument, ring_gap: float = 120.0, r0: float = 80.0) -
     )
 
 
-# --- Physik-Layout (W24/D-68, wie fox_netmap "cose"): Fruchterman-Reingold ----------------------
+# --- Physik-Layout (W24/D-68, W26/D-70): Kraftmodell mit Baum-Start ------------------------
+#
+# W26: Start aus dem Radial-Baum (keine Verdrehungen, deterministisch), Federlaenge je Teilbaum,
+# Abstossung nur in der Naehe (Raster, laeuft auch bei 300 Einheiten kurz), Kollision mit
+# Knotenradius, eine schwache Kraft zur Mitte (freistehende Einheiten bleiben nah) und eine Feder
+# von angebundenen Einheiten zu ihrem Ziel (D-61). Danach Beschriftung mit Kollisionspruefung.
 
-FORCE_W = 1600.0
+FORCE_W = 1600.0  # nur noch Richtwert fuer Tests/Altcode; die Flaeche passt sich dem Inhalt an
 FORCE_H = 1200.0
+FORCE_ITER = 220
+FORCE_K = 70.0  # Abstossungsreichweite (px)
+FORCE_LABEL_PX = 11.0
+FORCE_LABEL_MAX = 210.0
 
 
-def force_layout(doc: OrgDocument, iterations: int = 300) -> RadialLayout:
-    """Physik-Variante neben dem Radial (W24/D-68): Knoten stossen sich ab, Kanten ziehen an
-    (Fruchterman-Reingold). Deterministisch: Kreis-Init, feste Iterationen, kein Zufall."""
+def _force_radius(u: Unit, depth: int) -> float:
+    leaves = _leaf_count(u)
+    r = 7.0 + 3.0 * math.sqrt(leaves) if u.children else 7.0
+    return min(26.0 if depth == 0 else 22.0, r + (4.0 if depth == 0 else 0.0))
+
+
+def _force_sim(
+    ids: list[str],
+    pos: dict[str, list[float]],
+    radius: dict[str, float],
+    springs: list[tuple[str, str, float, float]],
+    iterations: int,
+) -> int:
+    """Kraftsimulation in place. springs: (a, b, Ruhelaenge, Staerke). Gibt die Zahl der
+    berechneten Abstossungspaare zurueck (Test: Raster statt aller Paare)."""
+    cell = FORCE_K * 3.0
+    pairs = 0
+    for it in range(iterations):
+        cool = 1.0 - it / iterations  # lineares Auslaufen statt Einfrieren
+        step = 0.08 + 0.5 * cool
+        force = {uid: [0.0, 0.0] for uid in ids}
+        grid: dict[tuple[int, int], list[str]] = {}
+        for uid in ids:
+            grid.setdefault((int(pos[uid][0] // cell), int(pos[uid][1] // cell)), []).append(uid)
+        for (gx, gy), members in grid.items():
+            near = [m for dx in (-1, 0, 1) for dy in (-1, 0, 1) for m in grid.get((gx + dx, gy + dy), ())]
+            for a in members:
+                pa, fa = pos[a], force[a]
+                for b in near:
+                    if b <= a:
+                        continue
+                    dx = pa[0] - pos[b][0]
+                    dy = pa[1] - pos[b][1]
+                    d2 = dx * dx + dy * dy
+                    if d2 > cell * cell:
+                        continue
+                    pairs += 1
+                    d = math.sqrt(d2) or 0.01
+                    f = FORCE_K * FORCE_K / d * 0.12
+                    gap = radius[a] + radius[b] + 10.0
+                    if d < gap:  # Kollision: Kreise duerfen sich nicht beruehren
+                        f += (gap - d) * 2.0
+                    ux, uy = dx / d, dy / d
+                    fa[0] += ux * f
+                    fa[1] += uy * f
+                    force[b][0] -= ux * f
+                    force[b][1] -= uy * f
+        for a, b, rest, k in springs:
+            dx = pos[b][0] - pos[a][0]
+            dy = pos[b][1] - pos[a][1]
+            d = math.hypot(dx, dy) or 0.01
+            f = (d - rest) * k
+            ux, uy = dx / d, dy / d
+            force[a][0] += ux * f
+            force[a][1] += uy * f
+            force[b][0] -= ux * f
+            force[b][1] -= uy * f
+        for uid in ids:  # Mitte: breiter als hoch, passend zum Kartenfenster
+            force[uid][0] -= pos[uid][0] * 0.006
+            force[uid][1] -= pos[uid][1] * 0.011
+        limit = 40.0 * cool + 2.0
+        for uid in ids:
+            fx, fy = force[uid][0] * step, force[uid][1] * step
+            m = math.hypot(fx, fy)
+            if m > limit:
+                fx, fy = fx / m * limit, fy / m * limit
+            pos[uid][0] += fx
+            pos[uid][1] += fy
+    return pairs
+
+
+def _resolve_overlaps(ids: list[str], pos: dict[str, list[float]], radius: dict[str, float]) -> None:
+    """Letzter Schliff: verbleibende Ueberlappungen paarweise aufloesen (deterministisch)."""
+    for _ in range(30):
+        moved = False
+        for i, a in enumerate(ids):
+            for b in ids[i + 1 :]:
+                dx = pos[b][0] - pos[a][0]
+                dy = pos[b][1] - pos[a][1]
+                d = math.hypot(dx, dy)
+                gap = radius[a] + radius[b] + 6.0
+                if d >= gap:
+                    continue
+                if d < 1e-6:
+                    dx, dy, d = 1.0, 0.0, 1.0
+                push = (gap - d) / 2 + 0.5
+                pos[a][0] -= dx / d * push
+                pos[a][1] -= dy / d * push
+                pos[b][0] += dx / d * push
+                pos[b][1] += dy / d * push
+                moved = True
+        if not moved:
+            return
+
+
+def _force_label_text(u: Unit) -> tuple[str, str]:
+    """(volle Beschriftung, Kurzform). Kurzform = Kuerzel, sonst gekuerzter Name."""
+    full = u.name or u.alt_name or u.type or u.id
+    short = u.alt_name if u.alt_name and u.alt_name != full else fit_text(full, FORCE_LABEL_PX, 70.0)
+    return fit_text(full, FORCE_LABEL_PX, FORCE_LABEL_MAX), short
+
+
+def _seg_hits_box(p: list[float], q: list[float], b: tuple[float, float, float, float]) -> bool:
+    """Schneidet die Strecke p-q das Rechteck b? (Liang-Barsky)"""
+    x0, y0 = p
+    dx, dy = q[0] - x0, q[1] - y0
+    t0, t1 = 0.0, 1.0
+    for pp, qq in ((-dx, x0 - b[0]), (dx, b[2] - x0), (-dy, y0 - b[1]), (dy, b[3] - y0)):
+        if pp == 0:
+            if qq < 0:
+                return False
+            continue
+        r = qq / pp
+        if pp < 0:
+            t0 = max(t0, r)
+        else:
+            t1 = min(t1, r)
+        if t0 > t1:
+            return False
+    return True
+
+
+def _place_labels(
+    units: list[Unit],
+    pos: dict[str, list[float]],
+    radius: dict[str, float],
+    parent: dict[str, str],
+    edge_list: list[tuple[str, str]] | None = None,
+) -> dict[str, tuple[str, float, float, str]]:
+    """Beschriftung je Knoten: bevorzugt auf der vom Elternknoten abgewandten Seite, dann
+    reihum 8 Richtungen; kollidiert alles, die Kurzform (Kuerzel). Liefert (Text, x, y, anchor)
+    mit (x, y) = Grundlinie."""
+    boxes: list[tuple[float, float, float, float]] = [
+        (
+            pos[u.id][0] - radius[u.id],
+            pos[u.id][1] - radius[u.id],
+            pos[u.id][0] + radius[u.id],
+            pos[u.id][1] + radius[u.id],
+        )
+        for u in units
+    ]
+    placed: dict[str, tuple[str, float, float, str]] = {}
+    h = FORCE_LABEL_PX + 3
+
+    segs = [(pos[a], pos[b]) for a, b in (edge_list or []) if a in pos and b in pos]
+
+    def free(b: tuple[float, float, float, float], strict: bool) -> bool:
+        if not all(b[2] <= o[0] or b[0] >= o[2] or b[3] <= o[1] or b[1] >= o[3] for o in boxes):
+            return False
+        return not strict or not any(_seg_hits_box(p, q, b) for p, q in segs)
+
+    def candidate(
+        uid: str, text: str, ang: float
+    ) -> tuple[tuple[float, float, float, float], tuple[str, float, float, str]]:
+        x, y = pos[uid]
+        r = radius[uid] + 4.0
+        w = est_text_width(text, FORCE_LABEL_PX)
+        ux, uy = math.cos(ang), math.sin(ang)
+        ax, ay = x + ux * r, y + uy * r
+        if ux > 0.38:
+            anchor, x0 = "start", ax
+        elif ux < -0.38:
+            anchor, x0 = "end", ax - w
+        else:
+            anchor, x0 = "middle", ax - w / 2
+        top = ay - h / 2 if abs(uy) < 0.92 else (ay if uy > 0 else ay - h)
+        box = (x0 - 1, top, x0 + w + 1, top + h)
+        tx = {"start": x0, "end": x0 + w, "middle": x0 + w / 2}[anchor]
+        return box, (text, tx, top + h - 4, anchor)
+
+    order = sorted(units, key=lambda u: (-radius[u.id], u.id))  # grosse Knoten zuerst
+    for u in order:
+        x, y = pos[u.id]
+        p = parent.get(u.id)
+        base = math.atan2(y - pos[p][1], x - pos[p][0]) if p in pos else math.pi / 2
+        full, short = _force_label_text(u)
+        angles = [base + s * math.pi / 4 for s in (0, 1, -1, 2, -2, 3, -3, 4)]
+        choice = None
+        # erst frei von Knoten, Texten und Linien; dann nur frei von Knoten und Texten
+        for strict in (True, False):
+            for text in (full, short):
+                for ang in angles:
+                    box, lab = candidate(u.id, text, ang)
+                    if free(box, strict):
+                        choice = (box, lab)
+                        break
+                if choice:
+                    break
+            if choice:
+                break
+        if choice is None:
+            choice = candidate(u.id, short, base)
+        boxes.append(choice[0])
+        placed[u.id] = choice[1]
+    return placed
+
+
+def force_layout(doc: OrgDocument, iterations: int = FORCE_ITER) -> RadialLayout:
+    """Physik-Ansicht (W24/D-68, ueberarbeitet W26/D-70). Deterministisch: Start aus dem
+    Radial-Baum, feste Iterationen, kein Zufall."""
     units = list(doc.iter_units())
-    n = max(len(units), 1)
     ids = [u.id for u in units]
+    by_id = {u.id: u for u in units}
+    parent = {c.id: u.id for u in units for c in u.children}
     edge_list = [(u.id, c.id) for u in units for c in u.children]
     depth_map: dict[str, int] = {}
 
@@ -816,61 +1029,70 @@ def force_layout(doc: OrgDocument, iterations: int = 300) -> RadialLayout:
 
     for root in doc.organisations:
         _depths(root, 0)
-    area = FORCE_W * FORCE_H
-    k = math.sqrt(area / n) * 1.1
-    cx, cy = FORCE_W / 2, FORCE_H / 2
-    ring0 = k * 2.2
-    pos = {
-        uid: [cx + ring0 * math.cos(2 * math.pi * i / n), cy + ring0 * math.sin(2 * math.pi * i / n)]
-        for i, uid in enumerate(ids)
-    }
-    temp = k * 2.0
-    for _ in range(iterations):
-        disp = {uid: [0.0, 0.0] for uid in ids}
-        for i in range(n):
-            for j in range(i + 1, n):
-                dx = pos[ids[i]][0] - pos[ids[j]][0]
-                dy = pos[ids[i]][1] - pos[ids[j]][1]
-                d = math.hypot(dx, dy) or 0.01
-                f = k * k / d
-                disp[ids[i]][0] += dx / d * f
-                disp[ids[i]][1] += dy / d * f
-                disp[ids[j]][0] -= dx / d * f
-                disp[ids[j]][1] -= dy / d * f
-        for a, b in edge_list:
-            dx = pos[a][0] - pos[b][0]
-            dy = pos[a][1] - pos[b][1]
-            d = math.hypot(dx, dy) or 0.01
-            f = d * d / k
-            disp[a][0] -= dx / d * f
-            disp[a][1] -= dy / d * f
-            disp[b][0] += dx / d * f
-            disp[b][1] += dy / d * f
-        for uid in ids:
-            dx, dy = disp[uid]
-            d = math.hypot(dx, dy) or 0.01
-            pos[uid][0] += dx / d * min(d, temp)
-            pos[uid][1] += dy / d * min(d, temp)
-        temp *= 0.96
-    xs = [p[0] for p in pos.values()]
-    ys = [p[1] for p in pos.values()]
-    minx, maxx, miny, maxy = min(xs), max(xs), min(ys), max(ys)
-    s = min((FORCE_W - 120) / max(maxx - minx, 1e-6), (FORCE_H - 120) / max(maxy - miny, 1e-6))
+    radius = {u.id: _force_radius(u, depth_map.get(u.id, 0)) for u in units}
+    if not units:
+        return RadialLayout(kind="force", width=320.0, height=220.0, cx=160.0, cy=110.0)
+    # Start: Radial-Baum, auf die Mitte geschoben und auf Federmass gestaucht
+    seed = radial_layout(doc, ring_gap=90.0, r0=60.0)
+    pos = {nd.unit_id: [(nd.x - seed.cx) * 0.9, (nd.y - seed.cy) * 0.9] for nd in seed.nodes}
+    for uid in ids:  # Sicherheitsnetz, falls eine Einheit im Seed fehlt
+        pos.setdefault(uid, [0.0, 0.0])
+    springs: list[tuple[str, str, float, float]] = []
+    for a, b in edge_list:
+        leaves = _leaf_count(by_id[b])
+        rest = radius[a] + radius[b] + 26.0 + 16.0 * math.sqrt(leaves)
+        springs.append((a, b, rest, 0.06 if by_id[b].children else 0.1))
+    mains = [r.id for r in doc.organisations if r.is_main] or [doc.organisations[0].id]
+    for sid, tid in doc.attached_map().items():  # angebundene Einheit nah am Ziel (D-61)
+        if sid in pos and tid in pos:
+            springs.append((tid, sid, radius[tid] + radius[sid] + 90.0, 0.05))
+    for r in doc.organisations:  # sonst freistehende Wurzeln: lose an die Hauptorganisation
+        if r.id not in mains and r.id not in doc.attached_map():
+            springs.append((mains[0], r.id, 260.0, 0.004))
+    _force_sim(ids, pos, radius, springs, iterations)
+    _resolve_overlaps(ids, pos, radius)
+    attached = [(tid, sid) for sid, tid in doc.attached_map().items() if sid in pos and tid in pos]
+    labels = _place_labels(units, pos, radius, parent, edge_list + attached)
+    # enge Box um Knoten und Beschriftungen, Raender wie die anderen Layouts
+    xs0 = [pos[u][0] - radius[u] for u in ids] + [
+        labels[u][1] - est_text_width(labels[u][0], FORCE_LABEL_PX) for u in ids
+    ]
+    xs1 = [pos[u][0] + radius[u] for u in ids] + [
+        labels[u][1] + est_text_width(labels[u][0], FORCE_LABEL_PX) for u in ids
+    ]
+    ys0 = [pos[u][1] - radius[u] for u in ids] + [labels[u][2] - FORCE_LABEL_PX for u in ids]
+    ys1 = [pos[u][1] + radius[u] for u in ids] + [labels[u][2] + 4 for u in ids]
+    ox = MARGIN - min(xs0)
+    oy = HEADER_H + MARGIN - min(ys0)
+    width = max(max(xs1) - min(xs0) + 2 * MARGIN, 320.0)
+    height = max(max(ys1) - min(ys0) + 2 * MARGIN + HEADER_H, 220.0)
     nodes = []
     for u in units:
-        x = 60.0 + (pos[u.id][0] - minx) * s
-        y = 60.0 + (pos[u.id][1] - miny) * s
-        nr = 12.0 + 2.5 * math.sqrt(max(_leaf_count(u), 1))
-        am = math.atan2(x - cx, cy - y)  # Label-Winkel (0 = oben, wie polar())
-        nodes.append(PolarNode(unit_id=u.id, x=x, y=y, r=nr, depth=depth_map.get(u.id, 0), am=am))
+        x, y = pos[u.id][0] + ox, pos[u.id][1] + oy
+        text, lx, ly, anchor = labels[u.id]
+        nodes.append(
+            PolarNode(
+                unit_id=u.id,
+                x=x,
+                y=y,
+                r=radius[u.id],
+                depth=depth_map.get(u.id, 0),
+                am=0.0,
+                label=text,
+                lx=lx + ox,
+                ly=ly + oy,
+                anchor=anchor,
+            )
+        )
     return RadialLayout(
         kind="force",
-        width=FORCE_W,
-        height=FORCE_H + HEADER_H,
-        cx=cx,
-        cy=HEADER_H + FORCE_H / 2,
+        width=width,
+        height=height,
+        cx=width / 2,
+        cy=HEADER_H + (height - HEADER_H) / 2,
         nodes=nodes,
         edges=edge_list,
+        links=[(tid, sid) for sid, tid in doc.attached_map().items() if sid in pos and tid in pos],
     )
 
 
