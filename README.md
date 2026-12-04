@@ -43,10 +43,10 @@ an jedem GitHub-Release). Alle Einstellungen als `ORGT_*`-Umgebungsvariablen, si
 
 - Upload einzelner oder mehrerer JSON/TTL-Dateien (Drag & Drop), History aller Uploads
 - Interaktive SVG-Karte: Zoom (Mausrad/Tasten/Buttons), Pan, Klick/Tastatur-Details pro
-  Einheit (Rollen, Stellvertretung, Zweck, Kontakt), Layouts „Baum“, „Indented Tree“, „Sunburst“ und „Radial“
+  Einheit (Rollen, Stellvertretung, Zweck, Kontakt), Layouts „Baum“, „Indented Tree“, „Sunburst“, „Radial“, „Treemap“ (W23) und „Physik“ mit Drag & Drop (W24/W26)
 - Suche in Einheiten/Rollen/Zwecken (clientseitig; serverseitige Volltextsuche folgt)
 - Konsistenz-Report (Tab „Bericht“ + `GET /api/documents/{uuid}/report`): Referat ohne Leitung, doppelte Leitungsrollen, N.N.-Markierungen, fehlende Elterndaten
-- Export: SVG (Datei), PDF (A0–A4 wählbar), Originaldatei-Download
+- Export: SVG (Datei), PDF (A0–A4 wählbar), JSON + TTL (W22), Originaldatei-Download
 - Editor-Tab (eigener Button): Syntax-Check & Formatieren für JSON/TTL (`POST /api/check`,
   `POST /api/format`), Bearbeiten und als neues Organigramm laden
 - Tab „Erstellen“ (W13): Organigramm aus einem PDF auslesen, unsichere Erkennungen im
