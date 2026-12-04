@@ -812,3 +812,10 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   abnehmend), Tastatur `Alt`+Pfeile (WCAG 2.1.1), Hervorhebung der Nachbarn, Zurücksetzen.
   Gezogene Positionen gelten nur in der Sitzung; Exporte bleiben bei der berechneten Anordnung.
   Positionen pro Dokument zu speichern wäre ein eigener Schritt.
+
+## D-71: W27 — eine Kennung = eine aktive Sitzung (2026-12-04, Kai: "ja, setzt das bitte um")
+
+- **Verhalten:** neue erfolgreiche Anmeldung beendet alle bisherigen Sessions derselben Kennung (`create_session` in `app/auth.py` räumt alte Tokens des Users auf); neuere Sitzung gewinnt, Sessions anderer Kennungen bleiben unberührt
+- **Unverändert:** Basic Auth für API-Clients (immer parallel), 12 h TTL, MAX_SESSIONS 200 global, Sessions im RAM (Neustart kickt alle), Logout beendet nur die eigene Session
+- **Tests:** `tests/test_login.py` — Doppel-Login gleicher Kennung: alter Token → 401, neuer → 200; zweite Kennung bleibt bei erneutem Admin-Login gültig
+- **Doku:** `docs/03-sicherheit.md` (Auth-Block), CHANGELOG, STAND.md

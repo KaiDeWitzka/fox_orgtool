@@ -19,6 +19,11 @@ Bezug IT-Grundschutz: APP.3.1 (Webanwendungen), APP.3.2 (Webserver), ORP.4
   konstante Zeitvergleich (`hmac.compare_digest`), Login-Drosselung pro IP und
   IP+Benutzer (5/20 Fehlversuche in 15 Min → 15 Min Sperre), `/api/health` und
   `/static/` bleiben öffentlich. Rollen/Freigabeprozess: Welle 8
+- **Eine Kennung = eine aktive Sitzung (W27, D-71):** Jeder erfolgreiche Login beendet alle
+  bisherigen Sessions derselben Kennung (neuere Anmeldung gewinnt); Sessions anderer Kennungen
+  bleiben unberührt. Sessions liegen im RAM (Neustart = alle Sessions ungültig), 12 h TTL,
+  global max. 200 Sessions (älteste werden verdrängt). Basic Auth für API-Clients ist davon
+  unberührt und immer parallel möglich.
 - Branding (W25, D-69): `/branding.css` und `/branding/logo` sind ohne Login abrufbar, damit die
   Anmeldeseite gefärbt ist; beide enthalten keine Organigramm-Daten. Ändern darf nur admin. Das
   CSS entsteht nur aus geprüften Hex-Werten (`#rrggbb`) und festen Schriftnamen, nie aus Texten
