@@ -223,7 +223,8 @@ def _draw_treemap_page(
         if box is None:
             return
         if unit.children:
-            c.setFillColor(parent_fill)
+            # W24: bei Farbschema faerbt sich der Eltern-Kasten dezent mit (wie die Blaetter)
+            c.setFillColor(_unit_fill(unit, sub, scheme) if scheme != "aus" else parent_fill)
             c.setStrokeColor(LINE)
             c.setLineWidth(1.0)
             c.roundRect(box.x, -box.bottom, box.w, box.h, 10, stroke=1, fill=1)

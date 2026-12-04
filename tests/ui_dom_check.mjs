@@ -32,9 +32,10 @@ const DOC = {
   relations: [{ kind: "betreut", source: "root", target: "dep1", origin: "abgeleitet" }],
 };
 const SVG =
-  '<svg class="ot" data-kind="tree" role="img" aria-labelledby="ot-title ot-desc" viewBox="0 0 100 100">' +
+  '<svg class="ot" data-kind="force" role="img" aria-labelledby="ot-title ot-desc" viewBox="0 0 100 100">' +
   '<title id="ot-title">x</title><desc id="ot-desc">y</desc>' +
   '<path class="ot-edge" d="M 1 1"/>' +
+  '<line class="ot-edge" data-from="root" data-to="dep1" x1="5" y1="5" x2="5" y2="20"/>' +
   '<g class="ot-node" data-id="root" tabindex="0" role="button" aria-label="Ministerium"><rect x="0" y="0" width="10" height="10"/><text class="ot-name">Ministerium</text></g>' +
   '<g class="ot-node" data-id="dep1" tabindex="0" role="button" aria-label="Abteilung A"><rect x="0" y="20" width="10" height="10"/><text class="ot-name">Abteilung A</text></g>' +
   "</svg>";
@@ -224,7 +225,7 @@ check("Beim Aufruf oeffnet das neueste Organigramm automatisch", doc.querySelect
 check("Toolbar sichtbar und mit Dokument aktiv", (() => { const tb = doc.querySelector(".toolbar"); return !!tb && !tb.closest("[hidden]") && doc.querySelector("#layout-select").disabled === false; })());
 check("Karte hat Randschatten und Text-Hinweis fuer verdeckte Teile", doc.querySelectorAll(".map-frame .map-edge").length === 4 && !!doc.querySelector("#map-more") && doc.querySelector("#svg-wrap").getAttribute("aria-describedby").split(" ").includes("map-more"));
 check("Kein extra Zahnrad-Button im Header (nur Nav-Tab oeffnet Einstellungen)", doc.querySelector("#btn-settings") === null);
-check("Layout-Select mit Baum + Indented + Sunburst + Radial + Treemap", [...doc.querySelectorAll("#layout-select option")].map((o) => o.value).join(",") === "tree,indented,sunburst,radial,treemap");
+check("Layout-Select mit Baum + Indented + Sunburst + Radial + Treemap + Physik", [...doc.querySelectorAll("#layout-select option")].map((o) => o.value).join(",") === "tree,indented,sunburst,radial,treemap,force");
 check("Farbschema-Select mit aus/ebenen/zweige/typen", [...doc.querySelectorAll("#scheme-select option")].map((o) => o.value).join(",") === "aus,ebenen,zweige,typen");
 check("Suche vorhanden", !!doc.querySelector("#search"));
 check("Suche in der Kopfzeile mit Beschriftung und Tastenkuerzel", !!doc.querySelector('.appbar [role="search"] #search') && doc.querySelector('label[for="search"]').textContent === "Suche" && doc.querySelector("#search-kbd").textContent === "Strg K" && doc.querySelector("#search").getAttribute("aria-keyshortcuts") === "Control+K");
@@ -280,6 +281,20 @@ const svg = doc.querySelector("#svg-zoom svg");
 check("SVG injiziert", !!svg);
 check("SVG hat 2 Knoten", svg ? svg.querySelectorAll(".ot-node").length === 2 : false);
 check("Knoten fokussierbar (tabindex)", svg && svg.querySelector(".ot-node").getAttribute("tabindex") === "0");
+// W24: Drag&Drop im Physik-Layout — Knoten ziehen, Kante folgt mit
+{
+  const wrap = doc.querySelector("#svg-wrap");
+  Object.defineProperty(wrap, "clientWidth", { value: 200, configurable: true });
+  Object.defineProperty(wrap, "clientHeight", { value: 100, configurable: true });
+  const node = svg.querySelector('.ot-node[data-id="root"]');
+  const line = svg.querySelector('line.ot-edge[data-from="root"]');
+  node.dispatchEvent(new w.PointerEvent("pointerdown", { bubbles: true, button: 0, clientX: 100, clientY: 100 }));
+  svg.dispatchEvent(new w.PointerEvent("pointermove", { bubbles: true, clientX: 140, clientY: 130 }));
+  svg.dispatchEvent(new w.PointerEvent("pointerup", { bubbles: true, clientX: 140, clientY: 130 }));
+  // viewBox-Breite 100 bei 200 px * scale 1 -> Faktor 0.5: dx=20, dy=15
+  check("Drag: Knoten-Transform gesetzt", (node.getAttribute("transform") || "") === "translate(20,15)");
+  check("Drag: Kante folgt dem Knoten", line.getAttribute("x1") === "25" && line.getAttribute("y1") === "20");
+}
 check("Viewer-Titel gesetzt", doc.querySelector("#viewer-title").textContent.includes("Beispielbehoerde"));
 check("Kartentitel zeigt Freigabestatus", doc.querySelector("#viewer-status").textContent === "Entwurf" && doc.querySelector("#viewer-status").classList.contains("badge"));
 check("Papier-Select auf Dokument-Format (A0) vorbelegt", doc.querySelector("#paper-select").value === "A0");

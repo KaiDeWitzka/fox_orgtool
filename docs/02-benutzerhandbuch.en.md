@@ -58,7 +58,9 @@ The map uses the full screen width.
   **"Sunburst"** (rings: one ring per level, angular share by number of sub-units), **"Radial"**
   (node-link in a circle: root in the center, one circular orbit per level, edges as lines — like
   the reference image) or **"Treemap"** (W23/D-67: tiles, area proportional to the leaf count of
-  the subtree, squarified recursively — parents as a box with a title band around their children). All layouts are rendered server-side, support zoom/pan and keyboard use.
+  the subtree, squarified recursively — parents as a box with a title band around their children) or **"Force"** (W24/D-68: nodes repel,
+  edges attract — computed server-side; in radial/force, nodes can be dragged with the mouse and
+  the edges follow). All layouts are rendered server-side, support zoom/pan and keyboard use.
   (indented list with generous row spacing, well suited for screen readers). Units with
   `suborganizationOrientation: "vertical"` in the source document stack their sub-units
   **below each other** in the tree instead of side by side — the tree stays narrow and
@@ -103,7 +105,7 @@ The map uses the full screen width.
   `prefers-color-scheme` or `data-theme` on the `<svg>` element).
 - Both are in the **Export** menu on the right of the header (opens on click, closes with `Esc`
   or a click outside).
-- **PDF:** choose the DIN size (DIN A4 to DIN A0) and click **PDF** — the PDF always uses the currently selected layout (tree, indented tree, sunburst, radial, treemap); — pre-filled with the
+- **PDF:** choose the DIN size (DIN A4 to DIN A0) and click **PDF** — the PDF always uses the currently selected layout (tree, indented tree, sunburst, radial, treemap, force); — pre-filled with the
   document's paper size (default A0 landscape); the tree is scaled to fit the chosen page
   (fit-to-page, multiple pages for very large trees; up to 160 units on one page; the available page area is used fully — upscaled on A0, downscaled on A4, page margin ~10 mm). In the
   PDF, **positions are inline in the box** (person + role, up to 2 positions) like in the

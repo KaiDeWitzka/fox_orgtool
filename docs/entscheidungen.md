@@ -766,3 +766,10 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Treemap** als Layout `treemap` (Karte, SVG, PDF, CLI `--layout`, API `?layout=treemap`): Kachel-Fläche proportional zur Blattzahl des Teilbaums (konsistent mit Sunburst), squarified rekursiv (Bruls et al.) — Eltern-Kasten mit Titelband, Kinder liegen im Innenbereich; im SVG/PDF ohne Kanten, Blätter als Karten/Boxen mit Posten inline (PDF)
 - Gleiche Interaktion wie die anderen Layouts: Zoom/Pan, Tastatur, aria-label je Einheit, Auswahl/Suche/Versionsvergleich-Markierungen
 - Tests: `tests/test_layout_treemap.py` (Kinder liegen innen, Fläche ∝ Blattzahl 1:2, quadratische Kacheln bei gleichen Gewichten, API 200/400, PDF, großes Beispiel); Repro-/PDF-/API-/UI-DOM-Listen auf 5 Layouts erweitert
+
+## D-68: W24 — Physik-Layout „force“ mit Drag&Drop + Treemap-Färbung (2026-12-04, Kai nach W23-Merge)
+
+- **Physik-Variante neben dem Radial** (wie fox_netmap „cose“): Layout `force` — Fruchterman-Reingold serverseitig in `app/layout.py` (`force_layout`), deterministisch (Kreis-Init, feste 300 Iterationen, kein Zufall); gerendert wie Radial (Knoten + gerade Kanten) in Karte, SVG, PDF, CLI, API `?layout=force`
+- **Drag&Drop** in Radial/Physik (`app.js`): Knoten per Maus ziehen, Kanten (`line[data-from/to]`) folgen; Klick ohne Ziehen bleibt Auswahl; Zoom-Faktor wird in SVG-Einheiten umgerechnet
+- **Bugfix Treemap-Färbung:** Eltern-Kästen blieben bei Farbschema grau — CSS-Regel `.ot-fill-i .ot-tm-parent` (25 % Deckkraft) ergänzt, PDF analog über `_unit_fill`
+- Tests: `tests/test_layout_force.py` (Determinismus, alle Einheiten/Kanten, API 200/400, PDF, Drag-Markup), Treemap-Scheme-Test, UI-DOM (Physik-Option, Drag transform + Kante); Layout-Listen auf 6 Layouts

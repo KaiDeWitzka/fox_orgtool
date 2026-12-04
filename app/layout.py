@@ -422,6 +422,8 @@ def make_layout(doc: OrgDocument, kind: str = "tree", with_positions: bool = Fal
         return radial_layout(doc)
     if kind == "treemap":
         return treemap_layout(doc, with_positions)
+    if kind == "force":
+        return force_layout(doc)
     return tree_layout(doc, with_positions)
 
 
@@ -789,6 +791,86 @@ def radial_layout(doc: OrgDocument, ring_gap: float = 120.0, r0: float = 80.0) -
         cy=cy,
         nodes=nodes,
         edges=edges,
+    )
+
+
+# --- Physik-Layout (W24/D-68, wie fox_netmap "cose"): Fruchterman-Reingold ----------------------
+
+FORCE_W = 1600.0
+FORCE_H = 1200.0
+
+
+def force_layout(doc: OrgDocument, iterations: int = 300) -> RadialLayout:
+    """Physik-Variante neben dem Radial (W24/D-68): Knoten stossen sich ab, Kanten ziehen an
+    (Fruchterman-Reingold). Deterministisch: Kreis-Init, feste Iterationen, kein Zufall."""
+    units = list(doc.iter_units())
+    n = max(len(units), 1)
+    ids = [u.id for u in units]
+    edge_list = [(u.id, c.id) for u in units for c in u.children]
+    depth_map: dict[str, int] = {}
+
+    def _depths(u: Unit, d: int) -> None:
+        depth_map[u.id] = d
+        for c in u.children:
+            _depths(c, d + 1)
+
+    for root in doc.organisations:
+        _depths(root, 0)
+    area = FORCE_W * FORCE_H
+    k = math.sqrt(area / n) * 1.1
+    cx, cy = FORCE_W / 2, FORCE_H / 2
+    ring0 = k * 2.2
+    pos = {
+        uid: [cx + ring0 * math.cos(2 * math.pi * i / n), cy + ring0 * math.sin(2 * math.pi * i / n)]
+        for i, uid in enumerate(ids)
+    }
+    temp = k * 2.0
+    for _ in range(iterations):
+        disp = {uid: [0.0, 0.0] for uid in ids}
+        for i in range(n):
+            for j in range(i + 1, n):
+                dx = pos[ids[i]][0] - pos[ids[j]][0]
+                dy = pos[ids[i]][1] - pos[ids[j]][1]
+                d = math.hypot(dx, dy) or 0.01
+                f = k * k / d
+                disp[ids[i]][0] += dx / d * f
+                disp[ids[i]][1] += dy / d * f
+                disp[ids[j]][0] -= dx / d * f
+                disp[ids[j]][1] -= dy / d * f
+        for a, b in edge_list:
+            dx = pos[a][0] - pos[b][0]
+            dy = pos[a][1] - pos[b][1]
+            d = math.hypot(dx, dy) or 0.01
+            f = d * d / k
+            disp[a][0] -= dx / d * f
+            disp[a][1] -= dy / d * f
+            disp[b][0] += dx / d * f
+            disp[b][1] += dy / d * f
+        for uid in ids:
+            dx, dy = disp[uid]
+            d = math.hypot(dx, dy) or 0.01
+            pos[uid][0] += dx / d * min(d, temp)
+            pos[uid][1] += dy / d * min(d, temp)
+        temp *= 0.96
+    xs = [p[0] for p in pos.values()]
+    ys = [p[1] for p in pos.values()]
+    minx, maxx, miny, maxy = min(xs), max(xs), min(ys), max(ys)
+    s = min((FORCE_W - 120) / max(maxx - minx, 1e-6), (FORCE_H - 120) / max(maxy - miny, 1e-6))
+    nodes = []
+    for u in units:
+        x = 60.0 + (pos[u.id][0] - minx) * s
+        y = 60.0 + (pos[u.id][1] - miny) * s
+        nr = 12.0 + 2.5 * math.sqrt(max(_leaf_count(u), 1))
+        am = math.atan2(x - cx, cy - y)  # Label-Winkel (0 = oben, wie polar())
+        nodes.append(PolarNode(unit_id=u.id, x=x, y=y, r=nr, depth=depth_map.get(u.id, 0), am=am))
+    return RadialLayout(
+        kind="force",
+        width=FORCE_W,
+        height=FORCE_H + HEADER_H,
+        cx=cx,
+        cy=HEADER_H + FORCE_H / 2,
+        nodes=nodes,
+        edges=edge_list,
     )
 
 

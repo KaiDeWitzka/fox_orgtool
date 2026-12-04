@@ -49,7 +49,7 @@ logger = get_logger("api")
 
 router = APIRouter()  # Prefix /api wird beim include_router in web.py gesetzt (v1 mountet ohne Prefix)
 
-LAYOUTS = {"tree", "indented", "sunburst", "radial", "treemap"}  # W23/D-19: Treemap
+LAYOUTS = {"tree", "indented", "sunburst", "radial", "treemap", "force"}  # W23/D-19 Treemap, W24/D-68 Force
 PAPERS = {"A0", "A1", "A2", "A3", "A4"}
 SCHEMES = {"aus", "ebenen", "zweige", "typen"}  # app/colors.py
 
