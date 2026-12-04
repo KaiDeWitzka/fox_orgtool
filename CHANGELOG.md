@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.5] — 2026-12-04
+
 ### W26: Physik-Ansicht überarbeitet (D-70)
 
 - **Berechnung:** Start aus der Baumanordnung statt vom Kreis, Federlänge je Teilbaum, Kollision mit Knotenradius, schwache Kraft zur Mitte, Anbindungen (D-61) als Feder zum Ziel, lineares Auslaufen statt Einfrieren nach etwa 100 Schritten; Abstoßung über ein Raster nur in der Nähe (300 Einheiten in 0,5 s statt 4,5 s). Fläche passt sich dem Inhalt an
@@ -236,7 +238,7 @@ Release nach der Produktionsreife-Kampagne (W0–W12, Review-Runden R2–R10 erl
 
 ### W10: Nacharbeit Review R4 + R7 + R9 (2026-12-01, D-42)
 
-- **R4 (Metriken):** `app/metrics.py` — Referate/Abteilungen exakt nach D-30-Typ via `colors.type_rank` (Referatsgruppe/Stabsreferat zählen nicht als Referat); „pro Ebene" über `colors.rank_map()` mit Ebenennamen (Leitung/Staatssekretär*innen/Abteilung/UAL-RG/Referat), Tiefe/Breite bleiben Baum-Kennzahlen; CSV-Button ehrlich „CSV (für Excel)“ (i18n de/en). Fixture `tests/fixtures/metriken.json`
+- **R4 (Metriken):** `app/metrics.py` — Referate/Abteilungen exakt nach D-30-Typ via `colors.type_rank` (Referatsgruppe/Stabsreferat zählen nicht als Referat); „pro Ebene" über `colors.rank_map()` mit Ebenennamen (Leitung/Staatssekretär\*innen/Abteilung/UAL-RG/Referat), Tiefe/Breite bleiben Baum-Kennzahlen; CSV-Button ehrlich „CSV (für Excel)“ (i18n de/en). Fixture `tests/fixtures/metriken.json`
 - **R7 (D-40, v1 nur lesend):** `app/api_v1.py` registriert nicht mehr den v0-Router, sondern eine explizite GET-Allowlist (`V1_READONLY_PATHS`: health, meta, documents, …/svg, …/pdf, …/file, …/report, …/metrics, …/metrics.csv, …/search, …/reachability, compare); Schreibzugriffe → 404/405 (auch `/settings`, `/users`, `/…/status`, `/…/pseudonymize`). Vertragstest pinnt die exakte Pfadmenge; Docstring + D-35 korrigiert; v0 unverändert
 - **R9 (Settings):** `PATCH /api/settings?dry_run=1` → `would_delete` (Vorschau ohne Seiteneffekt); Auto-Löschung (Retention/Cap) läuft nicht mehr bei jedem `GET /documents`, sondern nur bei Upload und Start (`cleanup_storage_conn` in web.py) — gesenkte Limits löschen nichts ohne Bestätigung; UI fragt mit der Zahl nach (confirm). `freigegeben` ist **kein** Löschschutz (Kai, D-42). Limits gedeckelt: `max_upload_mb` max 64, `max_files_per_request` max 20 (mem_limit 512m, Datei wird voll gelesen). D-38 ergänzt: GET /settings ohne Rollen-Check (nur non-secret), 422-statt-ignorieren ist bewusste Abweichung zu fox_netmap
 - Tests: `tests/test_nacharbeit_w10.py` (6, zuerst rot) + Anpassungen test_metrics/test_api_v1/test_settings/test_freigabe; UI-DOM +3 (dry_run vor PATCH, Abbruch ohne confirm, Ebenenname, CSV-Label). Gate grün. Doku: Handbuch de/en §6/§9/§14, 05-betrieb, .env.example, README de/en, CHANGELOG, D-42, STAND, review R4/R7/R9 erledigt, ARCHIV
@@ -257,9 +259,9 @@ Release nach der Produktionsreife-Kampagne (W0–W12, Review-Runden R2–R10 erl
 
 ### Einstellungen-Tab wie fox_netmap: Laufzeit-Einstellungen via GET/PATCH /api/settings (2026-12-01, D-38)
 
-- **Zentrales Schema** `app/settings_schema.py` (Vorbild fox_netmap): jedes `ORGT_*`-Feld mit Typ/Grenzen/Choices + Flags `exposed`/`patchable`. Container-Betrieb (`data_dir`, `host`, `port`, `auth_*`, `forwarded_allow_ips`) ist `exposed=False, patchable=False` und bleibt reine Umgebungsvariable — Kai: alles, was nicht fuer den Container-Betrieb gebraucht wird, liegt im Einstellungen-Tab
+- **Zentrales Schema** `app/settings_schema.py` (Vorbild fox*netmap): jedes `ORGT*_`-Feld mit Typ/Grenzen/Choices + Flags `exposed`/`patchable`. Container-Betrieb (`data*dir`, `host`, `port`, `auth*_`, `forwarded_allow_ips`) ist `exposed=False, patchable=False` und bleibt reine Umgebungsvariable — Kai: alles, was nicht fuer den Container-Betrieb gebraucht wird, liegt im Einstellungen-Tab
 - **Laufzeit-Einstellungen** (`lang`, `theme`, `max_upload_mb`, `max_files_per_request`, `retention_days`, `max_documents`): `GET /api/settings` liefert nur diese Felder (nie Secrets/Container-Variablen); `PATCH /api/settings` ist admin-only (403), validiert (422 bei Typ/Grenzen/Choices, Container-Felder und unbekannte Keys abgewiesen), wirkt sofort im Laufzeit-Objekt (v0 und v1 teilen es) und persistiert in der neuen `settings`-Tabelle im Daten-Volume (`apply_stored_settings` in `app/config.py`, beim Start gewinnt Gespeichertes vor Umgebung). Auch unter `/api/v1/settings` gespiegelt; `/api/meta` liefert `lang`/`theme` als Server-Defaults
-- **UI:** Tab Einstellungen mit gerahmten Gruppen (`fieldset.st-group`, wie fox_netmap): Allgemein (Theme auto/hell/dunkel, Sprache de/en) + Daten & Limits (Upload-MB, Dateien/Upload, Retention-Tage, Historie-Cap) + Hinweis, dass Container-Variablen nur per Umgebung gesetzt werden; Speichern = PATCH, Theme/Sprache wirken sofort (H/D-Schalter, UI-Sprache, localStorage); Formular fuer Nicht-Admins deaktiviert. Benutzer-Verwaltung (W8) bleibt als eigene Gruppe darunter. i18n de/en (`st_*`)
+- **UI:** Tab Einstellungen mit gerahmten Gruppen (`fieldset.st-group`, wie fox*netmap): Allgemein (Theme auto/hell/dunkel, Sprache de/en) + Daten & Limits (Upload-MB, Dateien/Upload, Retention-Tage, Historie-Cap) + Hinweis, dass Container-Variablen nur per Umgebung gesetzt werden; Speichern = PATCH, Theme/Sprache wirken sofort (H/D-Schalter, UI-Sprache, localStorage); Formular fuer Nicht-Admins deaktiviert. Benutzer-Verwaltung (W8) bleibt als eigene Gruppe darunter. i18n de/en (`st*\*`)
 - Tests: `tests/test_settings.py` (5, zuerst rot: GET nur app-Felder, PATCH persistiert + sofort wirksam (413 bei > Limit) + Restart-Persistenz, 422-Validierung + Container-Felder abgewiesen, admin-only 403/401 + GET lesend, v1-Spiegel), `/settings` in v1-Pin; UI-DOM +6 Checks (Fieldsets, Befuellung aus GET, Freischaltung admin, Env-only-Hinweis, PATCH on submit, ok-Meldung). Gate gruen. Doku: Handbuch de/en §14, 05-betrieb, .env.example, D-38, STAND, review Runde 9
 
 ### W8 / UC 7: Freigabeprozess + Benutzer/Rollen (2026-11-30)
