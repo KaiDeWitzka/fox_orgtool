@@ -43,10 +43,10 @@ attached to every GitHub release). All settings via `ORGT_*` environment variabl
 
 - Upload of single or multiple JSON/TTL files (drag & drop), history of all uploads
 - Interactive SVG map: zoom (mouse wheel/keys/buttons), pan, click/keyboard details per
-  unit (roles, deputies, purpose, contact), layouts "tree" and "indented tree"
+  unit (roles, deputies, purpose, contact), layouts "tree", "indented tree", "sunburst", "radial", "treemap" (W23) and "force" with drag & drop (W24/W26)
 - Search across units/roles/purposes (client-side; server-side full text follows)
 - Consistency report ("Report" tab + `GET /api/documents/{uuid}/report`): Referat without leadership, duplicate leadership roles, N.N. markers, missing parent data
-- Export: SVG (file), PDF (A0–A4 selectable), original file download
+- Export: SVG (file), PDF (A0–A4 selectable), JSON + TTL (W22), original file download
 - "Create" tab (W13): read an org chart from a PDF, confirm uncertain detections in a check step,
   save as JSON or TTL
 - Assistant in the "Create" tab (W15): a new org chart in five steps, levels and roles from the

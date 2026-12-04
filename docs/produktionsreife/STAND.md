@@ -1,6 +1,6 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-04, main `3a777a2` (bis #85 gemerged, W25 D-69). W26 Physik-Ansicht (D-70) auf `vibe/physik-164fb6`.
+Stand: 2026-12-04, main `e7cbe29` — Release v1.0.5 durch (Tag v1.0.5, GHCR-Image, Store foxhole #79 + Digest-Pin #80). W22–W26 gemerged (#82–#86, D-66..D-70). Doku auf 1.0.5 aktualisiert (dieser Branch).
 
 CI-Monitoring: alle PRs #25–#51 laufend beobachtet — durchgehend grün (gitleaks, codeql ×3, ci mit test 3.12/3.13 + docker, scan ×2). Von Vibe gefixt: PR #40 (Konflikt/D-Nummern nach #41/#42), #45 (prettier + D-42-Kollision), #48 (prettier nach main-Merge + D-44→D-45). Kampagne W0–W12 produktionsreif; alle Review-Runden R2–R10 erledigt; Release-Blocker (D-40) behoben und vom Reviewer bestätigt.
 
@@ -89,8 +89,8 @@ docs/07-benutzerhandbuch-bilder.md/.en.md plus SVG-Bilder unter docs/screenshots
 
 ## Getroffene Entscheidungen
 
-Siehe `docs/entscheidungen.md` (D-1 … D-27). Kurz: Stack = fox_netmap-Konventionen;
-JSON+TTL → ein Modell; Originaldaten nie ins Repo (Guard-Test); Port 8477/ORGT_*/UID 10002;
+Siehe `docs/entscheidungen.md` (D-1 … D-27). Kurz: Stack = fox*netmap-Konventionen;
+JSON+TTL → ein Modell; Originaldaten nie ins Repo (Guard-Test); Port 8477/ORGT*\*/UID 10002;
 de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 
 ## Fortsetzungsschritte
@@ -130,7 +130,7 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W23   | Treemap als 5. Layout (D-67, D-19)                                    | erledigt            | `tests/test_layout_treemap.py`                                |
 | W24   | Physik-Layout force + Drag&Drop, Treemap-Faerbung (D-68)              | erledigt            | `tests/test_layout_force.py`, UI-DOM                          |
 | W25   | Branding-Profile mit Kontrastprüfung (D-69)                           | erledigt            | `tests/test_branding.py`, UI-DOM                              |
-| W26   | Physik-Ansicht überarbeitet (D-70)                                    | PR offen            | `tests/test_layout_force.py`, UI-DOM                          |
+| W26   | Physik-Ansicht überarbeitet (D-70)                                    | erledigt            | PR #86, `tests/test_layout_force.py`, UI-DOM                  |
 | UX-1  | Bedienung aus Nutzersicht, schnelle Punkte (D-55)                     | erledigt            | `tests/test_ui_styles.py`, UI-DOM                             |
 | UX-2  | Bedienung: aktuelles Organigramm, Karte nach oben (D-56)              | erledigt            | `tests/test_bedienung.py`, UI-DOM                             |
 
