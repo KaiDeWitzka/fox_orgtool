@@ -47,6 +47,8 @@ const w0 = (() => {
   const style = w.document.createElement("style");
   style.textContent = css;
   w.document.head.appendChild(style);
+  w.URL.createObjectURL = () => "blob:http://localhost/profil"; // fehlt in jsdom
+  w.URL.revokeObjectURL = () => {};
   w.fetch = async (url, opts = {}) => {
     calls.push({ url: String(url), method: opts.method || "GET", body: opts.body ? opts.body.constructor.name : null });
     const u = String(url);
@@ -136,7 +138,43 @@ const w0 = (() => {
       return json({ ok: true, settings: { lang: b.lang, theme: b.theme, max_upload_mb: b.max_upload_mb, max_files_per_request: b.max_files_per_request, retention_days: b.retention_days, max_documents: b.max_documents } });
     }
     if (u === "/api/settings" && (!opts.method || opts.method === "GET"))
-      return json({ lang: "de", theme: "auto", max_upload_mb: 25, max_files_per_request: 20, retention_days: 90, max_documents: 20 });
+      return json({ lang: "de", theme: "auto", max_upload_mb: 25, max_files_per_request: 20, retention_days: 90, max_documents: 20, brand_map: true, brand_export: false });
+    // Branding-Profil (W25, D-69)
+    const brandView = () => ({
+      active: !!w.__brandProfile,
+      profile: w.__brandProfile || { name: "Standard", app_name: "fox_orgtool" },
+      checks: [
+        { mode: "light", fg: "fg", bg: "bg", need: 4.5, ratio: 15.2, ok: true },
+        { mode: "dark", fg: "edge", bg: "bg", need: 3, ratio: 3.4, ok: true },
+      ],
+      roles: { fg: { de: "Text", en: "Text" }, bg: { de: "Hintergrund", en: "Background" }, edge: { de: "Linien in der Karte", en: "Lines" } },
+      logo: !!w.__brandLogo,
+      brand_map: true,
+      brand_export: !!w.__brandExport,
+    });
+    if (u === "/api/branding" && (!opts.method || opts.method === "GET")) return json(brandView());
+    if (u === "/api/branding/check" && opts.method === "POST") {
+      const b = JSON.parse(opts.body);
+      if (b.name === "Schlecht")
+        return json({ ok: false, errors: ["hell: fg auf bg hat 2,10:1, nötig sind 4,50:1"], checks: [{ mode: "light", fg: "fg", bg: "bg", need: 4.5, ratio: 2.1, ok: false }] });
+      return json({ ok: true, errors: [], checks: brandView().checks, profile: b });
+    }
+    if (u === "/api/branding" && opts.method === "PUT") {
+      w.__brandProfile = JSON.parse(opts.body);
+      return json(brandView());
+    }
+    if (u === "/api/branding" && opts.method === "DELETE") {
+      w.__brandProfile = null;
+      return json(brandView());
+    }
+    if (u === "/api/branding/logo" && opts.method === "PUT") {
+      w.__brandLogo = true;
+      return json(brandView());
+    }
+    if (u === "/api/branding/logo" && opts.method === "DELETE") {
+      w.__brandLogo = false;
+      return json(brandView());
+    }
     if (u.startsWith("/api/documents/abc123/status") && opts.method === "POST")
       return json({ uuid: "abc123", status: JSON.parse(opts.body).status, previous: "entwurf" });
     if (u.startsWith("/api/compare"))
@@ -531,10 +569,10 @@ doc.querySelector("#user-add").click();
 await sleep(40);
 check("User anlegen postet /api/users", calls.some((c) => c.url === "/api/users" && c.method === "POST"));
 // --- Einstellungen-Formular (D-38, Vorbild fox_netmap) ---
-check("Settings-Formular mit 2 gruppierten Fieldsets + Benutzer-Gruppe", doc.querySelectorAll("#settings-form .st-group").length === 2 && doc.querySelectorAll('#tab-einstellungen > .st-group').length === 1);
+check("Settings-Formular mit 3 gruppierten Fieldsets (inkl. Erscheinungsbild) + Benutzer-Gruppe", doc.querySelectorAll("#settings-form .st-group").length === 3 && !!doc.querySelector("#settings-form #st-branding") && doc.querySelectorAll('#tab-einstellungen > .st-group').length === 1);
 check("Settings-Formular gefuellt aus GET /api/settings", doc.querySelector("#st-retention-days").value === "90" && doc.querySelector("#st-theme").value === "auto" && doc.querySelector("#st-lang").value === "de");
 check("Settings-Formular fuer admin freigeschaltet", !doc.querySelector("#settings-save").disabled);
-check("Betriebs-Hinweis ohne Variablennamen", doc.querySelector("#settings-form .hint").textContent.includes("Container") && !doc.querySelector("#settings-form .hint").textContent.includes("ORGT_"));
+check("Betriebs-Hinweis ohne Variablennamen", doc.querySelector("#settings-form > .hint").textContent.includes("Container") && !doc.querySelector("#settings-form .hint").textContent.includes("ORGT_"));
 w.confirm = () => true; // W10/R9: dry_run -> Bestaetigung
 doc.querySelector("#st-retention-days").value = "7";
 doc.querySelector("#settings-form").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
@@ -548,6 +586,40 @@ doc.querySelector("#st-retention-days").value = "5";
 doc.querySelector("#settings-form").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
 await sleep(40);
 check("Settings: ohne Bestaetigung kein echtes PATCH, Meldung gesetzt", realPatches() === before && doc.querySelector("#settings-msg").textContent.length > 0);
+
+// --- Branding-Profil (W25, D-69) ---
+const giveFile = (input, text, name, type) => {
+  const f = new w.File([text], name, { type });
+  if (typeof f.text !== "function") f.text = async () => text;
+  Object.defineProperty(input, "files", { value: [f], configurable: true });
+  input.dispatchEvent(new w.Event("change", { bubbles: true }));
+};
+check("Branding: Schalter aus den Einstellungen gefuellt", doc.querySelector("#st-brand-map").checked === true && doc.querySelector("#st-brand-export").checked === false);
+check("Branding: Standard aktiv, Zuruecksetzen verborgen, Vorlage herunterladbar", doc.querySelector("#brand-status").textContent.startsWith("Aktives Profil: Standard") && doc.querySelector("#brand-reset").hidden && doc.querySelector("#brand-download").getAttribute("download") === "branding-vorlage.json" && !!doc.querySelector("#brand-download").getAttribute("href"));
+check("Branding: Pruefsumme und Zeilen mit Rollennamen", doc.querySelector("#brand-checks-sum").textContent === "Kontrastprüfung: 2 von 2 bestanden" && doc.querySelector("#brand-checks-body tr td:nth-child(2)").textContent === "Text / Hintergrund");
+const putsBrand = () => calls.filter((c) => c.url === "/api/branding" && c.method === "PUT").length;
+giveFile(doc.querySelector("#brand-file"), JSON.stringify({ name: "Schlecht" }), "p.json", "application/json");
+await sleep(40);
+check("Branding: Profil mit Kontrastfehler wird nicht gespeichert, Gruende sichtbar", putsBrand() === 0 && !doc.querySelector("#brand-errors").hidden && doc.querySelector("#brand-errors li").textContent.includes("2,10:1") && doc.querySelector("#brand-msg").className.includes("err") && !!doc.querySelector("#brand-checks-body tr.brand-fail") && doc.querySelector("#brand-checks-box").open);
+giveFile(doc.querySelector("#brand-file"), "{kein json", "p.json", "application/json");
+await sleep(20);
+check("Branding: kaputtes JSON gemeldet, nichts gesendet", putsBrand() === 0 && doc.querySelector("#brand-errors li").textContent.includes("kein gültiges JSON"));
+w.__brandExport = true;
+giveFile(doc.querySelector("#brand-file"), JSON.stringify({ name: "Test<b>haus</b>", app_name: "Organigramme" }), "p.json", "application/json");
+await sleep(60);
+check("Branding: gutes Profil gespeichert und angewendet", putsBrand() === 1 && doc.querySelector("#branding-css").getAttribute("href").startsWith("/branding.css?v=") && doc.querySelector(".brand-name").textContent === "Organigramme" && doc.title.startsWith("Organigramme"));
+check("Branding: Profilname als Text (kein HTML)", doc.querySelector("#brand-status").textContent === "Aktives Profil: Test<b>haus</b>" && !doc.querySelector("#brand-status b") && !doc.querySelector("#brand-reset").hidden);
+check("Branding: Export-Links mit brand=1, wenn die Option an ist", (doc.querySelector("#export-svg").getAttribute("href") || "").includes("&brand=1") && (doc.querySelector("#export-pdf").getAttribute("href") || "").includes("&brand=1"));
+giveFile(doc.querySelector("#brand-logo-file"), "<svg xmlns='http://www.w3.org/2000/svg'/>", "logo.svg", "image/svg+xml");
+await sleep(40);
+check("Branding: Logo hochgeladen, Vorschau und Seitenleiste zeigen es", calls.some((c) => c.url === "/api/branding/logo" && c.method === "PUT" && c.body === "FormData") && !doc.querySelector("#brand-logo-preview").hidden && doc.querySelector(".brand-logo").getAttribute("src").startsWith("/branding/logo") && !doc.querySelector("#brand-logo-remove").hidden);
+doc.querySelector("#brand-logo-remove").click();
+await sleep(40);
+check("Branding: Logo entfernt, Standardlogo zurueck", doc.querySelector(".brand-logo").getAttribute("src") === "/static/logo.svg" && doc.querySelector("#brand-logo-preview").hidden);
+w.__brandExport = false;
+doc.querySelector("#brand-reset").click();
+await sleep(40);
+check("Branding: Zuruecksetzen stellt Standard her, Export-Links ohne brand", calls.some((c) => c.url === "/api/branding" && c.method === "DELETE") && doc.querySelector(".brand-name").textContent === "fox_orgtool" && !(doc.querySelector("#export-svg").getAttribute("href") || "").includes("brand=1"));
 doc.querySelector('.tab[data-tab="organigramm"]').click();
 await sleep(20);
 

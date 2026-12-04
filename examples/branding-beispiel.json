@@ -1,0 +1,52 @@
+{
+  "format": "fox_orgtool-branding",
+  "version": 1,
+  "name": "Beispielhaus",
+  "app_name": "Organigramme Beispielhaus",
+  "fonts": { "body": "open-sans", "head": "open-sans" },
+  "button_shape": "pill",
+  "light": {
+    "bg": "#f3f6f4",
+    "surface": "#ffffff",
+    "side": "#e4ece7",
+    "fg": "#172019",
+    "mut": "#4d5a52",
+    "line": "#d9e2dc",
+    "hover": "#eaf0ec",
+    "accent": "#1d6b4a",
+    "accent_fg": "#ffffff",
+    "acc_soft": "#e1efe8",
+    "primary": "#172019",
+    "primary_fg": "#ffffff",
+    "ok": "#1d6b4a",
+    "bad": "#b42318",
+    "warn_bg": "#fdf1dc",
+    "warn_fg": "#8a4a06",
+    "edge": "#6f7f75",
+    "focus": "#1d6b4a"
+  },
+  "dark": {
+    "bg": "#111613",
+    "surface": "#19201c",
+    "side": "#16221b",
+    "fg": "#e8efea",
+    "mut": "#a3b2a9",
+    "line": "#28322c",
+    "hover": "#212a24",
+    "accent": "#7fd8ac",
+    "accent_fg": "#0e1a14",
+    "acc_soft": "#1f3329",
+    "primary": "#7fd8ac",
+    "primary_fg": "#0e1a14",
+    "ok": "#7fd8ac",
+    "bad": "#f28b82",
+    "warn_bg": "#3a2a10",
+    "warn_fg": "#f5b451",
+    "edge": "#62736a",
+    "focus": "#7fd8ac"
+  },
+  "palette": {
+    "light": ["#e1efe8", "#e6ebf7", "#fbeedb", "#f2e6ef"],
+    "dark": ["#1f3329", "#232b40", "#3a2a10", "#352235"]
+  }
+}

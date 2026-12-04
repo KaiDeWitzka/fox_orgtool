@@ -1126,12 +1126,14 @@
   // Layout/Schema/Papier, per Rechtsklick kopierbar, screenreader-tauglich als Link.
   function updateExportLinks() {
     const base = state.current ? `/api/documents/${encodeURIComponent(state.current)}` : "";
+    // Branding im Export nur auf Wunsch (Einstellung brand_export, D-69)
+    const brand = state.brand && state.brand.active && state.brand.brand_export ? "&brand=1" : "";
     const svg = $("#export-svg");
     const pdf = $("#export-pdf");
     const json = $("#export-json");
     const ttl = $("#export-ttl");
     if (svg) {
-      if (base) svg.setAttribute("href", `${base}/svg?layout=${encodeURIComponent(state.layout)}&scheme=${encodeURIComponent(state.scheme)}`);
+      if (base) svg.setAttribute("href", `${base}/svg?layout=${encodeURIComponent(state.layout)}&scheme=${encodeURIComponent(state.scheme)}${brand}`);
       else svg.removeAttribute("href");
     }
     if (json) {
@@ -1144,7 +1146,7 @@
     }
     if (pdf) {
       const paper = $("#paper-select") ? $("#paper-select").value : "";
-      if (base) pdf.setAttribute("href", `${base}/pdf?paper=${encodeURIComponent(paper)}&scheme=${encodeURIComponent(state.scheme)}&layout=${encodeURIComponent(state.layout)}`);
+      if (base) pdf.setAttribute("href", `${base}/pdf?paper=${encodeURIComponent(paper)}&scheme=${encodeURIComponent(state.scheme)}&layout=${encodeURIComponent(state.layout)}${brand}`);
       else pdf.removeAttribute("href");
     }
   }
@@ -2400,9 +2402,198 @@
     ["#st-max-files", "max_files_per_request"],
     ["#st-retention-days", "retention_days"],
     ["#st-max-documents", "max_documents"],
+    ["#st-brand-map", "brand_map"],
+    ["#st-brand-export", "brand_export"],
   ];
 
+  // --- Branding-Profil (W25, D-69) ---
+  // Farben kommen als /branding.css vom Server (nur gepruefte Hex-Werte); hier nur Laden,
+  // Pruefen, Speichern und Anzeige. Alle Texte per textContent, nie innerHTML.
+  function reloadBrandingCss() {
+    const link = $("#branding-css");
+    if (link) link.setAttribute("href", `/branding.css?v=${Date.now()}`);
+  }
+
+  function applyBrandShell() {
+    const b = state.brand;
+    const name = (b && b.profile && b.profile.app_name) || "fox_orgtool";
+    const nameEl = document.querySelector(".brand-name");
+    if (nameEl) nameEl.textContent = name;
+    const logo = document.querySelector(".brand-logo");
+    if (logo) logo.setAttribute("src", b && b.logo ? `/branding/logo?v=${Date.now()}` : "/static/logo.svg");
+    const ver = $("#brand-ver") ? $("#brand-ver").textContent : "";
+    document.title = ver ? `${name} ${ver}` : name;
+  }
+
+  async function loadBranding() {
+    try {
+      state.brand = await apiJson("/api/branding");
+    } catch (e) {
+      state.brand = null; // Branding optional: ohne Antwort gilt der Standard
+    }
+    applyBrandShell();
+    renderBrandingSettings();
+    updateExportLinks();
+  }
+
+  function renderBrandChecks(checks) {
+    const body = $("#brand-checks-body");
+    if (!body) return;
+    body.replaceChildren();
+    const list = checks || [];
+    for (const c of list) {
+      const tr = document.createElement("tr");
+      if (!c.ok) tr.className = "brand-fail";
+      const roleName = (r) => {
+        const m = /^palette\[(\d+)\]$/.exec(r);
+        if (m) return `${t("brand_palette")} ${Number(m[1]) + 1}`;
+        const lab = state.brand && state.brand.roles && state.brand.roles[r];
+        return lab ? lab[currentLang() === "en" ? "en" : "de"] || r : r;
+      };
+      const cells = [
+        c.mode === "dark" ? t("theme_dunkel") : t("theme_hell"),
+        `${roleName(c.fg)} / ${roleName(c.bg)}`,
+        `${String(c.ratio).replace(".", currentLang() === "en" ? "." : ",")}:1 (${t("brand_need")} ${String(c.need).replace(".", currentLang() === "en" ? "." : ",")}:1)`,
+        c.ok ? t("brand_ok") : t("brand_fail"),
+      ];
+      for (const txt of cells) {
+        const td = document.createElement("td");
+        td.textContent = txt;
+        tr.appendChild(td);
+      }
+      body.appendChild(tr);
+    }
+    const passed = list.filter((c) => c.ok).length;
+    $("#brand-checks-sum").textContent = t("brand_checks_sum").replace("{p}", String(passed)).replace("{n}", String(list.length));
+    if (list.some((c) => !c.ok)) $("#brand-checks-box").open = true;
+  }
+
+  function renderBrandErrors(errors) {
+    const ul = $("#brand-errors");
+    ul.replaceChildren();
+    for (const e of errors || []) {
+      const li = document.createElement("li");
+      li.textContent = e;
+      ul.appendChild(li);
+    }
+    ul.hidden = !(errors && errors.length);
+  }
+
+  function renderBrandingSettings() {
+    const b = state.brand;
+    const status = $("#brand-status");
+    if (!status) return;
+    if (!b) {
+      status.textContent = "";
+      return;
+    }
+    status.textContent = b.active ? t("brand_active").replace("{name}", b.profile.name) : t("brand_standard");
+    renderBrandChecks(b.checks);
+    $("#brand-reset").hidden = !b.active;
+    const dl = $("#brand-download");
+    dl.setAttribute("download", b.active ? "branding-profil.json" : "branding-vorlage.json");
+    try {
+      const blob = new Blob([JSON.stringify(b.profile, null, 2) + "\n"], { type: "application/json" });
+      if (state.brandUrl) URL.revokeObjectURL(state.brandUrl);
+      state.brandUrl = URL.createObjectURL(blob);
+      dl.setAttribute("href", state.brandUrl);
+    } catch (e) {
+      dl.removeAttribute("href");
+    }
+    const prev = $("#brand-logo-preview");
+    prev.hidden = !b.logo;
+    if (b.logo) prev.setAttribute("src", `/branding/logo?v=${Date.now()}`);
+    $("#brand-logo-remove").hidden = !b.logo;
+  }
+
+  function brandMsg(text, ok) {
+    const msg = $("#brand-msg");
+    msg.className = "status " + (ok ? "ok" : "err");
+    msg.textContent = text;
+  }
+
+  async function importBranding(file) {
+    renderBrandErrors([]);
+    let data;
+    try {
+      data = JSON.parse(await file.text());
+    } catch (e) {
+      renderBrandErrors([t("brand_bad_json")]);
+      brandMsg(t("brand_not_saved"), false);
+      return;
+    }
+    const json = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) };
+    try {
+      const res = await apiJson("/api/branding/check", json);
+      renderBrandChecks(res.checks);
+      if (!res.ok) {
+        renderBrandErrors(res.errors);
+        brandMsg(t("brand_not_saved"), false);
+        return;
+      }
+      await apiJson("/api/branding", { ...json, method: "PUT" });
+      reloadBrandingCss();
+      await loadBranding();
+      brandMsg(t("brand_saved").replace("{name}", res.profile.name), true);
+    } catch (err) {
+      brandMsg(String(err.message || err), false);
+    }
+  }
+
+  async function resetBranding() {
+    try {
+      await apiJson("/api/branding", { method: "DELETE" });
+      reloadBrandingCss();
+      renderBrandErrors([]);
+      await loadBranding();
+      brandMsg(t("brand_reset_done"), true);
+    } catch (err) {
+      brandMsg(String(err.message || err), false);
+    }
+  }
+
+  async function uploadLogo(file) {
+    const fd = new FormData();
+    fd.append("file", file);
+    try {
+      await apiJson("/api/branding/logo", { method: "PUT", body: fd });
+      await loadBranding();
+      brandMsg(t("brand_logo_saved"), true);
+    } catch (err) {
+      const d = err && err.message ? err.message : String(err);
+      brandMsg(d, false);
+    }
+  }
+
+  async function removeLogo() {
+    try {
+      await apiJson("/api/branding/logo", { method: "DELETE" });
+      await loadBranding();
+      brandMsg(t("brand_logo_removed"), true);
+    } catch (err) {
+      brandMsg(String(err.message || err), false);
+    }
+  }
+
+  function wireBranding() {
+    const file = $("#brand-file");
+    $("#brand-import").addEventListener("click", () => file.click());
+    file.addEventListener("change", () => {
+      if (file.files && file.files[0]) importBranding(file.files[0]);
+      file.value = "";
+    });
+    $("#brand-reset").addEventListener("click", resetBranding);
+    const logo = $("#brand-logo-file");
+    $("#brand-logo").addEventListener("click", () => logo.click());
+    logo.addEventListener("change", () => {
+      if (logo.files && logo.files[0]) uploadLogo(logo.files[0]);
+      logo.value = "";
+    });
+    $("#brand-logo-remove").addEventListener("click", removeLogo);
+  }
+
   function wireEinstellungen() {
+    wireBranding();
     $("#settings-form").addEventListener("submit", saveSettings);
     $("#user-add").addEventListener("click", addUser);
   }
@@ -2414,7 +2605,10 @@
       const s = await apiJson("/api/settings");
       for (const [id, key] of SETTINGS_FIELDS) {
         const el = $(id);
-        if (el && s[key] !== undefined) el.value = s[key];
+        if (el && s[key] !== undefined) {
+          if (el.type === "checkbox") el.checked = !!s[key];
+          else el.value = s[key];
+        }
       }
       msg.textContent = "";
     } catch (err) {
@@ -2433,7 +2627,7 @@
     const body = {};
     for (const [id, key] of SETTINGS_FIELDS) {
       const el = $(id);
-      body[key] = el.type === "number" ? Number(el.value) : el.value;
+      body[key] = el.type === "checkbox" ? el.checked : el.type === "number" ? Number(el.value) : el.value;
     }
     try {
       // W10/R9: Retention/Cap senken kann Dokumente loeschen — erst dry_run, dann mit Zahl nachfragen
@@ -2456,6 +2650,9 @@
       });
       msg.className = "status ok";
       msg.textContent = t("st_saved");
+      // Branding-Schalter (D-69): Karte neu einfaerben, Export-Links anpassen
+      reloadBrandingCss();
+      await loadBranding();
       // Theme + Sprache sofort anwenden
       if (body.theme === "auto") {
         storage.remove("orgtool-theme");
@@ -2467,6 +2664,7 @@
       if (body.lang) {
         storage.set("orgtool-lang", body.lang);
         applyI18n();
+        renderBrandingSettings();
         labelShortcut();
         msg.textContent = t("st_saved");
       }
@@ -2837,7 +3035,7 @@
       window.__orgtool_meta_lang = meta.lang; // Server-Default Sprache (Einstellungen-Tab, D-38)
       window.__orgtool_meta_theme = meta.theme; // Server-Default Theme
       $("#brand-ver").textContent = `v${meta.version}`;
-      document.title = `fox_orgtool v${meta.version}`;
+      document.title = `fox_orgtool v${meta.version}`; // mit Profil: applyBrandShell setzt den Namen
       state.role = meta.role || null; // UC7: Rolle aus der Auth-Middleware (null = Auth aus)
       state.examples = String(meta.examples || "")
         .split(",")
@@ -2848,6 +3046,7 @@
     }
     initTheme();
     applyI18n();
+    loadBranding(); // Profil-Name, Logo, Export-Option (ohne Warten; Standard bis zur Antwort)
     $("#theme-toggle").addEventListener("click", toggleTheme);
     $("#btn-logout").addEventListener("click", async () => {
       try {

@@ -773,3 +773,24 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Drag&Drop** in Radial/Physik (`app.js`): Knoten per Maus ziehen, Kanten (`line[data-from/to]`) folgen; Klick ohne Ziehen bleibt Auswahl; Zoom-Faktor wird in SVG-Einheiten umgerechnet
 - **Bugfix Treemap-Färbung:** Eltern-Kästen blieben bei Farbschema grau — CSS-Regel `.ot-fill-i .ot-tm-parent` (25 % Deckkraft) ergänzt, PDF analog über `_unit_fill`
 - Tests: `tests/test_layout_force.py` (Determinismus, alle Einheiten/Kanten, API 200/400, PDF, Drag-Markup), Treemap-Scheme-Test, UI-DOM (Physik-Option, Drag transform + Kante); Layout-Listen auf 6 Layouts
+
+## D-69: W25 — Branding-Profile mit Kontrastprüfung (2026-12-04, Kai: „Also go“)
+
+- **Anlass:** Kai möchte die Oberfläche nach Kriterien einfärben, um ein Branding zu ermöglichen,
+  und hat dazu den Web-Styleguide eines Hauses vorgelegt. Vorschau auf der Design-Fläche.
+- **Profil statt Farbwähler:** ein JSON-Profil mit festen Rollen (18 je Modus hell und dunkel),
+  bis zu 10 Zweigfarben, zwei erlaubten Schriften, Knopfform, App-Name. Die Kriterien sind die
+  WCAG-Regeln: jede Rolle wird gegen ihren Grund geprüft (Text 4,5:1, Linien und Fokus 3:1),
+  Zweigfarben gegen den Text. Verfehlt ein Paar die Regel, wird nichts gespeichert.
+- **Nicht im Repo (Kai):** Hausprofile, Logos und lizenzpflichtige Schriften liegen nur im
+  Daten-Volume. Das Repo hat nur die Funktion und ein neutrales Beispielprofil.
+- **Schrift:** Eine lizenzpflichtige Hausschrift liegt nicht als Webfont vor (Kai). Mitgeliefert
+  werden Inter und Open Sans (beide SIL OFL), mehr Schriften lädt die App nicht.
+- **Organigramm auf Wunsch (Kai):** Karte am Bildschirm per Schalter (Standard an), SVG- und
+  PDF-Export per zweitem Schalter (Standard aus, Exporte bleiben neutral). Im PDF gelten die
+  hellen Rollen; die Hauptorganisation erhält den Akzent nur ohne Farbschema und ohne eigene
+  Dokumentfarbe.
+- **Sicherheit:** CSS entsteht nur aus geprüften Hex-Werten und festen Schriftnamen, nie aus
+  Profiltexten. `/branding.css` und `/branding/logo` sind ohne Login abrufbar (Anmeldeseite);
+  beide enthalten keine Organigramm-Daten. Ein SVG-Logo wird mit `sandbox`-CSP und `nosniff`
+  ausgeliefert, damit es auch direkt aufgerufen kein Skript ausführt.

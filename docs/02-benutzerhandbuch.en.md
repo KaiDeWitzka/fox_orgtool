@@ -407,3 +407,26 @@ Since W20 (D-62) the app has a calm, matter-of-fact shell:
   9); in the check step one card per unit with a fixed bottom bar (section 16).
 - **Motion:** panels and menus fade in within 150–200 ms. With "reduce motion" set in the OS, they
   only cross-fade.
+
+## 19. Appearance: branding profiles (W25)
+
+Under **Settings › Appearance** the interface can be coloured in an organisation's colours
+(admin only).
+
+- **Import profile (.json):** the profile defines 18 colour roles each for light and dark
+  (background, surface, sidebar, text, accent, primary button, error, lines, focus and so on),
+  up to 10 branch colours for the colour schemes, the font (Inter or Open Sans), the button shape
+  (rounded or pill) and the name in the sidebar.
+- **Check before saving:** every colour is checked against its background: text 4.5:1, lines and
+  focus 3:1 (WCAG 2.1 AA). If a pair misses its rule, the profile is **not** applied; the check
+  table shows which pair fails and by how much.
+- **Download profile:** returns the active profile, or the standard as a template to adapt. A
+  neutral example is in `examples/branding-beispiel.json`.
+- **Logo:** SVG or PNG, up to 512 KB, shown in the sidebar and on the login page.
+- **Colour the org chart:** "Colour the org chart on screen with the profile" (default on)
+  colours cards, lines and selection; "Also colour SVG and PDF exports" (default off) applies to
+  exports. Both switches are applied with **Save**. The PDF uses the profile's light colours.
+- **Reset to standard** removes the profile; the logo stays until removed separately.
+
+Profiles, logos and in-house fonts stay in the data volume (`./data/branding/`) and do not belong
+in the repo.
