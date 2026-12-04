@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ## [1.0.5] — 2026-12-04
+
 ### W26: Physik-Ansicht überarbeitet (D-70)
 
 - **Berechnung:** Start aus der Baumanordnung statt vom Kreis, Federlänge je Teilbaum, Kollision mit Knotenradius, schwache Kraft zur Mitte, Anbindungen (D-61) als Feder zum Ziel, lineares Auslaufen statt Einfrieren nach etwa 100 Schritten; Abstoßung über ein Raster nur in der Nähe (300 Einheiten in 0,5 s statt 4,5 s). Fläche passt sich dem Inhalt an
