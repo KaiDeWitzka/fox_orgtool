@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### W27: eine Kennung = eine aktive Sitzung (D-71)
+
+- **Neu:** Jeder erfolgreiche Login beendet alle bisherigen Sessions derselben Kennung (neuere Anmeldung gewinnt); andere Kennungen bleiben unberührt. Basic Auth für API-Clients ist unberührt
+- Tests: `tests/test_login.py` (+2: alte Session derselben Kennung → 401, andere Kennung bleibt gültig)
+
 ## [1.0.5] — 2026-12-04
 
 ### W26: Physik-Ansicht überarbeitet (D-70)

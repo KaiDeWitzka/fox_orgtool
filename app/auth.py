@@ -60,6 +60,9 @@ def create_session(username: str) -> str:
     now = time.time()
     token = secrets.token_urlsafe(32)
     with _sessions_lock:
+        # W27/D-71: eine Kennung = eine aktive Sitzung; neue Anmeldung beendet alle alten Sessions derselben Kennung
+        for old in [t for t, (u, _exp) in SESSIONS.items() if u == username]:
+            del SESSIONS[old]
         SESSIONS[token] = (username, now + SESSION_TTL)
     global _last_prune
     if now - _last_prune > _PRUNE_EVERY:

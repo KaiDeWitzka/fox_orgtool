@@ -92,3 +92,31 @@ def test_env_pass_ueberschreibt_bestehenden_store(tmp_path) -> None:
     c2 = make_client(tmp_path, auth_enabled=True, auth_user="admin", auth_pass="ci-secret")
     assert c2.post("/api/login", json={"username": "admin", "password": "ci-secret"}).status_code == 200
     assert not (Path(tmp_path) / "data" / "initial-admin-password.txt").exists()
+
+
+def test_neue_anmeldung_beendet_alte_session_derselben_kennung(auth_client) -> None:
+    """W27/D-71: eine Kennung = eine aktive Sitzung; der neuere Login gewinnt."""
+    c = auth_client
+    t1 = c.post("/api/login", json={"username": "admin", "password": "ci-secret"}).cookies.get("orgtool_session")
+    t2 = c.post("/api/login", json={"username": "admin", "password": "ci-secret"}).cookies.get("orgtool_session")
+    assert t1 and t2 and t1 != t2
+    assert c.get("/api/meta", cookies={"orgtool_session": t1}).status_code == 401  # alte Session gekickt
+    assert c.get("/api/meta", cookies={"orgtool_session": t2}).status_code == 200
+
+
+def test_andere_kennung_bleibt_von_neuer_anmeldung_unberuehrt(auth_client) -> None:
+    """W27/D-71: Sessions anderer Kennungen werden durch einen neuen Login nicht beendet."""
+    import base64
+
+    c = auth_client
+    good = {"Authorization": "Basic " + base64.b64encode(b"admin:ci-secret").decode()}
+    r = c.post("/api/users", json={"name": "editor1", "password": "editor-pass-1", "role": "editor"}, headers=good)
+    assert r.status_code in (200, 201)
+    t_admin1 = c.post("/api/login", json={"username": "admin", "password": "ci-secret"}).cookies.get("orgtool_session")
+    t_editor = c.post("/api/login", json={"username": "editor1", "password": "editor-pass-1"}).cookies.get(
+        "orgtool_session"
+    )
+    t_admin2 = c.post("/api/login", json={"username": "admin", "password": "ci-secret"}).cookies.get("orgtool_session")
+    assert c.get("/api/meta", cookies={"orgtool_session": t_admin1}).status_code == 401
+    assert c.get("/api/meta", cookies={"orgtool_session": t_editor}).status_code == 200
+    assert c.get("/api/meta", cookies={"orgtool_session": t_admin2}).status_code == 200
