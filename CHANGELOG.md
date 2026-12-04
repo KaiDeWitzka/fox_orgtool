@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### W23: Treemap-Layout (D-67, Go von Kai für D-19)
+
+- **Neu:** Layout **Treemap** (`?layout=treemap` in Karte, SVG, PDF und CLI `--layout`) — Kacheln, Fläche proportional zur Blattzahl des Teilbaums (wie Sunburst), squarified rekursiv; Eltern als Kasten mit Titelband um ihre Kinder, Blätter als Karten. Gleiche Interaktion/a11y wie der Baum (Tastatur, aria-label, Auswahl/Suche/Vergleich)
+- `LAYOUTS` + CLI-`choices` um `treemap` erweitert; UI-Layout-Select + i18n de/en
+- Tests: `tests/test_layout_treemap.py` (Geometrie: Kinder innen, Fläche ∝ Blattzahl, quadratische Kacheln, API/SVG/PDF, großes Beispiel); bestehende Layout-Listen (repro/pdf/api/UI-DOM) auf 5 Layouts erweitert
+
 ### W22: Export als JSON + TTL (D-66)
 
 - **Neu:** `GET /api/documents/{uuid}/export?format=json|ttl` exportiert das geprüfte Modell als JSON oder TTL — auch für per PDF importierte Organigramme; `?pseudo=1` pseudonymisiert (Dateiname mit `-pseudonymisiert`)

@@ -48,7 +48,7 @@ def cmd_parse(argv: list[str]) -> int:
     p.add_argument("datei")
     p.add_argument("--svg")
     p.add_argument("--pdf")
-    p.add_argument("--layout", default="tree", choices=["tree", "indented", "sunburst", "radial"])
+    p.add_argument("--layout", default="tree", choices=["tree", "indented", "sunburst", "radial", "treemap"])
     p.add_argument(
         "--paper",
         default="",

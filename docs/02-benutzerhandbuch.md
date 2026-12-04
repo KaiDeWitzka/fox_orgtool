@@ -56,8 +56,10 @@ Die Karte nutzt die volle Bildschirmbreite.
   sowie Adresse und Kontakt.
 - **Layout:** „Baum“ (klassisches Organigramm, kompakte Kästchen — wenig Scrollen),
   „Indented Tree“ (eingerückte Liste), **„Sunburst“** (Ringe: eine Ebene pro Ring, Winkelanteil
-  nach Anzahl der Untereinheiten) oder **„Radial“** (Node-Link im Kreis: Wurzel innen, eine
-  Kreisbahn pro Ebene, Kanten als Linien — wie das Referenzbild). Alle Layouts sind serverseitig
+  nach Anzahl der Untereinheiten), **„Radial“** (Node-Link im Kreis: Wurzel innen, eine
+  Kreisbahn pro Ebene, Kanten als Linien — wie das Referenzbild) oder **„Treemap“** (W23/D-67:
+  Kacheln, Fläche proportional zur Blattzahl des Teilbaums, squarified rekursiv — Eltern als
+  Kasten mit Titelband um ihre Kinder). Alle Layouts sind serverseitig
   gerendert, zoomen/pannen und sind per Tastatur bedienbar. (eingerückte Liste mit großzügigem Zeilenabstand, auch für Screenreader
   gut geeignet). Einheiten mit `suborganizationOrientation: "vertical"` im Quelldokument
   stapeln ihre Untereinheiten im Baum **untereinander** statt nebeneinander — der Baum
@@ -114,7 +116,7 @@ Die Karte nutzt die volle Bildschirmbreite.
   über `prefers-color-scheme` bzw. `data-theme` am `<svg>`-Element).
 - Beides steckt im Menü **Exportieren** rechts in der Kopfzeile (öffnet mit Klick, schließt mit
   `Esc` oder Klick daneben).
-- **PDF:** DIN-Format wählen (DIN A4 bis DIN A0) und **PDF** klicken — das PDF nutzt immer das aktuell gewählte Layout (Baum, Indented Tree, Sunburst, Radial); — vorbelegt ist das
+- **PDF:** DIN-Format wählen (DIN A4 bis DIN A0) und **PDF** klicken — das PDF nutzt immer das aktuell gewählte Layout (Baum, Indented Tree, Sunburst, Radial, Treemap); — vorbelegt ist das
   Papierformat des Dokuments (Default A0 landscape); die Skalierung passt den Baum auf die
   gewählte Seite an (fit-to-page, bei sehr großen Bäumen mehrere Seiten; bis 160 Einheiten
   eine Seite; die verfügbare Fläche wird voll ausgenutzt — auf A0 wird hoch-, auf A4 heruntergerechnet, Seitenrand ca. 10 mm). Im PDF stehen **Posten inline im Kästchen** (Person + Rolle, bis zu 2 Posten)

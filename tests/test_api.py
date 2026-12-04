@@ -59,7 +59,7 @@ def test_upload_json_and_ttl(client) -> None:
     svg_ind = client.get(f"/api/documents/{uuid}/svg?layout=indented")
     assert svg_ind.status_code == 200
     assert 'data-kind="indented"' in svg_ind.text
-    for kind in ("sunburst", "radial"):
+    for kind in ("sunburst", "radial", "treemap"):
         svg_r = client.get(f"/api/documents/{uuid}/svg?layout={kind}")
         assert svg_r.status_code == 200
         assert f'data-kind="{kind}"' in svg_r.text
@@ -98,7 +98,7 @@ def test_pdf_layout_param(client) -> None:
     """PDF-Export nutzt das gewaehlte Layout (alle vier), unbekanntes Layout -> 400."""
     files = [("files", (MINI_JSON.name, MINI_JSON.read_bytes(), "application/json"))]
     uuid = client.post("/api/documents", files=files).json()["created"][0]["uuid"]
-    for kind in ("tree", "indented", "sunburst", "radial"):
+    for kind in ("tree", "indented", "sunburst", "radial", "treemap"):
         r = client.get(f"/api/documents/{uuid}/pdf?layout={kind}&paper=A3&scheme=ebenen")
         assert r.status_code == 200, kind
         assert r.content.startswith(b"%PDF-"), kind

@@ -760,3 +760,9 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **v1:** Pfad in `V1_READONLY_PATHS` aufgenommen (lesend, eigener Vertrag via OpenAPI-Test gepinnt)
 - **UI:** Export-Menü um **JSON** und **TTL** erweitert (echte `<a download>`-Links wie SVG/PDF) + i18n de/en
 - **Tests:** `tests/test_export.py` (Round-Trip durch `parse_document`, pseudo ohne Klarnamen, 400, PDF-Dokument, v1-Vertrag 200/405/400), UI-DOM um Menü-Links ergänzt
+
+## D-67: W23 — Treemap als fünftes Layout (2026-12-04, Kai: "D-19 Go")
+
+- **Treemap** als Layout `treemap` (Karte, SVG, PDF, CLI `--layout`, API `?layout=treemap`): Kachel-Fläche proportional zur Blattzahl des Teilbaums (konsistent mit Sunburst), squarified rekursiv (Bruls et al.) — Eltern-Kasten mit Titelband, Kinder liegen im Innenbereich; im SVG/PDF ohne Kanten, Blätter als Karten/Boxen mit Posten inline (PDF)
+- Gleiche Interaktion wie die anderen Layouts: Zoom/Pan, Tastatur, aria-label je Einheit, Auswahl/Suche/Versionsvergleich-Markierungen
+- Tests: `tests/test_layout_treemap.py` (Kinder liegen innen, Fläche ∝ Blattzahl 1:2, quadratische Kacheln bei gleichen Gewichten, API 200/400, PDF, großes Beispiel); Repro-/PDF-/API-/UI-DOM-Listen auf 5 Layouts erweitert

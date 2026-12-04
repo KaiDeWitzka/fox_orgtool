@@ -55,9 +55,10 @@ The map uses the full screen width.
   shows name, type, short name, purpose, parent/subordinate units, positions (role,
   person, status badge: N.N./vacant = orange, deputy = green) plus address and contact.
 - **Layout:** "Tree" (classic org chart, compact boxes — less scrolling), "Indented tree",
-  **"Sunburst"** (rings: one ring per level, angular share by number of sub-units) or **"Radial"**
+  **"Sunburst"** (rings: one ring per level, angular share by number of sub-units), **"Radial"**
   (node-link in a circle: root in the center, one circular orbit per level, edges as lines — like
-  the reference image). All layouts are rendered server-side, support zoom/pan and keyboard use.
+  the reference image) or **"Treemap"** (W23/D-67: tiles, area proportional to the leaf count of
+  the subtree, squarified recursively — parents as a box with a title band around their children). All layouts are rendered server-side, support zoom/pan and keyboard use.
   (indented list with generous row spacing, well suited for screen readers). Units with
   `suborganizationOrientation: "vertical"` in the source document stack their sub-units
   **below each other** in the tree instead of side by side — the tree stays narrow and
@@ -102,7 +103,7 @@ The map uses the full screen width.
   `prefers-color-scheme` or `data-theme` on the `<svg>` element).
 - Both are in the **Export** menu on the right of the header (opens on click, closes with `Esc`
   or a click outside).
-- **PDF:** choose the DIN size (DIN A4 to DIN A0) and click **PDF** — the PDF always uses the currently selected layout (tree, indented tree, sunburst, radial); — pre-filled with the
+- **PDF:** choose the DIN size (DIN A4 to DIN A0) and click **PDF** — the PDF always uses the currently selected layout (tree, indented tree, sunburst, radial, treemap); — pre-filled with the
   document's paper size (default A0 landscape); the tree is scaled to fit the chosen page
   (fit-to-page, multiple pages for very large trees; up to 160 units on one page; the available page area is used fully — upscaled on A0, downscaled on A4, page margin ~10 mm). In the
   PDF, **positions are inline in the box** (person + role, up to 2 positions) like in the
