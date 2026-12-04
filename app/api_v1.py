@@ -29,6 +29,7 @@ V1_READONLY_PATHS = frozenset(
         "/documents/{uuid}/svg",
         "/documents/{uuid}/pdf",
         "/documents/{uuid}/file",
+        "/documents/{uuid}/export",  # W22/D-66: JSON/TTL-Export des geprüften Modells
         "/documents/{uuid}/report",
         "/documents/{uuid}/metrics",
         "/documents/{uuid}/metrics.csv",

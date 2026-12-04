@@ -814,6 +814,37 @@ def get_file(request: Request, uuid: str, pseudo: bool = Query(False)) -> Respon
     )
 
 
+EXPORT_FORMATS = {"json": "application/json", "ttl": "text/turtle"}
+
+
+@router.get("/documents/{uuid}/export")
+def export_document(
+    request: Request,
+    uuid: str,
+    format: str = Query("json"),
+    pseudo: bool = Query(False),
+) -> Response:
+    """W22 (D-66): geprüftes Modell als JSON oder TTL exportieren - auch für per PDF
+    importierte Dokumente (das gespeicherte PDF bleibt Quellformat, /file liefert es)."""
+    if format not in EXPORT_FORMATS:
+        raise HTTPException(
+            status_code=400, detail=f"unbekanntes Exportformat '{format}' (erlaubt: {sorted(EXPORT_FORMATS)})"
+        )
+    row, doc = _load_doc(request, uuid)
+    if pseudo:
+        doc = _pseudonymize(request, row, doc)
+    content = serialize(doc, format)
+    stem = slugify(doc.title or "organigramm")
+    if pseudo:
+        stem = f"{stem}-pseudonymisiert"
+    fname = f"{stem}-{doc.version or 'stand'}.{format}"
+    return Response(
+        content=content,
+        media_type=EXPORT_FORMATS[format],
+        headers={"Content-Disposition": f'attachment; filename="{fname}"', "Cache-Control": "no-cache"},
+    )
+
+
 @router.post("/documents/{uuid}/pseudonymize", status_code=201)
 def pseudonymize_stored(request: Request, uuid: str) -> JSONResponse:
     """UC5: pseudonymisierte Kopie der Quelldatei als neues Dokument in die History laden."""

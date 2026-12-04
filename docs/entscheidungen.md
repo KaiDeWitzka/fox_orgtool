@@ -752,3 +752,11 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **PDF-Upload zeigt nur den Titel:** Beim Auswählen eines PDF-Dokuments wird jetzt das hochgeladene PDF selbst im Viewer eingebettet (`<embed type="application/pdf" src="/api/documents/{uuid}/file">`, `renderPdfViewer`), die schwebende Layout-Toolbar wird für PDFs ausgeblendet — statt leerer Organigramm-Karte mit großem Titel
 - **Auswahl nicht abwählbar:** neuer ✕-Button in der Docbar (`#docbar-clear`, „Auswahl aufheben“) — hebt die Dokumentauswahl auf, klappt die Karte zu und zeigt den Einstieg (Beispiel-Buttons) wieder; `fillCurrentDoc` blendet `first-steps` nur aus, solange ein Dokument ausgewählt ist
 - UI-DOM +3 Checks (Abwählen → Karte zu + Einstieg sichtbar; erneut anzeigen → Viewer sichtbar). Gate grün
+
+## D-66: W22 — Export des geprüften Modells als JSON und TTL (2026-12-03, Kai: "Go for W22")
+
+- **Ziel:** ein aus einem PDF ausgelesenes und geprüftes Organigramm als JSON **und** TTL exportieren können (statt nur SVG/PDF/Originaldatei)
+- **v0:** neuer Endpunkt `GET /api/documents/{uuid}/export?format=json|ttl` (400 bei anderem Format), `?pseudo=1` liefert die pseudonymisierte Fassung mit `-pseudonymisiert` im Dateinamen; serialisiert über `writer.serialize` — funktioniert für alle Dokumente inkl. PDF-Import (das Quell-PDF bleibt über `/file` erhalten)
+- **v1:** Pfad in `V1_READONLY_PATHS` aufgenommen (lesend, eigener Vertrag via OpenAPI-Test gepinnt)
+- **UI:** Export-Menü um **JSON** und **TTL** erweitert (echte `<a download>`-Links wie SVG/PDF) + i18n de/en
+- **Tests:** `tests/test_export.py` (Round-Trip durch `parse_document`, pseudo ohne Klarnamen, 400, PDF-Dokument, v1-Vertrag 200/405/400), UI-DOM um Menü-Links ergänzt

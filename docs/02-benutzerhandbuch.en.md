@@ -107,6 +107,7 @@ The map uses the full screen width.
   (fit-to-page, multiple pages for very large trees; up to 160 units on one page; the available page area is used fully — upscaled on A0, downscaled on A4, page margin ~10 mm). In the
   PDF, **positions are inline in the box** (person + role, up to 2 positions) like in the
   target PDF; in the interactive map a click is enough for details.
+- **JSON / TTL (W22, D-66):** downloads the checked model as JSON or TTL — also for org charts imported from a PDF (whose source PDF remains available via `/file`). Useful, e.g., to pass on a result read from a PDF and checked as both JSON **and** TTL. API: `GET /api/documents/{uuid}/export?format=json|ttl`.
 - Original file: `GET /api/documents/{uuid}/file`.
 
 ## 5. Light/Dark (L/D)
@@ -129,6 +130,7 @@ WCAG 2.1 AA (contrast ≥ 4.5:1).
 | GET    | `/api/documents/{uuid}/svg?layout=`        | SVG (all layouts)                  |
 | GET    | `/api/documents/{uuid}/pdf?paper=`         | PDF/A-3b (A0–A4, ?layout=&scheme=) |
 | GET    | `/api/documents/{uuid}/file`               | original file                      |
+| GET    | `/api/documents/{uuid}/export?format=`     | model as JSON/TTL (W22, D-66)      |
 | GET    | `/api/documents/{uuid}/report`             | consistency report + key figures   |
 | GET    | `/api/documents/{uuid}/metrics`            | key figures (JSON)                 |
 | GET    | `/api/documents/{uuid}/metrics.csv`        | key figures (CSV/Excel)            |
@@ -137,9 +139,9 @@ WCAG 2.1 AA (contrast ≥ 4.5:1).
 | POST   | `/api/documents/{uuid}/pseudonymize`       | pseudonymized version (UC 5)       |
 | DELETE | `/api/documents/{uuid}`                    | delete                             |
 
-`svg`, `pdf` and `file` accept `?pseudo=1` for pseudonymized exports (UC 5).
+`svg`, `pdf`, `file` and `export` accept `?pseudo=1` for pseudonymized exports (UC 5).
 
-OpenAPI schema: `/api/openapi.json`. **Versioned contract v1:** `/api/v1/...` (own schema `/api/v1/openapi.json`, health public, auth/CSRF apply) — since W10 **read-only** (D-40/D-42): own router with an explicit GET list (health, meta, documents, …/svg, …/pdf, …/file, …/report, …/metrics, …/metrics.csv, …/search, …/reachability, compare); write access returns 404/405. v0 remains the full contract (D-35, corrected in D-42). In `GET /documents` (v0 and v1) `expires_at` is `null` for the current approved version of each org chart, otherwise a timestamp (D-48).
+OpenAPI schema: `/api/openapi.json`. **Versioned contract v1:** `/api/v1/...` (own schema `/api/v1/openapi.json`, health public, auth/CSRF apply) — since W10 **read-only** (D-40/D-42): own router with an explicit GET list (health, meta, documents, …/svg, …/pdf, …/file, …/export, …/report, …/metrics, …/metrics.csv, …/search, …/reachability, compare); write access returns 404/405. v0 remains the full contract (D-35, corrected in D-42). In `GET /documents` (v0 and v1) `expires_at` is `null` for the current approved version of each org chart, otherwise a timestamp (D-48).
 
 ## 7. Accessibility
 
