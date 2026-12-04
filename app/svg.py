@@ -85,6 +85,8 @@ _SCHEME_CSS = (
         f".ot .ot-fill-{i} .ot-chip,.ot .ot-fill-{i} .ot-dot,.ot .ot-fill-{i} path,.ot .ot-fill-{i} circle{{fill:var(--sc{i})}}"
         for i in range(10)
     )
+    # W24: Treemap-Eltern-Kasten dezem mitfaerben (nur 25 %, Text bleibt lesbar)
+    + "".join(f".ot .ot-fill-{i} .ot-tm-parent{{fill:var(--sc{i});fill-opacity:.25}}" for i in range(10))
 )
 _CSS = _CSS + _SCHEME_CSS
 
@@ -475,7 +477,11 @@ def _render_radial(
         for p, c in layout.edges:
             if p in pos and c in pos:
                 a, b = pos[p], pos[c]
-                parts.append(f'<line class="ot-edge" x1="{a.x:.1f}" y1="{a.y:.1f}" x2="{b.x:.1f}" y2="{b.y:.1f}"/>')
+                # data-from/to fuer Drag&Drop (W24): Kanten folgen dem Knoten
+                parts.append(
+                    f'<line class="ot-edge" data-from="{escape(p)}" data-to="{escape(c)}" '
+                    f'x1="{a.x:.1f}" y1="{a.y:.1f}" x2="{b.x:.1f}" y2="{b.y:.1f}"/>'
+                )
         for n in layout.nodes:
             unit = by_id[n.unit_id]
             label = wrap_text(unit.name or unit.alt_name or unit.type or unit.id)[0]

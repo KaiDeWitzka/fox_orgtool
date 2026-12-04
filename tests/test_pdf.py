@@ -64,7 +64,7 @@ def test_pdf_all_layouts_render() -> None:
     """Alle fuenf Layouts (tree/indented/sunburst/radial/treemap) lassen sich als Vektor-PDF exportieren
     (Export nutzt immer das gewaehlte Layout)."""
     doc = parse_document(EXAMPLE_JSON.name, EXAMPLE_JSON.read_bytes())
-    for kind in ("tree", "indented", "sunburst", "radial", "treemap"):
+    for kind in ("tree", "indented", "sunburst", "radial", "treemap", "force"):
         pdf = render_pdf(doc, paper="A3", scheme="ebenen", layout=kind)
         assert pdf.startswith(b"%PDF-"), kind
         assert len(re.findall(rb"/Type\s*/Page[^s]", pdf)) >= 1, kind

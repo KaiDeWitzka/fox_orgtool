@@ -528,7 +528,10 @@
   function wireSvg(svg) {
     svg.querySelectorAll(".ot-node").forEach((node) => {
       const id = node.getAttribute("data-id");
-      node.addEventListener("click", () => selectUnit(id));
+      node.addEventListener("click", () => {
+        if (state.suppressClick) return; // W24: Drag-Ende loest keinen Auswahl-Klick aus
+        selectUnit(id);
+      });
       node.addEventListener("keydown", (ev) => {
         if (ev.key === "Enter" || ev.key === " ") {
           ev.preventDefault();
@@ -536,6 +539,58 @@
         }
       });
     });
+    wireNodeDrag(svg);
+  }
+
+  // W24 (D-68): Drag&Drop in den Physik-/Radial-Ansichten (data-kind force|radial, wie
+  // fox_netmap): Knoten mit der Maus ziehen, Kanten (line[data-from/to]) folgen mit.
+  // Klick ohne Ziehen bleibt normale Auswahl.
+  function wireNodeDrag(svg) {
+    if (!["radial", "force"].includes(svg.getAttribute("data-kind"))) return;
+    let drag = null;
+    svg.addEventListener("pointerdown", (ev) => {
+      const g = ev.target && ev.target.closest ? ev.target.closest("g.ot-node") : null;
+      if (!g || ev.button !== 0) return;
+      drag = { g, id: g.getAttribute("data-id"), x0: ev.clientX, y0: ev.clientY, moved: false };
+    });
+    svg.addEventListener("pointermove", (ev) => {
+      if (!drag) return;
+      const m = (svg.getAttribute("viewBox") || "").trim().split(/\s+/).map(Number);
+      const wrap = $("#svg-wrap");
+      if (!wrap || !wrap.clientWidth || !m[2]) return;
+      const f = m[2] / (wrap.clientWidth * state.scale); // Bildschirm-px -> SVG-Einheiten
+      const dx = (ev.clientX - drag.x0) * f;
+      const dy = (ev.clientY - drag.y0) * f;
+      if (!drag.moved && Math.hypot(ev.clientX - drag.x0, ev.clientY - drag.y0) < 4) return;
+      drag.moved = true;
+      drag.g.setAttribute("transform", `translate(${dx},${dy})`);
+      svg
+        .querySelectorAll(`line.ot-edge[data-from="${drag.id}"], line.ot-edge[data-to="${drag.id}"]`)
+        .forEach((ln) => {
+          if (!ln.getAttribute("data-bx1")) {
+            ln.setAttribute("data-bx1", ln.getAttribute("x1"));
+            ln.setAttribute("data-by1", ln.getAttribute("y1"));
+            ln.setAttribute("data-bx2", ln.getAttribute("x2"));
+            ln.setAttribute("data-by2", ln.getAttribute("y2"));
+          }
+          if (ln.getAttribute("data-from") === drag.id) {
+            ln.setAttribute("x1", String(Number(ln.getAttribute("data-bx1")) + dx));
+            ln.setAttribute("y1", String(Number(ln.getAttribute("data-by1")) + dy));
+          } else {
+            ln.setAttribute("x2", String(Number(ln.getAttribute("data-bx2")) + dx));
+            ln.setAttribute("y2", String(Number(ln.getAttribute("data-by2")) + dy));
+          }
+        });
+    });
+    const stop = () => {
+      if (drag && drag.moved) {
+        state.suppressClick = true;
+        setTimeout(() => { state.suppressClick = false; }, 0);
+      }
+      drag = null;
+    };
+    svg.addEventListener("pointerup", stop);
+    svg.addEventListener("pointercancel", stop);
   }
 
   function selectUnit(id) {

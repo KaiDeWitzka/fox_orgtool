@@ -27,7 +27,7 @@ def _render(layout: str, seed: str, out: Path) -> None:
 
 
 def test_svg_reproduzierbar_ueber_pythonhashseed(tmp_path) -> None:
-    for layout in ("tree", "indented", "sunburst", "radial", "treemap"):
+    for layout in ("tree", "indented", "sunburst", "radial", "treemap", "force"):
         a = tmp_path / f"{layout}-seed1.svg"
         b = tmp_path / f"{layout}-seed2.svg"
         _render(layout, "1", a)
