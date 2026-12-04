@@ -1,6 +1,6 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-03, main `579a30c` (Release v1.0.2 durch: Tag v1.0.2, GHCR-Image, Store-Eintrag foxhole inkl. Digest-Pin #77). W22 in Arbeit (D-66): Export JSON+TTL.
+Stand: 2026-12-04, main `b6dde8b` (W22 Export JSON+TTL gemerged #82, D-66). W23 in Arbeit (D-67, Go von Kai für D-19): Treemap-Layout.
 
 CI-Monitoring: alle PRs #25–#51 laufend beobachtet — durchgehend grün (gitleaks, codeql ×3, ci mit test 3.12/3.13 + docker, scan ×2). Von Vibe gefixt: PR #40 (Konflikt/D-Nummern nach #41/#42), #45 (prettier + D-42-Kollision), #48 (prettier nach main-Merge + D-44→D-45). Kampagne W0–W12 produktionsreif; alle Review-Runden R2–R10 erledigt; Release-Blocker (D-40) behoben und vom Reviewer bestätigt.
 
@@ -126,7 +126,8 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W19   | Anbindung freistehender Einheiten (D-61)                              | erledigt            | `tests/test_anbindung.py`, UI-DOM                             |
 | W20   | Design „Ruhige Werkbank“, Welle 1 App-Hülle (D-62)                    | erledigt            | `tests/test_ui_tokens.py`, UI-DOM                             |
 | W21   | Design „Ruhige Werkbank“, Welle 2 Karten, Bericht, Prüfschritt (D-63) | erledigt            | `tests/test_karten_stil.py`, UI-DOM                           |
-| W22   | Export JSON+TTL, v0 + v1 lesend (D-66)                                | in Arbeit           | `tests/test_export.py`, UI-DOM                                |
+| W22   | Export JSON+TTL, v0 + v1 lesend (D-66)                                | erledigt            | PR #82, `tests/test_export.py`, UI-DOM                        |
+| W23   | Treemap als 5. Layout (D-67, D-19)                                    | in Arbeit           | `tests/test_layout_treemap.py`                                |
 | UX-1  | Bedienung aus Nutzersicht, schnelle Punkte (D-55)                     | erledigt            | `tests/test_ui_styles.py`, UI-DOM                             |
 | UX-2  | Bedienung: aktuelles Organigramm, Karte nach oben (D-56)              | erledigt            | `tests/test_bedienung.py`, UI-DOM                             |
 
