@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.6] — 2026-12-04
+
 ### W27: eine Kennung = eine aktive Sitzung (D-71)
 
 - **Neu:** Jeder erfolgreiche Login beendet alle bisherigen Sessions derselben Kennung (neuere Anmeldung gewinnt); andere Kennungen bleiben unberührt. Basic Auth für API-Clients ist unberührt
