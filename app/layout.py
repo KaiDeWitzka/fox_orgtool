@@ -1,7 +1,8 @@
-"""Layouts fuer Organigramme: Tidy Tree (Klassik) und Indented Tree (Zeilen).
+"""Layouts fuer Organigramme: Tidy Tree (Klassik), Indented Tree (Zeilen),
+Sunburst/Radial (polar) und Treemap (W23/D-19).
 
 Ergebnis ist eine Map unit.id -> Box (x, y, w, h) in SVG-Einheiten plus die
-Gesamtgroesse. Sunburst/Treemap/Poster folgen in spaeteren Wellen.
+Gesamtgroesse.
 """
 
 import math
@@ -419,7 +420,102 @@ def make_layout(doc: OrgDocument, kind: str = "tree", with_positions: bool = Fal
         return sunburst_layout(doc)
     if kind == "radial":
         return radial_layout(doc)
+    if kind == "treemap":
+        return treemap_layout(doc, with_positions)
     return tree_layout(doc, with_positions)
+
+
+# --- Treemap (W23/D-19): Flaeche proportional zur Blattzahl, squarified rekursiv --------------
+
+TM_PAD = 6.0  # Innenabstand Eltern-Kasten um die Kinder
+TM_HEAD = 22.0  # Titelband des Eltern-Kastens
+TM_GAP = 3.0  # Luecke zwischen Kacheln
+TM_W = 1800.0  # Gesamtflaeche der Wurzeln
+
+
+def _worst_aspect(row: list[float], side: float, scale: float) -> float:
+    s = sum(row) * scale
+    if s <= 0 or side <= 0:
+        return float("inf")
+    mx = max(row) * scale
+    mn = min(row) * scale
+    return max(side * side * mx / (s * s), s * s / (side * side * mn))
+
+
+def _squarify(items: list[tuple[str, float]], x: float, y: float, w: float, h: float) -> dict[str, Box]:
+    """Squarified Treemap (Bruls et al.): items = [(id, Flaeche)] absteigend sortiert."""
+    total = sum(a for _, a in items)
+    if total <= 0 or w <= 0 or h <= 0:
+        return {}
+    scale = (w * h) / total
+    rects: dict[str, Box] = {}
+    row: list[tuple[str, float]] = []
+    cx, cy, cw, ch = x, y, w, h
+
+    def lay_row() -> None:
+        nonlocal cx, cy, cw, ch, row
+        row_area = sum(a for _, a in row) * scale
+        if cw >= ch:  # Spalte an der linken Kante, volle Resthoehe
+            rw = row_area / ch
+            yy = cy
+            for key, a in row:
+                rh = a * scale / rw
+                rects[key] = Box(cx, yy, rw, rh)
+                yy += rh
+            cx += rw
+            cw -= rw
+        else:  # Zeile an der oberen Kante, volle Restbreite
+            rh = row_area / cw
+            xx = cx
+            for key, a in row:
+                rw = a * scale / rh
+                rects[key] = Box(xx, cy, rw, rh)
+                xx += rw
+            cy += rh
+            ch -= rh
+        row = []
+
+    for key, a in items:
+        side = min(cw, ch)
+        if row and _worst_aspect([r[1] for r in row] + [a], side, scale) > _worst_aspect(
+            [r[1] for r in row], side, scale
+        ):
+            lay_row()
+        row.append((key, a))
+    if row:
+        lay_row()
+    return rects
+
+
+def treemap_layout(doc: OrgDocument, with_positions: bool = False) -> Layout:
+    """Treemap: Kachel-Flaeche proportional zur Blattzahl des Teilbaums (wie Sunburst),
+    squarified rekursiv — Kinder liegen im Innenbereich des Eltern-Kastens unter dessen
+    Titelband. with_positions=True (PDF) rendert Posten inline wie der Baum."""
+    attach = doc.attached_map()
+    lay = _with_attached(doc, attach) if attach else doc
+    boxes: dict[str, Box] = {}
+    h = TM_W * 0.75
+
+    def place(unit: Unit, x: float, y: float, w: float, h: float) -> None:
+        boxes[unit.id] = Box(x, y, w, h)
+        if not unit.children:
+            return
+        ix, iy = x + TM_PAD, y + TM_HEAD + TM_PAD
+        iw, ih = max(w - 2 * TM_PAD, 1.0), max(h - TM_HEAD - 2 * TM_PAD, 1.0)
+        kids = sorted(unit.children, key=lambda c: (-_leaf_count(c), c.id))
+        rects = _squarify([(c.id, float(max(_leaf_count(c), 1))) for c in kids], ix, iy, iw, ih)
+        for c in kids:
+            r = rects[c.id]
+            place(c, r.x, r.y, max(r.w - TM_GAP, 1.0), max(r.h - TM_GAP, 1.0))
+
+    roots = sorted(lay.organisations, key=lambda r: (-_leaf_count(r), r.id))
+    root_rects = _squarify([(r.id, float(max(_leaf_count(r), 1))) for r in roots], MARGIN, MARGIN, TM_W, h)
+    for r in roots:
+        b = root_rects[r.id]
+        place(r, b.x, b.y, max(b.w - TM_GAP, 1.0), max(b.h - TM_GAP, 1.0))
+    width = max((b.x + b.w for b in boxes.values()), default=0.0) + MARGIN
+    height = max((b.bottom for b in boxes.values()), default=0.0) + MARGIN
+    return Layout(boxes=boxes, width=width, height=height, kind="treemap")
 
 
 # --- Radiale Layouts: Sunburst (Ringe) und Radial (Node-Link im Kreis) ------------------------

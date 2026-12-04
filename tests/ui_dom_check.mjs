@@ -224,7 +224,7 @@ check("Beim Aufruf oeffnet das neueste Organigramm automatisch", doc.querySelect
 check("Toolbar sichtbar und mit Dokument aktiv", (() => { const tb = doc.querySelector(".toolbar"); return !!tb && !tb.closest("[hidden]") && doc.querySelector("#layout-select").disabled === false; })());
 check("Karte hat Randschatten und Text-Hinweis fuer verdeckte Teile", doc.querySelectorAll(".map-frame .map-edge").length === 4 && !!doc.querySelector("#map-more") && doc.querySelector("#svg-wrap").getAttribute("aria-describedby").split(" ").includes("map-more"));
 check("Kein extra Zahnrad-Button im Header (nur Nav-Tab oeffnet Einstellungen)", doc.querySelector("#btn-settings") === null);
-check("Layout-Select mit Baum + Indented + Sunburst + Radial", [...doc.querySelectorAll("#layout-select option")].map((o) => o.value).join(",") === "tree,indented,sunburst,radial");
+check("Layout-Select mit Baum + Indented + Sunburst + Radial + Treemap", [...doc.querySelectorAll("#layout-select option")].map((o) => o.value).join(",") === "tree,indented,sunburst,radial,treemap");
 check("Farbschema-Select mit aus/ebenen/zweige/typen", [...doc.querySelectorAll("#scheme-select option")].map((o) => o.value).join(",") === "aus,ebenen,zweige,typen");
 check("Suche vorhanden", !!doc.querySelector("#search"));
 check("Suche in der Kopfzeile mit Beschriftung und Tastenkuerzel", !!doc.querySelector('.appbar [role="search"] #search') && doc.querySelector('label[for="search"]').textContent === "Suche" && doc.querySelector("#search-kbd").textContent === "Strg K" && doc.querySelector("#search").getAttribute("aria-keyshortcuts") === "Control+K");

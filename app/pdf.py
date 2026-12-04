@@ -23,6 +23,7 @@ from reportlab.pdfgen.pathobject import PDFPathObject
 from . import __version__
 from .colors import PALETTE_LIGHT, level_index, root_index_map, type_index
 from .layout import (
+    TM_HEAD,
     Arc,
     Box,
     RadialLayout,
@@ -144,6 +145,9 @@ def _draw_page(
     if isinstance(layout, RadialLayout):
         _draw_radial_page(c, doc, sub, layout, pw, ph, page_no, page_count, scheme, scale, header_h)
         return
+    if layout.kind == "treemap":
+        _draw_treemap_page(c, doc, sub, layout, pw, ph, page_no, page_count, scheme, scale, header_h)
+        return
     c.saveState()
     _draw_header(c, doc, sub, pw, ph, page_no, page_count)
     c.translate(PDF_MARGIN * _MM, ph - header_h - PDF_MARGIN * _MM)
@@ -189,6 +193,51 @@ def _draw_page(
         if box is None:
             continue
         _draw_box(c, unit, box, sub, scheme)
+    c.restoreState()
+    _draw_footer(c, pw, ph, page_no, page_count)
+
+
+def _draw_treemap_page(
+    c: canvas.Canvas,
+    doc: OrgDocument,
+    sub: OrgDocument,
+    layout,
+    pw: float,
+    ph: float,
+    page_no: int,
+    page_count: int,
+    scheme: str,
+    scale: float,
+    header_h: float,
+) -> None:
+    """Treemap (W23/D-19): verschachtelte Rechtecke ohne Kanten; Eltern als Kasten mit
+    Titelband, Blaetter als Boxen mit Posten inline (wie der Baum)."""
+    c.saveState()
+    _draw_header(c, doc, sub, pw, ph, page_no, page_count)
+    c.translate(PDF_MARGIN * _MM, ph - header_h - PDF_MARGIN * _MM)
+    c.scale(scale, scale)
+    parent_fill = HexColor("#eef1f4")
+
+    def draw(unit: Unit) -> None:
+        box = layout.boxes.get(unit.id)
+        if box is None:
+            return
+        if unit.children:
+            c.setFillColor(parent_fill)
+            c.setStrokeColor(LINE)
+            c.setLineWidth(1.0)
+            c.roundRect(box.x, -box.bottom, box.w, box.h, 10, stroke=1, fill=1)
+            c.setFillColor(INK)
+            c.setFont("Vera-Bold", 11)
+            title = fit_text(unit.name or unit.alt_name or unit.id, 11.0, box.w - 24)
+            c.drawString(box.x + 12, -box.y - TM_HEAD + 6, _clip(title, 60))
+            for ch in unit.children:
+                draw(ch)
+            return
+        _draw_box(c, unit, box, sub, scheme)
+
+    for root in sub.organisations:
+        draw(root)
     c.restoreState()
     _draw_footer(c, pw, ph, page_no, page_count)
 

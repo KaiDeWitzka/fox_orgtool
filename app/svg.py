@@ -57,6 +57,8 @@ _CSS = """
 .ot .ot-node.ot-mark-neu .ot-card,.ot .ot-node.ot-mark-neu path,.ot .ot-node.ot-mark-neu circle{stroke:#16a34a;stroke-width:3}
 .ot .ot-node.ot-mark-verschoben .ot-card,.ot .ot-node.ot-mark-verschoben path,.ot .ot-node.ot-mark-verschoben circle{stroke:#a16207;stroke-width:3;stroke-dasharray:6 3}
 .ot .ot-node.ot-mark-geaendert .ot-card,.ot .ot-node.ot-mark-geaendert path,.ot .ot-node.ot-mark-geaendert circle{stroke:#2563eb;stroke-width:3}
+.ot .ot-tm-parent{fill:var(--ot-chip);stroke:var(--ot-line);stroke-width:1}
+.ot .ot-tm-title{fill:var(--ot-fg);font-size:11px;font-weight:700}
 .ot .ot-sun-label{fill:var(--ot-fg);font-size:11px;font-weight:600;pointer-events:none}
 .ot .ot-rad-label{fill:var(--ot-fg);font-size:11px;pointer-events:none}
 .ot .ot-name{fill:var(--ot-fg);font-weight:600;font-size:13px}
@@ -104,6 +106,8 @@ def render_svg(
     marks = marks or {}
     if isinstance(layout, RadialLayout):
         return _render_radial(doc, layout, selected, matches, scheme, marks)
+    if layout.kind == "treemap":
+        return _render_treemap(doc, layout, selected, matches, scheme, marks)
     parts: list[str] = []
     w = max(layout.width, 320)
     h = max(layout.height + 88, 220)
@@ -254,6 +258,79 @@ def _card(unit: Unit, x: float, y: float, w: float, h: float, fill: str, scheme_
         out.append(f'<text class="ot-name" x="{tx:.1f}" y="{ny:.1f}"{fs_style}>{escape(line)}</text>')
         ny += LINE_H
     return "".join(out)
+
+
+def _render_treemap(
+    doc: OrgDocument,
+    layout: Layout,
+    selected: str | None,
+    matches: set[str],
+    scheme: str,
+    marks: dict[str, str],
+) -> str:
+    """Treemap (W23/D-19): verschachtelte Kacheln, Eltern als Hintergrund-Kasten mit
+    Titelband, Blaetter als Karten — gleiche a11y wie der Baum (g role=button)."""
+    parts: list[str] = []
+    w = max(layout.width, 320)
+    h = max(layout.height + 88, 220)
+    parts.append(
+        f'<svg class="ot" data-theme="auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {h:.0f}" '
+        f'role="img" aria-labelledby="ot-title ot-desc" data-kind="treemap">'
+    )
+    parts.append(f'<title id="ot-title">{escape(doc.title or "Organigramm")}</title>')
+    parts.append(
+        f'<desc id="ot-desc">Organigramm {escape(doc.title or "")}'
+        f", Version {escape(doc.version or '-')}, {doc.unit_count} Einheiten, {doc.position_count} Posten.</desc>"
+    )
+    parts.append(f"<style>{_CSS}</style>")
+    parts.append(_DEFS)
+    head_title = fit_text(doc.title or "Organigramm", 20.0, w - 48)
+    head_sub = fit_text(
+        f"Version {doc.version or '-'} · {doc.unit_count} Einheiten · {doc.position_count} Posten · fox_orgtool v{__version__}",
+        12.0,
+        w - 48,
+    )
+    parts.append(
+        f'<text class="ot-head" x="{24}" y="{26}">{escape(head_title)}</text>'
+        f'<text class="ot-sub" x="{24}" y="{46}">{escape(head_sub)}</text>'
+    )
+    offset_y = 64.0
+    root_ids = _root_ids(doc)
+
+    def draw(unit: Unit) -> None:
+        box = layout.boxes.get(unit.id)
+        if box is None:
+            return
+        fill = _node_fill(unit, scheme)
+        cls = _node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc), marks)
+        label = f"{unit.name}, {unit.type or 'Einheit'}, {len(unit.positions)} Posten"
+        parts.append(
+            f'<g class="{cls}" data-id="{escape(unit.id)}" tabindex="0" role="button" aria-label="{escape(label)}">'
+        )
+        if unit.children:
+            # Eltern-Kasten als Hintergrund mit Titelband; Kinder liegen darueber (kommen spaeter in parts)
+            parts.append(
+                f'<rect class="ot-tm-parent" x="{box.x:.1f}" y="{box.y + offset_y:.1f}" '
+                f'width="{box.w:.1f}" height="{box.h:.1f}" rx="10"/>'
+            )
+            title = fit_text(unit.name or unit.alt_name or unit.id, 11.0, box.w - 2 * PAD_X)
+            parts.append(
+                f'<text class="ot-tm-title" x="{box.x + PAD_X:.1f}" y="{box.y + offset_y + 15:.1f}">{escape(title)}</text>'
+            )
+            parts.append("</g>")
+            for c in unit.children:
+                draw(c)
+            return
+        root_attr = ' data-root="1"' if unit.id in root_ids and not fill else ""
+        if root_attr:
+            parts[-1] = parts[-1].replace(">", f"{root_attr}>", 1)
+        parts.append(_card(unit, box.x, box.y + offset_y, box.w, box.h, fill, scheme != "aus"))
+        parts.append("</g>")
+
+    for root in doc.organisations:
+        draw(root)
+    parts.append("</svg>")
+    return "".join(parts)
 
 
 def re_valid_color(value: str) -> bool:
