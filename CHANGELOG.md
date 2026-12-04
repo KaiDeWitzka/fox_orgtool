@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### W24: Physik-Layout „force“ + Drag&Drop; Treemap färbt sich (D-68)
+
+- **Neu:** Layout **Physik** (`force`, wie fox_netmap „cose“): Fruchterman-Reingold serverseitig, deterministisch — Karte, SVG, PDF, CLI, API `?layout=force`; **Drag&Drop**: in Radial/Physik Knoten mit der Maus ziehen, Kanten folgen (Klick ohne Ziehen bleibt Auswahl)
+- **Fix:** Treemap-Eltern-Kasten färbt sich bei Farbschema jetzt dezent mit (CSS-Regel fehlte); PDF analog
+- Tests: `tests/test_layout_force.py` (Determinismus, Vollständigkeit, SVG/PDF/API, Drag-Markup), Treemap-Scheme-Test, UI-DOM um Physik-Option + Drag-Checks; Layout-Listen auf 6 Layouts
+
 ### W23: Treemap-Layout (D-67, Go von Kai für D-19)
 
 - **Neu:** Layout **Treemap** (`?layout=treemap` in Karte, SVG, PDF und CLI `--layout`) — Kacheln, Fläche proportional zur Blattzahl des Teilbaums (wie Sunburst), squarified rekursiv; Eltern als Kasten mit Titelband um ihre Kinder, Blätter als Karten. Gleiche Interaktion/a11y wie der Baum (Tastatur, aria-label, Auswahl/Suche/Vergleich)

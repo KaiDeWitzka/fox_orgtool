@@ -15,7 +15,7 @@ Schritt), alles dokumentiert, CI mit Sicherheitsscans + SBOM, gehärtetes Docker
 - Upload von JSON/TTL (auch mehrere Dateien, Drag & Drop), History aller Uploads
 - Interaktive Web-Version: zoombare SVG-Karte, Klick-Details pro Einheit (Rollen,
   Stellvertretung, Zweck, Kontakt/Adresse), barrierefrei (Tastatur, aria, Kontrast)
-- Layouts: Baum (Klassik) + „Indented Tree“ ✅ + Sunburst ✅ + Radial (Node-Link im Kreis, wie Referenzbild) ✅; Treemap ✅ (W23, D-67) + Poster-Druck (A0) ✅
+- Layouts: Baum (Klassik) + „Indented Tree“ ✅ + Sunburst ✅ + Radial (Node-Link im Kreis, wie Referenzbild) ✅; Treemap ✅ (W23, D-67) + Physik-Layout mit Drag&Drop ✅ (W24, D-68) + Poster-Druck (A0) ✅
 - Export: SVG-Datei + PDF (Papierformat aus dem Dokument bzw. wählbar A0–A4)
 - H/D-Umschalter für Hell/Dunkel (persistiert, `prefers-color-scheme`-Default)
 
