@@ -63,6 +63,11 @@ app/db.py + app/storage.py ─ SQLite (Metadaten) + uploads/ (Originaldateien) i
   die Kastengeometrie aus `app/layout.py`; `layout.head_width` verbreitert nur die Bildschirm-Karte.
   Schatten und Auswahlring als SVG-Filter (`#ot-shadow`, `#ot-ring`), Hauptorganisation über
   `data-root`. Kontrast in `tests/test_karten_stil.py`
+- Branding (W25, D-69): `app/branding.py` (Rollen, Kontrastregeln, Speicher in
+  `{data_dir}/branding/`, CSS nur aus geprüften Hex-Werten). `/branding.css` überschreibt die
+  CSS-Variablen der App und, mit `brand_map`, die `--ot-*`-Variablen der Karte (höhere
+  Spezifität als die Regeln im SVG). Exporte: `render_svg(brand_css=…)`, `render_pdf(brand=…)`
+  über eine ContextVar je Aufruf. API in `app/api.py`, Auslieferung in `app/web.py`
 - UI-Audit: `tests/ui_dom_check.mjs` (jsdom) prüft Struktur, aria-Attribute, Toggle,
   Tastatur- und Suche-Verhalten
 

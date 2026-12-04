@@ -19,6 +19,13 @@ Bezug IT-Grundschutz: APP.3.1 (Webanwendungen), APP.3.2 (Webserver), ORP.4
   konstante Zeitvergleich (`hmac.compare_digest`), Login-Drosselung pro IP und
   IP+Benutzer (5/20 Fehlversuche in 15 Min → 15 Min Sperre), `/api/health` und
   `/static/` bleiben öffentlich. Rollen/Freigabeprozess: Welle 8
+- Branding (W25, D-69): `/branding.css` und `/branding/logo` sind ohne Login abrufbar, damit die
+  Anmeldeseite gefärbt ist; beide enthalten keine Organigramm-Daten. Ändern darf nur admin. Das
+  CSS entsteht nur aus geprüften Hex-Werten (`#rrggbb`) und festen Schriftnamen, nie aus Texten
+  des Profils. Ein hochgeladenes SVG-Logo (max. 512 KB, nach Inhalt als PNG oder SVG erkannt)
+  wird mit `Content-Security-Policy: … sandbox` und `nosniff` ausgeliefert; in der App steht es
+  nur in `<img>`. Profile, Logos und Hausschriften liegen nur im Daten-Volume (Rechte 0600), die
+  App lädt keine Schriften von Dritten
 - PDF-Import, Bundesschema (W18, D-60): Personen werden nur aus festen Stellen im Kasten
   übernommen (fette Zeile mit Amtsbezeichnung, Leitungskasten, freie Zusatzblöcke zu Beauftragten
   und Personalrat) und stehen im Prüfschritt sichtbar zur Kontrolle; gespeichert wird erst nach

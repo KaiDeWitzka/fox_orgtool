@@ -26,6 +26,8 @@ Healthcheck: `GET /api/health` bzw. `python -m app health` (nur 127.0.0.1).
 | `ORGT_MAX_FILES_PER_REQUEST` | `20`        | Anzahl Dateien pro Upload, max. 20 (auch änderbar, s. u.)                     |
 | `ORGT_RETENTION_DAYS`        | `90`        | Auto-Löschung der Historie nach dieser Frist (auch änderbar; D-48)            |
 | `ORGT_MAX_DOCUMENTS`         | `20`        | Historie-Cap, älteste zuerst, mindestens 1 (auch änderbar; D-48)              |
+| `ORGT_BRAND_MAP`             | `true`      | Branding-Profil färbt die Karte am Bildschirm (auch änderbar; D-69)           |
+| `ORGT_BRAND_EXPORT`          | `false`     | Branding-Profil färbt auch SVG-/PDF-Export (auch änderbar; D-69)              |
 | `ORGT_FORWARDED_ALLOW_IPS`   | leer        | Proxy-IPs für `X-Forwarded-*` (nur hinter eigenem Proxy setzen)               |
 
 **Nur Umgebung (Container-Betrieb), nicht im Tab änderbar:** `ORGT_DATA_DIR`, `ORGT_HOST`,
@@ -34,12 +36,13 @@ Healthcheck: `GET /api/health` bzw. `python -m app health` (nur 127.0.0.1).
 **Zur Laufzeit im Tab „Einstellungen" änderbar** (admin only, `PATCH /api/settings`, persistiert
 in der `settings`-Tabelle im Daten-Volume; gespeicherter Wert gewinnt beim Start gegenüber der
 Umgebung): `ORGT_LANG`, `ORGT_THEME`, `ORGT_MAX_UPLOAD_MB`, `ORGT_MAX_FILES_PER_REQUEST`,
-`ORGT_RETENTION_DAYS`, `ORGT_MAX_DOCUMENTS` (ausgenommen ist je Organigramm der neueste
+`ORGT_RETENTION_DAYS`, `ORGT_MAX_DOCUMENTS`, `ORGT_BRAND_MAP`, `ORGT_BRAND_EXPORT` (ausgenommen ist je Organigramm der neueste
 freigegebene Stand, D-48). `GET /api/settings` liefert ausschließlich diese
 Felder — nie Secrets oder Container-Variablen (D-38).
 
 ## Daten & Backup
 
+- `./data/branding/` (Branding-Profil `profile.json` und Logo, nur wenn in den Einstellungen gesetzt; D-69)
 - `./data/orgtool.db` (Metadaten/History) + `./data/uploads/` (Originaldateien), Rechte
   `umask 077` im Container (nur App-UID 10002)
 - Backup: `./data` sichern (SQLite im WAL-Modus → konsistent kopieren bei laufendem

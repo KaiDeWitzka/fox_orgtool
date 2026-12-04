@@ -8,13 +8,16 @@ werden auf mehrere Seiten (je Wurzel-Subbaum) verteilt. PDF/A folgt in Welle 6.
 """
 
 import math
+from contextvars import ContextVar
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from io import BytesIO
 from itertools import pairwise
 from pathlib import Path
+from typing import Any
 
 import reportlab
-from reportlab.lib.colors import HexColor
+from reportlab.lib.colors import Color, HexColor
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
@@ -70,6 +73,54 @@ LINE = HexColor("#c9d1d9")
 MUT = HexColor("#57606a")
 EDGE = HexColor("#8b949e")
 ACCENT = HexColor("#1d4ed8")
+ACCENT_FG = HexColor("#ffffff")
+PARENT = HexColor("#eef1f4")
+
+
+@dataclass(frozen=True)
+class _Ink:
+    """Druckfarben eines PDF-Aufrufs. Standard = neutral; mit Branding-Profil (D-69) die
+    hellen Rollen des Profils, die Hauptorganisation in Akzentfarbe."""
+
+    ink: Color = INK
+    card: Color = CARD
+    line: Color = LINE
+    mut: Color = MUT
+    edge: Color = EDGE
+    accent: Color = ACCENT
+    accent_fg: Color = ACCENT_FG
+    parent: Color = PARENT
+    palette: tuple[str, ...] = tuple(PALETTE_LIGHT)
+    branded: bool = False
+
+
+_NEUTRAL = _Ink()
+_INK: ContextVar[_Ink | None] = ContextVar("fox_orgtool_pdf_ink", default=None)
+
+
+def _k() -> _Ink:
+    return _INK.get() or _NEUTRAL
+
+
+def _pal(index: int) -> Color:
+    pal = _k().palette
+    return HexColor(pal[index % len(pal)])
+
+
+def _ink_from_profile(profile: dict[str, Any]) -> _Ink:
+    roles = profile["light"]  # Druck ist immer hell
+    return _Ink(
+        ink=HexColor(roles["fg"]),
+        card=HexColor(roles["surface"]),
+        line=HexColor(roles["line"]),
+        mut=HexColor(roles["mut"]),
+        edge=HexColor(roles["edge"]),
+        accent=HexColor(roles["accent"]),
+        accent_fg=HexColor(roles["accent_fg"]),
+        parent=HexColor(roles["hover"]),
+        palette=tuple(profile["palette"]["light"]) or tuple(PALETTE_LIGHT),
+        branded=True,
+    )
 
 
 def paper_size(paper: str, orientation: str) -> tuple[float, float]:
@@ -83,8 +134,23 @@ def paper_size(paper: str, orientation: str) -> tuple[float, float]:
 
 
 def render_pdf(
-    doc: OrgDocument, paper: str = "", orientation: str = "", scheme: str = "aus", layout: str = "tree"
+    doc: OrgDocument,
+    paper: str = "",
+    orientation: str = "",
+    scheme: str = "aus",
+    layout: str = "tree",
+    brand: dict[str, Any] | None = None,
 ) -> bytes:
+    """PDF des Organigramms; ``brand`` (gepruefte Profil-Daten) faerbt den Druck (D-69)."""
+    token = _INK.set(_ink_from_profile(brand)) if brand else None
+    try:
+        return _render_pdf(doc, paper, orientation, scheme, layout)
+    finally:
+        if token is not None:
+            _INK.reset(token)
+
+
+def _render_pdf(doc: OrgDocument, paper: str, orientation: str, scheme: str, layout: str) -> bytes:
     paper = paper or doc.paper_size
     orientation = orientation or doc.paper_orientation
     pw, ph = paper_size(paper, orientation)
@@ -158,17 +224,17 @@ def _draw_page(
         # Spine-, Spalten- und Stab-Kanten werden separat gezeichnet
         p, ch = layout.boxes[parent_id], layout.boxes[child_id]
         mid_y = -bus[parent_id]  # gemeinsame Sammelschiene unter dem Elternteil
-        c.setStrokeColor(EDGE)
+        c.setStrokeColor(_k().edge)
         c.setLineWidth(1.5 / scale * 0.8)
         c.line(p.cx, -p.bottom, p.cx, mid_y)
         c.line(p.cx, mid_y, ch.cx, mid_y)
         c.line(ch.cx, mid_y, ch.cx, -ch.y)
     for _pid, _sid, x0, x1, sy in staff_edges(layout):
-        c.setStrokeColor(EDGE)
+        c.setStrokeColor(_k().edge)
         c.setLineWidth(1.5 / scale * 0.8)
         c.line(x0, -sy, x1, -sy)  # Stab seitlich auf derselben Ebene (D-30)
     for _parent_id, segs in column_segments(sub, layout):
-        c.setStrokeColor(EDGE)
+        c.setStrokeColor(_k().edge)
         c.setLineWidth(1.5 / scale * 0.8)
         for x, y0, y1 in segs:  # gerade Mittellinie durch die Luecken der Spalte
             c.line(x, -y0, x, -y1)
@@ -177,7 +243,7 @@ def _draw_page(
         first_cy = -(first.y + first.h / 2)
         last_cy = -(last.y + last.h / 2)
         pts = spine_start(sub, layout, parent_id, spine_x, side)  # Eltern-Kante oder Sammelschiene
-        c.setStrokeColor(EDGE)
+        c.setStrokeColor(_k().edge)
         c.setLineWidth(1.5 / scale * 0.8)
         for (ax, ay), (bx, by) in pairwise(pts):
             c.line(ax, -ay, bx, -by)
@@ -216,7 +282,7 @@ def _draw_treemap_page(
     _draw_header(c, doc, sub, pw, ph, page_no, page_count)
     c.translate(PDF_MARGIN * _MM, ph - header_h - PDF_MARGIN * _MM)
     c.scale(scale, scale)
-    parent_fill = HexColor("#eef1f4")
+    parent_fill = _k().parent
 
     def draw(unit: Unit) -> None:
         box = layout.boxes.get(unit.id)
@@ -225,10 +291,10 @@ def _draw_treemap_page(
         if unit.children:
             # W24: bei Farbschema faerbt sich der Eltern-Kasten dezent mit (wie die Blaetter)
             c.setFillColor(_unit_fill(unit, sub, scheme) if scheme != "aus" else parent_fill)
-            c.setStrokeColor(LINE)
+            c.setStrokeColor(_k().line)
             c.setLineWidth(1.0)
             c.roundRect(box.x, -box.bottom, box.w, box.h, 10, stroke=1, fill=1)
-            c.setFillColor(INK)
+            c.setFillColor(_k().ink)
             c.setFont("Vera-Bold", 11)
             title = fit_text(unit.name or unit.alt_name or unit.id, 11.0, box.w - 24)
             c.drawString(box.x + 12, -box.y - TM_HEAD + 6, _clip(title, 60))
@@ -247,11 +313,11 @@ def _draw_header(
     c: canvas.Canvas, doc: OrgDocument, sub: OrgDocument, pw: float, ph: float, page_no: int, page_count: int
 ) -> None:
     """Titel/Unterzeile unskaliert mit fester Hoehe (sonst wuerde er bei kleinem Massstab schrumpfen)."""
-    c.setFillColor(INK)
+    c.setFillColor(_k().ink)
     c.setFont("Vera-Bold", 14)
     title = fit_text(doc.title or "Organigramm", 14.0, pw - 2 * PDF_MARGIN * _MM)
     c.drawString(PDF_MARGIN * _MM, ph - 18, _clip(title, 120))
-    c.setFillColor(MUT)
+    c.setFillColor(_k().mut)
     c.setFont("Vera", 9)
     sub_label = f"Version {doc.version or '-'} · {sub.unit_count} Einheiten · {sub.position_count} Posten"
     if page_count > 1:
@@ -260,7 +326,7 @@ def _draw_header(
 
 
 def _draw_footer(c: canvas.Canvas, pw: float, ph: float, page_no: int, page_count: int) -> None:
-    c.setFillColor(MUT)
+    c.setFillColor(_k().mut)
     c.setFont("Vera", 8)
     stamp = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
     c.drawString(PDF_MARGIN * _MM, 12, f"Erzeugt mit fox_orgtool v{__version__} am {stamp} · Papier {paper_of(pw, ph)}")
@@ -280,24 +346,32 @@ def _clip(s: str, n: int) -> str:
 
 
 def _draw_box(c: canvas.Canvas, unit: Unit, box: Box, doc: OrgDocument, scheme: str = "aus") -> None:
-    c.setFillColor(_unit_fill(unit, doc, scheme))  # bgColor des Dokuments gewinnt innen drin
-    c.setStrokeColor(LINE)
+    k = _k()
+    # Branding (D-69): Hauptorganisation in Akzentfarbe, wenn Schema und Dokument nichts vorgeben
+    root = k.branded and scheme == "aus" and not unit.bg_color and _is_root(unit, doc)
+    c.setFillColor(k.accent if root else _unit_fill(unit, doc, scheme))  # bgColor des Dokuments gewinnt
+    c.setStrokeColor(k.accent if root else k.line)
     c.setLineWidth(1.2)
     c.roundRect(box.x, -box.bottom, box.w, box.h, 8, stroke=1, fill=1)
     lines = box_lines(unit, with_positions=True)  # Name, Typ, Posten (Person, Rolle) inline
     ty = -box.y - 20
     for i, line in enumerate(lines):
         if i == 0:
-            c.setFillColor(INK)
+            c.setFillColor(k.accent_fg if root else k.ink)
             c.setFont("Vera-Bold", 13)
         else:
-            c.setFillColor(MUT)
+            c.setFillColor(k.accent_fg if root else k.mut)
             c.setFont("Vera", 10)
         c.drawCentredString(box.cx, ty, _clip(line, 40))
         ty -= 16
 
 
-def _unit_fill(unit: Unit, doc: OrgDocument, scheme: str) -> "HexColor":
+def _is_root(unit: Unit, doc: OrgDocument) -> bool:
+    mains = [u for u in doc.organisations if u.is_main]
+    return unit in mains if mains else bool(doc.organisations) and unit is doc.organisations[0]
+
+
+def _unit_fill(unit: Unit, doc: OrgDocument, scheme: str) -> Color:
     """Gewaehltes Schema gewinnt (D-30, Palette hell fuer den Druck); bei 'aus' die
     Dokument-bgColor, sonst Kartenfarbe."""
     if scheme == "aus" and unit.bg_color:
@@ -306,12 +380,12 @@ def _unit_fill(unit: Unit, doc: OrgDocument, scheme: str) -> "HexColor":
         except ValueError:
             pass  # ungueltige bgColor-Angabe im Quelldokument ignorieren
     if scheme == "ebenen":
-        return HexColor(PALETTE_LIGHT[level_index(unit, doc) % 10])
+        return _pal(level_index(unit, doc))
     if scheme == "zweige":
-        return HexColor(PALETTE_LIGHT[root_index_map(doc).get(unit.id, 0) % 10])
+        return _pal(root_index_map(doc).get(unit.id, 0))
     if scheme == "typen":
-        return HexColor(PALETTE_LIGHT[type_index(unit) % 10])
-    return CARD
+        return _pal(type_index(unit))
+    return _k().card
 
 
 def _radial_origin(layout: RadialLayout, pw: float, ph: float, scale: float, header_h: float) -> tuple[float, float]:
@@ -346,7 +420,7 @@ def _draw_radial_page(
             unit = by_id[arc.unit_id]
             p = _sun_path(c, cx, cy, arc)
             c.setFillColor(_unit_fill(unit, sub, scheme))
-            c.setStrokeColor(LINE)
+            c.setStrokeColor(_k().line)
             c.setLineWidth(1.2)
             c.drawPath(p, stroke=1, fill=1)
             # Label IM Segment entlang der Laengsseite - derselbe Baustein wie im SVG (D-23)
@@ -355,7 +429,7 @@ def _draw_radial_page(
                 _draw_sun_label(c, lab)
     else:  # radial: Kanten, dann Knoten, Label darunter
         pos = {n.unit_id: n for n in layout.nodes}
-        c.setStrokeColor(EDGE)
+        c.setStrokeColor(_k().edge)
         c.setLineWidth(1.5 / scale * 0.8)
         for pa, ch in layout.edges:
             if pa in pos and ch in pos:
@@ -364,11 +438,11 @@ def _draw_radial_page(
         for n in layout.nodes:
             unit = by_id[n.unit_id]
             c.setFillColor(_unit_fill(unit, sub, scheme))
-            c.setStrokeColor(LINE)
+            c.setStrokeColor(_k().line)
             c.setLineWidth(1.2)
             c.circle(n.x, -n.y, n.r, stroke=1, fill=1)
             rlab = fit_text(unit.alt_name or unit.name or unit.id, 10.0, 140.0)
-            c.setFillColor(INK)
+            c.setFillColor(_k().ink)
             c.setFont("Vera", 10)
             c.drawCentredString(n.x, -n.y - n.r - 10, _clip(rlab, 30))
     c.restoreState()
@@ -399,7 +473,7 @@ def _draw_sun_label(c: canvas.Canvas, lab: SunLabel) -> None:
     radial: gerader Text, um den Radius gedreht. tangential: Zeichen einzeln entlang des
     Bogens (reportlab kennt keinen Text-auf-Pfad), linke Seite rueckwaerts -> nie kopfueber.
     Die Grundlinie wird um ~0,35 em verschoben, damit der Text mittig im Ring sitzt."""
-    c.setFillColor(INK)
+    c.setFillColor(_k().ink)
     c.setFont(SUN_PDF_FONT, lab.font)
     base = -0.35 * lab.font
     if lab.mode == "radial":

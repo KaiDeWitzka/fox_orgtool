@@ -103,9 +103,24 @@ def render_svg(
     matches: set[str] | None = None,
     scheme: str = "aus",
     marks: dict[str, str] | None = None,
+    brand_css: str = "",
 ) -> str:
-    matches = matches or set()
-    marks = marks or {}
+    """SVG der Karte. ``brand_css`` (aus branding.map_css, nur geprueftes Profil) faerbt den
+    Export im Branding-Profil (D-69); leer = neutral."""
+    svg = _render(doc, layout, selected, matches or set(), scheme, marks or {})
+    if brand_css:
+        svg = svg.replace("</style>", brand_css + "</style>", 1)
+    return svg
+
+
+def _render(
+    doc: OrgDocument,
+    layout: "Layout | RadialLayout",
+    selected: str | None,
+    matches: set[str],
+    scheme: str,
+    marks: dict[str, str],
+) -> str:
     if isinstance(layout, RadialLayout):
         return _render_radial(doc, layout, selected, matches, scheme, marks)
     if layout.kind == "treemap":

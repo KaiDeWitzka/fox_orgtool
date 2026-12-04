@@ -163,3 +163,11 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Bericht: Kennzahl-Kacheln, gruppierte und filterbare Befunde, Balken je Ebene
 - Prüfschritt: Karten je Einheit, Fortschritt, Umschalter Bestätigen/Ausschließen, feste Fußleiste
 - Tests: `tests/test_karten_stil.py`, `tests/test_report.py`, UI-DOM
+
+## Welle 25 (W25) — Branding-Profile (D-69)
+
+- Einstellungen › Erscheinungsbild: Profil importieren, herunterladen, zurücksetzen; Logo; Name
+- Kontrastprüfung je Rolle (Text 4,5:1, Linien und Fokus 3:1) vor dem Speichern
+- Organigramm auf Wunsch im Profil: Karte am Bildschirm, SVG- und PDF-Export (eigene Schalter)
+- Profile, Logos und Hausschriften nur im Daten-Volume; Open Sans als freie Zweitschrift
+- Tests: `tests/test_branding.py`, UI-DOM

@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### W25: Branding-Profile mit Kontrastprüfung (D-69)
+
+- **Neu:** Einstellungen › **Erscheinungsbild**: Branding-Profil als JSON importieren, herunterladen (ohne Profil als Vorlage) und auf Standard zurücksetzen; Logo (SVG oder PNG) hochladen; Name in der Seitenleiste und im Fenstertitel aus dem Profil
+- **Kontrastprüfung:** jede Farbe hat eine Rolle (18 je Modus) und wird beim Speichern gegen ihren Grund geprüft, Text 4,5:1, Linien und Fokus 3:1, Zweigfarben gegen den Text. Ein Profil, das eine Regel verfehlt, wird nicht übernommen; die Gründe stehen in der Prüftabelle
+- **Organigramm farbig auf Wunsch:** Schalter „Organigramm am Bildschirm im Profil einfärben“ (`ORGT_BRAND_MAP`, an) und „Auch SVG- und PDF-Export einfärben“ (`ORGT_BRAND_EXPORT`, aus); Export-API `?brand=1`. Im PDF Zweigfarben, Linien und Hauptorganisation aus dem Profil
+- **Schrift Open Sans** lokal (SIL OFL 1.1) als zweite Schrift für Profile; Hauptknopf und Knopfform (`rounded`/`pill`) als eigene Rollen
+- Profil und Logo liegen nur im Daten-Volume (`branding/`), nie im Repo; Beispiel `examples/branding-beispiel.json`
+- API: `GET/PUT/DELETE /api/branding`, `POST /api/branding/check`, `PUT/DELETE /api/branding/logo`, `GET /branding.css`, `GET /branding/logo` (beide ohne Login, für die Anmeldeseite; SVG-Logo mit `sandbox`-CSP)
+- Tests: `tests/test_branding.py` (35), UI-DOM für Import, Ablehnung, Logo, Export-Links und Zurücksetzen
+
 ### W24: Physik-Layout „force“ + Drag&Drop; Treemap färbt sich (D-68)
 
 - **Neu:** Layout **Physik** (`force`, wie fox_netmap „cose“): Fruchterman-Reingold serverseitig, deterministisch — Karte, SVG, PDF, CLI, API `?layout=force`; **Drag&Drop**: in Radial/Physik Knoten mit der Maus ziehen, Kanten folgen (Klick ohne Ziehen bleibt Auswahl)

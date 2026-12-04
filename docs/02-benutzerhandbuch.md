@@ -428,3 +428,28 @@ Seit W20 (D-62) hat die App eine ruhige, sachliche Hülle:
   (Abschnitt 9); im Prüfschritt eine Karte je Einheit mit fester Fußleiste (Abschnitt 16).
 - **Bewegung:** Panels und Menüs blenden in 150–200 ms ein. Ist im System „Bewegung reduzieren“
   gesetzt, wird nur überblendet.
+
+## 19. Erscheinungsbild: Branding-Profile (W25)
+
+Unter **Einstellungen › Erscheinungsbild** lässt sich die Oberfläche in den Farben eines Hauses
+einfärben (nur admin).
+
+- **Profil importieren (.json):** Das Profil legt für hell und dunkel je 18 Farbrollen fest
+  (Hintergrund, Fläche, Seitenleiste, Text, Akzent, Hauptknopf, Fehler, Linien, Fokus usw.),
+  dazu bis zu 10 Zweigfarben für die Farbschemata, die Schrift (Inter oder Open Sans), die
+  Knopfform (abgerundet oder Pille) und den Namen in der Seitenleiste.
+- **Prüfung vor dem Speichern:** Jede Farbe wird gegen ihren Grund geprüft: Text 4,5:1, Linien
+  und Fokus 3:1 (WCAG 2.1 AA). Verfehlt ein Paar die Regel, wird das Profil **nicht**
+  übernommen; die Prüftabelle zeigt, welches Paar fehlt und wie viel.
+- **Profil herunterladen:** liefert das aktive Profil, ohne Profil den Standard als Vorlage zum
+  Anpassen. Ein neutrales Beispiel liegt in `examples/branding-beispiel.json`.
+- **Logo:** SVG oder PNG, bis 512 KB, erscheint in der Seitenleiste und auf der Anmeldeseite.
+- **Organigramm einfärben:** „Organigramm am Bildschirm im Profil einfärben“ (Standard an) färbt
+  Karten, Linien und Auswahl; „Auch SVG- und PDF-Export einfärben“ (Standard aus) gilt für die
+  Exporte. Beide Schalter werden mit **Speichern** übernommen. Im PDF gelten die hellen Farben
+  des Profils.
+- **Auf Standard zurücksetzen** entfernt das Profil; das Logo bleibt, bis es eigens entfernt
+  wird.
+
+Profile, Logos und Hausschriften bleiben im Daten-Volume (`./data/branding/`) und gehören nicht ins
+Repo.
