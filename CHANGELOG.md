@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### W22: Export als JSON + TTL (D-66)
+
+- **Neu:** `GET /api/documents/{uuid}/export?format=json|ttl` exportiert das geprüfte Modell als JSON oder TTL — auch für per PDF importierte Organigramme; `?pseudo=1` pseudonymisiert (Dateiname mit `-pseudonymisiert`)
+- Export-Menü um **JSON**- und **TTL**-Links erweitert (de/en); v1-API um den lesenden Pfad `…/export` ergänzt (Vertrag per OpenAPI-Test gepinnt)
+- Tests: `tests/test_export.py` (Round-Trip, Pseudo, 400, v1 200/405), UI-DOM
+
 ## [1.0.2] — 2026-12-03
 
 ### UI-Fixes (2026-12-03, D-65)

@@ -119,6 +119,7 @@ Die Karte nutzt die volle Bildschirmbreite.
   gewählte Seite an (fit-to-page, bei sehr großen Bäumen mehrere Seiten; bis 160 Einheiten
   eine Seite; die verfügbare Fläche wird voll ausgenutzt — auf A0 wird hoch-, auf A4 heruntergerechnet, Seitenrand ca. 10 mm). Im PDF stehen **Posten inline im Kästchen** (Person + Rolle, bis zu 2 Posten)
   wie im Ziel-PDF; in der interaktiven Karte genügt ein Klick für die Details.
+- **JSON / TTL (W22, D-66):** das geprüfte Modell als JSON oder TTL herunterladen — auch für per PDF importierte Organigramme (deren Quell-PDF bleibt über `/file` erhalten). Sinnvoll z. B., um ein aus einem PDF ausgelesenes und geprüftes Ergebnis als JSON **und** TTL weiterzugeben. API: `GET /api/documents/{uuid}/export?format=json|ttl`.
 - Originaldatei: `GET /api/documents/{uuid}/file`.
 
 ## 5. Hell/Dunkel (H/D)
@@ -142,6 +143,7 @@ weiter der Systemeinstellung des Betrachters. Beide Modi erfüllen WCAG 2.1 AA
 | GET     | `/api/documents/{uuid}/svg?layout=`        | SVG (alle Layouts)                 |
 | GET     | `/api/documents/{uuid}/pdf?paper=`         | PDF/A-3b (A0–A4, ?layout=&scheme=) |
 | GET     | `/api/documents/{uuid}/file`               | Originaldatei                      |
+| GET     | `/api/documents/{uuid}/export?format=`     | Modell als JSON/TTL (W22, D-66)    |
 | GET     | `/api/documents/{uuid}/report`             | Konsistenz-Report + Kennzahlen     |
 | GET     | `/api/documents/{uuid}/metrics`            | Kennzahlen (JSON)                  |
 | GET     | `/api/documents/{uuid}/metrics.csv`        | Kennzahlen (CSV/Excel)             |
@@ -150,9 +152,9 @@ weiter der Systemeinstellung des Betrachters. Beide Modi erfüllen WCAG 2.1 AA
 | POST    | `/api/documents/{uuid}/pseudonymize`       | pseudonymisierte Version (UC 5)    |
 | DELETE  | `/api/documents/{uuid}`                    | löschen                            |
 
-`svg`, `pdf` und `file` akzeptieren `?pseudo=1` für pseudonymisierte Exporte (UC 5).
+`svg`, `pdf`, `file` und `export` akzeptieren `?pseudo=1` für pseudonymisierte Exporte (UC 5).
 
-OpenAPI-Schema: `/api/openapi.json`. **Versionierter Vertrag v1:** `/api/v1/...` (eigenes Schema `/api/v1/openapi.json`, Health oeffentlich, Auth/CSRF gelten) — seit W10 **nur lesend** (D-40/D-42): eigener Router mit expliziter GET-Liste (health, meta, documents, …/svg, …/pdf, …/file, …/report, …/metrics, …/metrics.csv, …/search, …/reachability, compare); Schreibzugriffe liefern 404/405. v0 bleibt der volle Vertrag (D-35, korrigiert in D-42). In `GET /documents` (v0 und v1) ist `expires_at` beim aktuellen freigegebenen Stand je Organigramm `null`, sonst ein Zeitstempel (D-48).
+OpenAPI-Schema: `/api/openapi.json`. **Versionierter Vertrag v1:** `/api/v1/...` (eigenes Schema `/api/v1/openapi.json`, Health oeffentlich, Auth/CSRF gelten) — seit W10 **nur lesend** (D-40/D-42): eigener Router mit expliziter GET-Liste (health, meta, documents, …/svg, …/pdf, …/file, …/export, …/report, …/metrics, …/metrics.csv, …/search, …/reachability, compare); Schreibzugriffe liefern 404/405. v0 bleibt der volle Vertrag (D-35, korrigiert in D-42). In `GET /documents` (v0 und v1) ist `expires_at` beim aktuellen freigegebenen Stand je Organigramm `null`, sonst ein Zeitstempel (D-48).
 
 ## 7. Barrierefreiheit
 
