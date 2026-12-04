@@ -1073,9 +1073,19 @@
     const base = state.current ? `/api/documents/${encodeURIComponent(state.current)}` : "";
     const svg = $("#export-svg");
     const pdf = $("#export-pdf");
+    const json = $("#export-json");
+    const ttl = $("#export-ttl");
     if (svg) {
       if (base) svg.setAttribute("href", `${base}/svg?layout=${encodeURIComponent(state.layout)}&scheme=${encodeURIComponent(state.scheme)}`);
       else svg.removeAttribute("href");
+    }
+    if (json) {
+      if (base) json.setAttribute("href", `${base}/export?format=json`);
+      else json.removeAttribute("href");
+    }
+    if (ttl) {
+      if (base) ttl.setAttribute("href", `${base}/export?format=ttl`);
+      else ttl.removeAttribute("href");
     }
     if (pdf) {
       const paper = $("#paper-select") ? $("#paper-select").value : "";
@@ -1210,7 +1220,7 @@
 
   // Optionen (Toolbar) wie fox_netmap immer sichtbar; ohne Dokument deaktiviert
   function setToolbarEnabled(on) {
-    for (const id of ["layout-select", "scheme-select", "search", "paper-select", "zoom-in", "zoom-out", "zoom-reset", "export-svg", "export-pdf", "export-btn"]) {
+    for (const id of ["layout-select", "scheme-select", "search", "paper-select", "zoom-in", "zoom-out", "zoom-reset", "export-svg", "export-pdf", "export-json", "export-ttl", "export-btn"]) {
       const el = document.getElementById(id);
       if (el) el.disabled = !on;
     }

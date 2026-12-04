@@ -29,6 +29,7 @@ V1_READONLY = {
     "/documents/{uuid}/svg",
     "/documents/{uuid}/pdf",
     "/documents/{uuid}/file",
+    "/documents/{uuid}/export",  # W22/D-66
     "/documents/{uuid}/report",
     "/documents/{uuid}/metrics",
     "/documents/{uuid}/metrics.csv",

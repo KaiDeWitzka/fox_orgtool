@@ -229,7 +229,7 @@ check("Farbschema-Select mit aus/ebenen/zweige/typen", [...doc.querySelectorAll(
 check("Suche vorhanden", !!doc.querySelector("#search"));
 check("Suche in der Kopfzeile mit Beschriftung und Tastenkuerzel", !!doc.querySelector('.appbar [role="search"] #search') && doc.querySelector('label[for="search"]').textContent === "Suche" && doc.querySelector("#search-kbd").textContent === "Strg K" && doc.querySelector("#search").getAttribute("aria-keyshortcuts") === "Control+K");
 check("Suchfeld hat aria-label via data-i18n-aria", doc.querySelector("#search").getAttribute("aria-label") === "Suche in Einheiten, Rollen, Zwecken");
-check("Export im Menue der Kopfzeile (DIN, PDF, SVG)", (() => { const pop = doc.querySelector(".appbar .export-menu #export-pop"); return !!pop && !!pop.querySelector("#paper-select") && !!pop.querySelector("#export-pdf") && !!pop.querySelector("#export-svg") && doc.querySelector("#export-btn").getAttribute("aria-controls") === "export-pop"; })());
+check("Export im Menue der Kopfzeile (DIN, PDF, SVG, JSON, TTL)", (() => { const pop = doc.querySelector(".appbar .export-menu #export-pop"); return !!pop && !!pop.querySelector("#paper-select") && !!pop.querySelector("#export-pdf") && !!pop.querySelector("#export-svg") && !!pop.querySelector("#export-json") && !!pop.querySelector("#export-ttl") && doc.querySelector("#export-btn").getAttribute("aria-controls") === "export-pop"; })());
 doc.querySelector("#export-btn").click();
 check("Export-Menue oeffnet per Knopf", !doc.querySelector("#export-pop").hidden && doc.querySelector("#export-btn").getAttribute("aria-expanded") === "true");
 doc.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
@@ -245,7 +245,9 @@ check("Strg+K in einem Eingabefeld bleibt unangetastet", !ev.defaultPrevented &&
 check("Zoom-Buttons vorhanden", !!doc.querySelector("#zoom-in") && !!doc.querySelector("#zoom-out") && !!doc.querySelector("#zoom-reset"));
 const expSvg = doc.querySelector("#export-svg");
 const expPdf = doc.querySelector("#export-pdf");
-check("Export-Links vorhanden (a.btn mit download)", expSvg && expPdf && expSvg.tagName === "A" && expPdf.tagName === "A" && expSvg.hasAttribute("download") && expPdf.hasAttribute("download"));
+const expJson = doc.querySelector("#export-json");
+const expTtl = doc.querySelector("#export-ttl");
+check("Export-Links vorhanden (a.btn mit download)", expSvg && expPdf && expJson && expTtl && expSvg.tagName === "A" && expPdf.tagName === "A" && expJson.tagName === "A" && expTtl.tagName === "A" && expJson.hasAttribute("download") && expTtl.hasAttribute("download"));
 
 // H/D Toggle: hell -> dunkel, persistiert
 w.localStorage.clear();
