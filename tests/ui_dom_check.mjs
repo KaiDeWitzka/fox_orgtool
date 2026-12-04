@@ -31,13 +31,15 @@ const DOC = {
   ],
   relations: [{ kind: "betreut", source: "root", target: "dep1", origin: "abgeleitet" }],
 };
+const svgFor = () => SVG.replace('data-kind="force"', `data-kind="${w0ref.kind || "force"}"`);
+const w0ref = {};
 const SVG =
   '<svg class="ot" data-kind="force" role="img" aria-labelledby="ot-title ot-desc" viewBox="0 0 100 100">' +
   '<title id="ot-title">x</title><desc id="ot-desc">y</desc>' +
   '<path class="ot-edge" d="M 1 1"/>' +
   '<line class="ot-edge" data-from="root" data-to="dep1" x1="5" y1="5" x2="5" y2="20"/>' +
-  '<g class="ot-node" data-id="root" tabindex="0" role="button" aria-label="Ministerium"><rect x="0" y="0" width="10" height="10"/><text class="ot-name">Ministerium</text></g>' +
-  '<g class="ot-node" data-id="dep1" tabindex="0" role="button" aria-label="Abteilung A"><rect x="0" y="20" width="10" height="10"/><text class="ot-name">Abteilung A</text></g>' +
+  '<g class="ot-node" data-id="root" tabindex="0" role="button" aria-label="Ministerium"><circle cx="5" cy="5" r="4"/><text class="ot-name">Ministerium</text></g>' +
+  '<g class="ot-node" data-id="dep1" tabindex="0" role="button" aria-label="Abteilung A"><circle cx="5" cy="20" r="4"/><text class="ot-name">Abteilung A</text></g>' +
   "</svg>";
 
 const calls = [];
@@ -47,6 +49,8 @@ const w0 = (() => {
   const style = w.document.createElement("style");
   style.textContent = css;
   w.document.head.appendChild(style);
+  w.URL.createObjectURL = () => "blob:http://localhost/profil"; // fehlt in jsdom
+  w.URL.revokeObjectURL = () => {};
   w.fetch = async (url, opts = {}) => {
     calls.push({ url: String(url), method: opts.method || "GET", body: opts.body ? opts.body.constructor.name : null });
     const u = String(url);
@@ -103,7 +107,7 @@ const w0 = (() => {
       return json({ documents: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: null, retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "freigegeben" }] });
     if (u === "/api/documents" && (!opts.method || opts.method === "GET"))
       return json({ documents: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" }] });
-    if (u.startsWith("/api/documents/abc123/svg")) return { ok: true, status: 200, text: async () => SVG };
+    if (u.startsWith("/api/documents/abc123/svg")) return { ok: true, status: 200, text: async () => svgFor() };
     if (u === "/api/documents/abc123/report")
       return json({ unit_count: 2, position_count: 2, finding_count: 2, by_kind: { referat_ohne_leitung: 1, nn_markierung: 1 }, by_severity: { warnung: 1, hinweis: 1 },
         metrics: { unit_count: 2, position_count: 2, tiefe: 2, breite: 1, pro_ebene: [{ ebene: 0, name: "Leitung", einheiten: 1 }, { ebene: 2, name: "Abteilung", einheiten: 1 }], abteilungen: 1, referate: 1, referate_pro_abteilung: 1.0, posten_vakant: 1, vakanz_quote: 0.5 },
@@ -136,7 +140,43 @@ const w0 = (() => {
       return json({ ok: true, settings: { lang: b.lang, theme: b.theme, max_upload_mb: b.max_upload_mb, max_files_per_request: b.max_files_per_request, retention_days: b.retention_days, max_documents: b.max_documents } });
     }
     if (u === "/api/settings" && (!opts.method || opts.method === "GET"))
-      return json({ lang: "de", theme: "auto", max_upload_mb: 25, max_files_per_request: 20, retention_days: 90, max_documents: 20 });
+      return json({ lang: "de", theme: "auto", max_upload_mb: 25, max_files_per_request: 20, retention_days: 90, max_documents: 20, brand_map: true, brand_export: false });
+    // Branding-Profil (W25, D-69)
+    const brandView = () => ({
+      active: !!w.__brandProfile,
+      profile: w.__brandProfile || { name: "Standard", app_name: "fox_orgtool" },
+      checks: [
+        { mode: "light", fg: "fg", bg: "bg", need: 4.5, ratio: 15.2, ok: true },
+        { mode: "dark", fg: "edge", bg: "bg", need: 3, ratio: 3.4, ok: true },
+      ],
+      roles: { fg: { de: "Text", en: "Text" }, bg: { de: "Hintergrund", en: "Background" }, edge: { de: "Linien in der Karte", en: "Lines" } },
+      logo: !!w.__brandLogo,
+      brand_map: true,
+      brand_export: !!w.__brandExport,
+    });
+    if (u === "/api/branding" && (!opts.method || opts.method === "GET")) return json(brandView());
+    if (u === "/api/branding/check" && opts.method === "POST") {
+      const b = JSON.parse(opts.body);
+      if (b.name === "Schlecht")
+        return json({ ok: false, errors: ["hell: fg auf bg hat 2,10:1, nötig sind 4,50:1"], checks: [{ mode: "light", fg: "fg", bg: "bg", need: 4.5, ratio: 2.1, ok: false }] });
+      return json({ ok: true, errors: [], checks: brandView().checks, profile: b });
+    }
+    if (u === "/api/branding" && opts.method === "PUT") {
+      w.__brandProfile = JSON.parse(opts.body);
+      return json(brandView());
+    }
+    if (u === "/api/branding" && opts.method === "DELETE") {
+      w.__brandProfile = null;
+      return json(brandView());
+    }
+    if (u === "/api/branding/logo" && opts.method === "PUT") {
+      w.__brandLogo = true;
+      return json(brandView());
+    }
+    if (u === "/api/branding/logo" && opts.method === "DELETE") {
+      w.__brandLogo = false;
+      return json(brandView());
+    }
     if (u.startsWith("/api/documents/abc123/status") && opts.method === "POST")
       return json({ uuid: "abc123", status: JSON.parse(opts.body).status, previous: "entwurf" });
     if (u.startsWith("/api/compare"))
@@ -152,7 +192,7 @@ const w0 = (() => {
         marks: { neu: ["neu1"], verschoben: ["dep1"], geaendert: [] },
       });
     if (u === "/api/documents/abc123") return json(DOC);
-    if (u.startsWith("/api/documents/pseudo1/svg")) return { ok: true, status: 200, text: async () => SVG };
+    if (u.startsWith("/api/documents/pseudo1/svg")) return { ok: true, status: 200, text: async () => svgFor() };
     if (u === "/api/documents/pseudo1") return json(DOC);
     if (u.startsWith("/api/documents/abc123/file") && u.includes("pseudo=1"))
       return { ok: true, status: 200, text: async () => '{"organisations":[],"pseudo":true}' };
@@ -292,8 +332,22 @@ check("Knoten fokussierbar (tabindex)", svg && svg.querySelector(".ot-node").get
   svg.dispatchEvent(new w.PointerEvent("pointermove", { bubbles: true, clientX: 140, clientY: 130 }));
   svg.dispatchEvent(new w.PointerEvent("pointerup", { bubbles: true, clientX: 140, clientY: 130 }));
   // viewBox-Breite 100 bei 200 px * scale 1 -> Faktor 0.5: dx=20, dy=15
-  check("Drag: Knoten-Transform gesetzt", (node.getAttribute("transform") || "") === "translate(20,15)");
-  check("Drag: Kante folgt dem Knoten", line.getAttribute("x1") === "25" && line.getAttribute("y1") === "20");
+  check("Drag: Knoten-Transform gesetzt", (node.getAttribute("transform") || "") === "translate(20.0,15.0)");
+  // W26: Blatt-Nachbar geht federnd mit (Faktor 0,85), Kante folgt beiden Enden
+  check("Drag: Blatt-Nachbar folgt federnd", (svg.querySelector('.ot-node[data-id="dep1"]').getAttribute("transform") || "") === "translate(17.0,12.8)");
+  check("Drag: Kante folgt dem Knoten", line.getAttribute("x1") === "25.0" && line.getAttribute("y1") === "20.0" && line.getAttribute("x2") === "22.0" && line.getAttribute("y2") === "32.8");
+  check("Drag: Anordnung zuruecksetzen sichtbar", doc.querySelector("#layout-reset").hidden === false);
+  // Tastatur: Alt+Pfeil verschiebt den fokussierten Knoten (WCAG 2.1.1)
+  node.dispatchEvent(new w.KeyboardEvent("keydown", { key: "ArrowRight", altKey: true, bubbles: true, cancelable: true }));
+  check("Tastatur: Alt+Pfeil rechts verschiebt um 16", (node.getAttribute("transform") || "") === "translate(36.0,15.0)" && node.getAttribute("aria-keyshortcuts").includes("Alt+ArrowRight"));
+  // Nachbarn hervorheben
+  node.dispatchEvent(new w.PointerEvent("pointerenter", { bubbles: false }));
+  // Regression: die Such-Klasse ot-dim blendet ein Element auf 25 % ab - am <svg> selbst waere alles blass
+check("Hover hebt Nachbarn hervor, Rest blass (ohne die Such-Klasse am SVG)", svg.classList.contains("ot-hood") && !svg.classList.contains("ot-dim") && svg.querySelector('.ot-node[data-id="dep1"]').classList.contains("ot-near") && line.classList.contains("ot-near"));
+  node.dispatchEvent(new w.PointerEvent("pointerleave", { bubbles: false }));
+  check("Verlassen ohne Auswahl hebt Hervorhebung auf", !svg.classList.contains("ot-hood"));
+  doc.querySelector("#layout-reset").click();
+  check("Zuruecksetzen: Knoten und Kante wieder am Ausgangspunkt", (node.getAttribute("transform") || "") === "translate(0.0,0.0)" && line.getAttribute("x1") === "5.0" && line.getAttribute("y2") === "20.0" && doc.querySelector("#layout-reset").hidden);
 }
 check("Viewer-Titel gesetzt", doc.querySelector("#viewer-title").textContent.includes("Beispielbehoerde"));
 check("Kartentitel zeigt Freigabestatus", doc.querySelector("#viewer-status").textContent === "Entwurf" && doc.querySelector("#viewer-status").classList.contains("badge"));
@@ -327,7 +381,8 @@ w.getComputedStyle = (el, ...rest) => {
   }
   return cs;
 };
-// Fall 1: Karte hoeher als das Fenster -> volle Breite, vertikal scrollen
+// Fall 1: Karte hoeher als das Fenster -> volle Breite, vertikal scrollen (Baum-Layout)
+w0ref.kind = "tree";
 setView(800, 600);
 doc.querySelector("#layout-select").dispatchEvent(new w.Event("change", { bubbles: true }));
 await sleep(30);
@@ -364,6 +419,16 @@ w.dispatchEvent(new w.Event("resize"));
 const wide = readTr();
 check("Fill: flache Karte fuellt die volle Hoehe (scale * 800 >= 1000)", wide.s * 800 >= 1000 - 0.5 && wide.s > 1);
 check("Fill: flache Karte ohne freien Rand (panX = 0, panY = 0)", wide.x === 0 && wide.y === 0);
+// W26: Physik-Karte passt beim Oeffnen ganz ins Fenster (vorher ragte sie nach unten hinaus)
+w0ref.kind = "force";
+setView(800, 600);
+doc.querySelector("#layout-select").dispatchEvent(new w.Event("change", { bubbles: true }));
+await sleep(30);
+{
+  const fit = readTr();
+  check("Physik: ganze Karte eingepasst und mittig (scale 0,75, panX 100)", Math.abs(fit.s - 0.75) < 1e-6 && Math.abs(fit.x - 100) < 1e-6 && fit.y === 0);
+}
+w0ref.kind = "tree";
 setView(800, 600);
 w.dispatchEvent(new w.Event("resize"));
 
@@ -531,10 +596,10 @@ doc.querySelector("#user-add").click();
 await sleep(40);
 check("User anlegen postet /api/users", calls.some((c) => c.url === "/api/users" && c.method === "POST"));
 // --- Einstellungen-Formular (D-38, Vorbild fox_netmap) ---
-check("Settings-Formular mit 2 gruppierten Fieldsets + Benutzer-Gruppe", doc.querySelectorAll("#settings-form .st-group").length === 2 && doc.querySelectorAll('#tab-einstellungen > .st-group').length === 1);
+check("Settings-Formular mit 3 gruppierten Fieldsets (inkl. Erscheinungsbild) + Benutzer-Gruppe", doc.querySelectorAll("#settings-form .st-group").length === 3 && !!doc.querySelector("#settings-form #st-branding") && doc.querySelectorAll('#tab-einstellungen > .st-group').length === 1);
 check("Settings-Formular gefuellt aus GET /api/settings", doc.querySelector("#st-retention-days").value === "90" && doc.querySelector("#st-theme").value === "auto" && doc.querySelector("#st-lang").value === "de");
 check("Settings-Formular fuer admin freigeschaltet", !doc.querySelector("#settings-save").disabled);
-check("Betriebs-Hinweis ohne Variablennamen", doc.querySelector("#settings-form .hint").textContent.includes("Container") && !doc.querySelector("#settings-form .hint").textContent.includes("ORGT_"));
+check("Betriebs-Hinweis ohne Variablennamen", doc.querySelector("#settings-form > .hint").textContent.includes("Container") && !doc.querySelector("#settings-form .hint").textContent.includes("ORGT_"));
 w.confirm = () => true; // W10/R9: dry_run -> Bestaetigung
 doc.querySelector("#st-retention-days").value = "7";
 doc.querySelector("#settings-form").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
@@ -548,6 +613,40 @@ doc.querySelector("#st-retention-days").value = "5";
 doc.querySelector("#settings-form").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
 await sleep(40);
 check("Settings: ohne Bestaetigung kein echtes PATCH, Meldung gesetzt", realPatches() === before && doc.querySelector("#settings-msg").textContent.length > 0);
+
+// --- Branding-Profil (W25, D-69) ---
+const giveFile = (input, text, name, type) => {
+  const f = new w.File([text], name, { type });
+  if (typeof f.text !== "function") f.text = async () => text;
+  Object.defineProperty(input, "files", { value: [f], configurable: true });
+  input.dispatchEvent(new w.Event("change", { bubbles: true }));
+};
+check("Branding: Schalter aus den Einstellungen gefuellt", doc.querySelector("#st-brand-map").checked === true && doc.querySelector("#st-brand-export").checked === false);
+check("Branding: Standard aktiv, Zuruecksetzen verborgen, Vorlage herunterladbar", doc.querySelector("#brand-status").textContent.startsWith("Aktives Profil: Standard") && doc.querySelector("#brand-reset").hidden && doc.querySelector("#brand-download").getAttribute("download") === "branding-vorlage.json" && !!doc.querySelector("#brand-download").getAttribute("href"));
+check("Branding: Pruefsumme und Zeilen mit Rollennamen", doc.querySelector("#brand-checks-sum").textContent === "Kontrastprüfung: 2 von 2 bestanden" && doc.querySelector("#brand-checks-body tr td:nth-child(2)").textContent === "Text / Hintergrund");
+const putsBrand = () => calls.filter((c) => c.url === "/api/branding" && c.method === "PUT").length;
+giveFile(doc.querySelector("#brand-file"), JSON.stringify({ name: "Schlecht" }), "p.json", "application/json");
+await sleep(40);
+check("Branding: Profil mit Kontrastfehler wird nicht gespeichert, Gruende sichtbar", putsBrand() === 0 && !doc.querySelector("#brand-errors").hidden && doc.querySelector("#brand-errors li").textContent.includes("2,10:1") && doc.querySelector("#brand-msg").className.includes("err") && !!doc.querySelector("#brand-checks-body tr.brand-fail") && doc.querySelector("#brand-checks-box").open);
+giveFile(doc.querySelector("#brand-file"), "{kein json", "p.json", "application/json");
+await sleep(20);
+check("Branding: kaputtes JSON gemeldet, nichts gesendet", putsBrand() === 0 && doc.querySelector("#brand-errors li").textContent.includes("kein gültiges JSON"));
+w.__brandExport = true;
+giveFile(doc.querySelector("#brand-file"), JSON.stringify({ name: "Test<b>haus</b>", app_name: "Organigramme" }), "p.json", "application/json");
+await sleep(60);
+check("Branding: gutes Profil gespeichert und angewendet", putsBrand() === 1 && doc.querySelector("#branding-css").getAttribute("href").startsWith("/branding.css?v=") && doc.querySelector(".brand-name").textContent === "Organigramme" && doc.title.startsWith("Organigramme"));
+check("Branding: Profilname als Text (kein HTML)", doc.querySelector("#brand-status").textContent === "Aktives Profil: Test<b>haus</b>" && !doc.querySelector("#brand-status b") && !doc.querySelector("#brand-reset").hidden);
+check("Branding: Export-Links mit brand=1, wenn die Option an ist", (doc.querySelector("#export-svg").getAttribute("href") || "").includes("&brand=1") && (doc.querySelector("#export-pdf").getAttribute("href") || "").includes("&brand=1"));
+giveFile(doc.querySelector("#brand-logo-file"), "<svg xmlns='http://www.w3.org/2000/svg'/>", "logo.svg", "image/svg+xml");
+await sleep(40);
+check("Branding: Logo hochgeladen, Vorschau und Seitenleiste zeigen es", calls.some((c) => c.url === "/api/branding/logo" && c.method === "PUT" && c.body === "FormData") && !doc.querySelector("#brand-logo-preview").hidden && doc.querySelector(".brand-logo").getAttribute("src").startsWith("/branding/logo") && !doc.querySelector("#brand-logo-remove").hidden);
+doc.querySelector("#brand-logo-remove").click();
+await sleep(40);
+check("Branding: Logo entfernt, Standardlogo zurueck", doc.querySelector(".brand-logo").getAttribute("src") === "/static/logo.svg" && doc.querySelector("#brand-logo-preview").hidden);
+w.__brandExport = false;
+doc.querySelector("#brand-reset").click();
+await sleep(40);
+check("Branding: Zuruecksetzen stellt Standard her, Export-Links ohne brand", calls.some((c) => c.url === "/api/branding" && c.method === "DELETE") && doc.querySelector(".brand-name").textContent === "fox_orgtool" && !(doc.querySelector("#export-svg").getAttribute("href") || "").includes("brand=1"));
 doc.querySelector('.tab[data-tab="organigramm"]').click();
 await sleep(20);
 

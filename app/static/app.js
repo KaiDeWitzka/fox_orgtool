@@ -542,16 +542,146 @@
     wireNodeDrag(svg);
   }
 
-  // W24 (D-68): Drag&Drop in den Physik-/Radial-Ansichten (data-kind force|radial, wie
-  // fox_netmap): Knoten mit der Maus ziehen, Kanten (line[data-from/to]) folgen mit.
-  // Klick ohne Ziehen bleibt normale Auswahl.
+  // W24 (D-68), ueberarbeitet W26 (D-70): Knoten in Physik/Radial ziehen. Nachbarn gehen
+  // federnd mit (Blaetter staerker als verzweigte Knoten), Kanten folgen, die Anordnung bleibt
+  // beim Neuzeichnen erhalten, bis "Anordnung zuruecksetzen". Tastatur: Alt+Pfeile (Umschalt =
+  // feiner). Ueberfahren/Fokus/Auswahl hebt die direkten Nachbarn hervor.
+  const MOVABLE = ["radial", "force"];
+
+  function moveKey() {
+    return `${state.current || ""}|${state.layout}`;
+  }
+
+  function graphOf(svg) {
+    const adj = new Map();
+    const base = new Map();
+    svg.querySelectorAll("g.ot-node").forEach((g) => {
+      const c = g.querySelector("circle");
+      if (!c) return;
+      base.set(g.getAttribute("data-id"), [Number(c.getAttribute("cx")), Number(c.getAttribute("cy"))]);
+      adj.set(g.getAttribute("data-id"), new Set());
+    });
+    svg.querySelectorAll("line.ot-edge[data-from]").forEach((ln) => {
+      const a = ln.getAttribute("data-from");
+      const b = ln.getAttribute("data-to");
+      if (adj.has(a) && adj.has(b)) {
+        adj.get(a).add(b);
+        adj.get(b).add(a);
+      }
+    });
+    return { adj, base };
+  }
+
+  function offsetsFor() {
+    state.moves = state.moves || {};
+    const key = moveKey();
+    state.moves[key] = state.moves[key] || {};
+    return state.moves[key];
+  }
+
+  function applyOffsets(svg, graph, ids) {
+    const off = offsetsFor();
+    const touched = new Set(ids);
+    for (const id of touched) {
+      const g = svg.querySelector(`g.ot-node[data-id="${CSS.escape(id)}"]`);
+      const o = off[id] || [0, 0];
+      if (g) g.setAttribute("transform", `translate(${o[0].toFixed(1)},${o[1].toFixed(1)})`);
+    }
+    svg.querySelectorAll("line.ot-edge[data-from]").forEach((ln) => {
+      const a = ln.getAttribute("data-from");
+      const b = ln.getAttribute("data-to");
+      if (!touched.has(a) && !touched.has(b)) return;
+      const pa = graph.base.get(a);
+      const pb = graph.base.get(b);
+      if (!pa || !pb) return;
+      const oa = off[a] || [0, 0];
+      const ob = off[b] || [0, 0];
+      ln.setAttribute("x1", (pa[0] + oa[0]).toFixed(1));
+      ln.setAttribute("y1", (pa[1] + oa[1]).toFixed(1));
+      ln.setAttribute("x2", (pb[0] + ob[0]).toFixed(1));
+      ln.setAttribute("y2", (pb[1] + ob[1]).toFixed(1));
+    });
+    const reset = $("#layout-reset");
+    if (reset) reset.hidden = Object.keys(off).length === 0;
+  }
+
+  // Mitlauf-Faktoren: gezogener Knoten 1, Blatt-Nachbar 0,85, verzweigter Nachbar 0,4, weiter
+  // abnehmend; unter 0,1 bleibt alles stehen.
+  function followFactors(graph, id) {
+    const f = new Map([[id, 1]]);
+    const queue = [id];
+    while (queue.length) {
+      const cur = queue.shift();
+      for (const nb of graph.adj.get(cur) || []) {
+        if (f.has(nb)) continue;
+        const w = (graph.adj.get(nb) || new Set()).size <= 1 ? 0.85 : 0.4;
+        const val = f.get(cur) * w * (cur === id ? 1 : 0.9);
+        if (val < 0.1) continue;
+        f.set(nb, val);
+        queue.push(nb);
+      }
+    }
+    return f;
+  }
+
+  function moveNode(svg, graph, id, dx, dy, start) {
+    const off = offsetsFor();
+    const factors = followFactors(graph, id);
+    for (const [nid, k] of factors) {
+      const s0 = start.get(nid) || [0, 0];
+      off[nid] = [s0[0] + dx * k, s0[1] + dy * k];
+    }
+    applyOffsets(svg, graph, factors.keys());
+  }
+
+  function highlightNeighbours(svg, id) {
+    svg.querySelectorAll(".ot-near").forEach((el) => el.classList.remove("ot-near"));
+    if (!id) {
+      svg.classList.remove("ot-hood");
+      return;
+    }
+    const node = svg.querySelector(`g.ot-node[data-id="${CSS.escape(id)}"]`);
+    if (!node) {
+      svg.classList.remove("ot-hood");
+      return;
+    }
+    node.classList.add("ot-near");
+    svg.querySelectorAll("line.ot-edge[data-from]").forEach((ln) => {
+      const a = ln.getAttribute("data-from");
+      const b = ln.getAttribute("data-to");
+      if (a !== id && b !== id) return;
+      ln.classList.add("ot-near");
+      const other = svg.querySelector(`g.ot-node[data-id="${CSS.escape(a === id ? b : a)}"]`);
+      if (other) other.classList.add("ot-near");
+    });
+    svg.classList.add("ot-hood");
+  }
+
+  function resetMoves() {
+    const svg = $("#svg-zoom svg");
+    const off = offsetsFor();
+    const ids = Object.keys(off);
+    for (const k of ids) delete off[k];
+    if (svg) applyOffsets(svg, graphOf(svg), ids);
+  }
+
   function wireNodeDrag(svg) {
-    if (!["radial", "force"].includes(svg.getAttribute("data-kind"))) return;
+    const reset = $("#layout-reset");
+    if (!MOVABLE.includes(svg.getAttribute("data-kind"))) {
+      if (reset) reset.hidden = true;
+      return;
+    }
+    const graph = graphOf(svg);
+    applyOffsets(svg, graph, Object.keys(offsetsFor())); // Anordnung nach dem Neuzeichnen
+    const snapshot = () => {
+      const off = offsetsFor();
+      return new Map([...graph.base.keys()].map((k) => [k, (off[k] || [0, 0]).slice()]));
+    };
     let drag = null;
     svg.addEventListener("pointerdown", (ev) => {
       const g = ev.target && ev.target.closest ? ev.target.closest("g.ot-node") : null;
       if (!g || ev.button !== 0) return;
-      drag = { g, id: g.getAttribute("data-id"), x0: ev.clientX, y0: ev.clientY, moved: false };
+      drag = { id: g.getAttribute("data-id"), x0: ev.clientX, y0: ev.clientY, moved: false, start: snapshot() };
     });
     svg.addEventListener("pointermove", (ev) => {
       if (!drag) return;
@@ -559,38 +689,38 @@
       const wrap = $("#svg-wrap");
       if (!wrap || !wrap.clientWidth || !m[2]) return;
       const f = m[2] / (wrap.clientWidth * state.scale); // Bildschirm-px -> SVG-Einheiten
-      const dx = (ev.clientX - drag.x0) * f;
-      const dy = (ev.clientY - drag.y0) * f;
       if (!drag.moved && Math.hypot(ev.clientX - drag.x0, ev.clientY - drag.y0) < 4) return;
       drag.moved = true;
-      drag.g.setAttribute("transform", `translate(${dx},${dy})`);
-      svg
-        .querySelectorAll(`line.ot-edge[data-from="${drag.id}"], line.ot-edge[data-to="${drag.id}"]`)
-        .forEach((ln) => {
-          if (!ln.getAttribute("data-bx1")) {
-            ln.setAttribute("data-bx1", ln.getAttribute("x1"));
-            ln.setAttribute("data-by1", ln.getAttribute("y1"));
-            ln.setAttribute("data-bx2", ln.getAttribute("x2"));
-            ln.setAttribute("data-by2", ln.getAttribute("y2"));
-          }
-          if (ln.getAttribute("data-from") === drag.id) {
-            ln.setAttribute("x1", String(Number(ln.getAttribute("data-bx1")) + dx));
-            ln.setAttribute("y1", String(Number(ln.getAttribute("data-by1")) + dy));
-          } else {
-            ln.setAttribute("x2", String(Number(ln.getAttribute("data-bx2")) + dx));
-            ln.setAttribute("y2", String(Number(ln.getAttribute("data-by2")) + dy));
-          }
-        });
+      moveNode(svg, graph, drag.id, (ev.clientX - drag.x0) * f, (ev.clientY - drag.y0) * f, drag.start);
     });
     const stop = () => {
       if (drag && drag.moved) {
         state.suppressClick = true;
-        setTimeout(() => { state.suppressClick = false; }, 0);
+        setTimeout(() => {
+          state.suppressClick = false;
+        }, 0);
       }
       drag = null;
     };
     svg.addEventListener("pointerup", stop);
     svg.addEventListener("pointercancel", stop);
+    svg.querySelectorAll("g.ot-node").forEach((g) => {
+      const id = g.getAttribute("data-id");
+      g.setAttribute("aria-keyshortcuts", "Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown");
+      g.addEventListener("pointerenter", () => highlightNeighbours(svg, id));
+      g.addEventListener("pointerleave", () => highlightNeighbours(svg, state.selected));
+      g.addEventListener("focus", () => highlightNeighbours(svg, id));
+      g.addEventListener("blur", () => highlightNeighbours(svg, state.selected));
+      g.addEventListener("keydown", (ev) => {
+        const dirs = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+        if (!ev.altKey || !dirs[ev.key]) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        const step = ev.shiftKey ? 4 : 16;
+        moveNode(svg, graph, id, dirs[ev.key][0] * step, dirs[ev.key][1] * step, snapshot());
+      });
+    });
+    highlightNeighbours(svg, state.selected);
   }
 
   function selectUnit(id) {
@@ -598,6 +728,7 @@
     const svg = $("#svg-zoom svg");
     if (svg) {
       svg.querySelectorAll(".ot-node").forEach((n) => n.classList.toggle("ot-sel", n.getAttribute("data-id") === id));
+      if (MOVABLE.includes(svg.getAttribute("data-kind"))) highlightNeighbours(svg, id);
     }
     renderDetail(id);
   }
@@ -610,6 +741,7 @@
     state.selected = null;
     const svg = $("#svg-zoom svg");
     if (svg) svg.querySelectorAll(".ot-node.ot-sel").forEach((n) => n.classList.remove("ot-sel"));
+    if (svg && MOVABLE.includes(svg.getAttribute("data-kind"))) highlightNeighbours(svg, null);
   }
 
   function renderDetail(id) {
@@ -932,7 +1064,11 @@
       // kein Layout (z. B. jsdom ohne Groesse) oder kein viewBox: volle Breite
       state.scale = 1;
     } else {
-      state.scale = Math.min(8, Math.max(1, g.ch / g.baseH));
+      // Kreis-/Physik-Bilder ganz einpassen (W26): sonst ragte die Physik-Karte nach unten hinaus
+      const svgEl = $("#svg-zoom svg");
+      const compact = svgEl && ["force", "radial", "sunburst"].includes(svgEl.getAttribute("data-kind"));
+      state.scale = compact ? Math.min(1, g.ch / g.baseH) : Math.min(8, Math.max(1, g.ch / g.baseH));
+      if (compact) centerSmaller(g);
       g.wrap.scrollLeft = 0;
       g.wrap.scrollTop = 0;
     }
@@ -995,6 +1131,8 @@
     fitToView();
   }
   function wireZoom() {
+    const lr = $("#layout-reset");
+    if (lr) lr.addEventListener("click", resetMoves);
     $("#zoom-in").addEventListener("click", () => zoomBy(1.25));
     $("#zoom-out").addEventListener("click", () => zoomBy(0.8));
     $("#zoom-reset").addEventListener("click", resetZoom);
@@ -1126,12 +1264,14 @@
   // Layout/Schema/Papier, per Rechtsklick kopierbar, screenreader-tauglich als Link.
   function updateExportLinks() {
     const base = state.current ? `/api/documents/${encodeURIComponent(state.current)}` : "";
+    // Branding im Export nur auf Wunsch (Einstellung brand_export, D-69)
+    const brand = state.brand && state.brand.active && state.brand.brand_export ? "&brand=1" : "";
     const svg = $("#export-svg");
     const pdf = $("#export-pdf");
     const json = $("#export-json");
     const ttl = $("#export-ttl");
     if (svg) {
-      if (base) svg.setAttribute("href", `${base}/svg?layout=${encodeURIComponent(state.layout)}&scheme=${encodeURIComponent(state.scheme)}`);
+      if (base) svg.setAttribute("href", `${base}/svg?layout=${encodeURIComponent(state.layout)}&scheme=${encodeURIComponent(state.scheme)}${brand}`);
       else svg.removeAttribute("href");
     }
     if (json) {
@@ -1144,7 +1284,7 @@
     }
     if (pdf) {
       const paper = $("#paper-select") ? $("#paper-select").value : "";
-      if (base) pdf.setAttribute("href", `${base}/pdf?paper=${encodeURIComponent(paper)}&scheme=${encodeURIComponent(state.scheme)}&layout=${encodeURIComponent(state.layout)}`);
+      if (base) pdf.setAttribute("href", `${base}/pdf?paper=${encodeURIComponent(paper)}&scheme=${encodeURIComponent(state.scheme)}&layout=${encodeURIComponent(state.layout)}${brand}`);
       else pdf.removeAttribute("href");
     }
   }
@@ -2400,9 +2540,198 @@
     ["#st-max-files", "max_files_per_request"],
     ["#st-retention-days", "retention_days"],
     ["#st-max-documents", "max_documents"],
+    ["#st-brand-map", "brand_map"],
+    ["#st-brand-export", "brand_export"],
   ];
 
+  // --- Branding-Profil (W25, D-69) ---
+  // Farben kommen als /branding.css vom Server (nur gepruefte Hex-Werte); hier nur Laden,
+  // Pruefen, Speichern und Anzeige. Alle Texte per textContent, nie innerHTML.
+  function reloadBrandingCss() {
+    const link = $("#branding-css");
+    if (link) link.setAttribute("href", `/branding.css?v=${Date.now()}`);
+  }
+
+  function applyBrandShell() {
+    const b = state.brand;
+    const name = (b && b.profile && b.profile.app_name) || "fox_orgtool";
+    const nameEl = document.querySelector(".brand-name");
+    if (nameEl) nameEl.textContent = name;
+    const logo = document.querySelector(".brand-logo");
+    if (logo) logo.setAttribute("src", b && b.logo ? `/branding/logo?v=${Date.now()}` : "/static/logo.svg");
+    const ver = $("#brand-ver") ? $("#brand-ver").textContent : "";
+    document.title = ver ? `${name} ${ver}` : name;
+  }
+
+  async function loadBranding() {
+    try {
+      state.brand = await apiJson("/api/branding");
+    } catch (e) {
+      state.brand = null; // Branding optional: ohne Antwort gilt der Standard
+    }
+    applyBrandShell();
+    renderBrandingSettings();
+    updateExportLinks();
+  }
+
+  function renderBrandChecks(checks) {
+    const body = $("#brand-checks-body");
+    if (!body) return;
+    body.replaceChildren();
+    const list = checks || [];
+    for (const c of list) {
+      const tr = document.createElement("tr");
+      if (!c.ok) tr.className = "brand-fail";
+      const roleName = (r) => {
+        const m = /^palette\[(\d+)\]$/.exec(r);
+        if (m) return `${t("brand_palette")} ${Number(m[1]) + 1}`;
+        const lab = state.brand && state.brand.roles && state.brand.roles[r];
+        return lab ? lab[currentLang() === "en" ? "en" : "de"] || r : r;
+      };
+      const cells = [
+        c.mode === "dark" ? t("theme_dunkel") : t("theme_hell"),
+        `${roleName(c.fg)} / ${roleName(c.bg)}`,
+        `${String(c.ratio).replace(".", currentLang() === "en" ? "." : ",")}:1 (${t("brand_need")} ${String(c.need).replace(".", currentLang() === "en" ? "." : ",")}:1)`,
+        c.ok ? t("brand_ok") : t("brand_fail"),
+      ];
+      for (const txt of cells) {
+        const td = document.createElement("td");
+        td.textContent = txt;
+        tr.appendChild(td);
+      }
+      body.appendChild(tr);
+    }
+    const passed = list.filter((c) => c.ok).length;
+    $("#brand-checks-sum").textContent = t("brand_checks_sum").replace("{p}", String(passed)).replace("{n}", String(list.length));
+    if (list.some((c) => !c.ok)) $("#brand-checks-box").open = true;
+  }
+
+  function renderBrandErrors(errors) {
+    const ul = $("#brand-errors");
+    ul.replaceChildren();
+    for (const e of errors || []) {
+      const li = document.createElement("li");
+      li.textContent = e;
+      ul.appendChild(li);
+    }
+    ul.hidden = !(errors && errors.length);
+  }
+
+  function renderBrandingSettings() {
+    const b = state.brand;
+    const status = $("#brand-status");
+    if (!status) return;
+    if (!b) {
+      status.textContent = "";
+      return;
+    }
+    status.textContent = b.active ? t("brand_active").replace("{name}", b.profile.name) : t("brand_standard");
+    renderBrandChecks(b.checks);
+    $("#brand-reset").hidden = !b.active;
+    const dl = $("#brand-download");
+    dl.setAttribute("download", b.active ? "branding-profil.json" : "branding-vorlage.json");
+    try {
+      const blob = new Blob([JSON.stringify(b.profile, null, 2) + "\n"], { type: "application/json" });
+      if (state.brandUrl) URL.revokeObjectURL(state.brandUrl);
+      state.brandUrl = URL.createObjectURL(blob);
+      dl.setAttribute("href", state.brandUrl);
+    } catch (e) {
+      dl.removeAttribute("href");
+    }
+    const prev = $("#brand-logo-preview");
+    prev.hidden = !b.logo;
+    if (b.logo) prev.setAttribute("src", `/branding/logo?v=${Date.now()}`);
+    $("#brand-logo-remove").hidden = !b.logo;
+  }
+
+  function brandMsg(text, ok) {
+    const msg = $("#brand-msg");
+    msg.className = "status " + (ok ? "ok" : "err");
+    msg.textContent = text;
+  }
+
+  async function importBranding(file) {
+    renderBrandErrors([]);
+    let data;
+    try {
+      data = JSON.parse(await file.text());
+    } catch (e) {
+      renderBrandErrors([t("brand_bad_json")]);
+      brandMsg(t("brand_not_saved"), false);
+      return;
+    }
+    const json = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) };
+    try {
+      const res = await apiJson("/api/branding/check", json);
+      renderBrandChecks(res.checks);
+      if (!res.ok) {
+        renderBrandErrors(res.errors);
+        brandMsg(t("brand_not_saved"), false);
+        return;
+      }
+      await apiJson("/api/branding", { ...json, method: "PUT" });
+      reloadBrandingCss();
+      await loadBranding();
+      brandMsg(t("brand_saved").replace("{name}", res.profile.name), true);
+    } catch (err) {
+      brandMsg(String(err.message || err), false);
+    }
+  }
+
+  async function resetBranding() {
+    try {
+      await apiJson("/api/branding", { method: "DELETE" });
+      reloadBrandingCss();
+      renderBrandErrors([]);
+      await loadBranding();
+      brandMsg(t("brand_reset_done"), true);
+    } catch (err) {
+      brandMsg(String(err.message || err), false);
+    }
+  }
+
+  async function uploadLogo(file) {
+    const fd = new FormData();
+    fd.append("file", file);
+    try {
+      await apiJson("/api/branding/logo", { method: "PUT", body: fd });
+      await loadBranding();
+      brandMsg(t("brand_logo_saved"), true);
+    } catch (err) {
+      const d = err && err.message ? err.message : String(err);
+      brandMsg(d, false);
+    }
+  }
+
+  async function removeLogo() {
+    try {
+      await apiJson("/api/branding/logo", { method: "DELETE" });
+      await loadBranding();
+      brandMsg(t("brand_logo_removed"), true);
+    } catch (err) {
+      brandMsg(String(err.message || err), false);
+    }
+  }
+
+  function wireBranding() {
+    const file = $("#brand-file");
+    $("#brand-import").addEventListener("click", () => file.click());
+    file.addEventListener("change", () => {
+      if (file.files && file.files[0]) importBranding(file.files[0]);
+      file.value = "";
+    });
+    $("#brand-reset").addEventListener("click", resetBranding);
+    const logo = $("#brand-logo-file");
+    $("#brand-logo").addEventListener("click", () => logo.click());
+    logo.addEventListener("change", () => {
+      if (logo.files && logo.files[0]) uploadLogo(logo.files[0]);
+      logo.value = "";
+    });
+    $("#brand-logo-remove").addEventListener("click", removeLogo);
+  }
+
   function wireEinstellungen() {
+    wireBranding();
     $("#settings-form").addEventListener("submit", saveSettings);
     $("#user-add").addEventListener("click", addUser);
   }
@@ -2414,7 +2743,10 @@
       const s = await apiJson("/api/settings");
       for (const [id, key] of SETTINGS_FIELDS) {
         const el = $(id);
-        if (el && s[key] !== undefined) el.value = s[key];
+        if (el && s[key] !== undefined) {
+          if (el.type === "checkbox") el.checked = !!s[key];
+          else el.value = s[key];
+        }
       }
       msg.textContent = "";
     } catch (err) {
@@ -2433,7 +2765,7 @@
     const body = {};
     for (const [id, key] of SETTINGS_FIELDS) {
       const el = $(id);
-      body[key] = el.type === "number" ? Number(el.value) : el.value;
+      body[key] = el.type === "checkbox" ? el.checked : el.type === "number" ? Number(el.value) : el.value;
     }
     try {
       // W10/R9: Retention/Cap senken kann Dokumente loeschen — erst dry_run, dann mit Zahl nachfragen
@@ -2456,6 +2788,9 @@
       });
       msg.className = "status ok";
       msg.textContent = t("st_saved");
+      // Branding-Schalter (D-69): Karte neu einfaerben, Export-Links anpassen
+      reloadBrandingCss();
+      await loadBranding();
       // Theme + Sprache sofort anwenden
       if (body.theme === "auto") {
         storage.remove("orgtool-theme");
@@ -2467,6 +2802,7 @@
       if (body.lang) {
         storage.set("orgtool-lang", body.lang);
         applyI18n();
+        renderBrandingSettings();
         labelShortcut();
         msg.textContent = t("st_saved");
       }
@@ -2837,7 +3173,7 @@
       window.__orgtool_meta_lang = meta.lang; // Server-Default Sprache (Einstellungen-Tab, D-38)
       window.__orgtool_meta_theme = meta.theme; // Server-Default Theme
       $("#brand-ver").textContent = `v${meta.version}`;
-      document.title = `fox_orgtool v${meta.version}`;
+      document.title = `fox_orgtool v${meta.version}`; // mit Profil: applyBrandShell setzt den Namen
       state.role = meta.role || null; // UC7: Rolle aus der Auth-Middleware (null = Auth aus)
       state.examples = String(meta.examples || "")
         .split(",")
@@ -2848,6 +3184,7 @@
     }
     initTheme();
     applyI18n();
+    loadBranding(); // Profil-Name, Logo, Export-Option (ohne Warten; Standard bis zur Antwort)
     $("#theme-toggle").addEventListener("click", toggleTheme);
     $("#btn-logout").addEventListener("click", async () => {
       try {

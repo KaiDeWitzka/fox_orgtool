@@ -61,7 +61,7 @@ Die Karte nutzt die volle Bildschirmbreite.
   Kacheln, Fläche proportional zur Blattzahl des Teilbaums, squarified rekursiv — Eltern als
   Kasten mit Titelband um ihre Kinder) oder **„Physik“** (W24/D-68: Knoten stoßen sich ab,
   Kanten ziehen an — serverseitig gerechnet; in Radial/Physik lassen sich Knoten per Maus
-  ziehen und schieben, die Kanten folgen). Alle Layouts sind serverseitig
+  ziehen und schieben, die Kanten folgen; Einzelheiten in Abschnitt 20). Alle Layouts sind serverseitig
   gerendert, zoomen/pannen und sind per Tastatur bedienbar. (eingerückte Liste mit großzügigem Zeilenabstand, auch für Screenreader
   gut geeignet). Einheiten mit `suborganizationOrientation: "vertical"` im Quelldokument
   stapeln ihre Untereinheiten im Baum **untereinander** statt nebeneinander — der Baum
@@ -428,3 +428,50 @@ Seit W20 (D-62) hat die App eine ruhige, sachliche Hülle:
   (Abschnitt 9); im Prüfschritt eine Karte je Einheit mit fester Fußleiste (Abschnitt 16).
 - **Bewegung:** Panels und Menüs blenden in 150–200 ms ein. Ist im System „Bewegung reduzieren“
   gesetzt, wird nur überblendet.
+
+## 19. Erscheinungsbild: Branding-Profile (W25)
+
+Unter **Einstellungen › Erscheinungsbild** lässt sich die Oberfläche in den Farben eines Hauses
+einfärben (nur admin).
+
+- **Profil importieren (.json):** Das Profil legt für hell und dunkel je 18 Farbrollen fest
+  (Hintergrund, Fläche, Seitenleiste, Text, Akzent, Hauptknopf, Fehler, Linien, Fokus usw.),
+  dazu bis zu 10 Zweigfarben für die Farbschemata, die Schrift (Inter oder Open Sans), die
+  Knopfform (abgerundet oder Pille) und den Namen in der Seitenleiste.
+- **Prüfung vor dem Speichern:** Jede Farbe wird gegen ihren Grund geprüft: Text 4,5:1, Linien
+  und Fokus 3:1 (WCAG 2.1 AA). Verfehlt ein Paar die Regel, wird das Profil **nicht**
+  übernommen; die Prüftabelle zeigt, welches Paar fehlt und wie viel.
+- **Profil herunterladen:** liefert das aktive Profil, ohne Profil den Standard als Vorlage zum
+  Anpassen. Ein neutrales Beispiel liegt in `examples/branding-beispiel.json`.
+- **Logo:** SVG oder PNG, bis 512 KB, erscheint in der Seitenleiste und auf der Anmeldeseite.
+- **Organigramm einfärben:** „Organigramm am Bildschirm im Profil einfärben“ (Standard an) färbt
+  Karten, Linien und Auswahl; „Auch SVG- und PDF-Export einfärben“ (Standard aus) gilt für die
+  Exporte. Beide Schalter werden mit **Speichern** übernommen. Im PDF gelten die hellen Farben
+  des Profils.
+- **Auf Standard zurücksetzen** entfernt das Profil; das Logo bleibt, bis es eigens entfernt
+  wird.
+
+Profile, Logos und Hausschriften bleiben im Daten-Volume (`./data/branding/`) und gehören nicht ins
+Repo.
+
+## 20. Physik-Ansicht (W26)
+
+Die Physik-Ansicht (Layout **Physik**) zeigt das Organigramm als Netz: Einheiten als Kreise,
+Unterstellungen als Linien. Seit W26 (D-70):
+
+- **Aufgeräumt von Anfang an:** Die Berechnung startet aus der Baumanordnung, dadurch verdrehen
+  sich die Äste nicht. Referate liegen als Stern um ihre (Unter-)Abteilung, größere Teilbäume
+  bekommen mehr Abstand. Kreise überlappen sich nicht. Freistehende Einheiten bleiben nah bei der
+  Hauptorganisation, angebundene Einheiten (Abschnitt 15) liegen bei ihrem Ziel und sind
+  gestrichelt verbunden.
+- **Beschriftung:** steht auf der vom Elternknoten abgewandten Seite und weicht anderen Texten,
+  Kreisen und Linien aus. Fehlt der Platz, erscheint das Kürzel. Der volle Name steht im Tooltip
+  beim Überfahren. Die Hauptorganisation steht in der Akzentfarbe.
+- **Einpassen:** Die Karte passt beim Öffnen ganz ins Fenster.
+- **Nachbarn:** Überfahren, Fokus oder Auswahl einer Einheit hebt ihre direkten Nachbarn und
+  Linien hervor, der Rest tritt zurück.
+- **Verschieben:** Knoten mit der Maus ziehen; verbundene Einheiten gehen federnd mit (Referate
+  stärker als verzweigte Einheiten). Mit der Tastatur: Einheit fokussieren und `Alt`+Pfeiltasten
+  (mit `Umschalt` in kleinen Schritten). **Anordnung zurücksetzen** in der Ansichtsleiste stellt
+  die berechnete Anordnung wieder her. Verschobene Positionen gelten nur in dieser Sitzung;
+  SVG- und PDF-Export nutzen die berechnete Anordnung.

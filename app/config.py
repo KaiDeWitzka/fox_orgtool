@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     # Historie wird auf diese Anzahl beschraenkt (aelteste zuerst weg). Mindestens 1 wie im
     # Settings-Tab: mit 0 wuerde jeder Upload sofort wieder geloescht (D-48, Advisor-Fund)
     max_documents: int = Field(default=20, ge=1)
+    brand_map: bool = True  # Branding-Profil faerbt die Karte am Bildschirm (D-69)
+    brand_export: bool = False  # ... und auf Wunsch auch SVG-/PDF-Exporte
     forwarded_allow_ips: str = ""
 
 

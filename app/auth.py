@@ -33,7 +33,18 @@ _last_prune = 0.0
 _PRUNE_EVERY = 60.0
 
 # oeffentlich ohne Anmeldung: Health, Login, statische Dateien, Login-Seite
-PUBLIC_PATHS = ("/api/health", "/api/v1/health", "/api/login", "/static/", "/favicon.ico", "/login")
+# /branding.css und /branding/logo: Farben und Logo auch auf der Anmeldeseite (D-69); beides
+# enthaelt keine Organigramm-Daten
+PUBLIC_PATHS = (
+    "/api/health",
+    "/api/v1/health",
+    "/api/login",
+    "/static/",
+    "/favicon.ico",
+    "/login",
+    "/branding.css",
+    "/branding/logo",
+)
 
 
 def _prune_sessions(now: float) -> None:

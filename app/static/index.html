@@ -8,6 +8,7 @@
     <link rel="icon" href="/static/logo.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
     <link rel="stylesheet" href="/static/styles.css" />
+    <link rel="stylesheet" id="branding-css" href="/branding.css" />
   </head>
   <body>
     <a class="skip-link" href="#main" data-i18n="skip">Zum Inhalt springen</a>
@@ -152,6 +153,7 @@
                   <button type="button" id="zoom-reset" class="btn ghost" aria-label="Ansicht an das Fenster anpassen">100 %</button>
                   <button type="button" id="zoom-in" class="btn ghost icon" aria-label="Vergrößern">+</button>
                 </span>
+                <button type="button" id="layout-reset" class="btn ghost" data-i18n="layout_reset" hidden>Anordnung zurücksetzen</button>
               </div>
             </div>
             <aside id="detail" class="detail" aria-live="polite" aria-label="Details zur ausgewählten Einheit" hidden>
@@ -486,6 +488,43 @@
             <label><span data-i18n="st_max_files">Max. Dateien pro Upload</span> <input id="st-max-files" type="number" min="1" max="20" /></label>
             <label><span data-i18n="st_retention_days">Verlauf löschen nach (Tagen)</span> <input id="st-retention-days" type="number" min="1" max="3650" /></label>
             <label><span data-i18n="st_max_documents">Max. Organigramme im Verlauf</span> <input id="st-max-documents" type="number" min="1" max="1000" /></label>
+          </fieldset>
+          <fieldset class="st-group" id="st-branding" aria-describedby="brand-hint">
+            <legend data-i18n="st_g_brand">Erscheinungsbild</legend>
+            <p id="brand-hint" class="hint" data-i18n="brand_hint">Ein Branding-Profil färbt die Oberfläche. Jede Farbe wird gegen ihre Rolle geprüft (Text 4,5:1, Linien und Fokus 3:1); ein Profil, das eine Regel verfehlt, wird nicht übernommen.</p>
+            <p id="brand-status" class="brand-status"></p>
+            <div class="btn-row">
+              <button type="button" id="brand-import" class="btn" data-i18n="brand_import">Profil importieren (.json)</button>
+              <input type="file" id="brand-file" accept=".json,application/json" hidden />
+              <a id="brand-download" class="btn" download="branding-profil.json" data-i18n="brand_download">Profil herunterladen</a>
+              <button type="button" id="brand-reset" class="btn" data-i18n="brand_reset">Auf Standard zurücksetzen</button>
+            </div>
+            <label class="check"><input type="checkbox" id="st-brand-map" /> <span data-i18n="st_brand_map">Organigramm am Bildschirm im Profil einfärben</span></label>
+            <label class="check"><input type="checkbox" id="st-brand-export" /> <span data-i18n="st_brand_export">Auch SVG- und PDF-Export einfärben</span></label>
+            <div class="btn-row brand-logo-row">
+              <img id="brand-logo-preview" class="brand-logo-preview" alt="" width="32" height="32" hidden />
+              <button type="button" id="brand-logo" class="btn" data-i18n="brand_logo">Logo hochladen (SVG, PNG)</button>
+              <input type="file" id="brand-logo-file" accept=".svg,.png,image/svg+xml,image/png" hidden />
+              <button type="button" id="brand-logo-remove" class="btn" data-i18n="brand_logo_remove" hidden>Logo entfernen</button>
+            </div>
+            <details id="brand-checks-box" class="brand-checks">
+              <summary id="brand-checks-sum">Kontrastprüfung</summary>
+              <div class="table-wrap">
+                <table id="brand-checks">
+                  <thead>
+                    <tr>
+                      <th data-i18n="brand_col_mode">Modus</th>
+                      <th data-i18n="brand_col_pair">Farbe auf Grund</th>
+                      <th data-i18n="brand_col_ratio">Kontrast</th>
+                      <th data-i18n="brand_col_result">Ergebnis</th>
+                    </tr>
+                  </thead>
+                  <tbody id="brand-checks-body"></tbody>
+                </table>
+              </div>
+            </details>
+            <ul id="brand-errors" class="brand-errors" hidden></ul>
+            <p id="brand-msg" class="status" role="status" aria-live="polite"></p>
           </fieldset>
           <p class="hint" data-i18n="st_env_only">Adresse, Port, Datenverzeichnis und Anmeldung legt der Betrieb beim Start des Containers fest; sie lassen sich hier nicht ändern (Betriebshandbuch).</p>
           <div class="btn-row">

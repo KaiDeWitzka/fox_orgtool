@@ -60,7 +60,7 @@ The map uses the full screen width.
   the reference image) or **"Treemap"** (W23/D-67: tiles, area proportional to the leaf count of
   the subtree, squarified recursively — parents as a box with a title band around their children) or **"Force"** (W24/D-68: nodes repel,
   edges attract — computed server-side; in radial/force, nodes can be dragged with the mouse and
-  the edges follow). All layouts are rendered server-side, support zoom/pan and keyboard use.
+  the edges follow; details in section 20). All layouts are rendered server-side, support zoom/pan and keyboard use.
   (indented list with generous row spacing, well suited for screen readers). Units with
   `suborganizationOrientation: "vertical"` in the source document stack their sub-units
   **below each other** in the tree instead of side by side — the tree stays narrow and
@@ -407,3 +407,46 @@ Since W20 (D-62) the app has a calm, matter-of-fact shell:
   9); in the check step one card per unit with a fixed bottom bar (section 16).
 - **Motion:** panels and menus fade in within 150–200 ms. With "reduce motion" set in the OS, they
   only cross-fade.
+
+## 19. Appearance: branding profiles (W25)
+
+Under **Settings › Appearance** the interface can be coloured in an organisation's colours
+(admin only).
+
+- **Import profile (.json):** the profile defines 18 colour roles each for light and dark
+  (background, surface, sidebar, text, accent, primary button, error, lines, focus and so on),
+  up to 10 branch colours for the colour schemes, the font (Inter or Open Sans), the button shape
+  (rounded or pill) and the name in the sidebar.
+- **Check before saving:** every colour is checked against its background: text 4.5:1, lines and
+  focus 3:1 (WCAG 2.1 AA). If a pair misses its rule, the profile is **not** applied; the check
+  table shows which pair fails and by how much.
+- **Download profile:** returns the active profile, or the standard as a template to adapt. A
+  neutral example is in `examples/branding-beispiel.json`.
+- **Logo:** SVG or PNG, up to 512 KB, shown in the sidebar and on the login page.
+- **Colour the org chart:** "Colour the org chart on screen with the profile" (default on)
+  colours cards, lines and selection; "Also colour SVG and PDF exports" (default off) applies to
+  exports. Both switches are applied with **Save**. The PDF uses the profile's light colours.
+- **Reset to standard** removes the profile; the logo stays until removed separately.
+
+Profiles, logos and in-house fonts stay in the data volume (`./data/branding/`) and do not belong
+in the repo.
+
+## 20. Force view (W26)
+
+The force view (layout **Force**) shows the org chart as a network: units as circles, reporting
+lines as lines. Since W26 (D-70):
+
+- **Tidy from the start:** the computation starts from the tree arrangement, so branches do not
+  twist. Referate sit as a star around their (sub-)department, larger subtrees get more room.
+  Circles do not overlap. Free-standing units stay close to the main organisation, attached units
+  (section 15) sit next to their target and are joined by a dashed line.
+- **Labels:** placed on the side facing away from the parent, avoiding other labels, circles and
+  lines. Where there is no room, the abbreviation is shown. The full name is in the tooltip on
+  hover. The main organisation is shown in the accent colour.
+- **Fit:** the map fits the window completely when opened.
+- **Neighbours:** hovering, focusing or selecting a unit highlights its direct neighbours and
+  lines; everything else fades back.
+- **Moving:** drag nodes with the mouse; connected units follow with a spring (Referate more than
+  branching units). With the keyboard: focus a unit and press `Alt`+arrow keys (with `Shift` in
+  small steps). **Reset arrangement** in the view bar restores the computed arrangement. Moved
+  positions apply to this session only; SVG and PDF exports use the computed arrangement.

@@ -18,9 +18,10 @@ Schrift- oder Symboldienste). Die Python-Abhängigkeiten stehen mit Version und 
 
 ## Schriften (im Image)
 
-| Komponente              | Lizenz                    | Zweck                                                                    |
-| ----------------------- | ------------------------- | ------------------------------------------------------------------------ |
-| Inter (Variable, latin) | SIL Open Font License 1.1 | UI-Schrift, lokal unter `app/static/fonts/` (Lizenztext `Inter-OFL.txt`) |
+| Komponente                  | Lizenz                    | Zweck                                                                                              |
+| --------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------- |
+| Inter (Variable, latin)     | SIL Open Font License 1.1 | UI-Schrift, lokal unter `app/static/fonts/` (Lizenztext `Inter-OFL.txt`)                           |
+| Open Sans (Variable, latin) | SIL Open Font License 1.1 | Zweitschrift für Branding-Profile, lokal unter `app/static/fonts/` (Lizenztext `OpenSans-OFL.txt`) |
 
 ## Dev-/Test-Abhängigkeiten (nicht im Image)
 

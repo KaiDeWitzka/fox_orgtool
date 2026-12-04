@@ -58,6 +58,7 @@ an jedem GitHub-Release). Alle Einstellungen als `ORGT_*`-Umgebungsvariablen, si
 - REST-API: `POST/GET/DELETE /api/documents`, `GET /api/documents/{uuid}`,
   `/svg`, `/pdf`, `/file`, `/api/check`, `/api/format`, `/api/health`, `/api/meta` (OpenAPI: `/api/openapi.json`; `/api/v1` nur lesend, D-42)
 - Hell/Dunkel-Umschalter in der Seitenleiste, persistiert; Suche per `Strg`+`K` (macOS `⌘`+`K`); Default folgt `prefers-color-scheme`
+- Branding-Profile (W25): Oberfläche, auf Wunsch auch Karte und Exporte in Hausfarben, jede Farbe vor dem Speichern auf Kontrast geprüft (WCAG 2.1 AA); Profil und Logo nur im Daten-Volume
 - Einstellungen-Tab (wie fox_netmap): Laufzeit-Einstellungen (Theme, Sprache, Upload-/History-Limits, Retention) per `GET/PATCH /api/settings` (admin only), persistiert im Daten-Volume; Container-Betrieb (Host, Port, Auth, Datenverzeichnis) bleibt Umgebungsvariable
 
 Weitere Use Cases (Versionsvergleich, Konsistenz-Reports, Kennzahlen, PDF/A,

@@ -8,6 +8,14 @@
   font-style: normal;
   font-display: swap;
 }
+/* Open Sans (SIL OFL) fuer Branding-Profile, z. B. als Ersatz einer lizenzpflichtigen Hausschrift (D-69) */
+@font-face {
+  font-family: "Open Sans";
+  src: url("/static/fonts/open-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --bg: #f4f6f8;
@@ -32,6 +40,10 @@
   --sel: #b45309;
   --match: #1a7f37;
   --drop: #e8f0fd;
+  /* Hauptknopf und Knopfform: eigene Rollen fuer Branding-Profile (D-69) */
+  --primary: #1f5fd1;
+  --primary-fg: #ffffff;
+  --btn-radius: 10px;
 }
 html[data-theme="dunkel"] {
   --bg: #0e1116;
@@ -56,6 +68,8 @@ html[data-theme="dunkel"] {
   --sel: #f0b35c;
   --match: #3fb950;
   --drop: #1b2740;
+  --primary: #8db4ff;
+  --primary-fg: #0b1220;
 }
 @media (prefers-color-scheme: dark) {
   html[data-theme="auto"] {
@@ -81,6 +95,8 @@ html[data-theme="dunkel"] {
     --sel: #f0b35c;
     --match: #3fb950;
     --drop: #1b2740;
+    --primary: #8db4ff;
+    --primary-fg: #0b1220;
   }
 }
 
@@ -317,9 +333,9 @@ a.btn:not([href]) {
   cursor: not-allowed;
 }
 .btn.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-fg);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-fg);
 }
 /* Gesperrte Knoepfe muessen als gesperrt erkennbar sein - auch der Hauptknopf (vorher sah
    ein gesperrtes "Freigeben" aus wie der aktive Hauptknopf). */
@@ -346,7 +362,7 @@ a.btn:not([href]) {
     border-color: var(--accent);
   }
   .btn.primary:not(:disabled):hover {
-    border-color: var(--accent);
+    border-color: var(--primary);
     filter: brightness(1.08);
   }
 }
@@ -1519,7 +1535,7 @@ h2 {
   min-height: 40px;
   padding: 0 14px;
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: var(--btn-radius);
   background: var(--surface);
   color: var(--fg);
   font-family: inherit;
@@ -1538,13 +1554,13 @@ h2 {
   transform: scale(0.98);
 }
 .btn.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-fg);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-fg);
   font-weight: 600;
 }
 .btn.primary:not(:disabled):hover {
-  background: var(--accent);
+  background: var(--primary);
   filter: brightness(0.94);
 }
 .btn.ghost {
@@ -1678,6 +1694,9 @@ th {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
+  /* absolut ab der Mitte verankert: ohne max-content stuende nur die halbe Breite zur
+     Verfuegung, und die Leiste braeche frueh um (W26) */
+  width: max-content;
   max-width: calc(100% - 32px);
   margin: 0;
   padding: 6px;
@@ -2213,4 +2232,50 @@ th {
   .seg-chip {
     transition: none;
   }
+}
+
+/* Branding-Profil in den Einstellungen (W25, D-69) */
+.brand-status {
+  margin: 0;
+  font-weight: 600;
+}
+.st-group label.check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+.st-group label.check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.brand-logo-row {
+  align-items: center;
+}
+.brand-logo-preview {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: var(--hover);
+}
+.brand-checks summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--mut);
+}
+.brand-checks table {
+  font-size: 13px;
+}
+.brand-checks tr.brand-fail td {
+  color: var(--bad);
+  font-weight: 600;
+}
+.brand-errors {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--bad);
+  font-size: 13px;
 }

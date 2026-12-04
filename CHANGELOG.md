@@ -3,6 +3,23 @@
 ## [Unreleased]
 
 ## [1.0.5] — 2026-12-04
+### W26: Physik-Ansicht überarbeitet (D-70)
+
+- **Berechnung:** Start aus der Baumanordnung statt vom Kreis, Federlänge je Teilbaum, Kollision mit Knotenradius, schwache Kraft zur Mitte, Anbindungen (D-61) als Feder zum Ziel, lineares Auslaufen statt Einfrieren nach etwa 100 Schritten; Abstoßung über ein Raster nur in der Nähe (300 Einheiten in 0,5 s statt 4,5 s). Fläche passt sich dem Inhalt an
+- **Fix:** freistehende Einheiten wurden an den Rand gedrückt und stauchten den Baum; Kreise überlappten; Beschriftung richtete sich nach der Mitte der Fläche und überlagerte sich; beim Überfahren erschien der Dokumenttitel statt der Einheit; die Karte ragte beim Öffnen nach unten hinaus
+- **Beschriftung** auf der vom Elternknoten abgewandten Seite mit Kollisionsprüfung gegen Texte, Kreise und Linien, Kürzel als Ersatz; Tooltip je Einheit; Hauptorganisation in Akzentfarbe; Anbindungen gestrichelt (auch im PDF)
+- **Bedienung:** Nachbarn gehen beim Ziehen federnd mit, **Anordnung zurücksetzen**, Hervorhebung der direkten Nachbarn bei Überfahren, Fokus und Auswahl, Verschieben per `Alt`+Pfeiltasten, Karte passt beim Öffnen ganz ins Fenster
+- Tests: `tests/test_layout_force.py` (keine Überlappung, freistehende nah, Beschriftungen ohne Überlappung und in der Fläche, Tooltip/Akzent, Anbindung, Laufzeit, leeres Dokument), UI-DOM (federndes Ziehen, Tastatur, Nachbarn, Zurücksetzen, Einpassen). Doku: Handbuch de+en Abschnitt 20
+
+### W25: Branding-Profile mit Kontrastprüfung (D-69)
+
+- **Neu:** Einstellungen › **Erscheinungsbild**: Branding-Profil als JSON importieren, herunterladen (ohne Profil als Vorlage) und auf Standard zurücksetzen; Logo (SVG oder PNG) hochladen; Name in der Seitenleiste und im Fenstertitel aus dem Profil
+- **Kontrastprüfung:** jede Farbe hat eine Rolle (18 je Modus) und wird beim Speichern gegen ihren Grund geprüft, Text 4,5:1, Linien und Fokus 3:1, Zweigfarben gegen den Text. Ein Profil, das eine Regel verfehlt, wird nicht übernommen; die Gründe stehen in der Prüftabelle
+- **Organigramm farbig auf Wunsch:** Schalter „Organigramm am Bildschirm im Profil einfärben“ (`ORGT_BRAND_MAP`, an) und „Auch SVG- und PDF-Export einfärben“ (`ORGT_BRAND_EXPORT`, aus); Export-API `?brand=1`. Im PDF Zweigfarben, Linien und Hauptorganisation aus dem Profil
+- **Schrift Open Sans** lokal (SIL OFL 1.1) als zweite Schrift für Profile; Hauptknopf und Knopfform (`rounded`/`pill`) als eigene Rollen
+- Profil und Logo liegen nur im Daten-Volume (`branding/`), nie im Repo; Beispiel `examples/branding-beispiel.json`
+- API: `GET/PUT/DELETE /api/branding`, `POST /api/branding/check`, `PUT/DELETE /api/branding/logo`, `GET /branding.css`, `GET /branding/logo` (beide ohne Login, für die Anmeldeseite; SVG-Logo mit `sandbox`-CSP)
+- Tests: `tests/test_branding.py` (35), UI-DOM für Import, Ablehnung, Logo, Export-Links und Zurücksetzen
 
 ### W24: Physik-Layout „force“ + Drag&Drop; Treemap färbt sich (D-68)
 

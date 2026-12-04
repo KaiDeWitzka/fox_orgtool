@@ -15,7 +15,7 @@ from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
-from . import __version__, db, editor, storage
+from . import __version__, branding, db, editor, storage
 from .compare import compare_documents, diff_marks
 from .config import Settings
 from .layout import make_layout
@@ -248,6 +248,94 @@ def patch_settings(request: Request, payload: dict[str, Any]) -> dict[str, Any]:
         db.set_setting(conn, key, str(value).lower() if isinstance(value, bool) else str(value))
         setattr(settings, key, value)  # Laufzeit sofort wirksam; v0 und v1 teilen das Objekt
     return {"ok": True, "settings": {k: getattr(settings, k) for k in exposed_fields()}}
+
+
+# --- Branding-Profil (W25, D-69) ---------------------------------------------------
+
+
+def _branding_error(err: branding.BrandingError) -> HTTPException:
+    return HTTPException(status_code=422, detail={"errors": err.errors, "checks": err.checks})
+
+
+async def _profile_body(request: Request) -> Any:
+    raw = await request.body()
+    if len(raw) > branding.MAX_PROFILE_BYTES:
+        raise HTTPException(status_code=413, detail="Profil groesser als 64 KB")
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise HTTPException(status_code=422, detail={"errors": [f"kein gueltiges JSON: {exc}"], "checks": []}) from exc
+
+
+@router.get("/branding")
+def get_branding(request: Request) -> dict[str, Any]:
+    """Aktives Profil (oder Standard) mit Pruefergebnis, Logo-Status und Schaltern."""
+    settings = get_settings(request)
+    out = branding.public_view(branding.load(settings.data_dir))
+    out["logo"] = branding.logo_path(settings.data_dir) is not None
+    out["brand_map"] = settings.brand_map
+    out["brand_export"] = settings.brand_export
+    return out
+
+
+@router.post("/branding/check")
+async def check_branding(request: Request) -> dict[str, Any]:
+    """Prueft ein Profil, ohne es zu speichern (Vorschau in den Einstellungen)."""
+    require_role(request, "admin")
+    data = await _profile_body(request)
+    try:
+        profile = branding.validate(data)
+    except branding.BrandingError as err:
+        return {"ok": False, "errors": err.errors, "checks": err.checks}
+    return {"ok": True, "errors": [], "checks": branding.run_checks(profile), "profile": profile}
+
+
+@router.put("/branding")
+async def put_branding(request: Request) -> dict[str, Any]:
+    """Profil speichern (admin). Verfehlt eine Kontrastregel, wird nichts gespeichert."""
+    require_role(request, "admin")
+    data = await _profile_body(request)
+    try:
+        profile = branding.validate(data)
+    except branding.BrandingError as err:
+        raise _branding_error(err) from err
+    settings = get_settings(request)
+    branding.save(settings.data_dir, profile)
+    logger.info("Branding-Profil gespeichert: %s", profile["name"])
+    return get_branding(request)
+
+
+@router.delete("/branding")
+def delete_branding(request: Request) -> dict[str, Any]:
+    """Zurueck zum Standard; das Logo bleibt, bis es eigens entfernt wird."""
+    require_role(request, "admin")
+    branding.reset(get_settings(request).data_dir)
+    return get_branding(request)
+
+
+@router.put("/branding/logo")
+async def put_branding_logo(request: Request, file: UploadFile = File(...)) -> dict[str, Any]:
+    require_role(request, "admin")
+    raw = await file.read(branding.MAX_LOGO_BYTES + 1)
+    try:
+        branding.save_logo(get_settings(request).data_dir, raw)
+    except branding.BrandingError as err:
+        raise _branding_error(err) from err
+    return get_branding(request)
+
+
+@router.delete("/branding/logo")
+def delete_branding_logo(request: Request) -> dict[str, Any]:
+    require_role(request, "admin")
+    branding.remove_logo(get_settings(request).data_dir)
+    return get_branding(request)
+
+
+def export_brand(request: Request, brand: int) -> dict[str, Any] | None:
+    """Profil fuer einen Export: nur mit ?brand=1 und aktivem Profil, sonst neutral."""
+    if brand != 1:
+        return None
+    return branding.load(get_settings(request).data_dir)
 
 
 # --- Rollen & Freigabeprozess (UC7 / W8) ------------------------------------------
@@ -680,6 +768,7 @@ def get_svg(
     scheme: str = Query("aus"),
     compare: str = Query(""),
     pseudo: bool = Query(False),
+    brand: int = Query(0),
 ) -> Response:
     if layout not in LAYOUTS:
         raise HTTPException(status_code=400, detail=f"unbekanntes Layout '{layout}' (erlaubt: {sorted(LAYOUTS)})")
@@ -694,7 +783,16 @@ def get_svg(
     if compare:
         _row_a, doc_a = _load_doc(request, compare)  # 404, wenn der Vergleichsstand fehlt
         marks = diff_marks(doc_a, doc)  # A = alt, dieses Dokument = neu
-    svg = render_svg(doc, lay, selected=selected or None, matches=matches, scheme=scheme, marks=marks)
+    profile = export_brand(request, brand)
+    svg = render_svg(
+        doc,
+        lay,
+        selected=selected or None,
+        matches=matches,
+        scheme=scheme,
+        marks=marks,
+        brand_css=branding.map_css(profile) if profile else "",
+    )
     fname = f"{slugify(doc.title or 'organigramm')}-{doc.version or 'stand'}.svg"
     return Response(
         content=svg,
@@ -712,6 +810,7 @@ def get_pdf(
     scheme: str = Query("aus"),
     layout: str = Query("tree"),
     pseudo: bool = Query(False),
+    brand: int = Query(0),
 ) -> Response:
     if paper and paper.upper() not in PAPERS:
         raise HTTPException(status_code=400, detail=f"unbekanntes Papierformat '{paper}' (erlaubt: {sorted(PAPERS)})")
@@ -723,7 +822,14 @@ def get_pdf(
     if pseudo:
         doc = _pseudonymize(request, row, doc)
     settings: Settings = request.app.state.settings
-    pdf = render_pdf(doc, paper=paper.upper(), orientation=orientation, scheme=scheme, layout=layout)
+    pdf = render_pdf(
+        doc,
+        paper=paper.upper(),
+        orientation=orientation,
+        scheme=scheme,
+        layout=layout,
+        brand=export_brand(request, brand),
+    )
     # PDF/A-3b nach D-6: XMP + sRGB-OutputIntent + eingebettete TTF + Quelldatei als Attachment
     # W9/R5 (Release-Blocker): bei pseudo=1 wird NUR die pseudonymisierte Kopie eingebettet
     if pseudo:

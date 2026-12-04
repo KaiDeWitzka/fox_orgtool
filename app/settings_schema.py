@@ -47,6 +47,10 @@ FIELDS: dict[str, SettingField] = {
     "max_files_per_request": SettingField("int", int, minimum=1, maximum=20),
     "retention_days": SettingField("int", int, minimum=1, maximum=3650),
     "max_documents": SettingField("int", int, minimum=1, maximum=1000),
+    # W25/D-69: Branding-Profil auch auf das Organigramm anwenden (Karte am Bildschirm bzw.
+    # SVG-/PDF-Export). Die Oberflaeche nutzt ein aktives Profil immer.
+    "brand_map": SettingField("bool", cast_bool),
+    "brand_export": SettingField("bool", cast_bool),
 }
 
 

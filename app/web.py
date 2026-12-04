@@ -9,7 +9,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import api, api_v1, db, pseudonym
+from . import api, api_v1, branding, db, pseudonym
 from .auth import auth_middleware
 from .auth import router as auth_router
 from .config import Settings
@@ -103,6 +103,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/login", include_in_schema=False)
     def login_page() -> FileResponse:
         return FileResponse(STATIC_DIR / "login.html")
+
+    @app.get("/branding.css", include_in_schema=False)
+    def branding_css(request: Request) -> Response:
+        """Farben und Schriften des aktiven Branding-Profils (D-69); ohne Profil fast leer."""
+        settings_now = api.get_settings(request)
+        css = branding.app_css(branding.load(settings_now.data_dir), with_map=settings_now.brand_map)
+        return Response(css, media_type="text/css", headers={"Cache-Control": "no-cache"})
+
+    @app.get("/branding/logo", include_in_schema=False)
+    def branding_logo(request: Request) -> Response:
+        """Logo aus dem Daten-Volume. SVG kommt mit sandbox-CSP: auch direkt aufgerufen laeuft
+        darin kein Skript (Logo ist hochgeladener Inhalt)."""
+        found = branding.logo_path(api.get_settings(request).data_dir)
+        if found is None:
+            return Response(status_code=404)
+        path, ctype = found
+        return Response(
+            path.read_bytes(),
+            media_type=ctype,
+            headers={
+                "Cache-Control": "no-cache",
+                "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
 
     @app.get("/favicon.ico", include_in_schema=False)
     def favicon() -> FileResponse:
