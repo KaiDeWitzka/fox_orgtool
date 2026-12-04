@@ -2281,8 +2281,6 @@
   }
 
   // --- Freigabeprozess (UC7 / Welle 8) ----------------------------------------------
-  const STATUS_ORDER = { entwurf: 0, in_pruefung: 1, freigegeben: 2 };
-
   function wireFreigabe() {
     $("#freigabe-einreichen").addEventListener("click", () => setStatus("in_pruefung"));
     $("#freigabe-freigeben").addEventListener("click", () => setStatus("freigegeben"));
