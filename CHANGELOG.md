@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.5] — 2026-12-04
+
 ### W24: Physik-Layout „force“ + Drag&Drop; Treemap färbt sich (D-68)
 
 - **Neu:** Layout **Physik** (`force`, wie fox_netmap „cose“): Fruchterman-Reingold serverseitig, deterministisch — Karte, SVG, PDF, CLI, API `?layout=force`; **Drag&Drop**: in Radial/Physik Knoten mit der Maus ziehen, Kanten folgen (Klick ohne Ziehen bleibt Auswahl)
