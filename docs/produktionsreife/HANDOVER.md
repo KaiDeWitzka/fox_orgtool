@@ -35,7 +35,7 @@ Runtipi-Logik: Apps gehen direkt aus diesem Repo in den Store `foxhole` (D-12).
 
 ## 3. Architektur-Kurzbild
 
-- Stack: Python 3.12+, uv+hatchling, FastAPI+uvicorn, pydantic-settings (`ORGT_*`, Port 8477,
+- Stack: Python 3.14 (Image, `requires-python >= 3.14`), uv+hatchling, FastAPI+uvicorn, pydantic-settings (`ORGT_*`, Port 8477,
   Host 127.0.0.1), python-multipart, rdflib, reportlab. Frontend Vanilla-JS
   (`app/static/{index.html,app.js,i18n.js,styles.css}`, de+en), jsdom-Test `tests/ui_dom_check.mjs`.
   Docker: zweistufig, digest-gepinnt, UID 10002, read-only, Image `ghcr.io/kaidewitzka/fox_orgtool`.

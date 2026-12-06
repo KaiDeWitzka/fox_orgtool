@@ -106,7 +106,7 @@ def _text_lines(unit_name: str, alt: str) -> list[str]:
 
 def render_svg(
     doc: OrgDocument,
-    layout: "Layout | RadialLayout",
+    layout: Layout | RadialLayout,
     selected: str | None = None,
     matches: set[str] | None = None,
     scheme: str = "aus",
@@ -123,7 +123,7 @@ def render_svg(
 
 def _render(
     doc: OrgDocument,
-    layout: "Layout | RadialLayout",
+    layout: Layout | RadialLayout,
     selected: str | None,
     matches: set[str],
     scheme: str,

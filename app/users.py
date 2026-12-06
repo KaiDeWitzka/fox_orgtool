@@ -41,7 +41,7 @@ def load_users(data_dir: str | Path) -> dict[str, dict[str, str]]:
     if p.exists():
         try:
             data = json.loads(p.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
+        except json.JSONDecodeError, OSError:
             return {}
         users = data.get("users", {})
         if not isinstance(users, dict):

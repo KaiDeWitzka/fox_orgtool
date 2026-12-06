@@ -7,7 +7,7 @@ name = "fox-orgtool"
 dynamic = ["version"]
 license = "MIT"
 description = "Internes Werkzeug: Organigramme aus JSON/TTL publizieren (SVG, PDF, Berichte, REST-API)"
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 dependencies = [
     "fastapi>=0.115,<1.0",
     "uvicorn[standard]>=0.30",
@@ -37,7 +37,7 @@ packages = ["app"]
 
 [tool.ruff]
 line-length = 120
-target-version = "py312"
+target-version = "py314"
 # UEBERGABE.md ist Vorgabe-Dokument (eingebetteter Python-Ausschnitt nicht ruff-formatiert)
 extend-exclude = ["docs/produktionsreife/UEBERGABE.md"]
 
@@ -52,7 +52,7 @@ max-complexity = 15
 "tests/**" = ["E402", "S101", "S105", "S106", "S110", "BLE001", "S603", "S607", "S608"]
 
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.14"
 check_untyped_defs = true
 warn_return_any = true
 warn_unused_ignores = true

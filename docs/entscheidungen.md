@@ -819,3 +819,18 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
 - **Unverändert:** Basic Auth für API-Clients (immer parallel), 12 h TTL, MAX_SESSIONS 200 global, Sessions im RAM (Neustart kickt alle), Logout beendet nur die eigene Session
 - **Tests:** `tests/test_login.py` — Doppel-Login gleicher Kennung: alter Token → 401, neuer → 200; zweite Kennung bleibt bei erneutem Admin-Login gültig
 - **Doku:** `docs/03-sicherheit.md` (Auth-Block), CHANGELOG, STAND.md
+
+## D-72: Python 3.14 als gelieferte Version, CI-Matrix 3.14 + 3.15 (2026-12-06, Kai)
+
+- **Basis-Image** auf `python:3.14-slim`: 3.14 ist seit gut einem Jahr stabil, alle Abhängigkeiten
+  haben Wheels dafür. 3.15 ist erst seit wenigen Wochen draußen, dort fehlen eher noch Wheels.
+- **CI-Matrix = gelieferte Version plus nächste** (`["3.14", "3.15"]`): 3.14 ist Pflicht, 3.15 die
+  Vorwarnung. Der 3.15-Job läuft mit `continue-on-error` und ist kein Pflicht-Check, damit eine
+  fehlende Wheel-Version für 3.15 den Merge nicht blockiert, aber sichtbar wird.
+- `requires-python`, ruff `target-version` und mypy `python_version` ziehen auf 3.14 nach.
+- **pip raus aus dem Runtime-Image:** Das neue Basis-Image bringt pip 26.2.2 mit eigenen,
+  verwundbaren Kopien von msgpack, urllib3 und setuptools (Trivy 5 × HIGH, Fix nur über ein
+  neueres pip). Die App braucht pip zur Laufzeit nicht; Entfernen statt Ausnahme in `.trivyignore`
+  verkleinert zugleich die Angriffsfläche.
+- Regel für später: Beim nächsten Wechsel des Basis-Images rückt die Matrix mit
+  (gelieferte + nächste), die Pflicht-Checks im Ruleset werden im selben Zug angepasst.

@@ -69,10 +69,12 @@ Datei, per PR, dann neu importieren. Siehe D-29.
 
 - `protect-main.json` (Standard-Branch): kein Löschen, kein Force-Push, lineare Historie,
   Änderungen nur per Pull Request (Merge per Squash oder Rebase), Pflicht-Checks
-  `test (3.12)`, `test (3.13)`, `docker`, `scan`, `CodeQL python`, `CodeQL javascript`
+  `test (3.14)`, `docker`, `scan`, `CodeQL python`, `CodeQL javascript`
   (GitHub Actions, Branch muss aktuell sein) und Code-Scanning-Gate (CodeQL: keine neuen
   Sicherheitsfunde ab „high“, keine Fehler). Keine Bypass-Akteure; im Notfall kann ein
-  Admin das Ruleset vorübergehend deaktivieren.
+  Admin das Ruleset vorübergehend deaktivieren. `test (3.15)` läuft mit, ist aber kein
+  Pflicht-Check: Die CI prüft die gelieferte Python-Version (3.14, Basis-Image) und als
+  Vorwarnung die nächste (D-72).
 - `protect-tags.json` (alle Tags): kein Löschen, kein Verschieben, neue Tags nur im Format
   `vMAJOR.MINOR.PATCH` mit optionalem Suffix (`v1.2.3-rc.1`), passend zu `release.yml`.
 - Secret-Scanning-Push-Protection ist eine Repo-Einstellung (Settings → Code security) und

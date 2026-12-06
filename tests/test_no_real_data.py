@@ -87,7 +87,7 @@ def test_no_real_data_markers_in_pr_commit_messages() -> None:
             capture_output=True,
             timeout=60,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         pytest.skip("git nicht verfuegbar")
     if out.returncode != 0 or not out.stdout.strip():
         pytest.skip("keine Branch-History gegen origin/main verfuegbar (shallow checkout)")
