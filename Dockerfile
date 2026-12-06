@@ -26,6 +26,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 # pip des Basis-Images wird im selben Schritt entfernt (D-72): Die App laeuft aus dem venv, das uv
 # ohne pip anlegt; pip bringt eigene Kopien von msgpack, urllib3 und setuptools mit (Trivy: HIGH).
+# Das ensurepip-Buendel (enthaelt dieselben Kopien) faellt mit weg, wie in fox_netmap.
 # Systempakete: kein apt-get upgrade (der Digest-Pin des Basis-Images waere wertlos,
 # Aktualitaet kommt ueber Dependabot-Digest-Updates und den Trivy-Scan). Ausnahme: Pakete mit
 # gefixtem CVE werden explizit genannt, damit apt die gefixte Version installiert
@@ -38,8 +39,9 @@ RUN apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 update \
        openssl \
        openssl-provider-legacy \
     && rm -rf /var/lib/apt/lists/* \
-    && python -m pip uninstall -y pip \
-    && rm -f /usr/local/bin/pip /usr/local/bin/pip3 /usr/local/bin/pip3.*
+    && python -m pip uninstall -y --root-user-action=ignore pip \
+    && rm -rf /usr/local/lib/python3*/ensurepip /usr/local/bin/pip /usr/local/bin/pip3* \
+    && ! python -c "import pip" 2>/dev/null
 
 # Unprivilegierter App-Benutzer (feste IDs, damit Bind-Mounts vorhersehbar sind)
 RUN groupadd --system --gid 10002 orgtool \

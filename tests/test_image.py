@@ -22,8 +22,9 @@ def test_python_stufen_auf_314_und_per_digest_gepinnt() -> None:
 def test_runtime_stufe_entfernt_pip() -> None:
     """pip des Basis-Images brachte verwundbare Kopien von msgpack/urllib3/setuptools mit."""
     runtime = DOCKERFILE.split(" AS runtime", 1)[1]
-    assert "python -m pip uninstall -y pip" in runtime
-    assert "rm -f /usr/local/bin/pip /usr/local/bin/pip3" in runtime
+    assert "python -m pip uninstall -y --root-user-action=ignore pip" in runtime
+    assert "rm -rf /usr/local/lib/python3*/ensurepip /usr/local/bin/pip /usr/local/bin/pip3*" in runtime
+    assert '! python -c "import pip"' in runtime  # Build bricht ab, falls pip doch bleibt
 
 
 def test_ci_prueft_pip_im_fertigen_image() -> None:
