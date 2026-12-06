@@ -16,10 +16,13 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # Matrix = gelieferte Version (Basis-Image) plus naechste (Kai, 2026-12-06): 3.14 ist Pflicht,
+    # 3.15 die Vorwarnung. Ein Fehler unter 3.15 ist sichtbar, blockiert den Lauf aber nicht.
+    continue-on-error: ${{ matrix.python-version == '3.15' }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.12", "3.13"]
+        python-version: ["3.14", "3.15"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

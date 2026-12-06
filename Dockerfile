@@ -1,7 +1,7 @@
 # Zweistufiger Build auf uv-Basis: Build-Stage installiert die gepinnten Pakete aus uv.lock,
 # Runtime-Stage uebernimmt nur das venv + den App-Code. Basis-Images per Digest gepinnt.
 FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
-FROM python:3.12-slim@sha256:4a68d3169325c47e1bafbb86425220f03fbdff6f079a419e8d39407183288217 AS build
+FROM python:3.14-slim AS build
 
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
@@ -12,7 +12,7 @@ COPY pyproject.toml uv.lock ./
 # --frozen: nur exakt die in uv.lock festgelegten Pakete (Version + Hash) werden installiert.
 RUN uv sync --frozen --no-dev --no-install-project
 
-FROM python:3.12-slim@sha256:4a68d3169325c47e1bafbb86425220f03fbdff6f079a419e8d39407183288217 AS runtime
+FROM python:3.14-slim AS runtime
 
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="fox_orgtool" \

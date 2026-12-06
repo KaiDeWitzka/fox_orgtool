@@ -76,7 +76,7 @@ class Unit(BaseModel):
     address: dict[str, object] = Field(default_factory=dict)
     contact: dict[str, object] = Field(default_factory=dict)
     positions: list[Position] = Field(default_factory=list)
-    children: list["Unit"] = Field(default_factory=list)
+    children: list[Unit] = Field(default_factory=list)
     orphan_parent: str = ""  # TTL: org:unitOf auf unbekannte Einheit (fehlende Elterndaten)
     # D-54 Organisationsmodell: Angaben zur Organisation (an der Wurzel) und zur Ebene
     carrier: str = ""  # Traeger: bund | land | kommune | mittelbar (Rohwert, wenn unbekannt)
@@ -89,12 +89,12 @@ class Unit(BaseModel):
     parent_conflict: str = ""  # TTL: org:hasUnit eines anderen Elternteils widerspricht org:unitOf
     cycle_parent: str = ""  # Elternangabe, die einen Zyklus erzeugt haette (Einheit wird Wurzel)
 
-    def iter_units(self) -> Iterator["Unit"]:
+    def iter_units(self) -> Iterator[Unit]:
         yield self
         for child in self.children:
             yield from child.iter_units()
 
-    def find(self, unit_id: str) -> "Unit | None":
+    def find(self, unit_id: str) -> Unit | None:
         for u in self.iter_units():
             if u.id == unit_id:
                 return u

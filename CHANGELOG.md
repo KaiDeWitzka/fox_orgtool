@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Python 3.14 (D-72)
+
+- **Basis-Image** `python:3.14-slim` statt `3.12-slim` (Debian Trixie wie bisher), weiterhin per Digest gepinnt
+- **CI-Matrix** = gelieferte Version plus nächste: `test (3.14)` ist Pflicht, `test (3.15)` läuft als Vorwarnung mit (`continue-on-error`) und blockiert nicht; Release-Workflow auf 3.14
+- `requires-python >= 3.14`, ruff `target-version = "py314"`, mypy `python_version = "3.14"`; `uv.lock` neu aufgelöst (keine Versionswechsel, nur die Einträge für 3.12/3.13 entfallen)
+- ruff (UP037): 11 Typangaben ohne Anführungszeichen, unter 3.14 werden Annotationen verzögert ausgewertet (PEP 649)
+- Ruleset-Vorlage `.github/rulesets/protect-main.json`: Pflicht-Check `test (3.14)` statt `test (3.12)`/`test (3.13)`
+
 ## [1.0.6] — 2026-12-04
 
 ### W27: eine Kennung = eine aktive Sitzung (D-71)

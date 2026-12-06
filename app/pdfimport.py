@@ -101,7 +101,7 @@ class _Box:
     y1: float
     page: int
     lines: list[_Line] = field(default_factory=list)
-    split_from: "_Box | None" = None  # untere Haelfte eines gestrichelt geteilten Kastens
+    split_from: _Box | None = None  # untere Haelfte eines gestrichelt geteilten Kastens
 
     @property
     def cx(self) -> float:
@@ -139,7 +139,7 @@ def embedded_source(raw: bytes) -> tuple[str, bytes] | None:
                 if str(name).lower().endswith((".json", ".ttl")):
                     data = spec.get_file().read_bytes()
                     return str(name), bytes(data)
-    except (pikepdf.PdfError, ValueError, KeyError):
+    except pikepdf.PdfError, ValueError, KeyError:
         return None
     return None
 

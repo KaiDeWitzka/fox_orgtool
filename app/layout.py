@@ -162,7 +162,7 @@ def _is_vertical(unit: Unit) -> bool:
     return unit.orientation.strip().lower() == "vertical"
 
 
-def _split_subs(kids: list["_Sub"]) -> tuple[list["_Sub"], list["_Sub"]]:
+def _split_subs(kids: list[_Sub]) -> tuple[list[_Sub], list[_Sub]]:
     """Kinder mit eigenen Untereinheiten vs. Blatt-Kaestchen (keine Zuweisung, z. B. Beauftragtenstelle ohne Untereinheiten).
 
     Blatt-Kaestchen werden platzsparender in einer Spalte untereinander gestapelt statt
@@ -191,7 +191,7 @@ class _Sub:
     unit: Unit
     width: float
     cx_off: float  # Abstand linker Rand des Teilbaums -> Mittelachse des Eltern-Kastens
-    kids: list["_Sub"]
+    kids: list[_Sub]
     right_staff: list[Unit] = field(default_factory=list)
     left_staff: list[Unit] = field(default_factory=list)
     box: Box | None = None
@@ -413,7 +413,7 @@ def indented_layout(doc: OrgDocument, with_positions: bool = False) -> Layout:
     return Layout(boxes=boxes, width=width + MARGIN, height=y + MARGIN, kind="indented")
 
 
-def make_layout(doc: OrgDocument, kind: str = "tree", with_positions: bool = False) -> "Layout | RadialLayout":
+def make_layout(doc: OrgDocument, kind: str = "tree", with_positions: bool = False) -> Layout | RadialLayout:
     if kind == "indented":
         return indented_layout(doc, with_positions)
     if kind == "sunburst":

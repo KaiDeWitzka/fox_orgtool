@@ -63,12 +63,12 @@ def detect_format(filename: str, raw: bytes) -> str:
         try:
             json.loads(raw.decode("utf-8"))
             return "json"
-        except (ValueError, UnicodeDecodeError):
+        except ValueError, UnicodeDecodeError:
             return "ttl"
     try:
         json.loads(raw.decode("utf-8"))
         return "json"
-    except (ValueError, UnicodeDecodeError):
+    except ValueError, UnicodeDecodeError:
         return "ttl"
 
 

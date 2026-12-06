@@ -1,6 +1,6 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-04, main `e7cbe29` — Release v1.0.5 durch (Tag v1.0.5, GHCR-Image, Store foxhole #79 + Digest-Pin #80). W22–W26 gemerged (#82–#86, D-66..D-70), Doku per #88 auf 1.0.5. W27 in Arbeit (D-71): eine Kennung = eine aktive Sitzung.
+Stand: 2026-12-06, main `5b4f481` — Release v1.0.6 (W27, D-71, #89/#90). Python 3.14 (D-72, Kai): Basis-Image, CI-Matrix 3.14 (Pflicht) + 3.15 (Vorwarnung) auf `vibe/py314-164fb6`.
 
 CI-Monitoring: alle PRs #25–#51 laufend beobachtet — durchgehend grün (gitleaks, codeql ×3, ci mit test 3.12/3.13 + docker, scan ×2). Von Vibe gefixt: PR #40 (Konflikt/D-Nummern nach #41/#42), #45 (prettier + D-42-Kollision), #48 (prettier nach main-Merge + D-44→D-45). Kampagne W0–W12 produktionsreif; alle Review-Runden R2–R10 erledigt; Release-Blocker (D-40) behoben und vom Reviewer bestätigt.
 
@@ -131,7 +131,7 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W24   | Physik-Layout force + Drag&Drop, Treemap-Faerbung (D-68)              | erledigt            | `tests/test_layout_force.py`, UI-DOM                          |
 | W25   | Branding-Profile mit Kontrastprüfung (D-69)                           | erledigt            | `tests/test_branding.py`, UI-DOM                              |
 | W26   | Physik-Ansicht überarbeitet (D-70)                                    | erledigt            | PR #86, `tests/test_layout_force.py`, UI-DOM                  |
-| W27   | Eine Kennung = eine aktive Sitzung (D-71)                             | in Arbeit           | `tests/test_login.py` (+2)                                    |
+| W27   | Eine Kennung = eine aktive Sitzung (D-71)                             | erledigt            | `tests/test_login.py` (+2)                                    |
 | UX-1  | Bedienung aus Nutzersicht, schnelle Punkte (D-55)                     | erledigt            | `tests/test_ui_styles.py`, UI-DOM                             |
 | UX-2  | Bedienung: aktuelles Organigramm, Karte nach oben (D-56)              | erledigt            | `tests/test_bedienung.py`, UI-DOM                             |
 

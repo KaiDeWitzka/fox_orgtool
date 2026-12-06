@@ -37,7 +37,7 @@ def load_mapping(data_dir: str | Path, uuid: str) -> dict[str, str]:
         try:
             data = json.loads(p.read_text(encoding="utf-8"))
             return {str(k): str(v) for k, v in data.items()}
-        except (json.JSONDecodeError, OSError):
+        except json.JSONDecodeError, OSError:
             return {}
     return {}
 
