@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.7] — 2026-12-06
+
 ### Python 3.14 (D-72)
 
 - **Basis-Image** `python:3.14-slim` statt `3.12-slim` (Debian Trixie wie bisher), weiterhin per Digest gepinnt (`sha256:f57c4c23…0a604`, aus dem CI-Build aufgelöst)
