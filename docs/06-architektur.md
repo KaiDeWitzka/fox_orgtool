@@ -52,7 +52,7 @@ app/db.py + app/storage.py ─ SQLite (Metadaten) + uploads/ (Originaldateien) i
   `role="button" tabindex="0" aria-label`, `aria-live` für Status/Detail
 - Kontraste ≥ 4,5:1 in beiden Themes (hell/dunkel), H/D-Schalter persistiert die Wahl,
   Default `prefers-color-scheme`; `prefers-reduced-motion` deaktiviert Animationen
-- Design-Details nach Design-Guide (emilkowalski/skills): `scale(0.97)` auf `:active`,
+- Design-Details nach Design-Guide (emilkowalski/skills, pbakaus/impeccable): `scale(0.97)` auf `:active`,
   `ease-out`-Kurven ≤ 300 ms, keine `transition: all`, `tabular-nums`, Zeilenlänge ≤ 65ch
 - Oberfläche (W20, D-62): Seitenleiste mit Gruppen (`role="group"`), Kopfzeile mit Suche
   (`role="search"`, `aria-keyshortcuts`), Export-Menü (`aria-expanded`/`aria-controls`),

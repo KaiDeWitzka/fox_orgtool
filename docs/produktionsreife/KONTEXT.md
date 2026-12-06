@@ -9,8 +9,9 @@
 ## Was außerdem im Kontext stehen muss (Reihenfolge = Präzedenz)
 
 1. **Projektkontext von Kai** (Chat-Anweisung, höchste Präzedenz) — `<PROJEKTKONTEXT>`: Ziel und
-   Anforderungen, Constraints (BSI-Grundschutz, DSGVO, BITV 2.0 / WCAG 2.1 AA, Design-Guides nur für
-   UI/Animation), Lieferung als Docker-Container mit allen Abhängigkeiten im Repo, Flow
+   Anforderungen, Constraints (BSI-Grundschutz, DSGVO, BITV 2.0 / WCAG 2.1 AA, Design-Guides
+   (emilkowalski/skills, pbakaus/impeccable) nur für UI/Animation), Lieferung als Docker-Container
+   mit allen Abhängigkeiten im Repo, Flow
    `<projekt-repo>` → Runtipi-Store (z. B. `foxhole`), Wellen starten nur auf Signal von Kai, Rollen
    der KIs (Vibe = Autor, Claude = Review über `docs/produktionsreife/review.md`, Ergebnis wird
    wieder eingelesen), Kontrolle über CI-Pipeline und Merge-Prozess, bei jedem Merge Doku + SBOM +

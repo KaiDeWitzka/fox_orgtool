@@ -654,8 +654,8 @@ Vorlage (vollständig, so übernehmen):
   (`AGENT-UEBERGABE.md`, nur für neue Chats). Siehe auch `KONTEXT.md` für das Standard-Kontextfenster
   aller teilnehmenden KIs.
 - **Sicherheit und Datenschutz:** BSI-Grundschutz und DSGVO beachten; Barrierefreiheit nach
-  BITV 2.0 / WCAG 2.1 AA (z. B. Kontrast als Test). Design-Guides (emilkowalski/skills) gelten nur
-  für UI/Animation.
+  BITV 2.0 / WCAG 2.1 AA (z. B. Kontrast als Test). Design-Guides (emilkowalski/skills,
+  pbakaus/impeccable) gelten nur für UI/Animation.
 - **Lieferung:** Code als Docker-Container mit allen Abhängigkeiten im Repo; gehärtetes Image aktuell
   halten (Digest-Pins, siehe 9.5 Punkt 6).
 - **Runtipi-Flow:** `<projekt-repo>` → `<runtipi-store-repo>` (z. B. `foxhole`) direkt.
