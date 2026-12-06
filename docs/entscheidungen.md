@@ -828,5 +828,9 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   Vorwarnung. Der 3.15-Job läuft mit `continue-on-error` und ist kein Pflicht-Check, damit eine
   fehlende Wheel-Version für 3.15 den Merge nicht blockiert, aber sichtbar wird.
 - `requires-python`, ruff `target-version` und mypy `python_version` ziehen auf 3.14 nach.
+- **pip raus aus dem Runtime-Image:** Das neue Basis-Image bringt pip 26.2.2 mit eigenen,
+  verwundbaren Kopien von msgpack, urllib3 und setuptools (Trivy 5 × HIGH, Fix nur über ein
+  neueres pip). Die App braucht pip zur Laufzeit nicht; Entfernen statt Ausnahme in `.trivyignore`
+  verkleinert zugleich die Angriffsfläche.
 - Regel für später: Beim nächsten Wechsel des Basis-Images rückt die Matrix mit
   (gelieferte + nächste), die Pflicht-Checks im Ruleset werden im selben Zug angepasst.

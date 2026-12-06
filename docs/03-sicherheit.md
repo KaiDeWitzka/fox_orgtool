@@ -57,7 +57,8 @@ Bezug IT-Grundschutz: APP.3.1 (Webanwendungen), APP.3.2 (Webserver), ORP.4
 
 ## Container-Härtung
 
-- Basis-Images per Digest gepinnt (`python:3.14-slim`, `ghcr.io/astral-sh/uv`), keine
+- Basis-Images per Digest gepinnt (`python:3.14-slim`, `ghcr.io/astral-sh/uv`); pip ist aus dem
+  Runtime-Image entfernt (D-72, CI prüft es im fertigen Image), keine
   `apt-get`-Pakete nötig (reine Python-App)
 - Prozess läuft als UID/GID 10002 ohne Capabilities (`setpriv --bounding-set=-all
 --no-new-privileges`), `read_only: true` + `tmpfs /tmp`, `mem_limit: 512m`,

@@ -1,7 +1,7 @@
 # Zweistufiger Build auf uv-Basis: Build-Stage installiert die gepinnten Pakete aus uv.lock,
 # Runtime-Stage uebernimmt nur das venv + den App-Code. Basis-Images per Digest gepinnt.
 FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
-FROM python:3.14-slim AS build
+FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS build
 
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
@@ -12,7 +12,7 @@ COPY pyproject.toml uv.lock ./
 # --frozen: nur exakt die in uv.lock festgelegten Pakete (Version + Hash) werden installiert.
 RUN uv sync --frozen --no-dev --no-install-project
 
-FROM python:3.14-slim AS runtime
+FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS runtime
 
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="fox_orgtool" \
@@ -24,6 +24,8 @@ LABEL org.opencontainers.image.title="fox_orgtool" \
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
+# pip des Basis-Images wird im selben Schritt entfernt (D-72): Die App laeuft aus dem venv, das uv
+# ohne pip anlegt; pip bringt eigene Kopien von msgpack, urllib3 und setuptools mit (Trivy: HIGH).
 # Systempakete: kein apt-get upgrade (der Digest-Pin des Basis-Images waere wertlos,
 # Aktualitaet kommt ueber Dependabot-Digest-Updates und den Trivy-Scan). Ausnahme: Pakete mit
 # gefixtem CVE werden explizit genannt, damit apt die gefixte Version installiert
@@ -35,7 +37,9 @@ RUN apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 update \
        libssl3t64 \
        openssl \
        openssl-provider-legacy \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip uninstall -y pip \
+    && rm -f /usr/local/bin/pip /usr/local/bin/pip3 /usr/local/bin/pip3.*
 
 # Unprivilegierter App-Benutzer (feste IDs, damit Bind-Mounts vorhersehbar sind)
 RUN groupadd --system --gid 10002 orgtool \
