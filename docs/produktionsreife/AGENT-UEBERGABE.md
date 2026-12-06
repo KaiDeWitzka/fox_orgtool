@@ -18,8 +18,9 @@
   Human-Approval). Release nur auf explizite Anweisung.
 - Deutsch, Conventional Commits (Umlaute im Betreff `ae/oe/ue/ss`), `Co-authored-by`-Trailer.
 - Keine echten Daten oder echten Netze committen/scannen — nur Platzhalter und `<TEST_SUBNETZ>`.
-- BSI-Grundschutz + DSGVO + BITV 2.0 / WCAG 2.1 AA; Design-Guides (emilkowalski/skills) nur für
-  UI/Animation. Bei jedem Merge Doku + CHANGELOG aktualisieren; gehärtetes Image aktuell halten.
+- BSI-Grundschutz + DSGVO + BITV 2.0 / WCAG 2.1 AA; Design-Guides (emilkowalski/skills,
+  pbakaus/impeccable) nur für UI/Animation. Bei jedem Merge Doku + CHANGELOG aktualisieren;
+  gehärtetes Image aktuell halten.
 
 ## 3. Architektur-Kurzmap
 

@@ -30,7 +30,7 @@ Runtipi-Logik: Apps gehen direkt aus diesem Repo in den Store `foxhole` (D-12).
   STAND.md (Wellen-Log), `docs/entscheidungen.md` (nächste D-Nummer), README, ggf. 01-anforderungen.
   CI image-scan (Trivy+SBOM+Smoke) läuft automatisch.
 - Wellenprozess nach `docs/produktionsreife/UEBERGABE.md` (Abschnitt 9). Design-Guides:
-  emilkowalski/skills. BITV 2.0 / WCAG 2.1 AA und Grundschutz sind Pflicht (Kontrast als Test in
+  emilkowalski/skills, pbakaus/impeccable. BITV 2.0 / WCAG 2.1 AA und Grundschutz sind Pflicht (Kontrast als Test in
   `tests/test_colors.py`).
 
 ## 3. Architektur-Kurzbild

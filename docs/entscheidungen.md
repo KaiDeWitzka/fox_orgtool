@@ -58,7 +58,7 @@ Aufgaben in Wellen, Gate nach jeder Welle, Commits lokal auf Arbeitsbranch
 nur durch Maintainer, CHANGELOG nur `[Unreleased]`, `git add` nur explizite Pfade.
 Kampagnenstand in `docs/produktionsreife/STAND.md`/`ARCHIV.md`.
 
-## D-10: Design-Guide (emilkowalski/skills) für die UI
+## D-10: Design-Guide (emilkowalski/skills, pbakaus/impeccable) für die UI
 
 emil-design-eng + ui-cheatsheet: `scale(0.97)` auf `:active`, ease-out-Kurven,
 UI-Animationen < 300 ms, keine Animation bei Tastatur-Aktionen, `prefers-reduced-motion`,
