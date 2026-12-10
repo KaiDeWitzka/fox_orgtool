@@ -43,8 +43,8 @@ const SVG =
   "</svg>";
 
 const calls = [];
-const w0 = (() => {
-  const dom = new JSDOM(html, { url: "http://localhost/", runScripts: "dangerously", pretendToBeVisual: true });
+const makeWin = (url) => {
+  const dom = new JSDOM(html, { url, runScripts: "dangerously", pretendToBeVisual: true });
   const w = dom.window;
   const style = w.document.createElement("style");
   style.textContent = css;
@@ -232,7 +232,8 @@ const w0 = (() => {
   w.eval(i18nJs);
   w.eval(appJs);
   return w;
-})();
+};
+const w0 = makeWin("http://localhost/");
 
 const w = w0;
 const doc = w.document;
@@ -296,6 +297,7 @@ check("Export-Menue schliesst mit Esc", doc.querySelector("#export-pop").hidden 
   cur.value = "abc123";
   cur.dispatchEvent(new w.Event("change", { bubbles: true }));
   await sleep(40);
+  check("Adresse enthaelt Dokument und offenen Tab, ohne Fragment-Navigation", w.location.hash === "#doc=abc123&tab=editor");
   check("Organigramm-Auswahl oben bleibt im offenen Tab (Editor)", doc.querySelector(".tab.active").getAttribute("data-tab") === "editor" && !doc.querySelector("#tab-editor").hidden && doc.querySelector("#tab-organigramm").hidden);
   const sf = doc.querySelector("#search");
   sf.focus();
@@ -959,6 +961,18 @@ w.__docsEmpty = false;
 doc.querySelector("#example-bund").click();
 await sleep(100);
 check("Beispiel ansehen laedt das Beispiel und zeigt es", calls.some((c) => c.url === "/api/examples/bund" && c.method === "POST") && doc.querySelector("#viewer").hidden === false);
+
+// Regression (Kai, 2026-12-10, Safari): wird die Seite neu geladen, bleibt der Tab aus der Adresse
+{
+  const w2 = makeWin("http://localhost/#doc=abc123&tab=editor");
+  w2.document.dispatchEvent(new w2.Event("DOMContentLoaded", { bubbles: true }));
+  await sleep(200);
+  check("Neuladen mit #doc=…&tab=editor oeffnet wieder den Editor mit diesem Organigramm", w2.document.querySelector(".tab.active").getAttribute("data-tab") === "editor" && !w2.document.querySelector("#tab-editor").hidden && w2.document.querySelector("#current-doc").value === "abc123");
+  const w3 = makeWin("http://localhost/#doc=abc123&tab=gibtesnicht");
+  w3.document.dispatchEvent(new w3.Event("DOMContentLoaded", { bubbles: true }));
+  await sleep(200);
+  check("Unbekannter Tab in der Adresse: Organigramm", w3.document.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
+}
 
 console.log(failures === 0 ? "UI-DOM-Check: alle Pruefungen bestanden" : `UI-DOM-Check: ${failures} Fehler`);
 process.exit(failures === 0 ? 0 : 1);

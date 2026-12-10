@@ -465,7 +465,37 @@
     if (isPdf) renderPdfViewer(uuid);
     else await renderSvg();
     fillCurrentDoc(); // first-steps ausblenden, solange ein Dokument ausgewaehlt ist
-    window.location.hash = `#doc=${uuid}`;
+    writeHash();
+  }
+
+  // Adresse #doc=<uuid>&tab=<tab> (Kai, 2026-12-10): Safari lud die Seite beim Wechsel des
+  // Organigramms neu, danach stand man immer im Tab Organigramm. Jetzt (1) Adresse per
+  // history.replaceState statt location.hash (keine Fragment-Navigation, kein Verlaufseintrag)
+  // und (2) der offene Tab steht mit in der Adresse und wird beim Laden wiederhergestellt.
+  function activeTabName() {
+    const active = document.querySelector(".tab.active");
+    return active ? active.getAttribute("data-tab") : "organigramm";
+  }
+
+  function writeHash() {
+    let hash = "";
+    if (state.current) {
+      const tab = activeTabName();
+      hash = `#doc=${state.current}` + (tab && tab !== "organigramm" && tab !== "einstellungen" ? `&tab=${tab}` : "");
+    }
+    const url = window.location.pathname + window.location.search + hash;
+    try {
+      window.history.replaceState(window.history.state, "", url);
+    } catch (e) {
+      window.location.hash = hash; // Rueckfall, falls replaceState nicht erlaubt ist
+    }
+  }
+
+  function tabFromHash() {
+    const m = window.location.hash.match(/[#&]tab=([a-z]+)/);
+    if (!m || m[1] === "einstellungen") return null;
+    const btn = document.querySelector(`.tab[data-tab="${m[1]}"]`);
+    return btn && !btn.disabled && !btn.hidden ? m[1] : null;
   }
 
   // PDF selbst im Viewer einbetten (Kai: "man sieht einfach das hochgeladene PDF")
@@ -487,7 +517,7 @@
     state.doc = null;
     state.selected = null;
     storage.remove("orgt_last_doc");
-    window.location.hash = "";
+    writeHash();
     const sel = $("#current-doc");
     if (sel) sel.value = "";
     hideViewer();
@@ -1689,6 +1719,7 @@
     document.querySelectorAll("main > section").forEach((sec) => {
       sec.hidden = sec.id !== "tab-" + name;
     });
+    if (state.current) writeHash(); // offener Tab steht in der Adresse (Neuladen behaelt ihn)
     if (name === "organigramm" && !state.userAdjusted) fitToView(); // war im verdeckten Tab ohne Groesse
     if (name === "erstellen") loadErstellen();
     if (name === "bericht") loadBericht();
@@ -3501,7 +3532,14 @@
     }
     fillCurrentDoc();
     const start = startDoc();
-    if (start) viewDoc(start).catch(() => {});
+    const startTab = tabFromHash();
+    if (start) {
+      viewDoc(start)
+        .then(() => {
+          if (startTab) activateTab(startTab);
+        })
+        .catch(() => {});
+    } else if (startTab) activateTab(startTab);
   }
 
   document.addEventListener("DOMContentLoaded", boot);

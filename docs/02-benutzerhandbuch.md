@@ -19,7 +19,8 @@ werden trotzdem gespeichert.
 Oben auf jeder Seite steht die Leiste **Aktuelles Organigramm** (D-56). Sie gilt für alle Tabs:
 Karte, Bericht, Editor, Pseudonymisieren, Freigabe und als „Neu“ im Versionsvergleich. Wer dort
 wechselt, sieht im offenen Tab sofort den anderen Stand; eine eigene Auswahl je Tab gibt es nicht
-mehr. Die Liste zeigt zuerst die **freigegebenen** Stände, darunter den ganzen Verlauf (neueste
+mehr. Die Adresse im Browser enthält Organigramm und offenen Tab (`#doc=…&tab=editor`); Neuladen
+oder ein geteilter Link öffnet denselben Tab wieder. Die Liste zeigt zuerst die **freigegebenen** Stände, darunter den ganzen Verlauf (neueste
 zuerst), jeweils mit Name, Version, Datum, Format und **ID** (Kurzform der UUID, auch in der ersten
 Spalte der Tabelle). Daneben steht der Freigabestatus.
 
