@@ -475,3 +475,38 @@ Unterstellungen als Linien. Seit W26 (D-70):
   (mit `Umschalt` in kleinen Schritten). **Anordnung zurücksetzen** in der Ansichtsleiste stellt
   die berechnete Anordnung wieder her. Verschobene Positionen gelten nur in dieser Sitzung;
   SVG- und PDF-Export nutzen die berechnete Anordnung.
+
+## 21. Darstellung anpassen (W28)
+
+Reihenfolge und Farbe einzelner Kästchen lassen sich direkt in der Karte ändern, ohne die Datei
+im Editor zu bearbeiten (D-73). Das geht für JSON und TTL ab der Rolle `editor`.
+
+- **Reihenfolge:** Einheit anklicken, in der Detailansicht unter **Darstellung** auf
+  **◀ Nach links** oder **Nach rechts ▶**. Die Einheit tauscht den Platz mit ihrer Nachbarin
+  unter derselben übergeordneten Einheit. In senkrechten Spalten heißt das nach oben oder unten.
+  Ohne Angabe gilt wie bisher die Sortierung nach Kürzel (D2 vor D10). Die Reihenfolge gilt in
+  allen Ansichten und im PDF. In der Datei steht sie als `layout.order` (JSON) bzw.
+  `orgt:reihenfolge` (TTL).
+- **Farbe:** unter **Farbe** eine Farbe wählen oder **Farbe entfernen**. Die Schrift wird
+  automatisch dunkel oder weiß, je nachdem, was besser lesbar ist. Erreicht keine von beiden
+  4,5:1 (WCAG 2.1 AA), wird die Farbe nicht übernommen und der Grund angezeigt. Eigene Farben
+  erscheinen mit dem Farbschema **Aus (Dokumentfarben)**, das beim Wählen einer Farbe
+  eingestellt wird. In der Datei steht sie als `layout.bgColor` bzw. `orgt:hintergrundfarbe`.
+- **Speichern:** Änderungen erscheinen sofort als Vorschau, gespeichert wird noch nichts. Oben in
+  der Karte steht dann **Als neue Version speichern** und **Verwerfen**. Gespeichert wird als
+  neues Dokument im Verlauf (Status Entwurf, Titel mit dem Zusatz „Darstellung angepasst“). Das
+  Original bleibt unverändert, auch wenn es freigegeben ist.
+- **Eindeutige IDs:** Einheiten ohne eigene `id` bekommen beim Einlesen eine Ersatz-ID, die sich
+  wiederholen kann. Für solche Einheiten zeigt die Detailansicht einen Hinweis statt der Knöpfe.
+  Abhilfe: im Tab **Editor** jeder Einheit eine `id` geben.
+- **Querbeziehungen:** „betreut“, Dienst-, Fach- und Rechtsaufsicht (Abschnitt 15) zeichnet die
+  Karte als gestrichelte Linie mit eigenem Muster je Art, im Baum mit Pfeil zur betreuten bzw.
+  beaufsichtigten Einheit. Die Legende steht unter dem Titel, Name und Richtung auch im Tooltip
+  und in der Detailansicht. Der Schalter **Querbeziehungen** in der Ansichtsleiste blendet sie
+  aus, SVG- und PDF-Export folgen der Einstellung. Beziehungen zu Einheiten außerhalb des
+  Dokuments erscheinen nur in der Detailansicht. Eine Einheit hat weiter genau eine
+  übergeordnete Einheit; eine volle Matrix-Organisation mit zwei Unterstellungen bildet das Tool
+  nicht ab.
+- **Farben aus der Datei:** Seit W28 erscheinen Dokumentfarben (`layout.bgColor`) auch in der
+  Karte im Browser. Vorher zeigte sie nur das PDF, weil die Kartenfarbe aus dem Stylesheet sie
+  überdeckte.

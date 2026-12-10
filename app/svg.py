@@ -12,6 +12,7 @@ from xml.sax.saxutils import escape
 
 from . import __version__
 from .colors import PALETTE_DARK, PALETTE_LIGHT, scheme_fill_class
+from .darstellung import cross_relations, ink_for, normalize_color, rel_class, rel_curve, rel_label
 from .layout import (
     LINE_H,
     SUN_FONT_MAX,
@@ -33,7 +34,7 @@ from .layout import (
     type_width,
     wrap_text,
 )
-from .models import OrgDocument, Unit
+from .models import OrgDocument, Relation, Unit
 
 # Theme: Systemeinstellung (prefers-color-scheme), uebersteuerbar per data-theme=hell|dunkel
 # direkt am <svg>-Element (zusammengesetzter Selektor .ot[...], kein Nachfahren-Selektor)
@@ -53,6 +54,12 @@ _CSS = """
 .ot .ot-node[data-root] .ot-name,.ot .ot-node[data-root] .ot-type{fill:var(--ot-on-acc)}
 .ot .ot-node[data-root] circle{fill:var(--ot-accent);stroke:var(--ot-accent)}
 .ot .ot-attach{stroke-dasharray:5 4}
+.ot .ot-rel{stroke:var(--ot-mut);stroke-width:1.5;fill:none;stroke-dasharray:7 4}
+.ot .ot-rel-betreut{stroke-dasharray:2 4;stroke-linecap:round}
+.ot .ot-rel-fachaufsicht{stroke-dasharray:10 4 2 4}
+.ot .ot-rel-rechtsaufsicht{stroke-dasharray:3 3}
+.ot .ot-rel-head{fill:var(--ot-mut)}
+.ot .ot-legend{fill:var(--ot-mut);font-size:11px}
 .ot .ot-force-label{font-size:11px;paint-order:stroke;stroke:var(--ot-bg);stroke-width:3px;stroke-linejoin:round}
 .ot.ot-hood .ot-node:not(.ot-near){opacity:.5}
 .ot.ot-hood .ot-edge:not(.ot-near){opacity:.35}
@@ -112,10 +119,13 @@ def render_svg(
     scheme: str = "aus",
     marks: dict[str, str] | None = None,
     brand_css: str = "",
+    relations: bool = True,
 ) -> str:
     """SVG der Karte. ``brand_css`` (aus branding.map_css, nur geprueftes Profil) faerbt den
-    Export im Branding-Profil (D-69); leer = neutral."""
-    svg = _render(doc, layout, selected, matches or set(), scheme, marks or {})
+    Export im Branding-Profil (D-69); leer = neutral. ``relations`` zeichnet Querbeziehungen
+    (betreut, Aufsichten) gestrichelt (D-73)."""
+    rels = cross_relations(doc) if relations else []
+    svg = _render(doc, layout, selected, matches or set(), scheme, marks or {}, rels)
     if brand_css:
         svg = svg.replace("</style>", brand_css + "</style>", 1)
     return svg
@@ -128,9 +138,11 @@ def _render(
     matches: set[str],
     scheme: str,
     marks: dict[str, str],
+    rels: list[Relation] | None = None,
 ) -> str:
+    rels = rels or []
     if isinstance(layout, RadialLayout):
-        return _render_radial(doc, layout, selected, matches, scheme, marks)
+        return _render_radial(doc, layout, selected, matches, scheme, marks, rels)
     if layout.kind == "treemap":
         return _render_treemap(doc, layout, selected, matches, scheme, marks)
     parts: list[str] = []
@@ -189,6 +201,9 @@ def _render(
             c_cy = kb.y + offset_y + kb.h / 2
             d += f" M {spine_x:.1f} {c_cy:.1f} H {kb.x:.1f}"
         parts.append(f'<path class="ot-edge ot-spine" data-side="{side}" d="{d}"/>')
+    drawn = _rel_paths(rels, layout, offset_y, {u.id: u for u in doc.iter_units()})
+    parts.extend(p for p, _r in drawn)
+    parts.append(_rel_legend([r for _p, r in drawn], w))
     root_ids = _root_ids(doc)
     for unit in doc.iter_units():
         box = layout.boxes.get(unit.id)
@@ -200,8 +215,8 @@ def _render(
         root_attr = ' data-root="1"' if unit.id in root_ids and not fill else ""
         label = f"{unit.name}, {unit.type or 'Einheit'}, {len(unit.positions)} Posten"
         parts.append(
-            f'<g class="{cls}" data-id="{escape(unit.id)}"{root_attr} tabindex="0" role="button" '
-            f'aria-label="{escape(label)}" transform="translate(0,0)">'
+            f'<g class="{cls}" data-id="{escape(unit.id)}"{root_attr}{_ink_style(unit, scheme)} tabindex="0" '
+            f'role="button" aria-label="{escape(label)}" transform="translate(0,0)">'
         )
         parts.append(_card(unit, box.x, box.y + offset_y, box.w, box.h, fill, scheme != "aus"))
         parts.append("</g>")
@@ -219,6 +234,8 @@ _DEFS = (
     '<feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d"/>'
     '<feFlood class="ot-ring-c" flood-color="#d5e3fb"/><feComposite in2="d" operator="in" result="r"/>'
     '<feMerge><feMergeNode in="r"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+    '<marker id="ot-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
+    'orient="auto-start-reverse"><path class="ot-rel-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>'
     "</defs>"
 )
 
@@ -246,7 +263,7 @@ def _force_node(
     if unit.type and unit.type != tip:
         tip += f" ({unit.type})"
     return (
-        f'<g class="{cls}" data-id="{escape(unit.id)}"{root_attr} tabindex="0" role="button" '
+        f'<g class="{cls}" data-id="{escape(unit.id)}"{root_attr}{_card_style(unit, scheme)} tabindex="0" role="button" '
         f'aria-label="{escape(_a11y_label(unit))}"><title>{escape(tip)}</title>'
         f'<circle cx="{n.x:.1f}" cy="{n.y:.1f}" r="{n.r:.1f}"{fill}/>'
         f'<text class="ot-rad-label ot-force-label" x="{n.lx:.1f}" y="{n.ly:.1f}" '
@@ -376,6 +393,9 @@ def _render_treemap(
         root_attr = ' data-root="1"' if unit.id in root_ids and not fill else ""
         if root_attr:
             parts[-1] = parts[-1].replace(">", f"{root_attr}>", 1)
+        ink = _ink_style(unit, scheme)
+        if ink:
+            parts[-1] = parts[-1].replace(">", f"{ink}>", 1)
         parts.append(_card(unit, box.x, box.y + offset_y, box.w, box.h, fill, scheme != "aus"))
         parts.append("</g>")
 
@@ -454,6 +474,86 @@ def _node_fill(unit: Unit, scheme: str = "aus") -> str:
     return f' fill="{escape(unit.bg_color)}"'
 
 
+def _ink(unit: Unit, scheme: str = "aus") -> str:
+    """Schriftfarbe zur Dokumentfarbe (D-73): dunkel oder weiss, je nachdem, was mehr Kontrast
+    bringt. Vorher blieb die Schrift im Dunkelmodus hell, auch auf hellen Kaestchen."""
+    if not _node_fill(unit, scheme):
+        return ""
+    res = ink_for(unit.bg_color)
+    return res[0] if res else ""
+
+
+def _ink_style(unit: Unit, scheme: str = "aus") -> str:
+    ink = _ink(unit, scheme)
+    if not ink:
+        return ""
+    chip = "rgba(255,255,255,.55)" if ink == "#14181f" else "rgba(0,0,0,.28)"
+    # --ot-card: das fill-Attribut allein verliert gegen die Karten-CSS (Regel schlaegt
+    # Praesentationsattribut), deshalb kam die Dokumentfarbe im Browser nie an.
+    card = normalize_color(unit.bg_color)
+    return f' style="--ot-card:{card};--ot-fg:{ink};--ot-mut:{ink};--ot-chip:{chip}"'
+
+
+def _card_style(unit: Unit, scheme: str = "aus") -> str:
+    """Nur die Kartenfarbe (Kreis/Segment; die Beschriftung liegt dort ausserhalb der Farbe)."""
+    if not _ink(unit, scheme):
+        return ""
+    return f' style="--ot-card:{normalize_color(unit.bg_color)}"'
+
+
+def _rel_title(r: Relation, by_id: dict[str, Unit]) -> str:
+    def name(uid: str) -> str:
+        u = by_id.get(uid)
+        return (u.name or u.alt_name or uid) if u else uid
+
+    extra = " (abgeleitet)" if r.origin == "abgeleitet" else ""
+    return f"{name(r.source)}: {rel_label(r.kind)} → {name(r.target)}{extra}"
+
+
+def _rel_paths(
+    rels: list[Relation], layout: Layout, offset_y: float, by_id: dict[str, Unit]
+) -> list[tuple[str, Relation]]:
+    """Querbeziehungen im Baum als gebogene, gestrichelte Linie mit Pfeil (Rand zu Rand)."""
+    out: list[tuple[str, Relation]] = []
+    for r in rels:
+        a, b = layout.boxes.get(r.source), layout.boxes.get(r.target)
+        if a is None or b is None:
+            continue
+        x0, y0, mx, my, x1, y1 = rel_curve(a, b, offset_y)
+        out.append(
+            (
+                f'<path class="ot-rel ot-rel-{rel_class(r.kind)}" data-from="{escape(r.source)}" '
+                f'data-to="{escape(r.target)}" marker-end="url(#ot-arrow)" '
+                f'd="M {x0:.1f} {y0:.1f} Q {mx:.1f} {my:.1f} {x1:.1f} {y1:.1f}"><title>{escape(_rel_title(r, by_id))}</title></path>',
+                r,
+            )
+        )
+    return out
+
+
+def _rel_legend(rels: list[Relation], width: float) -> str:
+    """Legende rechts oben: je gezeichneter Art ein Linienmuster mit Namen (Farbe nie allein)."""
+    kinds: list[str] = []
+    for r in rels:
+        c = rel_class(r.kind)
+        if c not in kinds:
+            kinds.append(c)
+    if not kinds:
+        return ""
+    labels = {rel_class(r.kind): rel_label(r.kind) for r in rels}
+    items: list[str] = []
+    x = 24.0
+    y = 58.0  # unter der Kopfzeile, links (rechts liegt in der App der Hinweis "Karte geht weiter")
+    for c in kinds:
+        text = labels[c] if c != "sonstige" else "weitere Beziehung"
+        items.append(f'<line class="ot-rel ot-rel-{c}" x1="{x:.1f}" y1="{y:.1f}" x2="{x + 24:.1f}" y2="{y:.1f}"/>')
+        items.append(f'<text class="ot-legend" x="{x + 30:.1f}" y="{y + 4:.1f}">{escape(text)}</text>')
+        x += 30.0 + est_text_width(text, 11.0) + 16.0
+        if x > width - 120:
+            break
+    return f'<g class="ot-rel-legend" aria-hidden="true">{"".join(items)}</g>'
+
+
 def _a11y_label(unit: Unit) -> str:
     return f"{unit.name}, {unit.type or 'Einheit'}, {len(unit.positions)} Posten"
 
@@ -465,8 +565,10 @@ def _render_radial(
     matches: set[str],
     scheme: str = "aus",
     marks: dict[str, str] | None = None,
+    rels: list[Relation] | None = None,
 ) -> str:
     marks = marks or {}
+    rels = rels or []
     parts: list[str] = []
     w = max(layout.width, 320)
     h = max(layout.height, 220)
@@ -497,7 +599,7 @@ def _render_radial(
             unit = by_id[arc.unit_id]
             d = _arc_path(layout.cx, layout.cy, arc)
             parts.append(
-                f'<g class="{_node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc), marks)}" data-id="{escape(unit.id)}" tabindex="0" '
+                f'<g class="{_node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc), marks)}" data-id="{escape(unit.id)}"{_card_style(unit, scheme)} tabindex="0" '
                 f'role="button" aria-label="{escape(_a11y_label(unit))}">'
                 f'<path d="{d}"{_node_fill(unit, scheme)}/></g>'
             )
@@ -506,7 +608,10 @@ def _render_radial(
             lab = sunburst_label(arc, unit, layout.cx, layout.cy)
             if lab is None:
                 continue
-            fs = "" if lab.font >= SUN_FONT_MAX else f' style="font-size:{lab.font:.1f}px"'
+            fs_css = "" if lab.font >= SUN_FONT_MAX else f"font-size:{lab.font:.1f}px;"
+            ink = _ink(unit, scheme)
+            fs_css += f"fill:{ink}" if ink else ""
+            fs = f' style="{fs_css}"' if fs_css else ""
             if lab.mode == "tangential":
                 pid = f"ot-sp{i}"
                 guides.append(_guide_path(layout.cx, layout.cy, lab.r, lab.a0, lab.a1, lab.flip, pid))
@@ -539,6 +644,17 @@ def _render_radial(
                     f'<line class="ot-edge ot-attach" data-from="{escape(p)}" data-to="{escape(c)}" '
                     f'x1="{a.x:.1f}" y1="{a.y:.1f}" x2="{b.x:.1f}" y2="{b.y:.1f}"/>'
                 )
+        drawn: list[Relation] = []
+        for r in rels:  # Querbeziehungen (D-73): data-from/to, damit sie beim Ziehen folgen
+            if r.source in pos and r.target in pos:
+                a, b = pos[r.source], pos[r.target]
+                parts.append(
+                    f'<line class="ot-rel ot-rel-{rel_class(r.kind)}" data-from="{escape(r.source)}" '
+                    f'data-to="{escape(r.target)}" x1="{a.x:.1f}" y1="{a.y:.1f}" x2="{b.x:.1f}" y2="{b.y:.1f}">'
+                    f"<title>{escape(_rel_title(r, by_id))}</title></line>"
+                )
+                drawn.append(r)
+        parts.append(_rel_legend(drawn, w))
         root_ids = _root_ids(doc) if layout.kind == "force" else set()
         for n in layout.nodes:
             unit = by_id[n.unit_id]
@@ -549,7 +665,7 @@ def _render_radial(
             lx, ly = polar(layout.cx, layout.cy, math.hypot(n.x - layout.cx, n.y - layout.cy) + n.r + 6, n.am)
             anchor = "start" if math.sin(n.am) >= 0 else "end"
             parts.append(
-                f'<g class="{_node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc), marks)}" data-id="{escape(unit.id)}" tabindex="0" '
+                f'<g class="{_node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc), marks)}" data-id="{escape(unit.id)}"{_card_style(unit, scheme)} tabindex="0" '
                 f'role="button" aria-label="{escape(_a11y_label(unit))}">'
                 f'<circle cx="{n.x:.1f}" cy="{n.y:.1f}" r="{n.r:.1f}"{_node_fill(unit, scheme)}/>'
                 f'<text class="ot-rad-label" x="{lx:.1f}" y="{ly + 4:.1f}" text-anchor="{anchor}">{escape(label[:20])}</text></g>'

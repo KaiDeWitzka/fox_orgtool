@@ -25,6 +25,7 @@ from reportlab.pdfgen.pathobject import PDFPathObject
 
 from . import __version__
 from .colors import PALETTE_LIGHT, level_index, root_index_map, type_index
+from .darstellung import cross_relations, ink_for, rel_class, rel_curve
 from .layout import (
     TM_HEAD,
     Arc,
@@ -43,7 +44,7 @@ from .layout import (
     staff_edges,
     sunburst_label,
 )
-from .models import OrgDocument, Unit
+from .models import OrgDocument, Relation, Unit
 
 # PDF/A (W6, D-6) verlangt eingebettete Schriften: gebundelte Vera-TTF statt Standard-14
 _FONT_DIR = Path(reportlab.__file__).parent / "fonts"
@@ -140,17 +141,21 @@ def render_pdf(
     scheme: str = "aus",
     layout: str = "tree",
     brand: dict[str, Any] | None = None,
+    relations: bool = True,
 ) -> bytes:
-    """PDF des Organigramms; ``brand`` (gepruefte Profil-Daten) faerbt den Druck (D-69)."""
+    """PDF des Organigramms; ``brand`` (gepruefte Profil-Daten) faerbt den Druck (D-69),
+    ``relations`` zeichnet Querbeziehungen gestrichelt (D-73)."""
     token = _INK.set(_ink_from_profile(brand)) if brand else None
     try:
-        return _render_pdf(doc, paper, orientation, scheme, layout)
+        return _render_pdf(doc, paper, orientation, scheme, layout, relations)
     finally:
         if token is not None:
             _INK.reset(token)
 
 
-def _render_pdf(doc: OrgDocument, paper: str, orientation: str, scheme: str, layout: str) -> bytes:
+def _render_pdf(
+    doc: OrgDocument, paper: str, orientation: str, scheme: str, layout: str, relations: bool = True
+) -> bytes:
     paper = paper or doc.paper_size
     orientation = orientation or doc.paper_orientation
     pw, ph = paper_size(paper, orientation)
@@ -167,7 +172,8 @@ def _render_pdf(doc: OrgDocument, paper: str, orientation: str, scheme: str, lay
         rels = [r for r in doc.relations if r.source in ids and r.target in ids]
         sub = OrgDocument(title=doc.title, version=doc.version, organisations=roots, relations=rels)
         lay = make_layout(sub, layout, with_positions=True)  # gewaehltes Layout; Posten inline wie im Ziel-PDF
-        _draw_page(c, doc, sub, lay, pw, ph, page_no=i + 1, page_count=len(pages), scheme=scheme)
+        cross = cross_relations(sub) if relations else []
+        _draw_page(c, doc, sub, lay, pw, ph, page_no=i + 1, page_count=len(pages), scheme=scheme, rels=cross)
         c.showPage()
     c.save()
     return buf.getvalue()
@@ -202,6 +208,7 @@ def _draw_page(
     page_no: int,
     page_count: int,
     scheme: str = "aus",
+    rels: list[Relation] | None = None,
 ) -> None:
     header_h = 40.0
     footer_h = 24.0
@@ -209,7 +216,7 @@ def _draw_page(
     avail_h = ph - header_h - footer_h - 2 * PDF_MARGIN * _MM
     scale = _fit_scale(layout.width, layout.height, avail_w, avail_h)
     if isinstance(layout, RadialLayout):
-        _draw_radial_page(c, doc, sub, layout, pw, ph, page_no, page_count, scheme, scale, header_h)
+        _draw_radial_page(c, doc, sub, layout, pw, ph, page_no, page_count, scheme, scale, header_h, rels or [])
         return
     if layout.kind == "treemap":
         _draw_treemap_page(c, doc, sub, layout, pw, ph, page_no, page_count, scheme, scale, header_h)
@@ -253,6 +260,7 @@ def _draw_page(
             kb = layout.boxes[k]
             c_cy = -(kb.y + kb.h / 2)
             c.line(spine_x, c_cy, kb.x, c_cy)
+    _draw_rel_curves(c, layout, rels or [], scale)
 
     for unit in sub.iter_units():
         box = layout.boxes.get(unit.id)
@@ -355,15 +363,66 @@ def _draw_box(c: canvas.Canvas, unit: Unit, box: Box, doc: OrgDocument, scheme: 
     c.roundRect(box.x, -box.bottom, box.w, box.h, 8, stroke=1, fill=1)
     lines = box_lines(unit, with_positions=True)  # Name, Typ, Posten (Person, Rolle) inline
     ty = -box.y - 20
+    own = _own_ink(unit, scheme)  # Dokumentfarbe: Schrift nach Kontrast (D-73)
     for i, line in enumerate(lines):
         if i == 0:
-            c.setFillColor(k.accent_fg if root else k.ink)
+            c.setFillColor(k.accent_fg if root else own or k.ink)
             c.setFont("Vera-Bold", 13)
         else:
-            c.setFillColor(k.accent_fg if root else k.mut)
+            c.setFillColor(k.accent_fg if root else own or k.mut)
             c.setFont("Vera", 10)
         c.drawCentredString(box.cx, ty, _clip(line, 40))
         ty -= 16
+
+
+def _own_ink(unit: Unit, scheme: str) -> Color | None:
+    if scheme != "aus" or not unit.bg_color:
+        return None
+    res = ink_for(unit.bg_color)
+    return HexColor(res[0]) if res else None
+
+
+# Strichmuster je Beziehungsart, gleiche Reihenfolge wie die CSS-Klassen im SVG
+_REL_DASH: dict[str, tuple[float, ...]] = {
+    "betreut": (2, 4),
+    "dienstaufsicht": (7, 4),
+    "fachaufsicht": (10, 4, 2, 4),
+    "rechtsaufsicht": (3, 3),
+}
+
+
+def _draw_rel_curves(c: canvas.Canvas, layout: Any, rels: list[Relation], scale: float) -> None:
+    """Querbeziehungen im Baum: gebogene, gestrichelte Linie mit Pfeilspitze (D-73)."""
+    for r in rels:
+        a, b = layout.boxes.get(r.source), layout.boxes.get(r.target)
+        if a is None or b is None:
+            continue
+        x0, y0, mx, my, x1, y1 = rel_curve(a, b)
+        c.setStrokeColor(_k().mut)
+        c.setLineWidth(1.5 / scale * 0.8)
+        c.setDash(list(_REL_DASH.get(rel_class(r.kind), (7, 4))), 0)
+        p = c.beginPath()
+        p.moveTo(x0, -y0)
+        # quadratische Kurve als kubische (reportlab kennt nur kubische Bezier)
+        p.curveTo(
+            x0 + 2 / 3 * (mx - x0),
+            -(y0 + 2 / 3 * (my - y0)),
+            x1 + 2 / 3 * (mx - x1),
+            -(y1 + 2 / 3 * (my - y1)),
+            x1,
+            -y1,
+        )
+        c.drawPath(p, stroke=1, fill=0)
+        c.setDash()
+        ang = math.atan2(-(y1 - my), x1 - mx)
+        size = 7.0
+        head = c.beginPath()
+        head.moveTo(x1, -y1)
+        head.lineTo(x1 - size * math.cos(ang - 0.4), -y1 - size * math.sin(ang - 0.4))
+        head.lineTo(x1 - size * math.cos(ang + 0.4), -y1 - size * math.sin(ang + 0.4))
+        head.close()
+        c.setFillColor(_k().mut)
+        c.drawPath(head, stroke=0, fill=1)
 
 
 def _is_root(unit: Unit, doc: OrgDocument) -> bool:
@@ -407,6 +466,7 @@ def _draw_radial_page(
     scheme: str,
     scale: float,
     header_h: float,
+    rels: list[Relation] | None = None,
 ) -> None:
     """Sunburst (Ringsegmente) und Radial (Knoten/Linien) als Vektor-PDF auf die Seite skaliert."""
     c.saveState()
@@ -439,6 +499,12 @@ def _draw_radial_page(
         for pa, ch in layout.links:
             if pa in pos and ch in pos:
                 a, b = pos[pa], pos[ch]
+                c.line(a.x, -a.y, b.x, -b.y)
+        c.setStrokeColor(_k().mut)
+        for r in rels or []:  # Querbeziehungen (D-73), Muster je Art wie im SVG
+            if r.source in pos and r.target in pos:
+                a, b = pos[r.source], pos[r.target]
+                c.setDash(list(_REL_DASH.get(rel_class(r.kind), (7, 4))), 0)
                 c.line(a.x, -a.y, b.x, -b.y)
         c.setDash()
         for n in layout.nodes:

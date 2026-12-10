@@ -126,6 +126,11 @@
               <span class="map-edge edge-top" aria-hidden="true"></span>
               <span class="map-edge edge-bottom" aria-hidden="true"></span>
               <p id="map-more" class="map-more" aria-live="polite"></p>
+              <div id="darstellung-bar" class="darstellung-bar" role="status" hidden>
+                <span id="darstellung-text" data-i18n="ds_pending">Darstellung geändert, noch nicht gespeichert.</span>
+                <button type="button" id="darstellung-save" class="btn primary" data-i18n="ds_save">Als neue Version speichern</button>
+                <button type="button" id="darstellung-discard" class="btn ghost" data-i18n="ds_discard">Verwerfen</button>
+              </div>
               <div class="toolbar map-toolbar" role="toolbar" aria-label="Ansicht">
                 <label class="tool-group">
                   <span class="visually-hidden" data-i18n="layout">Layout</span>
@@ -146,6 +151,10 @@
                     <option value="zweige" data-i18n="scheme_zweige">Zweige</option>
                     <option value="typen" data-i18n="scheme_typen">Typen</option>
                   </select>
+                </label>
+                <label class="tool-group tool-check" title="Betreut, Dienst-, Fach- und Rechtsaufsicht als gestrichelte Linie" data-i18n-title="rels_toggle_title">
+                  <input type="checkbox" id="rels-toggle" checked />
+                  <span data-i18n="rels_toggle">Querbeziehungen</span>
                 </label>
                 <span class="tool-sep" aria-hidden="true"></span>
                 <span class="zoom-group tool-group" role="group" aria-label="Zoom">

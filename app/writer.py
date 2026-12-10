@@ -71,6 +71,13 @@ def _json_unit(u: Unit) -> dict[str, Any]:
     ):
         if value:
             out[key] = value
+    layout: dict[str, Any] = {}
+    if u.bg_color:
+        layout["bgColor"] = u.bg_color
+    if u.sort_order is not None:
+        layout["order"] = u.sort_order
+    if layout:
+        out["layout"] = layout
     return out
 
 
@@ -116,9 +123,12 @@ def _ttl_unit_triples(g: Graph, s: URIRef, u: Unit) -> None:
         ("rechtsform", u.legal_form),
         ("ebenenLabel", u.level_label),
         ("kgstKennziffer", u.kgst_code),
+        ("hintergrundfarbe", u.bg_color),
     ):
         if value:
             g.add((s, ORGT[pred], Literal(value)))
+    if u.sort_order is not None:
+        g.add((s, ORGT.reihenfolge, Literal(u.sort_order)))
     for key, cvalue in u.contact.items():
         if key in ("email", "tel", "url"):
             g.add((s, VCARD[key], Literal(str(cvalue))))

@@ -178,3 +178,12 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Beschriftung mit Kollisionsprüfung, Tooltip je Einheit, Hauptorganisation in Akzentfarbe
 - Bedienung: federndes Ziehen, Zurücksetzen, Nachbarn hervorheben, `Alt`+Pfeile, Einpassen
 - Tests: `tests/test_layout_force.py`, UI-DOM
+
+## Welle 28 (W28) — Darstellung anpassen (D-73)
+
+- Reihenfolge je Einheit (nach links/rechts in der Detailansicht), gilt in allen Ansichten und im PDF
+- Farbe je Kästchen mit Kontrastprüfung (4,5:1), Schrift automatisch dunkel oder weiß
+- Vorschau ohne Speichern, dann neue Version im Verlauf (Original bleibt)
+- Querbeziehungen (betreut, Aufsichten) gestrichelt in Karte und PDF, abschaltbar
+- Offen: volle Matrix-Organisation (zweite Unterstellung), erst mit konkretem Beispiel
+- Tests: `tests/test_darstellung.py`, UI-DOM

@@ -124,8 +124,13 @@ def _natural_key(s: str) -> tuple:
     return tuple((0, int(p)) if p.isdigit() else (1, p.lower()) for p in re.split(r"(\d+)", s or "") if p)
 
 
+def _sibling_key(u: Unit) -> tuple:
+    """D-73: manuelle Reihenfolge (layout.order / orgt:reihenfolge) zuerst, dann natuerlich."""
+    return (u.sort_order is None, u.sort_order or 0, _natural_key(u.alt_name or u.name or u.uri or u.id))
+
+
 def _order_unit(u: Unit) -> None:
-    u.children.sort(key=lambda c: _natural_key(c.alt_name or c.name or c.uri or c.id))
+    u.children.sort(key=_sibling_key)
     u.positions.sort(key=lambda p: _natural_key(f"{p.role} {p.person_name}".strip()))
     for c in u.children:
         _order_unit(c)
@@ -151,7 +156,9 @@ def order_document(doc: OrgDocument) -> OrgDocument:
         for p in u.positions:
             if not p.remark and p.status_is_remark:
                 p.remark = p.status.strip()
-    doc.organisations.sort(key=lambda u: (not u.is_main, _natural_key(u.name or u.uri or u.id)))
+    doc.organisations.sort(
+        key=lambda u: (not u.is_main, u.sort_order is None, u.sort_order or 0, _natural_key(u.name or u.uri or u.id))
+    )
     return doc
 
 
@@ -189,6 +196,16 @@ def _pick(raw: dict[str, Any], *keys: str) -> str:
     return ""
 
 
+def _order_value(value: Any) -> int | None:
+    """Reihenfolge als ganze Zahl (Zahl oder Ziffern-Text); alles andere ignorieren."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    text = _str(value).strip()
+    return int(text) if re.fullmatch(r"-?\d{1,6}", text) else None
+
+
 def _json_position(raw: dict[str, Any]) -> Position:
     person = _as_dict(raw.get("person"))
     person_name = _str(person.get("name") or person.get("label") or person.get("fn"))
@@ -223,6 +240,7 @@ def _json_unit(raw: dict[str, Any], index: int, is_main: bool = False) -> Unit:
         is_main=bool(raw.get("isMainOrganisation")) or is_main,
         layout_style=_str(layout.get("style")),
         bg_color=_str(layout.get("bgColor")),
+        sort_order=_order_value(layout.get("order")),
         orientation=_str(raw.get("suborganizationOrientation")),
         address=_flat(raw.get("address")),
         contact=_flat(raw.get("contact")),
@@ -397,6 +415,8 @@ def _ttl_unit(g: Graph, s: Any) -> Unit:
         legal_form=_first(g, s, "rechtsform", "legalForm"),
         level_label=_first(g, s, "ebenenLabel", "levelLabel"),
         kgst_code=_first(g, s, "kgstKennziffer", "kgstCode"),
+        bg_color=_first(g, s, "hintergrundfarbe", "bgColor"),
+        sort_order=_order_value(_first(g, s, "reihenfolge")),
     )
 
 

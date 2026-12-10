@@ -72,6 +72,7 @@ class Unit(BaseModel):
     is_main: bool = False
     layout_style: str = "default"
     bg_color: str = ""
+    sort_order: int | None = None  # D-73: manuelle Reihenfolge unter Geschwistern (JSON layout.order)
     orientation: str = ""
     address: dict[str, object] = Field(default_factory=dict)
     contact: dict[str, object] = Field(default_factory=dict)

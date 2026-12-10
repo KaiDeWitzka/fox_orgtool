@@ -15,7 +15,7 @@ from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
-from . import __version__, branding, db, editor, storage
+from . import __version__, branding, darstellung, db, editor, storage
 from .compare import compare_documents, diff_marks
 from .config import Settings
 from .layout import make_layout
@@ -769,6 +769,7 @@ def get_svg(
     compare: str = Query(""),
     pseudo: bool = Query(False),
     brand: int = Query(0),
+    rels: int = Query(1),
 ) -> Response:
     if layout not in LAYOUTS:
         raise HTTPException(status_code=400, detail=f"unbekanntes Layout '{layout}' (erlaubt: {sorted(LAYOUTS)})")
@@ -792,6 +793,7 @@ def get_svg(
         scheme=scheme,
         marks=marks,
         brand_css=branding.map_css(profile) if profile else "",
+        relations=bool(rels),
     )
     fname = f"{slugify(doc.title or 'organigramm')}-{doc.version or 'stand'}.svg"
     return Response(
@@ -811,6 +813,7 @@ def get_pdf(
     layout: str = Query("tree"),
     pseudo: bool = Query(False),
     brand: int = Query(0),
+    rels: int = Query(1),
 ) -> Response:
     if paper and paper.upper() not in PAPERS:
         raise HTTPException(status_code=400, detail=f"unbekanntes Papierformat '{paper}' (erlaubt: {sorted(PAPERS)})")
@@ -829,6 +832,7 @@ def get_pdf(
         scheme=scheme,
         layout=layout,
         brand=export_brand(request, brand),
+        relations=bool(rels),
     )
     # PDF/A-3b nach D-6: XMP + sRGB-OutputIntent + eingebettete TTF + Quelldatei als Attachment
     # W9/R5 (Release-Blocker): bei pseudo=1 wird NUR die pseudonymisierte Kopie eingebettet
@@ -972,6 +976,89 @@ def pseudonymize_stored(request: Request, uuid: str) -> JSONResponse:
     new_row = {
         "uuid": saved.uuid,
         "title": f"{doc.title or row['filename']} (pseudonymisiert)",
+        "version": doc.version,
+        "format": doc.source_format,
+        "filename": name,
+        "sha256": saved.sha256,
+        "size": saved.size,
+        "uploaded_at": db.utcnow(),
+        "unit_count": doc.unit_count,
+        "position_count": doc.position_count,
+        "status": "entwurf",
+        "storage_path": saved.storage_path,
+    }
+    db.insert_document(get_conn(request), new_row)
+    cleanup_storage(request)
+    return JSONResponse(status_code=201, content={"created": [_summary(new_row, settings)]})
+
+
+# --- Darstellung anpassen (D-73): Reihenfolge und Farbe je Kaestchen ------------------------
+
+
+async def _darstellung_input(
+    request: Request, uuid: str
+) -> tuple[dict[str, Any], OrgDocument, dict[str, Any], darstellung.Changes, bytes]:
+    """Body pruefen, Aenderungen gegen das Dokument validieren und in die Quelldatei schreiben."""
+    require_role(request, "editor")  # UC7: wie Upload
+    try:
+        payload = await request.json()
+    except ValueError:
+        raise HTTPException(status_code=400, detail="ungueltiger JSON-Body (erwartet: {changes})") from None
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=400, detail="Body muss ein Objekt sein")
+    row, doc = _load_doc(request, uuid)
+    if row["format"] not in ("json", "ttl"):
+        raise HTTPException(status_code=409, detail="Darstellung anpassen geht nur fuer JSON und TTL")
+    try:
+        changes = darstellung.parse_changes(doc, payload.get("changes"))
+        raw = storage.load_raw(get_settings(request).data_dir, row["storage_path"])
+        new_raw = darstellung.apply_raw(row["format"], raw, changes, doc)
+    except darstellung.DarstellungError as exc:
+        raise HTTPException(status_code=400, detail=exc.public) from None
+    return row, doc, payload, changes, new_raw
+
+
+@router.post("/documents/{uuid}/darstellung/vorschau")
+async def preview_darstellung(request: Request, uuid: str) -> Response:
+    """Karte mit noch nicht gespeicherten Aenderungen (nichts wird gespeichert)."""
+    row, _doc, payload, _changes, new_raw = await _darstellung_input(request, uuid)
+    layout = str(payload.get("layout") or "tree")
+    scheme = str(payload.get("scheme") or "aus")
+    if layout not in LAYOUTS:
+        raise HTTPException(status_code=400, detail=f"unbekanntes Layout '{layout}' (erlaubt: {sorted(LAYOUTS)})")
+    if scheme not in SCHEMES:
+        raise HTTPException(status_code=400, detail=f"unbekanntes Farbschema '{scheme}' (erlaubt: {sorted(SCHEMES)})")
+    doc = parse_document(row["filename"], new_raw)
+    match = payload.get("match")
+    matches = {str(m) for m in match if m} if isinstance(match, list) else None
+    svg = render_svg(
+        doc,
+        make_layout(doc, layout),
+        selected=str(payload.get("selected") or "") or None,
+        matches=matches,
+        scheme=scheme,
+        relations=payload.get("rels", True) is not False,
+    )
+    return Response(content=svg, media_type="image/svg+xml", headers={"Cache-Control": "no-store"})
+
+
+@router.post("/documents/{uuid}/darstellung", status_code=201)
+async def save_darstellung(request: Request, uuid: str) -> JSONResponse:
+    """Aenderungen als neues Dokument (Entwurf) in den Verlauf legen; das Original bleibt."""
+    row, _doc, _payload, changes, new_raw = await _darstellung_input(request, uuid)
+    if changes.empty:
+        raise HTTPException(status_code=400, detail="keine Aenderungen")
+    settings = get_settings(request)
+    doc = parse_document(row["filename"], new_raw)
+    stem, dot, ext = row["filename"].rpartition(".")
+    base = (stem or row["filename"]).removesuffix("-darstellung")
+    name = storage.sanitize_filename(f"{base}-darstellung.{ext}" if dot else f"{base}-darstellung")
+    saved = storage.save_upload(settings.data_dir, name, new_raw)
+    suffix = " (Darstellung angepasst)"
+    title = str(row.get("title") or doc.title or name)
+    new_row = {
+        "uuid": saved.uuid,
+        "title": title if title.endswith(suffix) else title + suffix,
         "version": doc.version,
         "format": doc.source_format,
         "filename": name,

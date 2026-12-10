@@ -43,7 +43,7 @@ an jedem GitHub-Release). Alle Einstellungen als `ORGT_*`-Umgebungsvariablen, si
 
 - Upload einzelner oder mehrerer JSON/TTL-Dateien (Drag & Drop), History aller Uploads
 - Interaktive SVG-Karte: Zoom (Mausrad/Tasten/Buttons), Pan, Klick/Tastatur-Details pro
-  Einheit (Rollen, Stellvertretung, Zweck, Kontakt), Layouts „Baum“, „Indented Tree“, „Sunburst“, „Radial“, „Treemap“ (W23) und „Physik“ mit Drag & Drop (W24/W26)
+  Einheit (Rollen, Stellvertretung, Zweck, Kontakt), Layouts „Baum“, „Indented Tree“, „Sunburst“, „Radial“, „Treemap“ (W23) und „Physik“ mit Drag & Drop (W24/W26); Reihenfolge und Farbe je Kästchen, Querbeziehungen gestrichelt (W28)
 - Suche in Einheiten/Rollen/Zwecken (clientseitig; serverseitige Volltextsuche folgt)
 - Konsistenz-Report (Tab „Bericht“ + `GET /api/documents/{uuid}/report`): Referat ohne Leitung, doppelte Leitungsrollen, N.N.-Markierungen, fehlende Elterndaten
 - Export: SVG (Datei), PDF (A0–A4 wählbar), JSON + TTL (W22), Originaldatei-Download

@@ -48,6 +48,8 @@
     createMode: "pdf", // Tab Erstellen: "pdf" (W13) oder "wiz" (W15)
     vorlagen: null, // W15: Ebenen/Typen/Rollen je Traeger vom Server
     wiz: null, // W15: Antworten des Assistenten (nur im Speicher)
+    pending: null, // D-73: ungespeicherte Darstellung {order: {eltern: [ids]}, colors: {id: "#rrggbb"}}
+    showRels: true, // D-73: Querbeziehungen in der Karte
   };
 
   // --- Theme (H/D) -------------------------------------------------------------
@@ -438,6 +440,7 @@
 
   async function viewDoc(uuid) {
     if (state.current && state.current !== uuid) closeDetail(); // anderes Dokument: Auswahl gilt nicht mehr
+    if (state.current !== uuid) setPending(null); // ungespeicherte Darstellung gilt nur fuer ihr Dokument
     state.current = uuid;
     storage.set("orgt_last_doc", uuid);
     const cur = $("#current-doc");
@@ -508,7 +511,22 @@
     if (state.selected) params.set("selected", state.selected);
     if (state.compare && state.current === state.compare.target) params.set("compare", state.compare.base);
     if (state.matches.size) params.set("match", Array.from(state.matches).join(","));
-    const resp = await window.fetch(`/api/documents/${encodeURIComponent(state.current)}/svg?${params.toString()}`);
+    if (!state.showRels) params.set("rels", "0");
+    const base = `/api/documents/${encodeURIComponent(state.current)}`;
+    const resp = hasPending()
+      ? await window.fetch(`${base}/darstellung/vorschau`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            changes: state.pending,
+            layout: state.layout,
+            scheme: state.scheme,
+            selected: state.selected || "",
+            match: Array.from(state.matches),
+            rels: state.showRels,
+          }),
+        })
+      : await window.fetch(`${base}/svg?${params.toString()}`);
     if (!resp.ok) throw new Error(resp.statusText);
     const svgText = await resp.text();
     const wrap = $("#svg-zoom");
@@ -856,7 +874,242 @@
       }
       aside.appendChild(ul);
     }
+    renderDarstellung(aside, unit);
     renderReachability(id);
+  }
+
+  // --- Darstellung anpassen (D-73): Reihenfolge und Farbe je Kaestchen -------------------
+  // Aenderungen sammeln sich als Vorschau (Server rendert, speichert nichts) und werden erst mit
+  // "Als neue Version speichern" ein neues Dokument im Verlauf. Das Original bleibt unveraendert.
+  const INK_DARK = "#14181f";
+  const INK_LIGHT = "#ffffff";
+  const MIN_CONTRAST = 4.5;
+
+  function hasPending() {
+    const p = state.pending;
+    return !!p && (Object.keys(p.order).length > 0 || Object.keys(p.colors).length > 0);
+  }
+
+  function setPending(p) {
+    state.pending = p;
+    const bar = $("#darstellung-bar");
+    if (bar) bar.hidden = !hasPending();
+  }
+
+  function canEditDarstellung() {
+    const fmt = state.doc && state.doc.source_format;
+    if (fmt !== "json" && fmt !== "ttl") return false;
+    return !state.role || state.role === "editor" || state.role === "admin";
+  }
+
+  function luminance(hex) {
+    const ch = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+    const r = parseInt(hex.slice(1, 3), 16) / 255;
+    const g = parseInt(hex.slice(3, 5), 16) / 255;
+    const b = parseInt(hex.slice(5, 7), 16) / 255;
+    return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
+  }
+
+  function contrastRatio(a, b) {
+    const la = luminance(a);
+    const lb = luminance(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+
+  // Gleiche Regel wie der Server (darstellung.ink_for): Schrift mit dem hoeheren Kontrast
+  function inkFor(hex) {
+    const dark = contrastRatio(INK_DARK, hex);
+    const light = contrastRatio(INK_LIGHT, hex);
+    return dark >= light ? { ink: INK_DARK, ratio: dark } : { ink: INK_LIGHT, ratio: light };
+  }
+
+  function formatRatio(r) {
+    const v = Math.floor(r * 100) / 100; // abrunden: 4,49 nie als 4,5 zeigen
+    return v.toFixed(2).replace(".", currentLang() === "en" ? "." : ",");
+  }
+
+  function siblingsOf(id) {
+    const parents = parentMap(state.doc);
+    const pid = parents[id] || "";
+    const list = pid ? findUnit(state.doc, pid).children : state.doc.organisations;
+    return { pid, list };
+  }
+
+  async function moveUnit(id, delta) {
+    const { pid, list } = siblingsOf(id);
+    const i = list.findIndex((u) => u.id === id);
+    const j = i + delta;
+    if (i < 0 || j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    const p = state.pending || { order: {}, colors: {} };
+    p.order[pid] = list.map((u) => u.id);
+    setPending(p);
+    await renderSvg();
+    const btn = $(delta < 0 ? "#ds-earlier" : "#ds-later");
+    if (btn && !btn.disabled) btn.focus();
+    else if ($("#ds-later")) $(delta < 0 ? "#ds-later" : "#ds-earlier").focus();
+  }
+
+  async function setUnitColor(id, color) {
+    const unit = findUnit(state.doc, id);
+    if (!unit) return;
+    unit.bg_color = color;
+    const p = state.pending || { order: {}, colors: {} };
+    p.colors[id] = color;
+    setPending(p);
+    if (color && state.scheme !== "aus") {
+      // eigene Farben zeigt nur das Schema "Aus (Dokumentfarben)" (D-30: ein Schema gewinnt)
+      state.scheme = "aus";
+      const sel = $("#scheme-select");
+      if (sel) sel.value = "aus";
+    }
+    await renderSvg();
+  }
+
+  function duplicateIds(doc) {
+    const seen = new Set();
+    const dup = new Set();
+    const walk = (u) => {
+      if (seen.has(u.id)) dup.add(u.id);
+      seen.add(u.id);
+      (u.children || []).forEach(walk);
+    };
+    (doc.organisations || []).forEach(walk);
+    return dup;
+  }
+
+  function renderDarstellung(aside, unit) {
+    if (!canEditDarstellung()) return;
+    const h4 = document.createElement("h4");
+    h4.textContent = t("ds_title");
+    aside.appendChild(h4);
+    const { list } = siblingsOf(unit.id);
+    const dup = duplicateIds(state.doc);
+    if (dup.has(unit.id) || list.some((u) => dup.has(u.id))) {
+      // ohne eindeutige ID laesst sich die Einheit in der Quelldatei nicht sicher wiederfinden
+      const p = document.createElement("p");
+      p.className = "hint";
+      p.textContent = t("ds_not_unique");
+      aside.appendChild(p);
+      return;
+    }
+    const idx = list.findIndex((u) => u.id === unit.id);
+    const order = document.createElement("div");
+    order.className = "ds-row";
+    order.setAttribute("role", "group");
+    order.setAttribute("aria-label", t("ds_order"));
+    for (const [bid, key, delta, off] of [
+      ["ds-earlier", "ds_earlier", -1, idx <= 0],
+      ["ds-later", "ds_later", 1, idx < 0 || idx >= list.length - 1],
+    ]) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.id = bid;
+      b.className = "btn ghost";
+      b.textContent = t(key);
+      b.disabled = off;
+      b.addEventListener("click", () => moveUnit(unit.id, delta).catch((e) => showDsError(e)));
+      order.appendChild(b);
+    }
+    aside.appendChild(order);
+    const hint = document.createElement("p");
+    hint.className = "hint";
+    hint.textContent = t("ds_order_hint");
+    aside.appendChild(hint);
+
+    const row = document.createElement("div");
+    row.className = "ds-row";
+    const label = document.createElement("label");
+    label.htmlFor = "ds-color";
+    label.textContent = t("ds_color");
+    const input = document.createElement("input");
+    input.type = "color";
+    input.id = "ds-color";
+    const current = /^#[0-9a-f]{6}$/i.test(unit.bg_color || "") ? unit.bg_color.toLowerCase() : "#ffffff";
+    input.value = current;
+    const clear = document.createElement("button");
+    clear.type = "button";
+    clear.id = "ds-color-clear";
+    clear.className = "btn ghost";
+    clear.textContent = t("ds_color_clear");
+    clear.disabled = !unit.bg_color;
+    row.append(label, input, clear);
+    aside.appendChild(row);
+    const check = document.createElement("p");
+    check.id = "ds-contrast";
+    check.className = "ds-contrast";
+    check.setAttribute("aria-live", "polite");
+    aside.appendChild(check);
+    const showCheck = (hex) => {
+      const r = inkFor(hex);
+      const ok = r.ratio >= MIN_CONTRAST;
+      check.textContent = (ok ? t("ds_contrast_ok") : t("ds_contrast_bad")).replace("{ratio}", formatRatio(r.ratio));
+      check.classList.toggle("bad", !ok);
+      return ok;
+    };
+    if (unit.bg_color) showCheck(current);
+    input.addEventListener("input", () => showCheck(input.value));
+    input.addEventListener("change", () => {
+      if (!showCheck(input.value)) return; // zu wenig Kontrast: nicht uebernehmen (WCAG 2.1 AA)
+      setUnitColor(unit.id, input.value.toLowerCase()).catch((e) => showDsError(e));
+    });
+    clear.addEventListener("click", () => setUnitColor(unit.id, "").catch((e) => showDsError(e)));
+  }
+
+  function showDsError(e) {
+    const txt = $("#darstellung-text");
+    const bar = $("#darstellung-bar");
+    if (txt) txt.textContent = `${t("ds_error")}: ${e && e.message ? e.message : e}`;
+    if (bar) bar.hidden = false;
+  }
+
+  async function discardDarstellung() {
+    setPending(null);
+    const txt = $("#darstellung-text");
+    if (txt) txt.textContent = t("ds_pending");
+    if (state.current) await viewDoc(state.current);
+  }
+
+  async function saveDarstellung() {
+    if (!hasPending() || !state.current) return;
+    const btn = $("#darstellung-save");
+    if (btn) btn.disabled = true;
+    try {
+      const res = await apiJson(`/api/documents/${encodeURIComponent(state.current)}/darstellung`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ changes: state.pending }),
+      });
+      const created = res.created && res.created[0];
+      setPending(null);
+      const txt = $("#darstellung-text");
+      if (txt) txt.textContent = t("ds_pending");
+      await loadDocs();
+      if (created) await viewDoc(created.uuid);
+      const more = $("#map-more");
+      if (more) more.textContent = t("ds_saved");
+    } catch (e) {
+      showDsError(e);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function wireDarstellung() {
+    const save = $("#darstellung-save");
+    const discard = $("#darstellung-discard");
+    if (save) save.addEventListener("click", () => saveDarstellung());
+    if (discard) discard.addEventListener("click", () => discardDarstellung().catch((e) => showDsError(e)));
+    const rels = $("#rels-toggle");
+    if (rels) {
+      state.showRels = storage.get("orgt_rels") !== "0";
+      rels.checked = state.showRels;
+      rels.addEventListener("change", async () => {
+        state.showRels = rels.checked;
+        storage.set("orgt_rels", rels.checked ? "1" : "0");
+        await renderSvg();
+      });
+    }
   }
 
   async function renderReachability(id) {
@@ -1249,6 +1502,7 @@
 
   // --- Toolbar -------------------------------------------------------------------
   function wireToolbar() {
+    wireDarstellung();
     $("#layout-select").addEventListener("change", async (ev) => {
       state.layout = ev.target.value;
       await renderSvg();
@@ -1265,7 +1519,8 @@
   function updateExportLinks() {
     const base = state.current ? `/api/documents/${encodeURIComponent(state.current)}` : "";
     // Branding im Export nur auf Wunsch (Einstellung brand_export, D-69)
-    const brand = state.brand && state.brand.active && state.brand.brand_export ? "&brand=1" : "";
+    let brand = state.brand && state.brand.active && state.brand.brand_export ? "&brand=1" : "";
+    if (!state.showRels) brand += "&rels=0"; // D-73: Export wie die Ansicht
     const svg = $("#export-svg");
     const pdf = $("#export-pdf");
     const json = $("#export-json");
@@ -1415,7 +1670,7 @@
 
   // Optionen (Toolbar) wie fox_netmap immer sichtbar; ohne Dokument deaktiviert
   function setToolbarEnabled(on) {
-    for (const id of ["layout-select", "scheme-select", "search", "paper-select", "zoom-in", "zoom-out", "zoom-reset", "export-svg", "export-pdf", "export-json", "export-ttl", "export-btn"]) {
+    for (const id of ["layout-select", "scheme-select", "rels-toggle", "search", "paper-select", "zoom-in", "zoom-out", "zoom-reset", "export-svg", "export-pdf", "export-json", "export-ttl", "export-btn"]) {
       const el = document.getElementById(id);
       if (el) el.disabled = !on;
     }
