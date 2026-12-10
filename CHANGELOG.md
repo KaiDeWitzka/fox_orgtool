@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.9] — 2026-12-10
+
 ### Fix: Tab bleibt beim Wechsel des Organigramms
 
 - Wer oben ein anderes Organigramm wählte, landete in Safari im Tab Organigramm, etwa aus dem Editor heraus. Laut Bildschirmaufnahme lud Safari dabei die Seite neu, und beim Laden startete die App immer im Tab Organigramm. Jetzt:
