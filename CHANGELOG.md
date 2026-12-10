@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.8] — 2026-12-06
+
 ### W29: Pseudonymisieren einstellbar (D-74)
 
 - **Neu: Pseudonym-Vorlage** (`ORGT_PSEUDONYM_VORLAGE`, Einstellungen › Pseudonymisieren): z. B. `pseudonymisiert {n}` statt fest `Person {n}`; ohne `{n}` heißen alle gleich. Das Mapping bleibt kanonisch (`Person <n>`), Nummern und Personen-URIs bleiben je Dokument stabil

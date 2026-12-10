@@ -1,6 +1,6 @@
 <img src="app/static/logo.svg" alt="fox_orgtool Logo: Fuchskopf mit Organigramm" width="120" />
 
-# fox_orgtool v1.0.7
+# fox_orgtool v1.0.8
 
 Internes Werkzeug: **Organigramme aus JSON- oder TTL(RDF)-Dateien publizieren** — als
 interaktive, barrierefreie SVG-Karte in der Web-UI, als SVG-Datei und als PDF
