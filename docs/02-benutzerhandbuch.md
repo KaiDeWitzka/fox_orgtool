@@ -109,7 +109,8 @@ Die Karte nutzt die volle Bildschirmbreite.
   der Einheit und die Stellvertretungs-Kette nach oben bis zum ersten echten Amtsinhaber
   (API: `GET /api/documents/{uuid}/search?q=…`, `GET /api/documents/{uuid}/reachability?unit=…`).
   Das Suchfeld steht in der Kopfzeile; `Strg`+`K` (macOS: `⌘`+`K`) springt von überall hinein
-  und öffnet dafür den Tab Organigramm. Die Trefferliste klappt unter dem Feld auf. Layout,
+  und öffnet dafür den Tab Organigramm. Ein Klick ins Suchfeld allein wechselt den Tab nicht,
+  erst die Eingabe eines Suchbegriffs zeigt die Karte. Die Trefferliste klappt unter dem Feld auf. Layout,
   Farbschema und Zoom sitzen in der schwebenden Ansichtsleiste unten in der Karte (Abschnitt 18).
 
 ## 4. Export

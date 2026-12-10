@@ -394,7 +394,9 @@
         }
       }
     });
-    $("#search").addEventListener("focus", () => activateTab("organigramm"));
+    // Zur Karte erst beim Tippen, nicht schon beim Fokus: Fokus kommt auch ungewollt ins Feld
+    // (Tab-Taste nach der Organigramm-Auswahl, Klick, der nach dem Schliessen der Auswahlliste
+    // durchfaellt) und riss dann aus Editor, Bericht usw. heraus (Kai, 2026-12-10).
     $("#export-btn").addEventListener("click", () => setExportOpen($("#export-pop").hidden));
     document.addEventListener("click", (ev) => {
       const menu = ev.target && ev.target.closest ? ev.target.closest(".export-menu") : null;
@@ -1432,6 +1434,7 @@
     const input = $("#search");
     let timer = null;
     input.addEventListener("input", () => {
+      if (input.value.trim()) activateTab("organigramm"); // Treffer zeigt die Karte
       window.clearTimeout(timer);
       timer = window.setTimeout(runSearch, 150);
     });

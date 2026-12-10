@@ -96,7 +96,8 @@ The map uses the full screen width.
   chain up to the first actual office holder
   (API: `GET /api/documents/{uuid}/search?q=…`, `GET /api/documents/{uuid}/reachability?unit=…`).
   The search field sits in the header; `Ctrl`+`K` (macOS: `⌘`+`K`) jumps into it from anywhere
-  and switches to the Org chart tab. Results drop down below the field. Layout, color scheme and
+  and switches to the Org chart tab. Clicking into the search field alone does not switch tabs;
+  typing a search term shows the map. Results drop down below the field. Layout, color scheme and
   zoom live in the floating view bar at the bottom of the map (section 18).
 
 ## 4. Export

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fix: Tab bleibt beim Wechsel des Organigramms
+
+- Wer oben ein anderes Organigramm wählte, landete teils im Tab Organigramm, obwohl er etwa im Editor war. Auslöser war das Suchfeld daneben: Schon der Fokus (Tab-Taste, durchfallender Klick nach dem Schließen der Auswahlliste) öffnete die Karte. Jetzt wechselt die Suche erst beim Tippen eines Begriffs zur Karte; `Strg`+`K` springt weiter direkt dorthin. Regressionsprüfungen im UI-DOM-Test (+3)
+
 ## [1.0.8] — 2026-12-06
 
 ### W29: Pseudonymisieren einstellbar (D-74)

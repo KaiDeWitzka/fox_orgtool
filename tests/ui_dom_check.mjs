@@ -288,6 +288,31 @@ doc.querySelector("#export-btn").click();
 check("Export-Menue oeffnet per Knopf", !doc.querySelector("#export-pop").hidden && doc.querySelector("#export-btn").getAttribute("aria-expanded") === "true");
 doc.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
 check("Export-Menue schliesst mit Esc", doc.querySelector("#export-pop").hidden && doc.querySelector("#export-btn").getAttribute("aria-expanded") === "false");
+{
+  // Regression (Kai, 2026-12-10): Organigramm oben waehlen oder ins Suchfeld kommen riss aus dem Tab
+  doc.querySelector('.tab[data-tab="editor"]').click();
+  await sleep(20);
+  const cur = doc.querySelector("#current-doc");
+  cur.value = "abc123";
+  cur.dispatchEvent(new w.Event("change", { bubbles: true }));
+  await sleep(40);
+  check("Organigramm-Auswahl oben bleibt im offenen Tab (Editor)", doc.querySelector(".tab.active").getAttribute("data-tab") === "editor" && !doc.querySelector("#tab-editor").hidden && doc.querySelector("#tab-organigramm").hidden);
+  const sf = doc.querySelector("#search");
+  sf.focus();
+  sf.dispatchEvent(new w.FocusEvent("focus"));
+  await sleep(10);
+  check("Fokus im Suchfeld wechselt den Tab nicht", doc.querySelector(".tab.active").getAttribute("data-tab") === "editor" && !doc.querySelector("#tab-editor").hidden);
+  sf.value = "Ref";
+  sf.dispatchEvent(new w.Event("input", { bubbles: true }));
+  await sleep(10);
+  check("Tippen in der Suche wechselt zur Karte", doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
+  sf.value = "";
+  sf.dispatchEvent(new w.Event("input", { bubbles: true }));
+  await sleep(200);
+  sf.blur();
+  doc.querySelector('.tab[data-tab="organigramm"]').click();
+  await sleep(20);
+}
 doc.querySelector('.tab[data-tab="bericht"]').click();
 doc.body.dispatchEvent(new w.KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true }));
 check("Strg+K fokussiert die Suche und wechselt zur Karte", doc.activeElement === doc.querySelector("#search") && doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
