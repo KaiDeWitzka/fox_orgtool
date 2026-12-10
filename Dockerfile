@@ -31,9 +31,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # Aktualitaet kommt ueber Dependabot-Digest-Updates und den Trivy-Scan). Ausnahme: Pakete mit
 # gefixtem CVE werden explizit genannt, damit apt die gefixte Version installiert
 # (libzstd1: CVE-2026-124851 HIGH, Fix 1.5.7+dfsg-1+deb13u1; libssl3t64/openssl/openssl-provider-legacy:
-# CVE-2026-107494 + CVE-2026-124709 HIGH, Fix 3.5.10-1~deb13u1, Basis-Image traegt noch 3.5.9).
+# CVE-2026-107494 + CVE-2026-124709 HIGH, Fix 3.5.10-1~deb13u1, Basis-Image traegt noch 3.5.9;
+# libc6/libc-bin: CVE-2026-136270 HIGH, Fix 2.41-12+deb13u6, Basis-Image traegt noch deb13u5).
 RUN apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 update \
     && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 install -y --no-install-recommends \
+       libc6 \
+       libc-bin \
        libzstd1 \
        libssl3t64 \
        openssl \

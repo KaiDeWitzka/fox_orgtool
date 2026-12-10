@@ -27,6 +27,15 @@ def test_runtime_stufe_entfernt_pip() -> None:
     assert '! python -c "import pip"' in runtime  # Build bricht ab, falls pip doch bleibt
 
 
+def test_runtime_stufe_zieht_gefixte_systempakete() -> None:
+    """Trivy-Gate (HIGH): Pakete mit gefixtem CVE werden ausdruecklich installiert, solange das
+    Basis-Image sie noch alt mitbringt (kein apt-get upgrade, siehe Kommentar im Dockerfile)."""
+    runtime = DOCKERFILE.split(" AS runtime", 1)[1]
+    install = runtime.split("install -y --no-install-recommends", 1)[1].split("&&", 1)[0]
+    for pkg in ("libc6", "libc-bin", "libzstd1", "libssl3t64", "openssl"):
+        assert re.search(rf"^\s+{re.escape(pkg)} \\$", install, flags=re.M), pkg
+
+
 def test_ci_prueft_pip_im_fertigen_image() -> None:
     ci = (REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     assert "Image enthaelt kein pip (D-72)" in ci

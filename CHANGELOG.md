@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Image
+
+- Dockerfile: `libc6`/`libc-bin` mit Fix-Version installiert (CVE-2026-136270 HIGH, Fix 2.41-12+deb13u6; Trivy-Image-Gate). Test: `tests/test_image.py`
+
 ### W28: Darstellung anpassen (D-73)
 
 - **Neu: Reihenfolge je Einheit.** In der Detailansicht **◀ Nach links** / **Nach rechts ▶** tauscht die Einheit mit ihrer Nachbarin; gespeichert als `layout.order` (JSON) bzw. `orgt:reihenfolge` (TTL), gilt in allen Ansichten und im PDF. Ohne Angabe bleibt die Sortierung nach Kürzel
