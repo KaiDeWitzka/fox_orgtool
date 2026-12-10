@@ -26,6 +26,13 @@
   pseudonymisieren (kein Vier-Augen-Schritt — seit W9 enthalten pseudonymisierte Exporte keine
   Klarnamen mehr); das Mapping gilt **pro Dokument** und wird mit dem Dokument gelöscht (manuell
   und bei Auto-Löschung); Verzeichnis `pseudonym/` ist `chmod 700`, die Mapping-Datei `chmod 600`
+- Pseudonymisierung einstellbar (W29, D-74): Ausgabeform des Pseudonyms (`Person {n}` als
+  Standard) und auf Wunsch Klartext für **Leitungsposten und ihre Vertretung** bis zu einer
+  gewählten Ebene. Default ist „niemand im Klartext“. Die Freigabe von Klarnamen ist eine
+  Entscheidung des Hauses (Rechtsgrundlage, Transparenz der Leitungsebene); nur `admin` stellt
+  sie ein. Persönliche Referent:innen, Sekretariate, Stäbe und Beauftragte bleiben immer
+  pseudonymisiert. Ein Name, der auf einem freigegebenen Posten im Klartext steht, steht im
+  ganzen Dokument im Klartext
 - Zugriffsschutz: Default loopback-only (`ORGT_HOST=127.0.0.1`); im Container-Betrieb
   hinter dem eigenen Reverse-Proxy optional `ORGT_AUTH_ENABLED=true` (Basic-Auth +
   Drosselung). Feinere Rollen + Freigabeprozess in Welle 8

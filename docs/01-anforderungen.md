@@ -187,3 +187,10 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Querbeziehungen (betreut, Aufsichten) gestrichelt in Karte und PDF, abschaltbar
 - Offen: volle Matrix-Organisation (zweite Unterstellung), erst mit konkretem Beispiel
 - Tests: `tests/test_darstellung.py`, UI-DOM
+
+## Welle 29 (W29) — Pseudonymisieren einstellbar (D-74)
+
+- Pseudonym-Vorlage mit `{n}` (Standard `Person {n}`), stabile Nummern je Dokument
+- Klartext für Leitungsposten und Vertretung bis zu einer wählbaren Ebene (Standard: niemand)
+- Gilt für alle pseudonymisierten Fassungen und Exporte (JSON, TTL, SVG, PDF/A)
+- Tests: `tests/test_pseudonym_optionen.py`, UI-DOM

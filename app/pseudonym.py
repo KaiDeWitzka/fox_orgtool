@@ -14,10 +14,107 @@ import json
 import os
 import re
 from contextlib import suppress
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .colors import rank_map
 from .models import OrgDocument
+from .orgmodell import kategorie, schluessel
+
+# --- Optionen (D-74): Pseudonym-Vorlage und Klartext fuer die Leitungsebenen -------------------
+# Das Mapping speichert immer die kanonische Form "Person <n>" (stabile Nummer je Person und
+# Dokument, Format wie bisher). Die Vorlage bestimmt nur die Ausgabe; URIs bleiben nummeriert,
+# damit Personen im TTL-Graphen getrennt bleiben, auch wenn die Vorlage keine Nummer hat.
+DEFAULT_VORLAGE = "Person {n}"
+VORLAGE_MAX = 40
+_VORLAGE_RE = re.compile(r"^[\w .,:()/+-]*(\{n\}[\w .,:()/+-]*)?$")
+_CANON_RE = re.compile(r"^Person (\d+)$")
+
+# Klartext "bis einschliesslich" dieser Ebene (Ebenen wie im Schema "Ebenen", colors.rank_map)
+KLARTEXT_EBENEN: dict[str, int | None] = {
+    "keine": None,
+    "leitung": 0,  # Minister/in, Praesident/in, Buergermeister/in
+    "sts": 1,  # Staatssekretaer/in, Parlamentarische/r StS; Kommune: Dezernat
+    "abteilung": 2,  # Abteilungsleitung; Kommune: Amt, Fachbereich
+    "unterabteilung": 3,  # Unterabteilung, Referatsgruppe; Kommune: Abteilung, Sachgebiet
+}
+# Nur Leitungsposten (und ihre Vertretung) in Linien- und Leitungseinheiten. Persoenliche
+# Referent:innen, Sekretariate, Stabs- und Beauftragtenstellen bleiben pseudonymisiert.
+_LEITUNG_TEILE = (
+    "leitung",
+    "leiter",
+    "minister",
+    "staatssekretaer",
+    "praesident",
+    "direktor",
+    "buergermeister",
+    "landrat",
+    "landraetin",
+    "beigeordnet",
+    "dezernent",
+    "vertret",
+)
+_KLARTEXT_KATEGORIEN = ("organisation", "leitungsfunktion", "linie")
+
+
+@dataclass(frozen=True)
+class PseudoOptions:
+    vorlage: str = DEFAULT_VORLAGE
+    klartext: frozenset[str] = field(default_factory=frozenset)  # Namen, die im Klartext bleiben
+
+
+def check_vorlage(value: object) -> str | None:
+    """Fehlermeldung oder None. Erlaubt: Buchstaben, Ziffern, Leerzeichen, .,:()/+- und
+    hoechstens einmal den Platzhalter {n} fuer die laufende Nummer."""
+    if not isinstance(value, str):
+        return "Text erwartet"
+    v = value.strip()
+    if not v or len(v) > VORLAGE_MAX:
+        return f"1 bis {VORLAGE_MAX} Zeichen"
+    if not _VORLAGE_RE.match(v) or not re.search(r"[^\W_]", v.replace("{n}", "")):
+        return "nur Buchstaben, Ziffern, Leerzeichen, .,:()/+- und einmal {n}"
+    return None
+
+
+def render_pseudo(canon: str, vorlage: str = DEFAULT_VORLAGE) -> str:
+    """Kanonisches Pseudonym ("Person 7") in der Ausgabeform der Vorlage."""
+    m = _CANON_RE.match(canon)
+    if m is None or check_vorlage(vorlage):
+        return canon
+    return vorlage.strip().replace("{n}", m.group(1))
+
+
+def _ist_leitung(role: str) -> bool:
+    key = schluessel(role)
+    return any(t in key for t in _LEITUNG_TEILE)
+
+
+def klartext_namen(doc: OrgDocument, ebene: str) -> frozenset[str]:
+    """Personen (Inhaber:in und Vertretung) auf Leitungsposten bis einschliesslich ``ebene``.
+    Wer einmal im Klartext steht, steht ueberall im Klartext (der Name ist ohnehin sichtbar)."""
+    limit = KLARTEXT_EBENEN.get(ebene)
+    if limit is None:
+        return frozenset()
+    ranks = rank_map(doc)
+    out: set[str] = set()
+    for u in doc.iter_units():
+        if ranks.get(u.id, 99) > limit or kategorie(u) not in _KLARTEXT_KATEGORIEN:
+            continue
+        for p in u.positions:
+            if _ist_leitung(p.role):
+                out.update(n for n in (p.person_name, p.deputy) if n.strip())
+    return frozenset(out)
+
+
+def options_for(doc: OrgDocument, vorlage: str = DEFAULT_VORLAGE, ebene: str = "keine") -> PseudoOptions:
+    return PseudoOptions(vorlage=vorlage, klartext=klartext_namen(doc, ebene))
+
+
+def _ausgabe(mapping: dict[str, str], opts: PseudoOptions) -> dict[str, str]:
+    """Mapping fuer die Ausgabe: Klartext-Namen fallen heraus, Pseudonyme in Vorlagenform."""
+    return {r: render_pseudo(c, opts.vorlage) for r, c in mapping.items() if r not in opts.klartext}
+
 
 # Dokument-UUIDs sind hex (uuid4().hex[:12]) — Allowlist gegen Path-Traversal (CodeQL py/path-injection)
 _UUID_RE = re.compile(r"^[0-9a-f]{12}$")
@@ -128,9 +225,11 @@ def _apply_text(text: str, mapping: dict[str, str]) -> str:
     return text
 
 
-def pseudonymize_document(doc: OrgDocument, mapping: dict[str, str]) -> OrgDocument:
+def pseudonymize_document(doc: OrgDocument, mapping: dict[str, str], opts: PseudoOptions | None = None) -> OrgDocument:
     """Gibt eine pseudonymisierte Kopie zurueck; `mapping` wird dabei ggf. erweitert.
-    Nummerierung: sha256-Reihenfolge (stabil pro Dokument, nicht alphabetisch)."""
+    Nummerierung: sha256-Reihenfolge (stabil pro Dokument, nicht alphabetisch). Auch
+    Klartext-Namen bekommen eine Nummer, damit die Nummern bei geaenderter Einstellung bleiben."""
+    opts = opts or PseudoOptions()
     out = doc.model_copy(deep=True)
     # D-54: `deputy` (Vertretung) nennt eine Person -> wie person_name pseudonymisieren
     reals = sorted(
@@ -140,26 +239,29 @@ def pseudonymize_document(doc: OrgDocument, mapping: dict[str, str]) -> OrgDocum
     for real in reals:
         if real not in mapping:
             mapping[real] = f"Person {len(mapping) + 1}"
+    shown = _ausgabe(mapping, opts)
     for u in out.iter_units():
         for p in u.positions:
-            if p.person_name:
-                pseudo = mapping[p.person_name]
-                p.person_name = pseudo
+            if p.person_name and p.person_name in shown:
+                canon = mapping[p.person_name]
+                p.person_name = shown[p.person_name]
                 if p.person_uri:
-                    p.person_uri = _pseudo_uri(pseudo)
-            if p.deputy.strip():
-                p.deputy = mapping[p.deputy]
-            p.remark = _apply_text(p.remark, mapping)
-            p.status = _apply_text(p.status, mapping)
+                    p.person_uri = _pseudo_uri(canon)
+            if p.deputy.strip() and p.deputy in shown:
+                p.deputy = shown[p.deputy]
+            p.remark = _apply_text(p.remark, shown)
+            p.status = _apply_text(p.status, shown)
         for obj in (u.contact, u.address):
             for k in list(obj.keys()):
-                obj[k] = _apply_text(str(obj[k]), mapping)
+                obj[k] = _apply_text(str(obj[k]), shown)
     return out
 
 
-def pseudonymize_raw(filename: str, raw: bytes, mapping: dict[str, str]) -> bytes:
+def pseudonymize_raw(filename: str, raw: bytes, mapping: dict[str, str], opts: PseudoOptions | None = None) -> bytes:
     """Pseudonymisiert die Original-Quelldatei: JSON strukturell, TTL/RDF graph-basiert
     (rdflib: Personen-Labels und -URIs, danach Literal-Ersetzung), sonst Text."""
+    opts = opts or PseudoOptions()
+    shown = _ausgabe(mapping, opts)
     lower = filename.lower()
     if lower.endswith(".json"):
         data = json.loads(raw.decode("utf-8"))
@@ -167,33 +269,33 @@ def pseudonymize_raw(filename: str, raw: bytes, mapping: dict[str, str]) -> byte
         def walk(o) -> None:
             if isinstance(o, dict):
                 person = o.get("person")
-                if isinstance(person, dict) and person.get("name"):
+                if isinstance(person, dict) and person.get("name") and str(person["name"]) in shown:
                     real = str(person["name"])
-                    person["name"] = mapping.get(real, real)
+                    person["name"] = shown[real]
                     if person.get("uri"):
                         person["uri"] = _pseudo_uri(mapping.get(real, "person"))
                 # W9/R5: Namen in ALLEN String-Werten ersetzen (nicht nur contact/address),
                 # damit nirgendwo in der Exportdatei ein Klarname stehen bleibt
                 for k, v in list(o.items()):
                     if isinstance(v, str):
-                        o[k] = _apply_text(v, mapping)
+                        o[k] = _apply_text(v, shown)
                     else:
                         walk(v)
             elif isinstance(o, list):
                 for i, v in enumerate(o):
                     if isinstance(v, str):
-                        o[i] = _apply_text(v, mapping)
+                        o[i] = _apply_text(v, shown)
                     else:
                         walk(v)
 
         walk(data)
         return json.dumps(data, ensure_ascii=False, indent=1).encode("utf-8")
     if lower.endswith((".ttl", ".rdf", ".n3", ".nt", ".trig")):
-        return _pseudonymize_graph(raw, filename, mapping)
-    return _apply_text(raw.decode("utf-8"), mapping).encode("utf-8")
+        return _pseudonymize_graph(raw, filename, mapping, opts)
+    return _apply_text(raw.decode("utf-8"), shown).encode("utf-8")
 
 
-def _pseudonymize_graph(raw: bytes, filename: str, mapping: dict[str, str]) -> bytes:
+def _pseudonymize_graph(raw: bytes, filename: str, mapping: dict[str, str], opts: PseudoOptions) -> bytes:
     """TTL/RDF graph-basiert pseudonymisieren (W9/R5): Personen an org:heldBy bekommen das
     Pseudonym als rdfs:label und eine example.org/pseudo-URI; alle anderen URIs mit Namens-Slug
     und alle Literale werden per Slug-Ersetzung bereinigt."""
@@ -213,10 +315,12 @@ def _pseudonymize_graph(raw: bytes, filename: str, mapping: dict[str, str]) -> b
         real = str(label)
         if real not in mapping:
             mapping[real] = f"Person {len(mapping) + 1}"
-        pseudo = mapping[real]
+        if real in opts.klartext:
+            continue  # Leitungsebene im Klartext (D-74)
         g.remove((person, RDFS.label, label))
-        g.add((person, RDFS.label, Literal(pseudo)))
-        renames[person] = URIRef(_pseudo_uri(pseudo))
+        g.add((person, RDFS.label, Literal(render_pseudo(mapping[real], opts.vorlage))))
+        renames[person] = URIRef(_pseudo_uri(mapping[real]))
+    shown = _ausgabe(mapping, opts)
     # 2) Renames auf alle Tripel anwenden
     if renames:
         for s, p, o in list(g):
@@ -231,12 +335,12 @@ def _pseudonymize_graph(raw: bytes, filename: str, mapping: dict[str, str]) -> b
             nonlocal changed
             if isinstance(node, URIRef):
                 u = str(node)
-                nu = _apply_text(u, mapping)
+                nu = _apply_text(u, shown)
                 if nu != u:
                     changed = True
                     return URIRef(nu)
             elif isinstance(node, Literal):
-                nv = _apply_text(str(node), mapping)
+                nv = _apply_text(str(node), shown)
                 if nv != str(node):
                     changed = True
                     return Literal(nv, lang=node.language)

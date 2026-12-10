@@ -417,7 +417,8 @@
       </section>
       <section id="tab-pseudonym" hidden aria-labelledby="h-pseudo">
         <h1 id="h-pseudo" data-i18n="h_pseudo">Pseudonymisieren</h1>
-        <p class="hint" data-i18n="pseudo_hint">Personen werden gleichbleibend ersetzt („Person 1“, „Person 2“, …). Die Zuordnung bleibt auf diesem Server und wird mit dem Dokument gelöscht. Alle Exporte hier sind pseudonymisiert.</p>
+        <p class="hint" data-i18n="pseudo_hint">Personen werden gleichbleibend ersetzt. Die Zuordnung bleibt auf diesem Server und wird mit dem Dokument gelöscht. Alle Exporte hier sind pseudonymisiert.</p>
+        <p id="pseudo-rule" class="step-value"></p>
         <ol class="steps">
           <li>
             <h2 data-i18n="pseudo_step1">Organigramm wählen</h2>
@@ -497,6 +498,22 @@
             <label><span data-i18n="st_max_files">Max. Dateien pro Upload</span> <input id="st-max-files" type="number" min="1" max="20" /></label>
             <label><span data-i18n="st_retention_days">Verlauf löschen nach (Tagen)</span> <input id="st-retention-days" type="number" min="1" max="3650" /></label>
             <label><span data-i18n="st_max_documents">Max. Organigramme im Verlauf</span> <input id="st-max-documents" type="number" min="1" max="1000" /></label>
+          </fieldset>
+          <fieldset class="st-group" id="st-pseudonym" aria-describedby="st-pseudo-hint">
+            <legend data-i18n="st_g_pseudo">Pseudonymisieren</legend>
+            <p class="hint" id="st-pseudo-hint" data-i18n="st_pseudo_hint">Gilt für alle pseudonymisierten Fassungen und Exporte. Welche Personen im Klartext bleiben dürfen, entscheidet Ihr Haus (Datenschutz).</p>
+            <label><span data-i18n="st_pseudo_vorlage">Pseudonym</span> <input id="st-pseudo-vorlage" type="text" maxlength="40" aria-describedby="st-pseudo-vorlage-hint" /></label>
+            <p class="hint" id="st-pseudo-vorlage-hint" data-i18n="st_pseudo_vorlage_hint">{n} steht für die laufende Nummer, z. B. „Person {n}“ oder „pseudonymisiert {n}“. Ohne {n} heißen alle Personen gleich; dann ist nicht mehr erkennbar, dass eine Person mehrere Posten hat.</p>
+            <label><span data-i18n="st_pseudo_klartext">Im Klartext lassen</span>
+              <select id="st-pseudo-klartext" aria-describedby="st-pseudo-klartext-hint">
+                <option value="keine" data-i18n="pk_keine">Niemanden (alle pseudonymisieren)</option>
+                <option value="leitung" data-i18n="pk_leitung">Leitung (Minister:in, Präsident:in, Bürgermeister:in)</option>
+                <option value="sts" data-i18n="pk_sts">bis Staatssekretär:in bzw. Dezernat</option>
+                <option value="abteilung" data-i18n="pk_abteilung">bis Abteilungsleitung bzw. Amtsleitung</option>
+                <option value="unterabteilung" data-i18n="pk_unterabteilung">bis Unterabteilungs- und Referatsgruppenleitung</option>
+              </select>
+            </label>
+            <p class="hint" id="st-pseudo-klartext-hint" data-i18n="st_pseudo_klartext_hint">Nur Leitungsposten und ihre Vertretung in Linien- und Leitungseinheiten. Persönliche Referent:innen, Sekretariate, Stäbe und Beauftragte bleiben pseudonymisiert.</p>
           </fieldset>
           <fieldset class="st-group" id="st-branding" aria-describedby="brand-hint">
             <legend data-i18n="st_g_brand">Erscheinungsbild</legend>

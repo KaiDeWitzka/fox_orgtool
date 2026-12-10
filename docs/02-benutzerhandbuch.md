@@ -239,6 +239,25 @@ verglichen, sonst über die `uri`.
   ab Rolle `editor` (kein Vier-Augen-Schritt nötig, da Exporte seit W9 keine Klarnamen mehr enthalten);
   das Mapping gilt pro Dokument und wird mit dem Dokument gelöscht (manuell und bei Auto-Löschung),
   das Verzeichnis `pseudonym/` im Daten-Volume ist nur für die App-UID lesbar (`chmod 700/600`).
+- **Pseudonym und Klartext einstellen (W29, D-74):** unter **Einstellungen › Pseudonymisieren**
+  (nur `admin`), wirkt auf alle pseudonymisierten Fassungen und Exporte. Der Tab zeigt die
+  geltende Regel.
+  - **Pseudonym:** Vorlage mit `{n}` für die laufende Nummer, z. B. `Person {n}` (Standard) oder
+    `pseudonymisiert {n}`. Ohne `{n}` heißen alle Personen gleich, dann ist nicht mehr
+    erkennbar, dass eine Person mehrere Posten hat. Erlaubt sind Buchstaben, Ziffern,
+    Leerzeichen und `.,:()/+-`, höchstens 40 Zeichen. Die Nummern bleiben je Dokument gleich,
+    auch wenn die Vorlage wechselt; Personen-URIs bleiben nummeriert.
+  - **Im Klartext lassen:** Niemanden (Standard), Leitung, bis Staatssekretär:in bzw. Dezernat,
+    bis Abteilungsleitung bzw. Amtsleitung oder bis Unterabteilungs- und
+    Referatsgruppenleitung. Es zählt die Ebene der Einheit wie im Farbschema „Ebenen“
+    (Abschnitt 15). Im Klartext bleiben nur Leitungsposten und ihre Vertretung (Rollen mit
+    Leitung, Leiter, Minister, Staatssekretär, Präsident, Direktor, Bürgermeister, Landrat,
+    Beigeordnete, Dezernent oder Vertreter) in Linien- und Leitungseinheiten. Persönliche
+    Referent:innen, Sekretariate, Stäbe und Beauftragte bleiben pseudonymisiert. Wer auf einem
+    solchen Posten im Klartext steht, steht im ganzen Dokument im Klartext, auch in Bemerkungen
+    und Kontaktangaben.
+  - Welche Ebene im Klartext bleiben darf, entscheidet das Haus (Datenschutz). Standard ist,
+    alle zu pseudonymisieren.
 
 ## 13. Freigabeprozess
 

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### W29: Pseudonymisieren einstellbar (D-74)
+
+- **Neu: Pseudonym-Vorlage** (`ORGT_PSEUDONYM_VORLAGE`, Einstellungen › Pseudonymisieren): z. B. `pseudonymisiert {n}` statt fest `Person {n}`; ohne `{n}` heißen alle gleich. Das Mapping bleibt kanonisch (`Person <n>`), Nummern und Personen-URIs bleiben je Dokument stabil
+- **Neu: Klartext für Leitungsposten** bis zu einer Ebene (`ORGT_PSEUDONYM_KLARTEXT_BIS`: `keine` (Standard), `leitung`, `sts`, `abteilung`, `unterabteilung`). Nur Leitungsposten und ihre Vertretung in Linien- und Leitungseinheiten; Persönliche Referent:innen, Sekretariate, Stäbe und Beauftragte bleiben pseudonymisiert. Gilt für Karte, SVG, PDF/A, Quelldatei (JSON und TTL) und die Fassung im Verlauf
+- Pseudonymisieren-Tab zeigt die geltende Regel; Einstellungsfelder prüfen die Vorlage (Server und Formular)
+- Tests: `tests/test_pseudonym_optionen.py` (26), UI-DOM (+3)
+
 ### Image
 
 - Dockerfile: `libc6`/`libc-bin` mit Fix-Version installiert (CVE-2026-136270 HIGH, Fix 2.41-12+deb13u6; Trivy-Image-Gate). Test: `tests/test_image.py`

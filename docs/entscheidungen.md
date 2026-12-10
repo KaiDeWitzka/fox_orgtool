@@ -858,3 +858,23 @@ Matrix-Organisation).
   abhängen.
 - Nebenbei behoben: Dokumentfarben kamen in der Browser-Karte nie an (CSS schlägt
   `fill`-Attribut), Schrift auf eigener Farbe hatte keinen Kontrast.
+
+## D-74: W29 — Pseudonymisieren einstellbar: Vorlage und Klartext für Leitungsposten (2026-12-10, Kai: „Nun die Welle Pseudonymisieren“)
+
+Anlass: Fragen aus dem Test einer Kollegin („Person 55“ als „pseudonymisiert“; Personen ab
+Abteilungsleiterebene nicht pseudonymisieren).
+
+- **Vorlage statt fester Bezeichnung**, mit `{n}` für die laufende Nummer. Das gespeicherte
+  Mapping bleibt in der kanonischen Form `Person <n>`; die Vorlage gilt nur für die Ausgabe.
+  Dadurch bleiben Nummern bei einem Wechsel der Vorlage gleich, und alte Mappings gelten weiter.
+  Personen-URIs bleiben nummeriert, damit Personen im TTL-Graphen auch ohne `{n}` getrennt bleiben.
+- **Klartext nur für Leitungsposten und ihre Vertretung**, nicht für alle Personen einer
+  Einheit: Auf Leitungsebene stehen oft Persönliche Referent:innen oder Sekretariate, deren
+  Namen nicht öffentlich sind. Leitung erkennt das Tool an der Rolle; Stäbe, Beauftragte und
+  sonstige Einheiten bleiben außen vor. Ebene wie im Schema „Ebenen“ (D-27), mit kommunaler
+  Entsprechung.
+- **Einmal Klartext, überall Klartext:** Ein Name, der auf einem freigegebenen Posten erscheint,
+  wird auch an anderer Stelle nicht pseudonymisiert; ein Pseudonym daneben würde nichts
+  schützen, aber die Zuordnung verfälschen.
+- **Standard bleibt „alle pseudonymisieren“.** Die Freigabe ist eine Datenschutzentscheidung
+  des Hauses und nur für `admin` einstellbar.

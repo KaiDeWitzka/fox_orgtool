@@ -12,23 +12,25 @@ Healthcheck: `GET /api/health` bzw. `python -m app health` (nur 127.0.0.1).
 
 ## Umgebungsvariablen (alle `ORGT_*`, siehe `.env.example`)
 
-| Variable                     | Default     | Bedeutung                                                                     |
-| ---------------------------- | ----------- | ----------------------------------------------------------------------------- |
-| `ORGT_DATA_DIR`              | `./data`    | Daten-Volume (SQLite + uploads/); im Container `/data`                        |
-| `ORGT_HOST`                  | `127.0.0.1` | Bind-Adresse; Compose setzt `0.0.0.0`                                         |
-| `ORGT_PORT`                  | `8477`      | Port                                                                          |
-| `ORGT_AUTH_ENABLED`          | `false`     | HTTP-Basic-Auth an/aus                                                        |
-| `ORGT_AUTH_USER`             | `admin`     | Benutzername                                                                  |
-| `ORGT_AUTH_PASS`             | leer        | Passwort (Secret! nie committen)                                              |
-| `ORGT_LANG`                  | `de`        | UI-Sprache (de/en)                                                            |
-| `ORGT_THEME`                 | `auto`      | `auto`/`hell`/`dunkel` (Default; H/D-Schalter lokal)                          |
-| `ORGT_MAX_UPLOAD_MB`         | `25`        | Größenlimit pro Datei, max. 64 (W10/R9: mem_limit 512m; auch änderbar, s. u.) |
-| `ORGT_MAX_FILES_PER_REQUEST` | `20`        | Anzahl Dateien pro Upload, max. 20 (auch änderbar, s. u.)                     |
-| `ORGT_RETENTION_DAYS`        | `90`        | Auto-Löschung der Historie nach dieser Frist (auch änderbar; D-48)            |
-| `ORGT_MAX_DOCUMENTS`         | `20`        | Historie-Cap, älteste zuerst, mindestens 1 (auch änderbar; D-48)              |
-| `ORGT_BRAND_MAP`             | `true`      | Branding-Profil färbt die Karte am Bildschirm (auch änderbar; D-69)           |
-| `ORGT_BRAND_EXPORT`          | `false`     | Branding-Profil färbt auch SVG-/PDF-Export (auch änderbar; D-69)              |
-| `ORGT_FORWARDED_ALLOW_IPS`   | leer        | Proxy-IPs für `X-Forwarded-*` (nur hinter eigenem Proxy setzen)               |
+| Variable                      | Default      | Bedeutung                                                                     |
+| ----------------------------- | ------------ | ----------------------------------------------------------------------------- |
+| `ORGT_DATA_DIR`               | `./data`     | Daten-Volume (SQLite + uploads/); im Container `/data`                        |
+| `ORGT_HOST`                   | `127.0.0.1`  | Bind-Adresse; Compose setzt `0.0.0.0`                                         |
+| `ORGT_PORT`                   | `8477`       | Port                                                                          |
+| `ORGT_AUTH_ENABLED`           | `false`      | HTTP-Basic-Auth an/aus                                                        |
+| `ORGT_AUTH_USER`              | `admin`      | Benutzername                                                                  |
+| `ORGT_AUTH_PASS`              | leer         | Passwort (Secret! nie committen)                                              |
+| `ORGT_LANG`                   | `de`         | UI-Sprache (de/en)                                                            |
+| `ORGT_THEME`                  | `auto`       | `auto`/`hell`/`dunkel` (Default; H/D-Schalter lokal)                          |
+| `ORGT_MAX_UPLOAD_MB`          | `25`         | Größenlimit pro Datei, max. 64 (W10/R9: mem_limit 512m; auch änderbar, s. u.) |
+| `ORGT_MAX_FILES_PER_REQUEST`  | `20`         | Anzahl Dateien pro Upload, max. 20 (auch änderbar, s. u.)                     |
+| `ORGT_RETENTION_DAYS`         | `90`         | Auto-Löschung der Historie nach dieser Frist (auch änderbar; D-48)            |
+| `ORGT_MAX_DOCUMENTS`          | `20`         | Historie-Cap, älteste zuerst, mindestens 1 (auch änderbar; D-48)              |
+| `ORGT_BRAND_MAP`              | `true`       | Branding-Profil färbt die Karte am Bildschirm (auch änderbar; D-69)           |
+| `ORGT_BRAND_EXPORT`           | `false`      | Branding-Profil färbt auch SVG-/PDF-Export (auch änderbar; D-69)              |
+| `ORGT_PSEUDONYM_VORLAGE`      | `Person {n}` | Ausgabeform der Pseudonyme, `{n}` = laufende Nummer (auch änderbar; D-74)     |
+| `ORGT_PSEUDONYM_KLARTEXT_BIS` | `keine`      | Leitungsposten bis zu dieser Ebene im Klartext (auch änderbar; D-74)          |
+| `ORGT_FORWARDED_ALLOW_IPS`    | leer         | Proxy-IPs für `X-Forwarded-*` (nur hinter eigenem Proxy setzen)               |
 
 **Nur Umgebung (Container-Betrieb), nicht im Tab änderbar:** `ORGT_DATA_DIR`, `ORGT_HOST`,
 `ORGT_PORT`, `ORGT_AUTH_ENABLED`, `ORGT_AUTH_USER`, `ORGT_AUTH_PASS`, `ORGT_FORWARDED_ALLOW_IPS`.
@@ -36,7 +38,8 @@ Healthcheck: `GET /api/health` bzw. `python -m app health` (nur 127.0.0.1).
 **Zur Laufzeit im Tab „Einstellungen" änderbar** (admin only, `PATCH /api/settings`, persistiert
 in der `settings`-Tabelle im Daten-Volume; gespeicherter Wert gewinnt beim Start gegenüber der
 Umgebung): `ORGT_LANG`, `ORGT_THEME`, `ORGT_MAX_UPLOAD_MB`, `ORGT_MAX_FILES_PER_REQUEST`,
-`ORGT_RETENTION_DAYS`, `ORGT_MAX_DOCUMENTS`, `ORGT_BRAND_MAP`, `ORGT_BRAND_EXPORT` (ausgenommen ist je Organigramm der neueste
+`ORGT_RETENTION_DAYS`, `ORGT_MAX_DOCUMENTS`, `ORGT_BRAND_MAP`, `ORGT_BRAND_EXPORT`, `ORGT_PSEUDONYM_VORLAGE`,
+`ORGT_PSEUDONYM_KLARTEXT_BIS` (ausgenommen ist je Organigramm der neueste
 freigegebene Stand, D-48). `GET /api/settings` liefert ausschließlich diese
 Felder — nie Secrets oder Container-Variablen (D-38).
 
