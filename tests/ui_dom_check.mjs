@@ -137,10 +137,11 @@ const w0 = (() => {
       return json({ ok: true, dry_run: true, would_delete: 2, settings: { lang: "de", theme: "auto", max_upload_mb: 25, max_files_per_request: 20, retention_days: 90, max_documents: 20 } });
     if (u === "/api/settings" && opts.method === "PATCH") {
       const b = JSON.parse(opts.body);
+      w.__settingsBody = b;
       return json({ ok: true, settings: { lang: b.lang, theme: b.theme, max_upload_mb: b.max_upload_mb, max_files_per_request: b.max_files_per_request, retention_days: b.retention_days, max_documents: b.max_documents } });
     }
     if (u === "/api/settings" && (!opts.method || opts.method === "GET"))
-      return json({ lang: "de", theme: "auto", max_upload_mb: 25, max_files_per_request: 20, retention_days: 90, max_documents: 20, brand_map: true, brand_export: false });
+      return json({ lang: "de", theme: "auto", max_upload_mb: 25, max_files_per_request: 20, retention_days: 90, max_documents: 20, brand_map: true, brand_export: false, pseudonym_vorlage: "pseudonymisiert {n}", pseudonym_klartext_bis: "abteilung" });
     // Branding-Profil (W25, D-69)
     const brandView = () => ({
       active: !!w.__brandProfile,
@@ -636,6 +637,7 @@ check("Pseudonym-Tab aktiv (nicht disabled)", !pseudoTab.disabled);
 pseudoTab.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
 await sleep(30);
 check("Pseudonym-Section sichtbar", doc.querySelector("#tab-pseudonym").hidden === false);
+check("Pseudonym-Tab zeigt die geltende Regel (Vorlage + Klartext-Ebene)", doc.querySelector("#pseudo-rule").textContent.includes("„pseudonymisiert 1“, „pseudonymisiert 2“") && doc.querySelector("#pseudo-rule").textContent.includes("bis Abteilungsleitung"));
 check("Pseudo-Exportlinks mit ?pseudo=1", ["pseudo-file", "pseudo-svg", "pseudo-pdf"].every((id) => (doc.querySelector("#" + id).getAttribute("href") || "").includes("pseudo=1")));
 doc.querySelector("#pseudo-create").click();
 await sleep(50);
@@ -670,8 +672,9 @@ doc.querySelector("#user-add").click();
 await sleep(40);
 check("User anlegen postet /api/users", calls.some((c) => c.url === "/api/users" && c.method === "POST"));
 // --- Einstellungen-Formular (D-38, Vorbild fox_netmap) ---
-check("Settings-Formular mit 3 gruppierten Fieldsets (inkl. Erscheinungsbild) + Benutzer-Gruppe", doc.querySelectorAll("#settings-form .st-group").length === 3 && !!doc.querySelector("#settings-form #st-branding") && doc.querySelectorAll('#tab-einstellungen > .st-group').length === 1);
+check("Settings-Formular mit 4 gruppierten Fieldsets (inkl. Pseudonymisieren, Erscheinungsbild) + Benutzer-Gruppe", doc.querySelectorAll("#settings-form .st-group").length === 4 && !!doc.querySelector("#settings-form #st-pseudonym") && !!doc.querySelector("#settings-form #st-branding") && doc.querySelectorAll('#tab-einstellungen > .st-group').length === 1);
 check("Settings-Formular gefuellt aus GET /api/settings", doc.querySelector("#st-retention-days").value === "90" && doc.querySelector("#st-theme").value === "auto" && doc.querySelector("#st-lang").value === "de");
+check("Settings: Pseudonym-Vorlage und Klartext-Ebene geladen, beschriftet", doc.querySelector("#st-pseudo-vorlage").value === "pseudonymisiert {n}" && doc.querySelector("#st-pseudo-klartext").value === "abteilung" && doc.querySelector("#st-pseudo-vorlage").closest("label").textContent.includes("Pseudonym") && doc.querySelectorAll("#st-pseudo-klartext option").length === 5);
 check("Settings-Formular fuer admin freigeschaltet", !doc.querySelector("#settings-save").disabled);
 check("Betriebs-Hinweis ohne Variablennamen", doc.querySelector("#settings-form > .hint").textContent.includes("Container") && !doc.querySelector("#settings-form .hint").textContent.includes("ORGT_"));
 w.confirm = () => true; // W10/R9: dry_run -> Bestaetigung
@@ -679,6 +682,7 @@ doc.querySelector("#st-retention-days").value = "7";
 doc.querySelector("#settings-form").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
 await sleep(40);
 check("Settings: dry_run-PATCH vor echtem PATCH (W10/R9)", calls.some((c) => c.url === "/api/settings?dry_run=1" && c.method === "PATCH") && calls.some((c) => c.url === "/api/settings" && c.method === "PATCH"));
+check("Settings: Pseudonym-Einstellungen werden mitgespeichert", w.__settingsBody && w.__settingsBody.pseudonym_vorlage === "pseudonymisiert {n}" && w.__settingsBody.pseudonym_klartext_bis === "abteilung");
 check("Settings-Meldung ok", doc.querySelector("#settings-msg").className.includes("ok"));
 const realPatches = () => calls.filter((c) => c.url === "/api/settings" && c.method === "PATCH").length;
 const before = realPatches();

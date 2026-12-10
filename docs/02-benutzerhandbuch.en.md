@@ -223,6 +223,24 @@ Units are matched by their stable `id`, otherwise by `uri`.
   names); the mapping applies per document and is deleted together with the document (manually and
   by auto-deletion); the `pseudonym/` directory in the data volume is readable only by the app UID
   (`chmod 700/600`).
+- **Setting the pseudonym and plain text (W29, D-74):** under **Settings › Pseudonymisation**
+  (`admin` only), applies to all pseudonymised versions and exports. The tab shows the rule in
+  force.
+  - **Pseudonym:** template with `{n}` for the running number, e.g. `Person {n}` (default) or
+    `pseudonymisiert {n}`. Without `{n}` all persons get the same name; it is then no longer
+    visible that one person holds several posts. Allowed are letters, digits, spaces and
+    `.,:()/+-`, at most 40 characters. Numbers stay the same per document even if the template
+    changes; person URIs stay numbered.
+  - **Keep in plain text:** nobody (default), head, down to state secretary or Dezernat, down to
+    head of directorate or office, or down to head of sub-directorate or Referatsgruppe. The
+    unit's level counts as in the colour scheme "Levels" (section 15). Only head posts and their
+    deputies (roles containing Leitung, Leiter, Minister, Staatssekretär, Präsident, Direktor,
+    Bürgermeister, Landrat, Beigeordnete, Dezernent or Vertreter) in line and leadership units
+    stay in plain text. Personal assistants, secretariats, staff units and commissioners stay
+    pseudonymised. Anyone shown in plain text on such a post is shown in plain text throughout
+    the document, including remarks and contact details.
+  - Which level may stay in plain text is a data protection decision for your organisation. The
+    default is to pseudonymise everyone.
 
 ## 13. Approval process
 

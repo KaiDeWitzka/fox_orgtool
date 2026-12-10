@@ -2797,6 +2797,8 @@
     ["#st-max-documents", "max_documents"],
     ["#st-brand-map", "brand_map"],
     ["#st-brand-export", "brand_export"],
+    ["#st-pseudo-vorlage", "pseudonym_vorlage"],
+    ["#st-pseudo-klartext", "pseudonym_klartext_bis"],
   ];
 
   // --- Branding-Profil (W25, D-69) ---
@@ -3159,9 +3161,27 @@
     });
   }
 
+  // D-74: geltende Regel aus den Einstellungen zeigen (Beispiel-Pseudonym + Klartext-Ebene)
+  async function renderPseudoRule() {
+    const el = $("#pseudo-rule");
+    if (!el) return;
+    let s;
+    try {
+      s = await apiJson("/api/settings");
+    } catch (e) {
+      el.textContent = "";
+      return;
+    }
+    const tpl = String(s.pseudonym_vorlage || "Person {n}");
+    const sample = [1, 2].map((n) => `„${tpl.replace("{n}", String(n))}“`).join(", ");
+    const level = t("pk_" + (s.pseudonym_klartext_bis || "keine"));
+    el.textContent = t("pseudo_rule").replace("{sample}", sample).replace("{level}", level);
+  }
+
   function loadPseudo() {
     const d = state.docs.find((x) => x.uuid === state.current);
     $("#pseudo-current").textContent = d ? docLabel(d) : t("no_doc");
+    renderPseudoRule();
     updatePseudoLinks();
   }
 

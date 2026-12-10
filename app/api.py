@@ -28,9 +28,11 @@ from .pdfa import make_pdfa3b
 from .pdfimport import PdfImportError, analyse_pdf, build_document, embedded_source
 from .pdfua import PdfRemediationError, remediate_pdf
 from .pseudonym import (
+    PseudoOptions,
     cleanup_orphan_mappings,
     delete_mapping,
     load_mapping,
+    options_for,
     pseudonymize_document,
     pseudonymize_raw,
     repair_mapping_permissions,
@@ -727,6 +729,12 @@ def _mapping_or_404(request: Request, row: dict[str, Any]) -> dict[str, str]:
         raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
 
 
+def _pseudo_opts(request: Request, doc: OrgDocument) -> PseudoOptions:
+    """Vorlage und Klartext-Ebene aus den Einstellungen (D-74)."""
+    settings: Settings = request.app.state.settings
+    return options_for(doc, settings.pseudonym_vorlage, settings.pseudonym_klartext_bis)
+
+
 def _pseudo_raw(request: Request, row: dict[str, Any], doc: OrgDocument) -> tuple[bytes, str]:
     """Pseudonymisierte Quelldatei + Dateiname mit -pseudonymisiert (W9/R5: ein pseudonymisiertes
     PDF bettet nie die Original-Quelldatei ein). Erweitert und speichert das Mapping serverseitig."""
@@ -735,12 +743,13 @@ def _pseudo_raw(request: Request, row: dict[str, Any], doc: OrgDocument) -> tupl
         raise HTTPException(status_code=409, detail="Pseudonymisieren von PDF erst nach W13 (UC 9)")
     settings: Settings = request.app.state.settings
     mapping = _mapping_or_404(request, row)
-    pseudonymize_document(doc, mapping)  # Mapping um alle Personen des Dokuments erweitern
+    opts = _pseudo_opts(request, doc)
+    pseudonymize_document(doc, mapping, opts)  # Mapping um alle Personen des Dokuments erweitern
     try:
         save_mapping(settings.data_dir, row["uuid"], mapping)
     except ValueError:
         raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
-    raw = pseudonymize_raw(row["filename"], storage.load_raw(settings.data_dir, row["storage_path"]), mapping)
+    raw = pseudonymize_raw(row["filename"], storage.load_raw(settings.data_dir, row["storage_path"]), mapping, opts)
     stem, dot, ext = row["filename"].rpartition(".")
     fname = f"{stem}-pseudonymisiert.{ext}" if dot else f"{row['filename']}-pseudonymisiert"
     return raw, fname
@@ -750,7 +759,7 @@ def _pseudonymize(request: Request, row: dict[str, Any], doc: OrgDocument) -> Or
     """Pseudonymisiert das Dokument mit dem serverseitigen Mapping (Daten-Volume, nie Repo)."""
     settings: Settings = request.app.state.settings
     mapping = _mapping_or_404(request, row)
-    pdoc = pseudonymize_document(doc, mapping)
+    pdoc = pseudonymize_document(doc, mapping, _pseudo_opts(request, doc))
     try:
         save_mapping(settings.data_dir, row["uuid"], mapping)
     except ValueError:
@@ -964,13 +973,14 @@ def pseudonymize_stored(request: Request, uuid: str) -> JSONResponse:
     if row["format"] == "pdf":  # W14: PDF-Text-Pseudonymisierung erst mit W13 (UC 9)
         raise HTTPException(status_code=409, detail="Pseudonymisieren von PDF erst nach W13 (UC 9)")
     mapping = _mapping_or_404(request, row)
-    pseudonymize_document(doc, mapping)  # Mapping erweitern
+    opts = _pseudo_opts(request, doc)
+    pseudonymize_document(doc, mapping, opts)  # Mapping erweitern
     try:
         save_mapping(settings.data_dir, row["uuid"], mapping)
     except ValueError:
         raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
     raw = storage.load_raw(settings.data_dir, row["storage_path"])
-    praw = pseudonymize_raw(row["filename"], raw, mapping)
+    praw = pseudonymize_raw(row["filename"], raw, mapping, opts)
     name = storage.sanitize_filename(f"{row['filename']}-pseudonymisiert")
     saved = storage.save_upload(settings.data_dir, name, praw)
     new_row = {

@@ -17,6 +17,12 @@ def cast_bool(value: str) -> bool:
     return str(value).strip().lower() in ("1", "true", "yes", "on")
 
 
+def _check_vorlage(value: Any) -> str | None:
+    from .pseudonym import check_vorlage  # spaet importieren: pseudonym zieht das Organisationsmodell
+
+    return check_vorlage(value)
+
+
 @dataclass(frozen=True)
 class SettingField:
     type: str  # "str" | "int" | "bool"
@@ -27,6 +33,7 @@ class SettingField:
     secret: bool = False  # nie im Klartext ausliefern
     exposed: bool = True  # in GET /api/settings sichtbar
     patchable: bool = True  # per PATCH /api/settings aenderbar
+    check: Callable[[Any], str | None] | None = None  # zusaetzliche Pruefung (Meldung oder None)
 
 
 FIELDS: dict[str, SettingField] = {
@@ -51,6 +58,12 @@ FIELDS: dict[str, SettingField] = {
     # SVG-/PDF-Export). Die Oberflaeche nutzt ein aktives Profil immer.
     "brand_map": SettingField("bool", cast_bool),
     "brand_export": SettingField("bool", cast_bool),
+    # D-74: Pseudonym-Vorlage ({n} = laufende Nummer) und Klartext fuer Leitungsposten bis
+    # einschliesslich der gewaehlten Ebene (Datenschutzentscheidung des Hauses, Default: keine)
+    "pseudonym_vorlage": SettingField("str", str, check=_check_vorlage),
+    "pseudonym_klartext_bis": SettingField(
+        "str", str, choices=("keine", "leitung", "sts", "abteilung", "unterabteilung")
+    ),
 }
 
 
@@ -83,4 +96,8 @@ def validate_value(key: str, value: Any) -> str | None:
         return f"{key}: hoechstens {field.maximum}"
     if field.choices is not None and v not in field.choices:
         return f"{key}: erlaubt sind {list(field.choices)}"
+    if field.check is not None:
+        msg = field.check(v)
+        if msg:
+            return f"{key}: {msg}"
     return None
