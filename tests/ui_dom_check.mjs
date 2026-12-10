@@ -43,8 +43,8 @@ const SVG =
   "</svg>";
 
 const calls = [];
-const w0 = (() => {
-  const dom = new JSDOM(html, { url: "http://localhost/", runScripts: "dangerously", pretendToBeVisual: true });
+const makeWin = (url) => {
+  const dom = new JSDOM(html, { url, runScripts: "dangerously", pretendToBeVisual: true });
   const w = dom.window;
   const style = w.document.createElement("style");
   style.textContent = css;
@@ -232,7 +232,8 @@ const w0 = (() => {
   w.eval(i18nJs);
   w.eval(appJs);
   return w;
-})();
+};
+const w0 = makeWin("http://localhost/");
 
 const w = w0;
 const doc = w.document;
@@ -288,6 +289,32 @@ doc.querySelector("#export-btn").click();
 check("Export-Menue oeffnet per Knopf", !doc.querySelector("#export-pop").hidden && doc.querySelector("#export-btn").getAttribute("aria-expanded") === "true");
 doc.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
 check("Export-Menue schliesst mit Esc", doc.querySelector("#export-pop").hidden && doc.querySelector("#export-btn").getAttribute("aria-expanded") === "false");
+{
+  // Regression (Kai, 2026-12-10): Organigramm oben waehlen oder ins Suchfeld kommen riss aus dem Tab
+  doc.querySelector('.tab[data-tab="editor"]').click();
+  await sleep(20);
+  const cur = doc.querySelector("#current-doc");
+  cur.value = "abc123";
+  cur.dispatchEvent(new w.Event("change", { bubbles: true }));
+  await sleep(40);
+  check("Adresse enthaelt Dokument und offenen Tab, ohne Fragment-Navigation", w.location.hash === "#doc=abc123&tab=editor");
+  check("Organigramm-Auswahl oben bleibt im offenen Tab (Editor)", doc.querySelector(".tab.active").getAttribute("data-tab") === "editor" && !doc.querySelector("#tab-editor").hidden && doc.querySelector("#tab-organigramm").hidden);
+  const sf = doc.querySelector("#search");
+  sf.focus();
+  sf.dispatchEvent(new w.FocusEvent("focus"));
+  await sleep(10);
+  check("Fokus im Suchfeld wechselt den Tab nicht", doc.querySelector(".tab.active").getAttribute("data-tab") === "editor" && !doc.querySelector("#tab-editor").hidden);
+  sf.value = "Ref";
+  sf.dispatchEvent(new w.Event("input", { bubbles: true }));
+  await sleep(10);
+  check("Tippen in der Suche wechselt zur Karte", doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
+  sf.value = "";
+  sf.dispatchEvent(new w.Event("input", { bubbles: true }));
+  await sleep(200);
+  sf.blur();
+  doc.querySelector('.tab[data-tab="organigramm"]').click();
+  await sleep(20);
+}
 doc.querySelector('.tab[data-tab="bericht"]').click();
 doc.body.dispatchEvent(new w.KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true }));
 check("Strg+K fokussiert die Suche und wechselt zur Karte", doc.activeElement === doc.querySelector("#search") && doc.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
@@ -934,6 +961,18 @@ w.__docsEmpty = false;
 doc.querySelector("#example-bund").click();
 await sleep(100);
 check("Beispiel ansehen laedt das Beispiel und zeigt es", calls.some((c) => c.url === "/api/examples/bund" && c.method === "POST") && doc.querySelector("#viewer").hidden === false);
+
+// Regression (Kai, 2026-12-10, Safari): wird die Seite neu geladen, bleibt der Tab aus der Adresse
+{
+  const w2 = makeWin("http://localhost/#doc=abc123&tab=editor");
+  w2.document.dispatchEvent(new w2.Event("DOMContentLoaded", { bubbles: true }));
+  await sleep(200);
+  check("Neuladen mit #doc=…&tab=editor oeffnet wieder den Editor mit diesem Organigramm", w2.document.querySelector(".tab.active").getAttribute("data-tab") === "editor" && !w2.document.querySelector("#tab-editor").hidden && w2.document.querySelector("#current-doc").value === "abc123");
+  const w3 = makeWin("http://localhost/#doc=abc123&tab=gibtesnicht");
+  w3.document.dispatchEvent(new w3.Event("DOMContentLoaded", { bubbles: true }));
+  await sleep(200);
+  check("Unbekannter Tab in der Adresse: Organigramm", w3.document.querySelector(".tab.active").getAttribute("data-tab") === "organigramm");
+}
 
 console.log(failures === 0 ? "UI-DOM-Check: alle Pruefungen bestanden" : `UI-DOM-Check: ${failures} Fehler`);
 process.exit(failures === 0 ? 0 : 1);

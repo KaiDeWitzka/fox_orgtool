@@ -19,7 +19,8 @@ werden trotzdem gespeichert.
 Oben auf jeder Seite steht die Leiste **Aktuelles Organigramm** (D-56). Sie gilt für alle Tabs:
 Karte, Bericht, Editor, Pseudonymisieren, Freigabe und als „Neu“ im Versionsvergleich. Wer dort
 wechselt, sieht im offenen Tab sofort den anderen Stand; eine eigene Auswahl je Tab gibt es nicht
-mehr. Die Liste zeigt zuerst die **freigegebenen** Stände, darunter den ganzen Verlauf (neueste
+mehr. Die Adresse im Browser enthält Organigramm und offenen Tab (`#doc=…&tab=editor`); Neuladen
+oder ein geteilter Link öffnet denselben Tab wieder. Die Liste zeigt zuerst die **freigegebenen** Stände, darunter den ganzen Verlauf (neueste
 zuerst), jeweils mit Name, Version, Datum, Format und **ID** (Kurzform der UUID, auch in der ersten
 Spalte der Tabelle). Daneben steht der Freigabestatus.
 
@@ -109,7 +110,8 @@ Die Karte nutzt die volle Bildschirmbreite.
   der Einheit und die Stellvertretungs-Kette nach oben bis zum ersten echten Amtsinhaber
   (API: `GET /api/documents/{uuid}/search?q=…`, `GET /api/documents/{uuid}/reachability?unit=…`).
   Das Suchfeld steht in der Kopfzeile; `Strg`+`K` (macOS: `⌘`+`K`) springt von überall hinein
-  und öffnet dafür den Tab Organigramm. Die Trefferliste klappt unter dem Feld auf. Layout,
+  und öffnet dafür den Tab Organigramm. Ein Klick ins Suchfeld allein wechselt den Tab nicht,
+  erst die Eingabe eines Suchbegriffs zeigt die Karte. Die Trefferliste klappt unter dem Feld auf. Layout,
   Farbschema und Zoom sitzen in der schwebenden Ansichtsleiste unten in der Karte (Abschnitt 18).
 
 ## 4. Export

@@ -19,7 +19,8 @@ with an error message; valid ones are still stored.
 At the top of every page is the **Current org chart** bar (D-56). It applies to all tabs: map,
 report, editor, pseudonymise, approval and as "New" in the version comparison. Switching there
 shows the other version in the open tab right away; there is no separate select per tab any more.
-The list shows the **approved** versions first, then the whole history (newest first), each with
+The browser address contains the org chart and the open tab (`#doc=…&tab=editor`); reloading or
+a shared link opens the same tab again. The list shows the **approved** versions first, then the whole history (newest first), each with
 name, version, date, format and **ID** (short form of the UUID, also in the first column of the
 table). The approval status is shown next to it.
 
@@ -96,7 +97,8 @@ The map uses the full screen width.
   chain up to the first actual office holder
   (API: `GET /api/documents/{uuid}/search?q=…`, `GET /api/documents/{uuid}/reachability?unit=…`).
   The search field sits in the header; `Ctrl`+`K` (macOS: `⌘`+`K`) jumps into it from anywhere
-  and switches to the Org chart tab. Results drop down below the field. Layout, color scheme and
+  and switches to the Org chart tab. Clicking into the search field alone does not switch tabs;
+  typing a search term shows the map. Results drop down below the field. Layout, color scheme and
   zoom live in the floating view bar at the bottom of the map (section 18).
 
 ## 4. Export

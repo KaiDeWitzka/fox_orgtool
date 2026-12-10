@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Fix: Tab bleibt beim Wechsel des Organigramms
+
+- Wer oben ein anderes Organigramm wählte, landete in Safari im Tab Organigramm, etwa aus dem Editor heraus. Laut Bildschirmaufnahme lud Safari dabei die Seite neu, und beim Laden startete die App immer im Tab Organigramm. Jetzt:
+  - Die Adresse (`#doc=<uuid>&tab=<tab>`) wird per `history.replaceState` gesetzt statt per `location.hash`: keine Fragment-Navigation, kein Eintrag im Browser-Verlauf je Wechsel.
+  - Der offene Tab steht mit in der Adresse und wird beim Laden wiederhergestellt (auch beim Neuladen und bei Links).
+  - Die Suche wechselt erst beim Tippen eines Begriffs zur Karte, nicht schon beim Fokus; `Strg`+`K` springt weiter direkt dorthin.
+- Regressionsprüfungen im UI-DOM-Test (+6)
+
 ## [1.0.8] — 2026-12-06
 
 ### W29: Pseudonymisieren einstellbar (D-74)
