@@ -450,3 +450,36 @@ lines as lines. Since W26 (D-70):
   branching units). With the keyboard: focus a unit and press `Alt`+arrow keys (with `Shift` in
   small steps). **Reset arrangement** in the view bar restores the computed arrangement. Moved
   positions apply to this session only; SVG and PDF exports use the computed arrangement.
+
+## 21. Adjusting the appearance (W28)
+
+The order and colour of individual boxes can be changed directly in the map, without editing the
+file in the editor (D-73). This works for JSON and TTL from role `editor`.
+
+- **Order:** click a unit, then under **Appearance** in the detail panel click **◀ Move left** or
+  **Move right ▶**. The unit swaps places with its neighbour under the same parent unit. In
+  vertical columns this means up or down. Without an order, units are sorted by short code as
+  before (D2 before D10). The order applies to all views and the PDF. In the file it is stored as
+  `layout.order` (JSON) or `orgt:reihenfolge` (TTL).
+- **Colour:** pick a colour under **Colour** or click **Remove colour**. The text automatically
+  turns dark or white, whichever is easier to read. If neither reaches 4.5:1 (WCAG 2.1 AA), the
+  colour is not applied and the reason is shown. Own colours appear with the colour scheme
+  **Off (document colors)**, which is selected when you pick a colour. In the file it is stored
+  as `layout.bgColor` or `orgt:hintergrundfarbe`.
+- **Saving:** changes appear as a preview right away; nothing is saved yet. The map then shows
+  **Save as new version** and **Discard** at the top. Saving creates a new document in the
+  history (status draft, title with the suffix "Darstellung angepasst"). The original stays
+  unchanged, even if it is approved.
+- **Unique IDs:** units without their own `id` get a fallback ID when the file is read, and it can
+  repeat. For such units the detail panel shows a note instead of the buttons. Fix: give every
+  unit an `id` in the **Editor** tab.
+- **Cross relations:** "betreut" (support), administrative, technical and legal supervision
+  (section 15) are drawn as dashed lines with their own pattern per kind, in the tree with an
+  arrow towards the supported or supervised unit. The legend sits below the title; name and
+  direction also appear in the tooltip and the detail panel. The **Cross relations** switch in
+  the view bar hides them; SVG and PDF export follow the setting. Relations to units outside the
+  document appear only in the detail panel. A unit still has exactly one parent unit; a full
+  matrix organisation with two reporting lines is not supported.
+- **Colours from the file:** since W28, document colours (`layout.bgColor`) also show in the map
+  in the browser. Before, only the PDF showed them, because the card colour from the style sheet
+  covered them.

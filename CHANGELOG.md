@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### W28: Darstellung anpassen (D-73)
+
+- **Neu: Reihenfolge je Einheit.** In der Detailansicht **◀ Nach links** / **Nach rechts ▶** tauscht die Einheit mit ihrer Nachbarin; gespeichert als `layout.order` (JSON) bzw. `orgt:reihenfolge` (TTL), gilt in allen Ansichten und im PDF. Ohne Angabe bleibt die Sortierung nach Kürzel
+- **Neu: Farbe je Kästchen** per Farbwahl in der Detailansicht, mit Kontrastprüfung (WCAG 2.1 AA, 4,5:1); die Schrift wird automatisch dunkel oder weiß. Gespeichert als `layout.bgColor` bzw. `orgt:hintergrundfarbe`
+- **Vorschau, dann neue Version:** Änderungen erscheinen sofort in der Karte (`POST /api/documents/{uuid}/darstellung/vorschau`, speichert nichts); **Als neue Version speichern** legt ein neues Dokument im Verlauf an (`POST /api/documents/{uuid}/darstellung`, Entwurf, ab Rolle `editor`). Das Original bleibt unverändert; alle anderen Angaben der Quelldatei bleiben erhalten
+- **Neu: Querbeziehungen in der Karte.** „betreut“, Dienst-, Fach- und Rechtsaufsicht als gestrichelte Linie mit eigenem Muster je Art (Baum mit Pfeil, Indented, Radial, Physik, PDF), Legende und Tooltip; Schalter **Querbeziehungen** in der Ansichtsleiste, `?rels=0` für SVG und PDF
+- **Fix:** Dokumentfarben (`layout.bgColor`) erschienen in der Karte im Browser nie, weil die Karten-CSS das `fill`-Attribut überdeckte (nur das PDF zeigte sie). Jetzt per CSS-Variable je Einheit, in allen Ansichten
+- **Fix:** Auf eigener Farbe blieb die Schrift in der Themenfarbe, im Dunkelmodus also hell auf hellem Kästchen; im PDF dunkel auf dunklem. Jetzt Schrift nach Kontrast (SVG und PDF)
+- JSON- und TTL-Export schreiben Farbe und Reihenfolge mit
+- Tests: `tests/test_darstellung.py` (35), UI-DOM (+15)
+
 ## [1.0.7] — 2026-12-06
 
 ### Python 3.14 (D-72)

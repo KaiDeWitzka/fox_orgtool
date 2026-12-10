@@ -191,6 +191,18 @@ const w0 = (() => {
         ],
         marks: { neu: ["neu1"], verschoben: ["dep1"], geaendert: [] },
       });
+    if (u === "/api/documents/abc123/darstellung/vorschau" && opts.method === "POST") {
+      w.__dsPreview = (w.__dsPreview || []).concat([opts.body]);
+      return { ok: true, status: 200, text: async () => svgFor() };
+    }
+    if (u === "/api/documents/abc123/darstellung" && opts.method === "POST") {
+      w.__dsSave = opts.body;
+      return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde (Darstellung angepasst)", version: "2026-08-15", format: "json", filename: "b-darstellung.json", sha256: "d", size: 1, uploaded_at: "2026-12-10T10:00:00+00:00", expires_at: "2027-03-10T10:00:00+00:00", retention_days: 90, max_documents: 20, unit_count: 3, position_count: 2, status: "entwurf" }] }, 201);
+    }
+    if (u === "/api/documents/abc123" && w.__dsDup)
+      return json({ ...DOC, organisations: [{ ...DOC.organisations[0], children: [...DOC.organisations[0].children, { id: "dep1", name: "Abteilung B", type: "Abteilung", children: [], positions: [] }] }] });
+    if (u === "/api/documents/abc123" && w.__dsTwo)
+      return json({ ...DOC, organisations: [{ ...DOC.organisations[0], children: [...DOC.organisations[0].children, { id: "dep2", name: "Abteilung B", type: "Abteilung", children: [], positions: [] }] }] });
     if (u === "/api/documents/abc123") return json(DOC);
     if (u.startsWith("/api/documents/pseudo1/svg")) return { ok: true, status: 200, text: async () => svgFor() };
     if (u === "/api/documents/pseudo1") return json(DOC);
@@ -458,6 +470,68 @@ check("Klick auf Einheit oeffnet das Detail wieder", !doc.querySelector("#detail
 liveDep().dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
 await sleep(10);
 check("Esc auf der Einheit in der Karte schliesst das Detail", doc.querySelector("#detail").hidden && !doc.querySelector("#svg-zoom .ot-node.ot-sel"));
+
+// --- Darstellung anpassen (D-73): Reihenfolge, Farbe, Querbeziehungen ---
+{
+  check("Darstellung: Leiste anfangs verborgen", doc.querySelector("#darstellung-bar").hidden);
+  w.__dsTwo = true;
+  doc.querySelector("#darstellung-discard").click(); // laedt das Dokument neu (jetzt mit zwei Abteilungen)
+  await sleep(40);
+  liveDep().dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+  await sleep(10);
+  const earlier = doc.querySelector("#ds-earlier");
+  const later = doc.querySelector("#ds-later");
+  check("Darstellung: Abschnitt mit Knoepfen im Detail", doc.querySelector("#detail").textContent.includes("Darstellung") && !!earlier && !!later);
+  check("Darstellung: erste Einheit kann nicht weiter nach links", earlier.disabled && !later.disabled);
+  later.click();
+  await sleep(30);
+  const prev = JSON.parse(w.__dsPreview[w.__dsPreview.length - 1]);
+  check("Darstellung: Verschieben fragt die Vorschau mit neuer Reihenfolge ab", JSON.stringify(prev.changes.order) === JSON.stringify({ root: ["dep2", "dep1"] }) && typeof prev.layout === "string" && prev.rels === true);
+  check("Darstellung: Leiste zeigt ungespeicherte Aenderung", !doc.querySelector("#darstellung-bar").hidden);
+  liveDep().dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+  await sleep(10);
+  check("Darstellung: nach dem Verschieben ist links frei, rechts Ende", !doc.querySelector("#ds-earlier").disabled && doc.querySelector("#ds-later").disabled);
+  const color = doc.querySelector("#ds-color");
+  check("Darstellung: Farbwahl beschriftet", color.type === "color" && doc.querySelector('label[for="ds-color"]') !== null);
+  const before = w.__dsPreview.length;
+  color.value = "#7a7a7a";
+  color.dispatchEvent(new w.Event("input", { bubbles: true }));
+  color.dispatchEvent(new w.Event("change", { bubbles: true }));
+  await sleep(20);
+  check("Darstellung: zu wenig Kontrast wird gemeldet und nicht uebernommen", doc.querySelector("#ds-contrast").classList.contains("bad") && doc.querySelector("#ds-contrast").textContent.includes("4,5:1") && w.__dsPreview.length === before);
+  color.value = "#dbeafe";
+  color.dispatchEvent(new w.Event("change", { bubbles: true }));
+  await sleep(30);
+  const prev2 = JSON.parse(w.__dsPreview[w.__dsPreview.length - 1]);
+  check("Darstellung: gute Farbe geht in die Vorschau", prev2.changes.colors.dep1 === "#dbeafe" && !doc.querySelector("#ds-contrast").classList.contains("bad"));
+  doc.querySelector("#darstellung-save").click();
+  await sleep(60);
+  const saved = JSON.parse(w.__dsSave || "{}");
+  check("Darstellung: Speichern schickt Reihenfolge und Farbe", saved.changes && saved.changes.order.root[0] === "dep2" && saved.changes.colors.dep1 === "#dbeafe");
+  check("Darstellung: nach dem Speichern Leiste weg, Hinweis auf neue Version", doc.querySelector("#darstellung-bar").hidden && doc.querySelector("#map-more").textContent.includes("neue Version"));
+  w.__dsTwo = false;
+  // Querbeziehungen ein-/ausblenden, Export folgt der Ansicht
+  const rels = doc.querySelector("#rels-toggle");
+  check("Querbeziehungen: Schalter vorhanden und an", !!rels && rels.checked);
+  rels.checked = false;
+  rels.dispatchEvent(new w.Event("change", { bubbles: true }));
+  await sleep(30);
+  check("Querbeziehungen aus: Karte ohne, Export-Links ebenso", calls.some((c) => c.url.includes("/svg?") && c.url.includes("rels=0")) && (doc.querySelector("#export-pdf").getAttribute("href") || "").includes("rels=0"));
+  rels.checked = true;
+  rels.dispatchEvent(new w.Event("change", { bubbles: true }));
+  await sleep(30);
+  check("Querbeziehungen wieder an: Export ohne rels=0", !(doc.querySelector("#export-pdf").getAttribute("href") || "").includes("rels=0"));
+  w.__dsDup = true;
+  doc.querySelector("#darstellung-discard").click();
+  await sleep(40);
+  liveDep().dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+  await sleep(10);
+  check("Darstellung: ohne eindeutige ID Hinweis statt Knoepfe", !doc.querySelector("#ds-later") && doc.querySelector("#detail").textContent.includes("keine eindeutige ID"));
+  w.__dsDup = false;
+  doc.querySelector("#darstellung-discard").click();
+  await sleep(40);
+  doc.querySelector("#detail .detail-close").click();
+}
 
 // Layout-Wechsel ruft API mit layout=indented
 doc.querySelector("#layout-select").value = "indented";

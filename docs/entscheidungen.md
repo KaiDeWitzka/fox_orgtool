@@ -834,3 +834,27 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   verkleinert zugleich die Angriffsfläche.
 - Regel für später: Beim nächsten Wechsel des Basis-Images rückt die Matrix mit
   (gelieferte + nächste), die Pflicht-Checks im Ruleset werden im selben Zug angepasst.
+
+## D-73: W28 — Darstellung anpassen und Querbeziehungen zeigen (2026-12-10, Kai: „Fang mit der Welle Darstellung an“)
+
+Anlass: Fragen aus dem Test einer Kollegin (Kästchen im Baum verschieben, Farbe pro Kästchen,
+Matrix-Organisation).
+
+- **Reihenfolge als Angabe in der Quelldatei** (`layout.order` bzw. `orgt:reihenfolge`), nicht
+  nur als Ziehen in der Sitzung: nur so gilt sie auch im PDF und für alle, die das Dokument
+  öffnen. Einheiten mit Angabe kommen vor solchen ohne, dazwischen gilt die Kürzel-Sortierung.
+- **Bearbeiten erzeugt eine neue Version.** Vorschau ohne Speichern, dann ein neues Dokument im
+  Verlauf (Entwurf). Das Original bleibt unverändert, damit freigegebene Stände (W8) nicht still
+  geändert werden. Die Quelldatei wird gezielt ergänzt statt neu geschrieben (JSON-Baum bzw.
+  RDF-Graph), alle anderen Angaben bleiben erhalten. TTL wird dabei neu formatiert.
+- **Kontrast vor Farbe:** Die Schrift wählt das Tool (dunkel oder weiß, höherer Kontrast).
+  Farben, die mit keiner Schrift 4,5:1 erreichen, lehnen Oberfläche und Server ab.
+- **Querbeziehungen gestrichelt mit Muster je Art**, nicht nur in Farbe; Richtung im Baum als
+  Pfeil, Name und Richtung im Tooltip und in der Detailansicht. Abschaltbar, Export folgt.
+- **Keine volle Matrix in dieser Welle.** Eine Einheit hat genau eine übergeordnete Einheit;
+  zweite Unterstellung oder Raster-Ansicht erst mit einem konkreten Beispiel.
+- **Nicht eindeutige Ersatz-IDs** (Einheiten ohne `id` in JSON) werden abgelehnt statt geraten.
+  Die Ersatz-ID selbst bleibt in dieser Welle unverändert, weil Vergleich und Verlauf davon
+  abhängen.
+- Nebenbei behoben: Dokumentfarben kamen in der Browser-Karte nie an (CSS schlägt
+  `fill`-Attribut), Schrift auf eigener Farbe hatte keinen Kontrast.

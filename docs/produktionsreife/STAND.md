@@ -1,6 +1,6 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-06, main `5b4f481` — Release v1.0.6 (W27, D-71, #89/#90). Python 3.14 (D-72, Kai): Basis-Image, CI-Matrix 3.14 (Pflicht) + 3.15 (Vorwarnung) auf `vibe/py314-164fb6`.
+Stand: 2026-12-10, main `f648367` — Release v1.0.7 (D-72, #92/#94). W28 Darstellung anpassen (D-73, Kai: „Fang mit der Welle Darstellung an“) auf `vibe/darstellung-164fb6`: Reihenfolge und Farbe je Kästchen, Querbeziehungen in der Karte. Offen aus dem Kollegentest: Welle Pseudonymisieren (Vorlage, Klartext ab Ebene), Matrix nur mit Beispiel.
 
 CI-Monitoring: alle PRs #25–#51 laufend beobachtet — durchgehend grün (gitleaks, codeql ×3, ci mit test 3.12/3.13 + docker, scan ×2). Von Vibe gefixt: PR #40 (Konflikt/D-Nummern nach #41/#42), #45 (prettier + D-42-Kollision), #48 (prettier nach main-Merge + D-44→D-45). Kampagne W0–W12 produktionsreif; alle Review-Runden R2–R10 erledigt; Release-Blocker (D-40) behoben und vom Reviewer bestätigt.
 
