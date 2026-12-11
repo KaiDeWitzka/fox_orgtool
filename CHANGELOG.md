@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-10
+
 ### Fix: Matrix-Angabe wird geprüft statt still verworfen (D-75)
 
 - Unbekannte, mehrfach vergebene oder doppelt genannte IDs, eine unbekannte verantwortliche Einheit, Zellen außerhalb des Rasters und eine Angabe, die kein Objekt ist, fielen bisher kommentarlos weg; die Ansicht „Matrix“ war dann ohne Begründung gesperrt. Jetzt meldet sie der **Bericht** (Warnung „Matrix-Angabe“, ohne Kartenknopf), **Prüfen** im Editor (Warnungen, Status bleibt OK) und ein Hinweis unter der Karte, wenn die Ansicht deshalb gesperrt ist. Auch TTL-Listen mit unbekannten Einheiten werden gemeldet
