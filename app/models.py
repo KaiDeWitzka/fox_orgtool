@@ -159,6 +159,7 @@ class OrgDocument(BaseModel):
     organisations: list[Unit] = Field(default_factory=list)
     relations: list[Relation] = Field(default_factory=list)
     matrix: Matrix | None = None  # D-75
+    matrix_issues: list[str] = Field(default_factory=list)  # D-75: Korrekturen beim Einlesen
 
     def iter_units(self) -> Iterator[Unit]:
         for root in self.organisations:

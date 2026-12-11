@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fix: Matrix-Angabe wird geprüft statt still verworfen (D-75)
+
+- Unbekannte, mehrfach vergebene oder doppelt genannte IDs, eine unbekannte verantwortliche Einheit, Zellen außerhalb des Rasters und eine Angabe, die kein Objekt ist, fielen bisher kommentarlos weg; die Ansicht „Matrix“ war dann ohne Begründung gesperrt. Jetzt meldet sie der **Bericht** (Warnung „Matrix-Angabe“, ohne Kartenknopf), **Prüfen** im Editor (Warnungen, Status bleibt OK) und ein Hinweis unter der Karte, wenn die Ansicht deshalb gesperrt ist. Auch TTL-Listen mit unbekannten Einheiten werden gemeldet
+- Doku: eindeutige `id` als Voraussetzung (Organisationsmodell, Handbuch de/en Abschnitt 22)
+- Tests: `tests/test_matrix_pruefung.py` (13), UI-DOM (+3)
+
 ### W30: Matrix-Organisation als Raster (D-75)
 
 - **Neu: Angabe `matrix`** in JSON (`rows`, `columns`, `owner`, `title`, `cells` reserviert) und TTL (`orgt:Matrix` mit `orgt:zeilen`/`orgt:spalten` als RDF-Listen, `orgt:verantwortlich`). Export in JSON und TTL behält sie; ohne Angabe ändert sich nichts

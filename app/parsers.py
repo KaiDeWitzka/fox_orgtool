@@ -101,26 +101,37 @@ def parse_document(filename: str, raw: bytes) -> OrgDocument:
 
 
 def _finish_matrix(doc: OrgDocument) -> OrgDocument:
-    """Matrix gegen das Dokument pruefen: unbekannte und doppelte IDs fallen weg, ohne Zeile
-    oder Spalte gibt es keine Matrix. Fehlt ``owner``, gilt die gemeinsame Elterneinheit der
-    ersten Zeile. Unter dem Owner stehen im Baum erst die uebrigen Einheiten, dann Spalten,
-    dann Zeilen (in Matrix-Reihenfolge), sofern keine manuelle Reihenfolge gesetzt ist."""
+    """Matrix gegen das Dokument pruefen: unbekannte, mehrfach vergebene und doppelt genannte
+    IDs fallen weg, ohne Zeile oder Spalte gibt es keine Matrix. Jede Korrektur landet als
+    Meldung in ``doc.matrix_issues`` (D-75: Bericht und Editor zeigen sie, statt still zu
+    verwerfen). Fehlt ``owner``, gilt die Elterneinheit der ersten Zeile. Unter dem Owner stehen
+    im Baum erst die uebrigen Einheiten, dann Spalten, dann Zeilen, sofern keine manuelle
+    Reihenfolge gesetzt ist."""
     m = doc.matrix
     if m is None:
         return doc
+    issues = doc.matrix_issues
+    all_ids = [u.id for u in doc.iter_units()]
+    dupes = {i for i in all_ids if all_ids.count(i) > 1} if len(set(all_ids)) != len(all_ids) else set()
     units = {u.id: u for u in doc.iter_units()}
     parent: dict[str, str] = {c.id: u.id for u in doc.iter_units() for c in u.children}
     seen: set[str] = set()
 
-    def keep(ids: list[str]) -> list[str]:
+    def keep(ids: list[str], what: str) -> list[str]:
         out = []
         for i in ids:
-            if i in units and i not in seen:
+            if i not in units:
+                issues.append(f"Matrix: {what} „{i}“ gibt es im Dokument nicht (keine Einheit mit dieser ID)")
+            elif i in dupes:
+                issues.append(f"Matrix: {what} „{i}“ ist nicht eindeutig, die ID ist im Dokument mehrfach vergeben")
+            elif i in seen:
+                issues.append(f"Matrix: „{i}“ steht mehrfach in Zeilen/Spalten, nur das erste Vorkommen zählt")
+            else:
                 seen.add(i)
                 out.append(i)
         return out
 
-    rows, cols = keep(m.rows), keep(m.columns)
+    rows, cols = keep(m.rows, "Zeile"), keep(m.columns, "Spalte")
 
     def by_order(ids: list[str]) -> list[str]:
         # Manuelle Reihenfolge (D-73, "Nach links/rechts") gilt auch im Raster
@@ -128,10 +139,21 @@ def _finish_matrix(doc: OrgDocument) -> OrgDocument:
 
     rows, cols = by_order(rows), by_order(cols)
     if not rows or not cols:
+        fehlt = " und ".join(x for x, v in (("Zeile", rows), ("Spalte", cols)) if not v)
+        issues.append(f"Matrix: keine gültige {fehlt}, die Ansicht „Matrix“ ist für dieses Dokument nicht verfügbar")
         doc.matrix = None
         return doc
-    owner = m.owner if m.owner in units else parent.get(rows[0], "")
-    cells = [c for c in m.cells if c.row in rows and c.column in cols]
+    owner = m.owner
+    if owner not in units:
+        owner = parent.get(rows[0], "")
+        if m.owner:
+            issues.append(f"Matrix: verantwortliche Einheit „{m.owner}“ gibt es nicht, verwendet wird „{owner or '-'}“")
+    cells = []
+    for c in m.cells:
+        if c.row in rows and c.column in cols:
+            cells.append(c)
+        else:
+            issues.append(f"Matrix: Zelle ({c.row}, {c.column}) liegt außerhalb der Zeilen und Spalten und fällt weg")
     doc.matrix = m.model_copy(update={"rows": rows, "columns": cols, "owner": owner, "cells": cells})
     host = units.get(owner)
     if host is not None and not any(c.sort_order is not None for c in host.children):
@@ -171,7 +193,8 @@ def _ttl_matrix(g: Graph, nodes: dict[str, Unit]) -> Matrix | None:
         def lst(name: str, s: Any = s) -> list[str]:
             for p, o in g.predicate_objects(s):
                 if _local(p) == name:
-                    return [nodes[str(x)].id for x in Collection(g, o) if str(x) in nodes]
+                    # unbekannte Ressourcen behalten ihren lokalen Namen und werden gemeldet (D-75)
+                    return [nodes[str(x)].id if str(x) in nodes else _local(x) for x in Collection(g, o)]
             return []
 
         owner = next(
@@ -388,6 +411,11 @@ def _parse_json(data: dict[str, Any], source_format: str) -> OrgDocument:
         organisations=roots,
         relations=_json_relations(data),
         matrix=_json_matrix(data.get("matrix")),
+        matrix_issues=(
+            ["Matrix: die Angabe „matrix“ muss ein Objekt mit „rows“ und „columns“ sein"]
+            if "matrix" in data and data["matrix"] is not None and not isinstance(data["matrix"], dict)
+            else []
+        ),
     )
 
 

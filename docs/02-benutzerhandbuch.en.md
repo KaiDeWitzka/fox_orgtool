@@ -511,8 +511,11 @@ programme organisation (D-75). The tool shows this as a grid.
 
 - **In the file:** a `matrix` block with rows and columns as unit IDs, see
   `docs/08-organisationsmodell.md` and `examples/matrix-beispiel.json`. Rows and columns are
-  ordinary units of the document (with posts, short code, colour). Without this block nothing
-  changes.
+  ordinary units of the document (with posts, short code, colour). Each of them needs its own
+  unique `id`. Without this block nothing changes.
+- **Errors in the block:** unknown, duplicate or repeated IDs are left out and reported in the
+  report (warning "Matrix block") and by **Check** in the editor. If no row or column remains,
+  the "Matrix" view is disabled and a note below the map gives the reason.
 - **"Matrix" view:** selectable in the view bar as soon as the document has a matrix. A note below
   the map points to it. At the top, the leadership down to the owning unit is shown as bars,
   below it the grid with column and row headers, on the right the other units under the

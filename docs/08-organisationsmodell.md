@@ -248,8 +248,18 @@ Ein vollständiges Beispiel steht in `examples/kommune-beispiel.json`.
 **Matrix (D-75):** Ein optionaler Block `matrix` beschreibt zwei sich kreuzende Linien. `rows`
 und `columns` sind Listen von Einheiten-IDs des Dokuments (Reihenfolge = Anzeige), `owner` ist
 die Einheit, unter der die Matrix steht (fehlt sie, gilt die Elterneinheit der ersten Zeile),
-`title` ist optional. `cells` ist für später reserviert (`row`, `column`, `label`). Unbekannte
-oder doppelte IDs fallen weg; ohne Zeile oder Spalte gibt es keine Matrix.
+`title` ist optional. `cells` ist für später reserviert (`row`, `column`, `label`).
+
+Zu beachten:
+
+- Jede Einheit, die in `rows` oder `columns` steht, braucht eine eigene, eindeutige `id`. Ohne
+  `id` vergibt das Tool Ersatz-IDs (`unit-0`, …), die sich wiederholen können und hier nicht
+  taugen.
+- Zeilen und Spalten müssen Einheiten desselben Dokuments sein. Eine Einheit darf nur einmal
+  vorkommen, also nicht zugleich Zeile und Spalte sein.
+- Was nicht passt, lässt das Tool weg und meldet es: im **Bericht** als Warnung „Matrix-Angabe“
+  und bei **Prüfen** im Editor als Warnung. Bleibt keine Zeile oder keine Spalte übrig, ist die
+  Ansicht „Matrix“ gesperrt, und ein Hinweis unter der Karte nennt den Grund.
 
 ```json
 "matrix": {
