@@ -894,3 +894,5 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Ordnung:** Matrix-Reihenfolge aus der Datei; eine manuelle Reihenfolge aus der
   Detailansicht (D-73) hat Vorrang. Im Baum stehen Spalten und Zeilen gruppiert.
 - Das Beispiel im Repo ist fiktiv; die Vorlage von Kai bleibt außerhalb des Repos.
+- Nachtrag (2026-12-11, Kai: „Ja bitte“): Was beim Einlesen der Matrix wegfällt, wird gemeldet
+  (Bericht, Editor-Prüfung, Hinweis unter der Karte) statt still verworfen.

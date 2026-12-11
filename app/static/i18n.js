@@ -479,6 +479,10 @@ const I18N = {
     pseudo_rule: "Pseudonyme: {sample} … · Im Klartext: {level} (änderbar unter Einstellungen)",
     layout_matrix: "Matrix",
     matrix_hint: "Dieses Organigramm enthält eine Matrix: In der Ansichtsleiste „Matrix“ wählen, um das Raster zu sehen.",
+    editor_warn: "Warnung: {msg}",
+    editor_warn_count: "{count} Warnung(en)",
+    matrix_invalid: "Die Matrix-Angabe dieses Organigramms ist fehlerhaft, die Ansicht „Matrix“ ist daher nicht verfügbar. Details im Bericht.",
+    kind_matrix: "Matrix-Angabe",
   },
   en: {
     skip: "Skip to content",
@@ -957,6 +961,10 @@ const I18N = {
     pseudo_rule: "Pseudonyms: {sample} … · Plain text: {level} (change under Settings)",
     layout_matrix: "Matrix",
     matrix_hint: "This org chart contains a matrix: choose \"Matrix\" in the view bar to see the grid.",
+    editor_warn: "Warning: {msg}",
+    editor_warn_count: "{count} warning(s)",
+    matrix_invalid: "The matrix block of this org chart is invalid, so the \"Matrix\" view is not available. See the report for details.",
+    kind_matrix: "Matrix block",
   },
 };
 

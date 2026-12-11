@@ -539,8 +539,12 @@ Programmorganisation (D-75). Das Tool zeigt das als Raster.
 
 - **Angabe in der Datei:** ein Block `matrix` mit Zeilen und Spalten als Einheiten-IDs, siehe
   `docs/08-organisationsmodell.md` und `examples/matrix-beispiel.json`. Zeilen und Spalten sind
-  normale Einheiten des Dokuments (mit Posten, Kürzel, Farbe). Ohne diese Angabe ändert sich
-  nichts.
+  normale Einheiten des Dokuments (mit Posten, Kürzel, Farbe). Jede davon braucht eine eigene,
+  eindeutige `id`. Ohne diese Angabe ändert sich nichts.
+- **Fehler in der Angabe:** Unbekannte, mehrfach vergebene oder doppelt genannte IDs lässt das
+  Tool weg und meldet sie im Bericht (Warnung „Matrix-Angabe“) und bei **Prüfen** im Editor.
+  Bleibt keine Zeile oder Spalte übrig, ist die Ansicht „Matrix“ gesperrt, und ein Hinweis
+  unter der Karte nennt den Grund.
 - **Ansicht „Matrix“:** in der Ansichtsleiste wählbar, sobald das Dokument eine Matrix hat. Ein
   Hinweis unter der Karte weist darauf hin. Oben stehen die Leitung bis zur verantwortlichen
   Einheit als Balken, darunter das Raster mit Spalten- und Zeilenköpfen, rechts die übrigen

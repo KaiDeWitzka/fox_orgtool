@@ -108,6 +108,9 @@ const makeWin = (url) => {
     if (u === "/api/documents" && (!opts.method || opts.method === "GET"))
       return json({ documents: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" }] });
     if (u.startsWith("/api/documents/abc123/svg")) return { ok: true, status: 200, text: async () => svgFor() };
+    if (u === "/api/documents/abc123/report" && w.__reportMatrix)
+      return json({ unit_count: 2, position_count: 2, finding_count: 1, by_kind: { matrix: 1 }, by_severity: { warnung: 1 }, metrics: { unit_count: 2, position_count: 2, tiefe: 2, breite: 1, pro_ebene: [], abteilungen: 1, referate: 0, referate_pro_abteilung: 0, posten_vakant: 0, vakanz_quote: 0 },
+        findings: [{ kind: "matrix", severity: "warnung", unit_id: "", unit_name: "Matrix", detail: "Zeile „sc-xyz“ gibt es im Dokument nicht (keine Einheit mit dieser ID)" }] });
     if (u === "/api/documents/abc123/report")
       return json({ unit_count: 2, position_count: 2, finding_count: 2, by_kind: { referat_ohne_leitung: 1, nn_markierung: 1 }, by_severity: { warnung: 1, hinweis: 1 },
         metrics: { unit_count: 2, position_count: 2, tiefe: 2, breite: 1, pro_ebene: [{ ebene: 0, name: "Leitung", einheiten: 1 }, { ebene: 2, name: "Abteilung", einheiten: 1 }], abteilungen: 1, referate: 1, referate_pro_abteilung: 1.0, posten_vakant: 1, vakanz_quote: 0.5 },
@@ -200,6 +203,8 @@ const makeWin = (url) => {
       w.__dsSave = opts.body;
       return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde (Darstellung angepasst)", version: "2026-08-15", format: "json", filename: "b-darstellung.json", sha256: "d", size: 1, uploaded_at: "2026-12-10T10:00:00+00:00", expires_at: "2027-03-10T10:00:00+00:00", retention_days: 90, max_documents: 20, unit_count: 3, position_count: 2, status: "entwurf" }] }, 201);
     }
+    if (u === "/api/documents/abc123" && w.__dsMatrixBad)
+      return json({ ...DOC, matrix: null, matrix_issues: ["Matrix: keine gültige Zeile, die Ansicht „Matrix“ ist für dieses Dokument nicht verfügbar"] });
     if (u === "/api/documents/abc123" && w.__dsMatrix)
       return json({ ...DOC, matrix: { title: "Streams x Schichten", owner: "root", rows: ["dep1"], columns: ["dep1"], cells: [] } });
     if (u === "/api/documents/abc123" && w.__dsDup)
@@ -216,6 +221,7 @@ const makeWin = (url) => {
     if (u === "/api/documents/abc123/file") return { ok: true, status: 200, text: async () => '{"organisations":[]}' };
     if (u === "/api/check" && opts.method === "POST") {
       const body = JSON.parse(opts.body);
+      if (body.content.includes("matrixwarn")) return json({ format: "json", ok: true, errors: [], warnings: ["Matrix: Zeile „sc-xyz“ gibt es im Dokument nicht"], unit_count: 2, position_count: 2 });
       if (body.content.includes("kaputt")) return json({ format: "json", ok: false, errors: [{ line: 1, col: 5, message: "Ungueltiges JSON <script>alert(1)</script>" }] });
       return json({ format: "json", ok: true, errors: [], unit_count: 2, position_count: 2, title: DOC.title, version: DOC.version });
     }
@@ -982,6 +988,31 @@ check("Beispiel ansehen laedt das Beispiel und zeigt es", calls.some((c) => c.ur
   doc.querySelector("#darstellung-discard").click();
   await sleep(60);
   check("Matrix: Dokument ohne Matrix springt auf Baum zurueck", sel.value === "tree" && opt.disabled);
+}
+
+// Matrix-Angabe pruefen (D-75): Warnungen im Editor, Bericht ohne Kartenziel, Hinweis unter der Karte
+{
+  doc.querySelector('.tab[data-tab="editor"]').click();
+  await sleep(20);
+  doc.querySelector("#editor").value = '{ "matrixwarn": 1 }';
+  doc.querySelector("#editor-check").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+  await sleep(60);
+  const li = doc.querySelector("#editor-errors li.warn");
+  check("Editor: Matrix-Warnung als Liste, Status OK mit Warnzahl", !!li && li.textContent.includes("sc-xyz") && doc.querySelector("#editor-status").textContent.includes("1 Warnung") && !doc.querySelector("#editor-status").classList.contains("err"));
+  w.__reportMatrix = true;
+  doc.querySelector('.tab[data-tab="bericht"]').click();
+  await sleep(80);
+  const f = doc.querySelector("#bericht-body .finding");
+  check("Bericht: Matrix-Befund ohne Knopf „In Karte zeigen“", !!f && f.textContent.includes("Matrix-Angabe") && f.textContent.includes("sc-xyz") && !f.querySelector("button"));
+  w.__reportMatrix = false;
+  doc.querySelector('.tab[data-tab="organigramm"]').click();
+  w.__dsMatrixBad = true;
+  doc.querySelector("#darstellung-discard").click();
+  await sleep(60);
+  check("Karte: fehlerhafte Matrix-Angabe wird unter der Karte erklaert", doc.querySelector("#map-more").textContent.includes("fehlerhaft") && doc.querySelector('#layout-select option[value="matrix"]').disabled);
+  w.__dsMatrixBad = false;
+  doc.querySelector("#darstellung-discard").click();
+  await sleep(60);
 }
 
 // Regression (Kai, 2026-12-10, Safari): wird die Seite neu geladen, bleibt der Tab aus der Adresse

@@ -2339,3 +2339,8 @@ th {
     max-width: calc(100% - 24px);
   }
 }
+
+/* Warnungen im Editor (D-75): Datei gueltig, aber eine Angabe wurde korrigiert */
+.errors li.warn {
+  color: var(--warn-fg);
+}

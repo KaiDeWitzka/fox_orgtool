@@ -1,6 +1,6 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-11, main `8be85cf` — Release v1.0.9. W30 Matrix-Organisation als Raster (D-75, Kai: „Erstmal nur das Raster - später gibt es Aufgaben - Go!“) auf `vibe/matrix-164fb6`. Später: Aufgaben in Matrix-Zellen.
+Stand: 2026-12-11, main `0c78d56` — W30 Matrix (D-75, #100) gemerged. Fix auf `vibe/matrix-pruefung-164fb6`: Matrix-Angabe wird geprüft und gemeldet (Bericht, Editor, Karte), Doku zu eindeutigen IDs. Später: Aufgaben in Matrix-Zellen.
 
 CI-Monitoring: alle PRs #25–#51 laufend beobachtet — durchgehend grün (gitleaks, codeql ×3, ci mit test 3.12/3.13 + docker, scan ×2). Von Vibe gefixt: PR #40 (Konflikt/D-Nummern nach #41/#42), #45 (prettier + D-42-Kollision), #48 (prettier nach main-Merge + D-44→D-45). Kampagne W0–W12 produktionsreif; alle Review-Runden R2–R10 erledigt; Release-Blocker (D-40) behoben und vom Reviewer bestätigt.
 

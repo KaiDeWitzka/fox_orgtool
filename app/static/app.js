@@ -1387,7 +1387,8 @@
     };
     const any = q.width > 0 && Object.values(more).some(Boolean);
     for (const [k, v] of Object.entries(more)) frame.classList.toggle("more-" + k, any && v);
-    const hint = state.doc && state.doc.matrix && state.layout !== "matrix" ? t("matrix_hint") + " " : "";
+    let hint = state.doc && state.doc.matrix && state.layout !== "matrix" ? t("matrix_hint") + " " : "";
+    if (state.doc && !state.doc.matrix && (state.doc.matrix_issues || []).length) hint = t("matrix_invalid") + " ";
     if (!any) {
       note.textContent = hint.trim();
       return;
@@ -3297,9 +3298,16 @@
     s.textContent = msg;
   }
 
-  function renderEditorErrors(errors) {
+  function renderEditorErrors(errors, warnings) {
     const ul = $("#editor-errors");
     ul.replaceChildren();
+    for (const msg of warnings || []) {
+      // D-75: Datei gueltig, aber eine Angabe wurde korrigiert (z. B. unbekannte ID in der Matrix)
+      const li = document.createElement("li");
+      li.className = "warn";
+      li.textContent = t("editor_warn").replace("{msg}", msg);
+      ul.appendChild(li);
+    }
     for (const e of errors || []) {
       const li = document.createElement("li");
       // textContent statt innerHTML: Fehlermeldungen duerfen nie als HTML gerendert werden
@@ -3321,9 +3329,10 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(editorPayload()),
     });
-    renderEditorErrors(res.errors);
+    renderEditorErrors(res.errors, res.warnings);
     if (res.ok) {
-      setEditorStatus(t("editor_ok").replace("{format}", res.format).replace("{units}", String(res.unit_count)).replace("{posts}", String(res.position_count)));
+      const warn = (res.warnings || []).length ? " · " + t("editor_warn_count").replace("{count}", String(res.warnings.length)) : "";
+      setEditorStatus(t("editor_ok").replace("{format}", res.format).replace("{units}", String(res.unit_count)).replace("{posts}", String(res.position_count)) + warn);
     } else {
       setEditorStatus(t("editor_err").replace("{count}", String((res.errors || []).length)), true);
     }
@@ -3466,7 +3475,8 @@
             .then(() => selectUnit(f.unit_id))
             .catch(() => {});
         });
-        li.append(text, btn);
+        li.append(text);
+        if (f.unit_id) li.append(btn); // Meldungen ohne Einheit (z. B. Matrix-Angabe) haben kein Kartenziel
         ul.appendChild(li);
       }
       group.append(h, ul);
