@@ -125,6 +125,27 @@ class Relation(BaseModel):
     target_label: str = ""
 
 
+class MatrixCell(BaseModel):
+    """Zelle der Matrix (D-75). Vorerst nur Ort und optionale Beschriftung; Aufgaben kommen
+    spaeter dazu (Kai, 2026-12-11: "Erstmal nur das Raster - spaeter gibt es Aufgaben")."""
+
+    row: str
+    column: str
+    label: str = ""
+
+
+class Matrix(BaseModel):
+    """Matrix-Organisation (D-75): Zeilen und Spalten sind Einheiten des Dokuments, die sich
+    kreuzen (z. B. Schichten x Streams). ``owner`` ist die Einheit, unter der die Matrix steht;
+    ihre anderen Untereinheiten (z. B. ein Programmbuero) stehen in der Ansicht seitlich."""
+
+    title: str = ""
+    owner: str = ""
+    rows: list[str] = Field(default_factory=list)
+    columns: list[str] = Field(default_factory=list)
+    cells: list[MatrixCell] = Field(default_factory=list)
+
+
 class OrgDocument(BaseModel):
     title: str = ""
     version: str = ""
@@ -137,6 +158,7 @@ class OrgDocument(BaseModel):
     source_format: str = ""  # "json" | "ttl" | "pdf" (W14)
     organisations: list[Unit] = Field(default_factory=list)
     relations: list[Relation] = Field(default_factory=list)
+    matrix: Matrix | None = None  # D-75
 
     def iter_units(self) -> Iterator[Unit]:
         for root in self.organisations:

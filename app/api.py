@@ -51,7 +51,7 @@ logger = get_logger("api")
 
 router = APIRouter()  # Prefix /api wird beim include_router in web.py gesetzt (v1 mountet ohne Prefix)
 
-LAYOUTS = {"tree", "indented", "sunburst", "radial", "treemap", "force"}  # W23/D-19 Treemap, W24/D-68 Force
+LAYOUTS = {"tree", "indented", "sunburst", "radial", "treemap", "force", "matrix"}  # W23/D-19, W24/D-68, D-75 Matrix
 PAPERS = {"A0", "A1", "A2", "A3", "A4"}
 SCHEMES = {"aus", "ebenen", "zweige", "typen"}  # app/colors.py
 
@@ -729,6 +729,12 @@ def _mapping_or_404(request: Request, row: dict[str, Any]) -> dict[str, str]:
         raise HTTPException(status_code=404, detail="Dokument nicht gefunden") from None
 
 
+def _need_matrix(doc: OrgDocument, layout: str) -> None:
+    """Ansicht "matrix" nur fuer Dokumente mit Matrix-Angabe (D-75)."""
+    if layout == "matrix" and doc.matrix is None:
+        raise HTTPException(status_code=400, detail="Dokument hat keine Matrix (Angabe 'matrix' fehlt)")
+
+
 def _pseudo_opts(request: Request, doc: OrgDocument) -> PseudoOptions:
     """Vorlage und Klartext-Ebene aus den Einstellungen (D-74)."""
     settings: Settings = request.app.state.settings
@@ -785,6 +791,7 @@ def get_svg(
     if scheme not in SCHEMES:
         raise HTTPException(status_code=400, detail=f"unbekanntes Farbschema '{scheme}' (erlaubt: {sorted(SCHEMES)})")
     _row, doc = _load_doc(request, uuid)
+    _need_matrix(doc, layout)
     if pseudo:
         doc = _pseudonymize(request, _row, doc)
     lay = make_layout(doc, layout)
@@ -831,6 +838,7 @@ def get_pdf(
     if layout not in LAYOUTS:
         raise HTTPException(status_code=400, detail=f"unbekanntes Layout '{layout}' (erlaubt: {sorted(LAYOUTS)})")
     row, doc = _load_doc(request, uuid)
+    _need_matrix(doc, layout)
     if pseudo:
         doc = _pseudonymize(request, row, doc)
     settings: Settings = request.app.state.settings
@@ -1039,6 +1047,7 @@ async def preview_darstellung(request: Request, uuid: str) -> Response:
     if scheme not in SCHEMES:
         raise HTTPException(status_code=400, detail=f"unbekanntes Farbschema '{scheme}' (erlaubt: {sorted(SCHEMES)})")
     doc = parse_document(row["filename"], new_raw)
+    _need_matrix(doc, layout)
     match = payload.get("match")
     matches = {str(m) for m in match if m} if isinstance(match, list) else None
     svg = render_svg(

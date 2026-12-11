@@ -17,7 +17,9 @@ from .layout import (
     LINE_H,
     SUN_FONT_MAX,
     Arc,
+    Box,
     Layout,
+    MatrixLayout,
     PolarNode,
     RadialLayout,
     box_lines,
@@ -60,6 +62,8 @@ _CSS = """
 .ot .ot-rel-rechtsaufsicht{stroke-dasharray:3 3}
 .ot .ot-rel-head{fill:var(--ot-mut)}
 .ot .ot-legend{fill:var(--ot-mut);font-size:11px}
+.ot .ot-cell{fill:var(--ot-chip);stroke:var(--ot-line);stroke-width:1;stroke-dasharray:4 3}
+.ot .ot-grid-label{fill:var(--ot-mut);font-size:11px;font-weight:600}
 .ot .ot-force-label{font-size:11px;paint-order:stroke;stroke:var(--ot-bg);stroke-width:3px;stroke-linejoin:round}
 .ot.ot-hood .ot-node:not(.ot-near){opacity:.5}
 .ot.ot-hood .ot-edge:not(.ot-near){opacity:.35}
@@ -145,6 +149,8 @@ def _render(
         return _render_radial(doc, layout, selected, matches, scheme, marks, rels)
     if layout.kind == "treemap":
         return _render_treemap(doc, layout, selected, matches, scheme, marks)
+    if isinstance(layout, MatrixLayout):
+        return _render_matrix(doc, layout, selected, matches, scheme, marks)
     parts: list[str] = []
     w = max(layout.width, 320)
     h = max(layout.height + 88, 220)
@@ -327,6 +333,91 @@ def _card(unit: Unit, x: float, y: float, w: float, h: float, fill: str, scheme_
         out.append(f'<text class="ot-name" x="{tx:.1f}" y="{ny:.1f}"{fs_style}>{escape(line)}</text>')
         ny += LINE_H
     return "".join(out)
+
+
+_TIMES = " \u00d7 "  # Malzeichen fuer "Zeile x Spalte"
+
+
+def _render_matrix(
+    doc: OrgDocument,
+    layout: MatrixLayout,
+    selected: str | None,
+    matches: set[str],
+    scheme: str,
+    marks: dict[str, str],
+) -> str:
+    """Matrix (D-75): Leitung als Balken, darunter ein Raster als ARIA-Tabelle (Spaltenkoepfe,
+    Zeilenkoepfe, leere Zellen), uebrige Einheiten des Owners seitlich. Koepfe und Balken sind
+    Karten wie im Baum (klickbar, Tastatur, Detailansicht)."""
+    m = doc.matrix
+    units = {u.id: u for u in doc.iter_units()}
+    root_ids = _root_ids(doc)
+    w = max(layout.width, 320)
+    h = max(layout.height + 64, 220)
+    offset_y = 64.0
+    title = m.title if m and m.title else "Matrix"
+    parts = [
+        f'<svg class="ot" data-theme="auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {h:.0f}" '
+        f'role="group" aria-labelledby="ot-title ot-desc" data-kind="matrix">',
+        f'<title id="ot-title">{escape(doc.title or "Organigramm")}</title>',
+        f'<desc id="ot-desc">Matrix {escape(title)}: {len(layout.rows)} Zeilen, {len(layout.columns)} Spalten. '
+        f"Organigramm {escape(doc.title or '')}, Version {escape(doc.version or '-')}.</desc>",
+        f"<style>{_CSS}</style>",
+        _DEFS,
+    ]
+    head_title = fit_text(doc.title or "Organigramm", 20.0, w - 48)
+    head_sub = fit_text(
+        f"Matrix {title} · {len(layout.rows)}{_TIMES}{len(layout.columns)} · Version {doc.version or '-'} · fox_orgtool v{__version__}",
+        12.0,
+        w - 48,
+    )
+    parts.append(
+        f'<text class="ot-head" x="24" y="26">{escape(head_title)}</text>'
+        f'<text class="ot-sub" x="24" y="46">{escape(head_sub)}</text>'
+    )
+
+    def card(uid: str) -> str:
+        unit = units[uid]
+        box = layout.boxes[uid]
+        fill = _node_fill(unit, scheme)
+        cls = _node_cls(unit, selected, matches, scheme_fill_class(scheme, unit, doc), marks)
+        root_attr = ' data-root="1"' if uid in root_ids and not fill else ""
+        return (
+            f'<g class="{cls}" data-id="{escape(uid)}"{root_attr}{_ink_style(unit, scheme)} tabindex="0" '
+            f'role="button" aria-label="{escape(_a11y_label(unit))}">'
+            + _card(unit, box.x, box.y + offset_y, box.w, box.h, fill, scheme != "aus")
+            + "</g>"
+        )
+
+    for uid in layout.bars:
+        parts.append(card(uid))
+    for uid, _depth in layout.side:
+        parts.append(card(uid))
+    g = layout.grid
+    corner = escape(fit_text(title, 11.0, 200.0))
+    parts.append(f'<g role="table" aria-label="{escape(title)}">')
+    parts.append(
+        f'<g role="row"><g role="columnheader"><text class="ot-grid-label" x="{g.x + 4:.1f}" '
+        f'y="{g.y + offset_y + 16:.1f}">{corner}</text></g>'
+    )
+    for cid in layout.columns:
+        parts.append(f'<g role="columnheader">{card(cid)}</g>')
+    parts.append("</g>")
+    by_row: dict[str, list[tuple[str, Box]]] = {}
+    for rid, cid, box in layout.cells:
+        by_row.setdefault(rid, []).append((cid, box))
+    for rid in layout.rows:
+        parts.append(f'<g role="row"><g role="rowheader">{card(rid)}</g>')
+        for cid, box in by_row.get(rid, []):
+            label = f"{units[rid].name}{_TIMES}{units[cid].name}"
+            parts.append(
+                f'<g role="cell" aria-label="{escape(label)}" data-row="{escape(rid)}" data-col="{escape(cid)}">'
+                f'<rect class="ot-cell" x="{box.x:.1f}" y="{box.y + offset_y:.1f}" width="{box.w:.1f}" '
+                f'height="{box.h:.1f}" rx="8"><title>{escape(label)}</title></rect></g>'
+            )
+        parts.append("</g>")
+    parts.append("</g></svg>")
+    return "".join(parts)
 
 
 def _render_treemap(

@@ -450,6 +450,7 @@
     if (!state.compare || state.compare.target !== uuid) state.compare = null;
     const doc = await apiJson(`/api/documents/${encodeURIComponent(uuid)}`);
     state.doc = doc;
+    syncMatrixOption(doc);
     $("#viewer").hidden = false;
     setToolbarEnabled(true);
     $("#viewer-title").textContent = `${doc.title || "—"} · ${doc.version || "—"}`;
@@ -1386,14 +1387,15 @@
     };
     const any = q.width > 0 && Object.values(more).some(Boolean);
     for (const [k, v] of Object.entries(more)) frame.classList.toggle("more-" + k, any && v);
+    const hint = state.doc && state.doc.matrix && state.layout !== "matrix" ? t("matrix_hint") + " " : "";
     if (!any) {
-      note.textContent = "";
+      note.textContent = hint.trim();
       return;
     }
     const dirs = Object.keys(more)
       .filter((k) => more[k])
       .map((k) => t("dir_" + k));
-    note.textContent = t("map_more").replace("{dirs}", dirs.join(", "));
+    note.textContent = hint + t("map_more").replace("{dirs}", dirs.join(", "));
   }
 
   function panBy(dx, dy) {
@@ -1702,6 +1704,19 @@
   }
 
   // Optionen (Toolbar) wie fox_netmap immer sichtbar; ohne Dokument deaktiviert
+  // D-75: Ansicht "Matrix" nur fuer Dokumente mit Matrix-Angabe
+  function syncMatrixOption(doc) {
+    const sel = $("#layout-select");
+    const opt = sel && sel.querySelector('option[value="matrix"]');
+    if (!opt) return;
+    const has = !!(doc && doc.matrix);
+    opt.disabled = !has;
+    if (!has && state.layout === "matrix") {
+      state.layout = "tree";
+      sel.value = "tree";
+    }
+  }
+
   function setToolbarEnabled(on) {
     for (const id of ["layout-select", "scheme-select", "rels-toggle", "search", "paper-select", "zoom-in", "zoom-out", "zoom-reset", "export-svg", "export-pdf", "export-json", "export-ttl", "export-btn"]) {
       const el = document.getElementById(id);

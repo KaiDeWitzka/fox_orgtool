@@ -194,3 +194,10 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Klartext für Leitungsposten und Vertretung bis zu einer wählbaren Ebene (Standard: niemand)
 - Gilt für alle pseudonymisierten Fassungen und Exporte (JSON, TTL, SVG, PDF/A)
 - Tests: `tests/test_pseudonym_optionen.py`, UI-DOM
+
+## Welle 30 (W30) — Matrix-Organisation als Raster (D-75)
+
+- Angabe `matrix` (Zeilen, Spalten, verantwortliche Einheit) in JSON und TTL
+- Ansicht „Matrix“ in Karte, SVG und PDF; Köpfe klickbar, Raster als Tabelle für Screenreader
+- Zellen vorerst leer; Aufgaben in Zellen folgen später
+- Tests: `tests/test_matrix.py`, UI-DOM

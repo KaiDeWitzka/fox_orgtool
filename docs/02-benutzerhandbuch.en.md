@@ -503,3 +503,26 @@ file in the editor (D-73). This works for JSON and TTL from role `editor`.
 - **Colours from the file:** since W28, document colours (`layout.bgColor`) also show in the map
   in the browser. Before, only the PDF showed them, because the card colour from the style sheet
   covered them.
+
+## 22. Matrix organisation (W30)
+
+Some organisations cross two lines, for example layers (rows) and streams (columns) of a
+programme organisation (D-75). The tool shows this as a grid.
+
+- **In the file:** a `matrix` block with rows and columns as unit IDs, see
+  `docs/08-organisationsmodell.md` and `examples/matrix-beispiel.json`. Rows and columns are
+  ordinary units of the document (with posts, short code, colour). Without this block nothing
+  changes.
+- **"Matrix" view:** selectable in the view bar as soon as the document has a matrix. A note below
+  the map points to it. At the top, the leadership down to the owning unit is shown as bars,
+  below it the grid with column and row headers, on the right the other units under the
+  leadership (e.g. a programme office). Headers and bars can be clicked and reached by keyboard
+  as in the tree; screen readers read the grid as a table.
+- **Cells:** empty for now. The file can already carry cells with `row`, `column` and `label`;
+  tasks in the cells follow in a later wave.
+- **Order:** as in the file. **◀ Move left** / **Move right ▶** in the detail panel (section 21)
+  also moves columns and rows in the grid.
+- **Tree:** under the owning unit, the other units come first, then the columns, then the rows,
+  no longer mixed.
+- **Export:** SVG and PDF in the "Matrix" view (PDF always on one page); JSON and TTL keep the
+  block.

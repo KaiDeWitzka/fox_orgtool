@@ -424,7 +424,103 @@ def make_layout(doc: OrgDocument, kind: str = "tree", with_positions: bool = Fal
         return treemap_layout(doc, with_positions)
     if kind == "force":
         return force_layout(doc)
+    if kind == "matrix" and doc.matrix is not None:
+        return matrix_layout(doc, with_positions)
     return tree_layout(doc, with_positions)
+
+
+# --- Matrix (D-75): Leitung oben, Raster Zeilen x Spalten, uebrige Einheiten seitlich --------
+
+MX_ROW_HEAD_W = 250.0
+MX_COL_W = 170.0
+MX_MIN_H = 64.0
+MX_GAP = 8.0
+MX_SIDE_W = 250.0
+MX_SIDE_GAP = 24.0
+
+
+@dataclass
+class MatrixLayout(Layout):
+    """Boxen fuer Leitung (``bars``), Kopfzeilen/-spalten und Seitenleiste stehen in ``boxes``
+    (klickbar wie im Baum); ``cells`` sind die Kreuzungen (Zeile, Spalte, Kasten)."""
+
+    bars: list[str] = field(default_factory=list)
+    rows: list[str] = field(default_factory=list)
+    columns: list[str] = field(default_factory=list)
+    side: list[tuple[str, int]] = field(default_factory=list)  # (ID, Tiefe) der Seitenleiste
+    cells: list[tuple[str, str, Box]] = field(default_factory=list)
+    grid: Box = field(default_factory=lambda: Box(0.0, 0.0, 0.0, 0.0))
+
+
+def _path_to(doc: OrgDocument, target: str) -> list[Unit]:
+    def walk(u: Unit, trail: list[Unit]) -> list[Unit] | None:
+        trail = [*trail, u]
+        if u.id == target:
+            return trail
+        for c in u.children:
+            found = walk(c, trail)
+            if found:
+                return found
+        return None
+
+    for r in doc.organisations:
+        found = walk(r, [])
+        if found:
+            return found
+    return []
+
+
+def matrix_layout(doc: OrgDocument, with_positions: bool = False) -> MatrixLayout:
+    m = doc.matrix
+    if m is None:
+        raise ValueError("Dokument hat keine Matrix")
+    units = {u.id: u for u in doc.iter_units()}
+    in_grid = set(m.rows) | set(m.columns)
+    lay = MatrixLayout(kind="matrix", rows=list(m.rows), columns=list(m.columns))
+    x0, y = float(MARGIN), float(MARGIN)
+    grid_w = MX_ROW_HEAD_W + len(m.columns) * (MX_COL_W + MX_GAP)
+    # Leitung: Pfad von der Wurzel bis zum Owner als volle Balken ueber dem Raster
+    for u in _path_to(doc, m.owner):
+        h = max(48.0, node_size(u, with_positions)[1])
+        lay.boxes[u.id] = Box(x0, y, grid_w - MX_GAP, h)
+        lay.bars.append(u.id)
+        y += h + MX_GAP
+    top_grid = y + MX_GAP
+    # Spaltenkoepfe
+    head_h = max([MX_MIN_H] + [node_size(units[c], with_positions)[1] for c in m.columns])
+    for i, cid in enumerate(m.columns):
+        lay.boxes[cid] = Box(x0 + MX_ROW_HEAD_W + i * (MX_COL_W + MX_GAP), top_grid, MX_COL_W, head_h)
+    y = top_grid + head_h + MX_GAP
+    for rid in m.rows:
+        h = max(MX_MIN_H, node_size(units[rid], with_positions)[1])
+        lay.boxes[rid] = Box(x0, y, MX_ROW_HEAD_W - MX_GAP, h)
+        for i, cid in enumerate(m.columns):
+            lay.cells.append((rid, cid, Box(x0 + MX_ROW_HEAD_W + i * (MX_COL_W + MX_GAP), y, MX_COL_W, h)))
+        y += h + MX_GAP
+    lay.grid = Box(x0, top_grid, grid_w - MX_GAP, y - MX_GAP - top_grid)
+    bottom = y
+    # Seitenleiste: uebrige Untereinheiten des Owners samt ihren Untereinheiten
+    owner = units.get(m.owner)
+    sx, sy = x0 + grid_w - MX_GAP + MX_SIDE_GAP, float(MARGIN)
+    if owner is not None:
+
+        def side(u: Unit, depth: int) -> None:
+            nonlocal sy
+            h = max(48.0, node_size(u, with_positions)[1])
+            lay.boxes[u.id] = Box(sx + depth * 16.0, sy, MX_SIDE_W - depth * 16.0, h)
+            lay.side.append((u.id, depth))
+            sy += h + MX_GAP
+            for c in u.children:
+                if c.id not in in_grid:
+                    side(c, depth + 1)
+
+        for c in owner.children:
+            if c.id not in in_grid:
+                side(c, 0)
+    has_side = bool(lay.side)
+    lay.width = x0 + grid_w - MX_GAP + (MX_SIDE_GAP + MX_SIDE_W if has_side else 0.0) + MARGIN
+    lay.height = max(bottom, sy) + MARGIN
+    return lay
 
 
 # --- Treemap (W23/D-19): Flaeche proportional zur Blattzahl, squarified rekursiv --------------

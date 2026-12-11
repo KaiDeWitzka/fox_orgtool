@@ -10,7 +10,8 @@ import json
 import re
 from typing import Any
 
-from rdflib import RDF, RDFS, SKOS, Graph, Literal, Namespace, URIRef
+from rdflib import RDF, RDFS, SKOS, BNode, Graph, Literal, Namespace, URIRef
+from rdflib.collection import Collection
 from rdflib.namespace import DCTERMS
 
 from .models import OrgDocument, Position, Unit
@@ -98,6 +99,15 @@ def to_json(doc: OrgDocument) -> bytes:
             for r in doc.relations
             if r.origin != "abgeleitet"  # abgeleitete Beziehungen entstehen beim Einlesen neu
         ]
+    if doc.matrix is not None:
+        m = doc.matrix
+        data["matrix"] = {
+            "title": m.title,
+            "owner": m.owner,
+            "rows": m.rows,
+            "columns": m.columns,
+            "cells": [{"row": c.row, "column": c.column, "label": c.label} for c in m.cells],
+        }
     return (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
 
@@ -197,6 +207,18 @@ def to_ttl(doc: OrgDocument) -> bytes:
         if r.origin == "abgeleitet" or r.source not in by_id or r.target not in by_id:
             continue
         g.add((by_id[r.source], ORGT[r.kind], by_id[r.target]))
+    if doc.matrix is not None:  # D-75: Zeilen und Spalten als geordnete RDF-Listen
+        m = doc.matrix
+        ms = URIRef(base + "matrix")
+        g.add((ms, RDF.type, ORGT.Matrix))
+        if m.title:
+            g.add((ms, RDFS.label, Literal(m.title, lang="de")))
+        if m.owner in by_id:
+            g.add((ms, ORGT.verantwortlich, by_id[m.owner]))
+        for pred, ids in ((ORGT.zeilen, m.rows), (ORGT.spalten, m.columns)):
+            head = BNode()
+            Collection(g, head, [by_id[i] for i in ids if i in by_id])
+            g.add((ms, pred, head))
     return g.serialize(format="turtle").encode("utf-8")
 
 
