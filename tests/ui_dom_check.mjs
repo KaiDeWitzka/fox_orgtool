@@ -200,6 +200,8 @@ const makeWin = (url) => {
       w.__dsSave = opts.body;
       return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde (Darstellung angepasst)", version: "2026-08-15", format: "json", filename: "b-darstellung.json", sha256: "d", size: 1, uploaded_at: "2026-12-10T10:00:00+00:00", expires_at: "2027-03-10T10:00:00+00:00", retention_days: 90, max_documents: 20, unit_count: 3, position_count: 2, status: "entwurf" }] }, 201);
     }
+    if (u === "/api/documents/abc123" && w.__dsMatrix)
+      return json({ ...DOC, matrix: { title: "Streams x Schichten", owner: "root", rows: ["dep1"], columns: ["dep1"], cells: [] } });
     if (u === "/api/documents/abc123" && w.__dsDup)
       return json({ ...DOC, organisations: [{ ...DOC.organisations[0], children: [...DOC.organisations[0].children, { id: "dep1", name: "Abteilung B", type: "Abteilung", children: [], positions: [] }] }] });
     if (u === "/api/documents/abc123" && w.__dsTwo)
@@ -279,7 +281,8 @@ check("Beim Aufruf oeffnet das neueste Organigramm automatisch", doc.querySelect
 check("Toolbar sichtbar und mit Dokument aktiv", (() => { const tb = doc.querySelector(".toolbar"); return !!tb && !tb.closest("[hidden]") && doc.querySelector("#layout-select").disabled === false; })());
 check("Karte hat Randschatten und Text-Hinweis fuer verdeckte Teile", doc.querySelectorAll(".map-frame .map-edge").length === 4 && !!doc.querySelector("#map-more") && doc.querySelector("#svg-wrap").getAttribute("aria-describedby").split(" ").includes("map-more"));
 check("Kein extra Zahnrad-Button im Header (nur Nav-Tab oeffnet Einstellungen)", doc.querySelector("#btn-settings") === null);
-check("Layout-Select mit Baum + Indented + Sunburst + Radial + Treemap + Physik", [...doc.querySelectorAll("#layout-select option")].map((o) => o.value).join(",") === "tree,indented,sunburst,radial,treemap,force");
+check("Layout-Select mit Baum + Indented + Sunburst + Radial + Treemap + Physik + Matrix", [...doc.querySelectorAll("#layout-select option")].map((o) => o.value).join(",") === "tree,indented,sunburst,radial,treemap,force,matrix");
+check("Matrix-Ansicht ohne Matrix im Dokument gesperrt", doc.querySelector('#layout-select option[value="matrix"]').disabled);
 check("Farbschema-Select mit aus/ebenen/zweige/typen", [...doc.querySelectorAll("#scheme-select option")].map((o) => o.value).join(",") === "aus,ebenen,zweige,typen");
 check("Suche vorhanden", !!doc.querySelector("#search"));
 check("Suche in der Kopfzeile mit Beschriftung und Tastenkuerzel", !!doc.querySelector('.appbar [role="search"] #search') && doc.querySelector('label[for="search"]').textContent === "Suche" && doc.querySelector("#search-kbd").textContent === "Strg K" && doc.querySelector("#search").getAttribute("aria-keyshortcuts") === "Control+K");
@@ -961,6 +964,25 @@ w.__docsEmpty = false;
 doc.querySelector("#example-bund").click();
 await sleep(100);
 check("Beispiel ansehen laedt das Beispiel und zeigt es", calls.some((c) => c.url === "/api/examples/bund" && c.method === "POST") && doc.querySelector("#viewer").hidden === false);
+
+// Matrix (D-75): Ansicht nur mit Matrix-Angabe, Hinweis auf die Ansicht, Ruecksprung ohne Matrix
+{
+  doc.querySelector('.tab[data-tab="organigramm"]').click();
+  w.__dsMatrix = true;
+  doc.querySelector("#darstellung-discard").click(); // laedt das Dokument neu
+  await sleep(60);
+  const opt = doc.querySelector('#layout-select option[value="matrix"]');
+  check("Matrix: Option frei, Hinweis unter der Karte", !opt.disabled && doc.querySelector("#map-more").textContent.includes("Matrix"));
+  const sel = doc.querySelector("#layout-select");
+  sel.value = "matrix";
+  sel.dispatchEvent(new w.Event("change", { bubbles: true }));
+  await sleep(40);
+  check("Matrix: Karte wird mit layout=matrix geladen, Hinweis weg", calls.some((c) => c.url.includes("/svg?") && c.url.includes("layout=matrix")) && !doc.querySelector("#map-more").textContent.includes("„Matrix“"));
+  w.__dsMatrix = false;
+  doc.querySelector("#darstellung-discard").click();
+  await sleep(60);
+  check("Matrix: Dokument ohne Matrix springt auf Baum zurueck", sel.value === "tree" && opt.disabled);
+}
 
 // Regression (Kai, 2026-12-10, Safari): wird die Seite neu geladen, bleibt der Tab aus der Adresse
 {

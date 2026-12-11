@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### W30: Matrix-Organisation als Raster (D-75)
+
+- **Neu: Angabe `matrix`** in JSON (`rows`, `columns`, `owner`, `title`, `cells` reserviert) und TTL (`orgt:Matrix` mit `orgt:zeilen`/`orgt:spalten` als RDF-Listen, `orgt:verantwortlich`). Export in JSON und TTL behält sie; ohne Angabe ändert sich nichts
+- **Neu: Ansicht „Matrix“** (`layout=matrix` für SVG und PDF, CLI `--layout matrix`): Leitung als Balken, Raster mit Spalten- und Zeilenköpfen als ARIA-Tabelle, leere Zellen, übrige Einheiten des Owners seitlich; PDF auf einer Seite. Nur für Dokumente mit Matrix (sonst HTTP 400, in der Oberfläche gesperrt), Hinweis unter der Karte
+- Baum: unter dem Owner erst übrige Einheiten, dann Spalten, dann Zeilen; manuelle Reihenfolge (D-73) gilt auch im Raster
+- Beispiel `examples/matrix-beispiel.json` (fiktiv)
+- Tests: `tests/test_matrix.py` (18), UI-DOM (+4)
+
 ## [1.0.9] — 2026-12-10
 
 ### Fix: Tab bleibt beim Wechsel des Organigramms

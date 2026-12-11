@@ -14,9 +14,10 @@ import re
 from typing import Any
 
 from rdflib import Graph, Literal, Namespace
+from rdflib.collection import Collection
 from rdflib.namespace import DCTERMS, ORG, RDF, RDFS, SKOS
 
-from .models import RELATION_ARTEN, OrgDocument, Position, Relation, Unit
+from .models import RELATION_ARTEN, Matrix, MatrixCell, OrgDocument, Position, Relation, Unit
 from .pdfua import PdfRemediationError, pdf_title
 
 VCARD = Namespace("http://www.w3.org/2006/vcard/ns#")
@@ -92,8 +93,93 @@ def parse_document(filename: str, raw: bytes) -> OrgDocument:
             raise ParseError("Ungueltiges JSON") from None
         if not isinstance(data, dict) or "organisations" not in data:
             raise ParseError("JSON enthaelt kein 'organisations'-Array (kein Organigramm-Export?)")
-        return _derive_relations(order_document(_parse_json(data, source_format="json")))
-    return _derive_relations(order_document(_parse_ttl(text, source_format="ttl")))
+        return _derive_relations(_finish_matrix(order_document(_parse_json(data, source_format="json"))))
+    return _derive_relations(_finish_matrix(order_document(_parse_ttl(text, source_format="ttl"))))
+
+
+# --- Matrix (D-75) -----------------------------------------------------------------------------
+
+
+def _finish_matrix(doc: OrgDocument) -> OrgDocument:
+    """Matrix gegen das Dokument pruefen: unbekannte und doppelte IDs fallen weg, ohne Zeile
+    oder Spalte gibt es keine Matrix. Fehlt ``owner``, gilt die gemeinsame Elterneinheit der
+    ersten Zeile. Unter dem Owner stehen im Baum erst die uebrigen Einheiten, dann Spalten,
+    dann Zeilen (in Matrix-Reihenfolge), sofern keine manuelle Reihenfolge gesetzt ist."""
+    m = doc.matrix
+    if m is None:
+        return doc
+    units = {u.id: u for u in doc.iter_units()}
+    parent: dict[str, str] = {c.id: u.id for u in doc.iter_units() for c in u.children}
+    seen: set[str] = set()
+
+    def keep(ids: list[str]) -> list[str]:
+        out = []
+        for i in ids:
+            if i in units and i not in seen:
+                seen.add(i)
+                out.append(i)
+        return out
+
+    rows, cols = keep(m.rows), keep(m.columns)
+
+    def by_order(ids: list[str]) -> list[str]:
+        # Manuelle Reihenfolge (D-73, "Nach links/rechts") gilt auch im Raster
+        return sorted(ids, key=lambda i: (units[i].sort_order is None, units[i].sort_order or 0, ids.index(i)))
+
+    rows, cols = by_order(rows), by_order(cols)
+    if not rows or not cols:
+        doc.matrix = None
+        return doc
+    owner = m.owner if m.owner in units else parent.get(rows[0], "")
+    cells = [c for c in m.cells if c.row in rows and c.column in cols]
+    doc.matrix = m.model_copy(update={"rows": rows, "columns": cols, "owner": owner, "cells": cells})
+    host = units.get(owner)
+    if host is not None and not any(c.sort_order is not None for c in host.children):
+        rank = {uid: i for i, uid in enumerate(cols + rows)}
+        host.children.sort(key=lambda c: (c.id in rank, rank.get(c.id, 0)))  # stabil: Rest bleibt sortiert
+    return doc
+
+
+def _json_matrix(raw: Any) -> Matrix | None:
+    m = _as_dict(raw)
+    if not m:
+        return None
+
+    def ids(value: Any) -> list[str]:
+        return [_str(v) for v in value if _str(v)] if isinstance(value, list) else []
+
+    cells = [
+        MatrixCell(row=_str(c.get("row")), column=_str(c.get("column") or c.get("col")), label=_str(c.get("label")))
+        for c in (m.get("cells") or [])
+        if isinstance(c, dict)
+    ]
+    return Matrix(
+        title=_str(m.get("title")),
+        owner=_str(m.get("owner")),
+        rows=ids(m.get("rows")),
+        columns=ids(m.get("columns")),
+        cells=cells,
+    )
+
+
+def _ttl_matrix(g: Graph, nodes: dict[str, Unit]) -> Matrix | None:
+    """``?m a orgt:Matrix; orgt:zeilen ( ... ); orgt:spalten ( ... ); orgt:verantwortlich ?u``."""
+    for s in _all_subjects(g):
+        if not any(_local(t) == "Matrix" for t in g.objects(s, RDF.type)):
+            continue
+
+        def lst(name: str, s: Any = s) -> list[str]:
+            for p, o in g.predicate_objects(s):
+                if _local(p) == name:
+                    return [nodes[str(x)].id for x in Collection(g, o) if str(x) in nodes]
+            return []
+
+        owner = next(
+            (nodes[str(o)].id for p, o in g.predicate_objects(s) if _local(p) == "verantwortlich" and str(o) in nodes),
+            "",
+        )
+        return Matrix(title=_label(g, s), owner=owner, rows=lst("zeilen"), columns=lst("spalten"))
+    return None
 
 
 def _derive_relations(doc: OrgDocument) -> OrgDocument:
@@ -301,6 +387,7 @@ def _parse_json(data: dict[str, Any], source_format: str) -> OrgDocument:
         source_format=source_format,
         organisations=roots,
         relations=_json_relations(data),
+        matrix=_json_matrix(data.get("matrix")),
     )
 
 
@@ -551,6 +638,7 @@ def _parse_ttl(text: str, source_format: str) -> OrgDocument:
         source_format=source_format,
         organisations=roots,
         relations=_ttl_relations(g, nodes),
+        matrix=_ttl_matrix(g, nodes),
     )
 
 

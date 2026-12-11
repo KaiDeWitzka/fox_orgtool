@@ -1,0 +1,183 @@
+{
+  "document": {
+    "title": "Projektorganisation Beispielprojekt",
+    "version": "2026-12-11",
+    "note": "Fiktives Beispiel für eine Matrix (D-75)"
+  },
+  "organisations": [
+    {
+      "id": "prj",
+      "type": "Projekt",
+      "name": "Beispielprojekt",
+      "altName": "PRJ",
+      "positions": [
+        {
+          "positionType": "Projektleitung",
+          "person": {
+            "name": "Person 1"
+          }
+        }
+      ],
+      "organisations": [
+        {
+          "id": "pl",
+          "type": "Projektleitung",
+          "name": "Operative Projektleitung",
+          "altName": "OPL",
+          "positions": [
+            {
+              "positionType": "Operative Projektleitung",
+              "person": {
+                "name": "Person 2"
+              }
+            }
+          ],
+          "organisations": [
+            {
+              "id": "pb",
+              "type": "Stabsstelle",
+              "name": "Projektbüro",
+              "altName": "PB",
+              "positions": [
+                {
+                  "positionType": "Leitung",
+                  "person": {
+                    "name": "Person 3"
+                  }
+                }
+              ],
+              "organisations": [
+                {
+                  "id": "pb-qs",
+                  "type": "Arbeitsgruppe",
+                  "name": "Qualitätssicherung",
+                  "altName": "QS",
+                  "positions": [
+                    {
+                      "positionType": "Leitung",
+                      "person": {
+                        "name": "Person 4"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "st-ein",
+              "type": "Stream",
+              "name": "Stream Einkauf",
+              "altName": "EIN",
+              "positions": [
+                {
+                  "positionType": "Stream-Leitung",
+                  "person": {
+                    "name": "Person 5"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "st-dat",
+              "type": "Stream",
+              "name": "Stream Daten",
+              "altName": "DAT",
+              "positions": [
+                {
+                  "positionType": "Stream-Leitung",
+                  "person": {
+                    "name": "Person 6"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "st-rol",
+              "type": "Stream",
+              "name": "Stream Rollout",
+              "altName": "ROL",
+              "positions": [
+                {
+                  "positionType": "Stream-Leitung",
+                  "person": {
+                    "name": "Person 7"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "sc-fa",
+              "type": "Schicht",
+              "name": "Fachanwendungen",
+              "altName": "FA",
+              "positions": [
+                {
+                  "positionType": "Schicht-Leitung",
+                  "person": {
+                    "name": "Person 8"
+                  }
+                },
+                {
+                  "positionType": "PMO"
+                }
+              ]
+            },
+            {
+              "id": "sc-pl",
+              "type": "Schicht",
+              "name": "Plattform",
+              "altName": "PL",
+              "positions": [
+                {
+                  "positionType": "Schicht-Leitung",
+                  "person": {
+                    "name": "Person 9"
+                  }
+                },
+                {
+                  "positionType": "PMO"
+                }
+              ]
+            },
+            {
+              "id": "sc-bt",
+              "type": "Schicht",
+              "name": "Betrieb",
+              "altName": "BT",
+              "positions": [
+                {
+                  "positionType": "Schicht-Leitung",
+                  "person": {
+                    "name": "Person 8"
+                  }
+                },
+                {
+                  "positionType": "PMO"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "isMainOrganisation": true,
+      "contact": {
+        "email": "projekt@example.org"
+      }
+    }
+  ],
+  "matrix": {
+    "title": "Streams × Schichten",
+    "owner": "pl",
+    "rows": [
+      "sc-fa",
+      "sc-pl",
+      "sc-bt"
+    ],
+    "columns": [
+      "st-ein",
+      "st-dat",
+      "st-rol"
+    ],
+    "cells": []
+  }
+}

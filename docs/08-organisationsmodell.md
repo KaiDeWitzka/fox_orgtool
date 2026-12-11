@@ -245,6 +245,24 @@ und, für eine Organisation außerhalb des Dokuments, `fromLabel` bzw. `toLabel`
 
 Ein vollständiges Beispiel steht in `examples/kommune-beispiel.json`.
 
+**Matrix (D-75):** Ein optionaler Block `matrix` beschreibt zwei sich kreuzende Linien. `rows`
+und `columns` sind Listen von Einheiten-IDs des Dokuments (Reihenfolge = Anzeige), `owner` ist
+die Einheit, unter der die Matrix steht (fehlt sie, gilt die Elterneinheit der ersten Zeile),
+`title` ist optional. `cells` ist für später reserviert (`row`, `column`, `label`). Unbekannte
+oder doppelte IDs fallen weg; ohne Zeile oder Spalte gibt es keine Matrix.
+
+```json
+"matrix": {
+  "title": "Streams × Schichten",
+  "owner": "pl",
+  "rows": ["sc-fa", "sc-pl", "sc-bt"],
+  "columns": ["st-ein", "st-dat", "st-rol"],
+  "cells": []
+}
+```
+
+Vollständig in `examples/matrix-beispiel.json`.
+
 ### TTL
 
 Das Tool liest Prädikate über ihren lokalen Namen, der Namensraum ist frei wählbar
@@ -254,6 +272,10 @@ Das Tool liest Prädikate über ihren lokalen Namen, der Namensraum ist frei wä
 `rechtsaufsicht`, `fachaufsicht`, `angebunden`. Eine Ressource, die keine Einheit des Dokuments ist, gilt als
 Organisation außerhalb und wird mit ihrem `rdfs:label` geführt. Ein Wert darf ein Literal oder
 eine Ressource mit Label sein (`orgt:traeger bundorgs:Bund`).
+
+Eine Matrix (D-75) ist eine Ressource vom Typ `orgt:Matrix` mit `rdfs:label`,
+`orgt:verantwortlich` (Einheit) sowie `orgt:zeilen` und `orgt:spalten` als RDF-Listen
+(`( <a> <b> )`) der Einheiten.
 
 ### Datenschutz
 

@@ -878,3 +878,19 @@ Abteilungsleiterebene nicht pseudonymisieren).
   schützen, aber die Zuordnung verfälschen.
 - **Standard bleibt „alle pseudonymisieren“.** Die Freigabe ist eine Datenschutzentscheidung
   des Hauses und nur für `admin` einstellbar.
+
+## D-75: W30 — Matrix-Organisation als Raster (2026-12-11, Kai: „Erstmal nur das Raster - später gibt es Aufgaben - Go!“)
+
+Anlass: Frage aus dem Kollegentest nach Matrix-Organisationen; Beispiel einer
+Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
+
+- **Eigene Angabe statt zweiter Unterstellung.** Jede Einheit behält genau eine übergeordnete
+  Einheit; die Matrix beschreibt nur, welche Einheiten sich als Zeilen und Spalten kreuzen.
+  So bleiben Baum, Bericht, Vergleich und Pseudonymisierung unverändert gültig.
+- **Raster als eigene Ansicht**, nicht als Querbeziehungen: 4 × 5 Kreuzungen wären 20 Linien.
+  Im SVG als ARIA-Tabelle (Spalten- und Zeilenköpfe), damit Screenreader das Raster lesen können.
+- **Zellen vorerst leer, im Format reserviert** (`cells` mit `row`, `column`, `label`), damit
+  Aufgaben später ohne Formatbruch dazukommen.
+- **Ordnung:** Matrix-Reihenfolge aus der Datei; eine manuelle Reihenfolge aus der
+  Detailansicht (D-73) hat Vorrang. Im Baum stehen Spalten und Zeilen gruppiert.
+- Das Beispiel im Repo ist fiktiv; die Vorlage von Kai bleibt außerhalb des Repos.

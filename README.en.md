@@ -43,7 +43,7 @@ attached to every GitHub release). All settings via `ORGT_*` environment variabl
 
 - Upload of single or multiple JSON/TTL files (drag & drop), history of all uploads
 - Interactive SVG map: zoom (mouse wheel/keys/buttons), pan, click/keyboard details per
-  unit (roles, deputies, purpose, contact), layouts "tree", "indented tree", "sunburst", "radial", "treemap" (W23) and "force" with drag & drop (W24/W26); order and colour per box, cross relations as dashed lines (W28)
+  unit (roles, deputies, purpose, contact), layouts "tree", "indented tree", "sunburst", "radial", "treemap" (W23) and "force" with drag & drop (W24/W26); order and colour per box, cross relations as dashed lines (W28); matrix organisation as a grid (W30)
 - Search across units/roles/purposes (client-side; server-side full text follows)
 - Consistency report ("Report" tab + `GET /api/documents/{uuid}/report`): Referat without leadership, duplicate leadership roles, N.N. markers, missing parent data
 - Export: SVG (file), PDF (A0–A4 selectable), JSON + TTL (W22), original file download

@@ -1,6 +1,6 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-10, main `3711ec4` — Release v1.0.8 (W28 D-73, W29 D-74, #95–#97). Fix auf `vibe/auswahl-tab-164fb6`: Organigramm-Auswahl oben bleibt im offenen Tab (Safari lud neu; Tab jetzt in der Adresse, replaceState statt location.hash, Suche wechselt erst beim Tippen). Offen aus dem Kollegentest: Matrix nur mit Beispiel.
+Stand: 2026-12-11, main `8be85cf` — Release v1.0.9. W30 Matrix-Organisation als Raster (D-75, Kai: „Erstmal nur das Raster - später gibt es Aufgaben - Go!“) auf `vibe/matrix-164fb6`. Später: Aufgaben in Matrix-Zellen.
 
 CI-Monitoring: alle PRs #25–#51 laufend beobachtet — durchgehend grün (gitleaks, codeql ×3, ci mit test 3.12/3.13 + docker, scan ×2). Von Vibe gefixt: PR #40 (Konflikt/D-Nummern nach #41/#42), #45 (prettier + D-42-Kollision), #48 (prettier nach main-Merge + D-44→D-45). Kampagne W0–W12 produktionsreif; alle Review-Runden R2–R10 erledigt; Release-Blocker (D-40) behoben und vom Reviewer bestätigt.
 

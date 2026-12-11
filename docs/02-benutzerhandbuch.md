@@ -531,3 +531,26 @@ im Editor zu bearbeiten (D-73). Das geht für JSON und TTL ab der Rolle `editor`
 - **Farben aus der Datei:** Seit W28 erscheinen Dokumentfarben (`layout.bgColor`) auch in der
   Karte im Browser. Vorher zeigte sie nur das PDF, weil die Kartenfarbe aus dem Stylesheet sie
   überdeckte.
+
+## 22. Matrix-Organisation (W30)
+
+Manche Organisationen kreuzen zwei Linien, etwa Schichten (Zeilen) und Streams (Spalten) einer
+Programmorganisation (D-75). Das Tool zeigt das als Raster.
+
+- **Angabe in der Datei:** ein Block `matrix` mit Zeilen und Spalten als Einheiten-IDs, siehe
+  `docs/08-organisationsmodell.md` und `examples/matrix-beispiel.json`. Zeilen und Spalten sind
+  normale Einheiten des Dokuments (mit Posten, Kürzel, Farbe). Ohne diese Angabe ändert sich
+  nichts.
+- **Ansicht „Matrix“:** in der Ansichtsleiste wählbar, sobald das Dokument eine Matrix hat. Ein
+  Hinweis unter der Karte weist darauf hin. Oben stehen die Leitung bis zur verantwortlichen
+  Einheit als Balken, darunter das Raster mit Spalten- und Zeilenköpfen, rechts die übrigen
+  Einheiten unter der Leitung (z. B. ein Programmbüro). Köpfe und Balken sind wie im Baum
+  anklickbar und mit der Tastatur erreichbar; Screenreader lesen das Raster als Tabelle.
+- **Zellen:** vorerst leer. Die Datei kann schon Zellen mit `row`, `column` und `label` führen;
+  Aufgaben in den Zellen kommen in einer späteren Welle.
+- **Reihenfolge:** wie in der Datei. **◀ Nach links** / **Nach rechts ▶** in der Detailansicht
+  (Abschnitt 21) verschiebt auch Spalten und Zeilen im Raster.
+- **Baum:** Unter der verantwortlichen Einheit stehen erst die übrigen Einheiten, dann die
+  Spalten, dann die Zeilen, nicht mehr gemischt.
+- **Export:** SVG und PDF in der Ansicht „Matrix“ (PDF immer auf einer Seite), JSON und TTL
+  behalten die Angabe.

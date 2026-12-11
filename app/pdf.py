@@ -30,6 +30,7 @@ from .layout import (
     TM_HEAD,
     Arc,
     Box,
+    MatrixLayout,
     RadialLayout,
     SunLabel,
     box_lines,
@@ -38,6 +39,7 @@ from .layout import (
     knee_bus_y,
     knee_edges,
     make_layout,
+    matrix_layout,
     polar,
     spine_groups,
     spine_start,
@@ -166,6 +168,11 @@ def _render_pdf(
     c.setSubject(f"Organigramm, Version {doc.version or '-'}")
     c.setCreator(f"fox_orgtool v{__version__}")
 
+    if layout == "matrix" and doc.matrix is not None:  # D-75: Matrix immer auf einer Seite
+        _draw_matrix_page(c, doc, matrix_layout(doc, with_positions=True), pw, ph, scheme)
+        c.showPage()
+        c.save()
+        return buf.getvalue()
     pages = _paginate(doc)
     for i, roots in enumerate(pages):
         ids = {u.id for r in roots for u in r.iter_units()}
@@ -269,6 +276,37 @@ def _draw_page(
         _draw_box(c, unit, box, sub, scheme)
     c.restoreState()
     _draw_footer(c, pw, ph, page_no, page_count)
+
+
+def _draw_matrix_page(
+    c: canvas.Canvas, doc: OrgDocument, layout: MatrixLayout, pw: float, ph: float, scheme: str
+) -> None:
+    """Matrix (D-75): Leitung, Raster mit Koepfen und leeren Zellen, Seitenleiste."""
+    header_h, footer_h = 40.0, 24.0
+    avail_w = pw - 2 * PDF_MARGIN * _MM
+    avail_h = ph - header_h - footer_h - 2 * PDF_MARGIN * _MM
+    scale = _fit_scale(layout.width, layout.height, avail_w, avail_h)
+    c.saveState()
+    _draw_header(c, doc, doc, pw, ph, 1, 1)
+    c.translate(PDF_MARGIN * _MM, ph - header_h - PDF_MARGIN * _MM)
+    c.scale(scale, scale)
+    units = {u.id: u for u in doc.iter_units()}
+    for _rid, _cid, box in layout.cells:
+        c.setFillColor(_k().parent)
+        c.setStrokeColor(_k().line)
+        c.setLineWidth(1.0)
+        c.setDash([4, 3], 0)
+        c.roundRect(box.x, -box.bottom, box.w, box.h, 6, stroke=1, fill=1)
+        c.setDash()
+    if doc.matrix is not None and doc.matrix.title:
+        c.setFillColor(_k().mut)
+        c.setFont("Vera-Bold", 11)
+        c.drawString(layout.grid.x + 4, -layout.grid.y - 16, _clip(doc.matrix.title, 40))
+    for uid in [*layout.bars, *(i for i, _d in layout.side), *layout.columns, *layout.rows]:
+        unit = units.get(uid)
+        if unit is not None:
+            _draw_box(c, unit, layout.boxes[uid], doc, scheme)
+    c.restoreState()
 
 
 def _draw_treemap_page(

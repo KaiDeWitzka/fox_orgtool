@@ -477,6 +477,8 @@ const I18N = {
     pk_unterabteilung: "bis Unterabteilungs- und Referatsgruppenleitung",
     st_pseudo_klartext_hint: "Nur Leitungsposten und ihre Vertretung in Linien- und Leitungseinheiten. Persönliche Referent:innen, Sekretariate, Stäbe und Beauftragte bleiben pseudonymisiert.",
     pseudo_rule: "Pseudonyme: {sample} … · Im Klartext: {level} (änderbar unter Einstellungen)",
+    layout_matrix: "Matrix",
+    matrix_hint: "Dieses Organigramm enthält eine Matrix: In der Ansichtsleiste „Matrix“ wählen, um das Raster zu sehen.",
   },
   en: {
     skip: "Skip to content",
@@ -953,6 +955,8 @@ const I18N = {
     pk_unterabteilung: "down to head of sub-directorate or Referatsgruppe",
     st_pseudo_klartext_hint: "Only head posts and their deputies in line and leadership units. Personal assistants, secretariats, staff units and commissioners stay pseudonymised.",
     pseudo_rule: "Pseudonyms: {sample} … · Plain text: {level} (change under Settings)",
+    layout_matrix: "Matrix",
+    matrix_hint: "This org chart contains a matrix: choose \"Matrix\" in the view bar to see the grid.",
   },
 };
 
