@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### W31: Online-Hilfe im Tool (D-76)
+
+- **Neu:** `/help` (de) und `/help/en` rendern das komplette Benutzerhandbuch (docs/02, gespiegelt nach `app/assets/help/`) direkt in der App — Link unten in der Seitenleiste; Login-Pflicht wie der Rest, CSP-konform (serverseitiges Rendering mit markdown-it-py, kein Inline-JS)
+- Tests: `tests/test_help.py` (Login-Pflicht, Rendering de/en, Spiegel-Deckung docs/02); Handbuch de/en nennt die Hilfe
+
 ## [1.1.0] — 2026-12-10
 
 ### Fix: Matrix-Angabe wird geprüft statt still verworfen (D-75)

@@ -369,7 +369,7 @@ der Name, darunter fett die Person mit Amtsbezeichnung. Das Werkzeug liest das s
 
 - Der **Typ** kommt aus dem Kopfwort oder dem Kürzel („S 1“ ist ein Referat, „SB I“ eine
   Unterabteilung), die **Person** nur aus der fetten Zeile mit Amtsbezeichnung (MinDir, MinR, RD,
-  ORR, TB …). „N.N.“ wird zum unbesetzten Posten, ein Stern mit Fußnote („* Ansprechperson bis
+  ORR, TB …). „N.N.“ wird zum unbesetzten Posten, ein Stern mit Fußnote („\* Ansprechperson bis
   auf Weiteres“) zur Bemerkung am Posten.
 - Leitungskästen (Minister, Staatssekretär, Parlamentarische Staatssekretäre) liefern Titel, Person,
   „Pers. Ref.“ und die Zuständigkeit „(Abteilungen …)“. Beim Staatssekretär stehen die genannten

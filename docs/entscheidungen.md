@@ -896,3 +896,9 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - Das Beispiel im Repo ist fiktiv; die Vorlage von Kai bleibt außerhalb des Repos.
 - Nachtrag (2026-12-11, Kai: „Ja bitte“): Was beim Einlesen der Matrix wegfällt, wird gemeldet
   (Bericht, Editor-Prüfung, Hinweis unter der Karte) statt still verworfen.
+
+## D-76: W31 — Online-Hilfe im Tool (2026-12-12, Kai: „Das Benutzerhandbuch soll als Onlinehilfe existieren“)
+
+- **Umsetzung:** `/help` (de) + `/help/en` rendern `docs/02-benutzerhandbuch*.md` serverseitig (markdown-it-py, commonmark+tables, raw HTML escaped) aus `app/assets/help/` (Spiegel, weil das Image nur `app/` enthält); Link in der Seitenleiste; Login-Pflicht wie die App, STATIC_HEADERS/CSP greifen global
+- **Drift-Schutz:** Test `test_help_spiegel_deckt_docs02_ab` vergleicht Spiegel byte-gleich mit docs/02
+- **Tests:** `tests/test_help.py` (303 ohne Session, 200 + Inhalt + CSP mit Session, de/en)

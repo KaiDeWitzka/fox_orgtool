@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from fastapi import FastAPI, Request, Response
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import api, api_v1, branding, db, pseudonym
@@ -103,6 +103,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/login", include_in_schema=False)
     def login_page() -> FileResponse:
         return FileResponse(STATIC_DIR / "login.html")
+
+    @app.get("/help", include_in_schema=False)
+    def help_de() -> HTMLResponse:
+        """Online-Hilfe (W31, D-76): Benutzerhandbuch de."""
+        from .help import help_page
+
+        return HTMLResponse(help_page("de"))
+
+    @app.get("/help/en", include_in_schema=False)
+    def help_en() -> HTMLResponse:
+        """Online-Hilfe (W31, D-76): Benutzerhandbuch en."""
+        from .help import help_page
+
+        return HTMLResponse(help_page("en"))
 
     @app.get("/branding.css", include_in_schema=False)
     def branding_css(request: Request) -> Response:
