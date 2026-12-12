@@ -934,3 +934,9 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Bedienung:** zwei Gruppen (`fieldset` mit `legend` „Zeilen“ und „Spalten“), je ein Kontrollkästchen pro Einheit in Baum-Reihenfolge, eingerückt nach Tiefe, beschriftet mit Name und Kürzel. Interne Schlüssel (`u1` …) sieht niemand mehr, auch nicht in der Auswahl der verantwortlichen Einheit
 - **Daten:** Der Browser schickt `matrix_rows`/`matrix_columns` als Listen in Baum-Reihenfolge; Einheiten, die im Schritt „Einheiten“ entfernt wurden, fallen heraus. Server unverändert (verstand Listen schon, D-78)
 - **Prüfung:** leere Liste wird im Schritt gemeldet, Fokus auf dem ersten Häkchen; Anhaken nimmt die Fehlermarkierung weg
+
+## D-82: W37 — Deutsche Oberfläche siezt (2026-12-12, Kai: „ja bitte“ auf die Frage, die Oberfläche einheitlich auf „Sie“ umzustellen)
+
+- **Regel:** Alle deutschen Texte der Oberfläche siezen, wie Benutzer- und Technikhandbuch. Kurze Anweisungen ohne Anrede („Bitte prüfen:“, „Bitte den Träger wählen.“) bleiben erlaubt
+- **Umfang:** elf Texte in `i18n.js` und ihre Vorbelegungen in `index.html`; Server-Meldungen enthielten keine Du-Form
+- **Absicherung:** `tests/test_anrede.py` (Du-Pronomen und Aufforderungen in Du-Form am Satzanfang)

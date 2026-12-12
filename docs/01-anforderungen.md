@@ -216,3 +216,7 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 ## Welle 36 (W36) — Matrix-Raster zum Anhaken (D-81)
 
 - Zeilen und Spalten des Rasters im Assistenten per Liste wählen statt Schlüssel einzutippen
+
+## Welle 37 (W37) — Einheitliche Anrede (D-82)
+
+- Deutsche Oberfläche siezt durchgehend, abgesichert durch einen Test
