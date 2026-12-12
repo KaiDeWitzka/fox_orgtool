@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Doku: Benutzerhandbuch auf Stand v1.1.2
+
+- Alle Bildschirmfotos neu (Version 1.1.2, einzeilige Kopfzeile); neues Bild vom Schritt **Matrix-Raster** mit den Listen zum Anhaken (W36), de und en, auch in der Online-Hilfe
+- Abschnitt 4: lange Namen in der Auswahl oben enden mit „…“, der volle Name erscheint beim Zeigen mit der Maus (W35)
+- Kleinkorrekturen: Schließen-Knopf als „✕“ wie in der Oberfläche, einheitlich „Sie“ im Matrix-Absatz
+
 ### W36: Matrix-Raster im Assistenten zum Anhaken (D-81)
 
 - **Neu:** Im Schritt **Matrix-Raster** wählt man Zeilen und Spalten in zwei Listen zum Anhaken statt interne Schlüssel wie `u1, u2` einzutippen. Die Listen zeigen alle Einheiten in Baum-Reihenfolge, eingerückt und mit Kürzel; eine Einheit darf in beiden stehen. Die verantwortliche Einheit erscheint ebenfalls mit Kürzel statt Schlüssel

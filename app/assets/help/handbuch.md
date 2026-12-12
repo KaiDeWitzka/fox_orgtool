@@ -49,7 +49,7 @@ anmelden. **Abmelden** steht unten in der Seitenleiste.
   und das Menü **Exportieren**.
 - **Karte:** nimmt die ganze Fläche ein. Unten schwebt die **Ansichtsleiste** mit Ansicht,
   Farbschema, Querbeziehungen und Zoom.
-- **Detailansicht:** erscheint rechts, sobald Sie eine Einheit wählen, und schließt mit **×**
+- **Detailansicht:** erscheint rechts, sobald Sie eine Einheit wählen, und schließt mit **✕**
   oder `Esc`.
 - **Verlauf:** die Tabelle aller Stände steht unter der Karte.
 
@@ -67,8 +67,9 @@ wie aus einem PDF wieder ein bearbeitbares Organigramm wird, steht in Abschnitt 
 
 **Auswählen:** Die Liste **aktuelles Organigramm** oben zeigt zuerst die freigegebenen Stände,
 darunter alle übrigen, neueste zuerst, jeweils mit Name, Version, Datum, Format und einer kurzen
-ID. Beim Öffnen der App erscheint das zuletzt angesehene Organigramm, sonst der neueste
-freigegebene Stand. **×** hebt die Auswahl auf.
+ID. Ist der Name zu lang für die Kopfzeile, endet er mit „…“; den vollen Namen sehen Sie,
+wenn Sie mit der Maus darauf zeigen. Beim Öffnen der App erscheint das zuletzt angesehene Organigramm, sonst der neueste
+freigegebene Stand. **✕** hebt die Auswahl auf.
 
 **Verlauf:** Die Tabelle unter der Karte listet alle Stände mit Status, Format, Zahl der
 Einheiten und Posten und dem Datum, an dem der Stand gelöscht wird. Aktionen je Zeile:
@@ -250,10 +251,12 @@ Der Bereich **Erstellen** bietet zwei Wege.
    speichern**.
 
 Bei einer Matrix-Organisation folgt nach **Posten und Kontakt** der Schritt **Matrix-Raster**,
-**Prüfen und speichern** wird dann zu Schritt 6. Im Raster gibst du einen Titel ein, wählst die
-verantwortliche Einheit und hakst in den Listen **Zeilen** und **Spalten** die Einheiten an, die das
+**Prüfen und speichern** wird dann zu Schritt 6. Im Raster geben Sie einen Titel ein, wählen die
+verantwortliche Einheit und haken in den Listen **Zeilen** und **Spalten** die Einheiten an, die das
 Raster bilden. Die Listen zeigen alle Einheiten aus dem Schritt **Einheiten** mit Kürzel und
 eingerückt wie im Baum. Eine Einheit darf in beiden Listen stehen. Die Zellen bleiben vorerst leer.
+
+![Der Schritt Matrix-Raster mit Titel, verantwortlicher Einheit und den Listen Zeilen und Spalten, in denen je zwei Einheiten angehakt sind](screenshots/assistent-matrix.de.png)
 
 Jeder Schritt wird vor dem Weitergehen geprüft. Die Eingaben liegen nur im Browser; Neuladen der
 Seite verwirft sie.
