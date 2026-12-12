@@ -207,3 +207,8 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Benutzerhandbuch für die Arbeit mit der App, mit Bildern, auch als Online-Hilfe
 - Technikhandbuch für Installation, Betrieb, Konfiguration und Schnittstellen
 - Beide auf Deutsch und Englisch
+
+## Welle 35 (W35) — Kopfzeile und Compose (D-80)
+
+- Kopfzeile auf Desktop-Breiten einzeilig, bei schmalen Fenstern weiter umbrechend
+- Alle Einstellungen in `docker-compose.yml`

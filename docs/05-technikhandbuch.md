@@ -94,9 +94,8 @@ Alle Einstellungen sind Umgebungsvariablen mit dem Präfix `ORGT_`. Vorlage: `.e
 also nur der Startwert. Ungültige gespeicherte Werte werden mit einer Warnung im Log ignoriert.
 `GET /api/settings` liefert nur die änderbaren Werte, nie Geheimnisse.
 
-`docker-compose.yml` reicht nur die Variablen für Betrieb, Anmeldung, Sprache, Thema und Uploads
-durch; die übrigen gelten mit ihrem Standard oder werden im Tab gesetzt. Wer sie per Umgebung
-setzen will, ergänzt sie im Block `x-orgt-env`.
+`docker-compose.yml` reicht alle Variablen mit ihrem Standard durch (Block `x-orgt-env`); eigene
+Werte gehören in `.env`. Ein Test hält die Compose-Datei mit `app/config.py` gleich.
 
 **Hinter einem Reverse Proxy:** TLS am Proxy beenden, die App nur intern erreichbar machen und
 `ORGT_FORWARDED_ALLOW_IPS` auf die IP des Proxys setzen. Der Proxy muss den `Host`-Header

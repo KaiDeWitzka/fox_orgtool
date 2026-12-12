@@ -1,5 +1,5 @@
 x-orgt-env: &orgt-env
-  # Vollstaendige Liste aller ORGT_*-Variablen aus app/config.py
+  # Vollstaendige Liste aller ORGT_*-Variablen aus app/config.py (Test: test_compose_reicht_alle_einstellungen_durch)
   ORGT_DATA_DIR: /data
   ORGT_HOST: ${ORGT_HOST:-0.0.0.0}
   ORGT_PORT: ${ORGT_PORT:-8477}
@@ -11,6 +11,13 @@ x-orgt-env: &orgt-env
   ORGT_MAX_UPLOAD_MB: ${ORGT_MAX_UPLOAD_MB:-25}
   ORGT_MAX_FILES_PER_REQUEST: ${ORGT_MAX_FILES_PER_REQUEST:-20}
   ORGT_FORWARDED_ALLOW_IPS: ${ORGT_FORWARDED_ALLOW_IPS:-}
+  # Laufzeit-Einstellungen: nur Startwert, im Tab "Einstellungen" Gespeichertes gewinnt (D-38)
+  ORGT_RETENTION_DAYS: ${ORGT_RETENTION_DAYS:-90}
+  ORGT_MAX_DOCUMENTS: ${ORGT_MAX_DOCUMENTS:-20}
+  ORGT_BRAND_MAP: ${ORGT_BRAND_MAP:-true}
+  ORGT_BRAND_EXPORT: ${ORGT_BRAND_EXPORT:-false}
+  ORGT_PSEUDONYM_VORLAGE: ${ORGT_PSEUDONYM_VORLAGE:-Person {n}}
+  ORGT_PSEUDONYM_KLARTEXT_BIS: ${ORGT_PSEUDONYM_KLARTEXT_BIS:-keine}
   TZ: ${TZ:-Europe/Berlin}
 
 services:

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### W35: Einzeilige Kopfzeile, vollständige Compose-Datei (D-80)
+
+- **Fix:** Die Kopfzeile bleibt ab 1280 px Breite auf Deutsch und Englisch einzeilig (vorher brachen „Exportieren“ bzw. Suche in eine zweite Zeile um). Organigramm-Auswahl und Suche passen ihre Breite an, lange Titel enden mit „…“, der volle Titel steht im Tooltip. Bei schmalen Fenstern bricht die Kopfzeile weiter um, bei 320 px ohne Überlauf
+- **Fix:** `docker-compose.yml` reicht jetzt alle `ORGT_*`-Einstellungen mit ihrem Standard durch (es fehlten Aufbewahrung, Höchstzahl, Branding und Pseudonymisierung)
+- Handbuchbilder mit der neuen Kopfzeile erneuert
+- Tests: `tests/test_kopfzeile.py` (Layout-Regeln), UI-DOM (Tooltip), `test_compose_reicht_alle_einstellungen_durch`
+
 ### W34: Zwei Handbücher – Benutzer und Technik (D-79)
 
 - **Benutzerhandbuch neu** (`docs/02-benutzerhandbuch.md` + `.en.md`): aufgabenorientiert in 19 Abschnitten von der Anmeldung bis zu häufigen Fragen, mit 11 aktuellen Bildschirmfotos je Sprache (fiktive Beispieldaten), ohne Technikdetails. Das bisherige bebilderte Handbuch (`07-benutzerhandbuch-bilder`) ist darin aufgegangen

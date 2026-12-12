@@ -93,9 +93,8 @@ table of the database and wins over the environment on the next start. The envir
 the initial value. Invalid stored values are ignored with a warning in the log.
 `GET /api/settings` only returns the changeable values, never secrets.
 
-`docker-compose.yml` only passes through the variables for operation, sign-in, language, theme and
-uploads; the others apply with their defaults or are set in the tab. To set them via the
-environment, add them to the `x-orgt-env` block.
+`docker-compose.yml` passes through all variables with their defaults (block `x-orgt-env`); your
+own values go into `.env`. A test keeps the Compose file in line with `app/config.py`.
 
 **Behind a reverse proxy:** terminate TLS at the proxy, make the app reachable internally only and
 set `ORGT_FORWARDED_ALLOW_IPS` to the proxy's IP. The proxy must pass the `Host` header unchanged,
