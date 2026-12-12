@@ -90,7 +90,14 @@ def test_bild_pfad_nur_aus_fester_liste() -> None:
 
     namen = _bilder()
     assert "uebersicht.de.png" in namen and len(namen) >= 20
-    assert bild_pfad("uebersicht.de.png") is namen["uebersicht.de.png"]
-    assert bild_pfad("uebersicht.de.png").parent == BILDER_DIR
-    for boese in ("../handbuch.md", "/etc/passwd", "bilder/uebersicht.de.png", ""):
+    assert bild_pfad("uebersicht.de.png") == namen["uebersicht.de.png"].resolve()
+    assert bild_pfad("uebersicht.de.png").parent == BILDER_DIR.resolve()
+    for boese in (
+        "../handbuch.md",
+        "/etc/passwd",
+        "bilder/uebersicht.de.png",
+        "..%2Fhandbuch.md",
+        "uebersicht.de.png/..",
+        "",
+    ):
         assert bild_pfad(boese) is None

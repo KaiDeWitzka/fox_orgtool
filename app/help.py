@@ -30,8 +30,18 @@ def _bilder() -> dict[str, Path]:
 
 
 def bild_pfad(name: str) -> Path | None:
-    """Pfad eines Hilfe-Bildes oder None, wenn der Name nicht in der festen Liste steht."""
-    return _bilder().get(name)
+    """Pfad eines Hilfe-Bildes oder None, wenn der Name nicht in der festen Liste steht.
+
+    CodeQL-Härtung (Alert auf /help/bilder/{name}): selbst wenn ein Name durchkäme, darf
+    der aufgelöste Pfad nur direkt im Bilder-Ordner liegen — kein ../, kein Unterordner.
+    """
+    path = _bilder().get(name)
+    if path is None:
+        return None
+    resolved = path.resolve()
+    if resolved.parent != BILDER_DIR.resolve():
+        return None
+    return resolved
 
 
 @lru_cache(maxsize=4)
