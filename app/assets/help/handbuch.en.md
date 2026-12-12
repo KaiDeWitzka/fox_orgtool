@@ -46,7 +46,7 @@ at the bottom of the sidebar.
   **Export** menu.
 - **Map:** takes up the whole area. At the bottom floats the **view bar** with layout, colour
   scheme, cross relations and zoom.
-- **Details:** appear on the right as soon as you select a unit and close with **×** or `Esc`.
+- **Details:** appear on the right as soon as you select a unit and close with **✕** or `Esc`.
 - **History:** the table of all versions is below the map.
 
 The current org chart at the top applies to all areas: Report, Editor, Pseudonymize and Approval
@@ -62,8 +62,9 @@ made accessible when it is uploaded; how to turn a PDF back into an editable org
 described in section 13.
 
 **Select:** the **current org chart** list at the top shows the approved versions first, then all
-others, newest first, each with name, version, date, format and a short ID. When you open the app,
-the org chart you viewed last appears, otherwise the newest approved version. **×** clears the
+others, newest first, each with name, version, date, format and a short ID. If the name is too long
+for the header, it ends with “…”; point at it with the mouse to see the full name. When you open the app,
+the org chart you viewed last appears, otherwise the newest approved version. **✕** clears the
 selection.
 
 **History:** the table below the map lists all versions with status, format, number of units and
@@ -244,6 +245,8 @@ save** becomes step 6. In the grid you enter a title, choose the responsible uni
 that form the grid in the lists **Rows** and **Columns**. The lists show all units from the step
 **Units** with their abbreviation, indented as in the tree. A unit may be in both lists. The cells
 stay empty for now.
+
+![The step Matrix grid with title, responsible unit and the lists Rows and Columns, each with two units ticked](screenshots/assistent-matrix.en.png)
 
 Each step is checked before you continue. The entries only live in the browser; reloading the
 page discards them.
