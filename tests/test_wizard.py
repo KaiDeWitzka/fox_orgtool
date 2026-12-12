@@ -259,3 +259,54 @@ def test_email_pruefung_ohne_redos() -> None:
     start = time.perf_counter()
     assert not valid_email("!@!." + "!." * 20000 + "@")
     assert time.perf_counter() - start < 0.05
+
+
+# --- W33/D-78: Assistent kann Matrix-Organisationen erstellen (Schritt 1: ja/nein) ---------
+
+
+def _matrix_payload() -> dict[str, Any]:
+    p = _durchlauf_bund()
+    p["matrix"] = True
+    p["matrix_title"] = "Streams x Schichten"
+    p["matrix_owner"] = "a1"
+    p["matrix_rows"] = ["a1", "s1"]
+    p["matrix_columns"] = "a1, r1"
+    return p
+
+
+def test_matrix_durchlauf_erzeugt_matrix_im_dokument() -> None:
+    doc = build_wizard_document(_matrix_payload())
+    assert doc.matrix is not None
+    assert doc.matrix.owner == "a1"
+    assert doc.matrix.rows == ["a1", "s1"]
+    assert doc.matrix.columns == ["a1", "r1"]
+    assert doc.matrix.cells == []
+    # Round-Trip: serialisieren + parsen behaelt die Matrix (JSON und TTL)
+    for fmt in ("json", "ttl"):
+        back = parse_document(f"m.{fmt}", serialize(doc, fmt))
+        assert back.matrix is not None and back.matrix.owner == "a1"
+        assert back.matrix.rows == ["a1", "s1"] and back.matrix.columns == ["a1", "r1"]
+
+
+def test_ohne_matrix_flag_kein_matrix() -> None:
+    doc = build_wizard_document(_durchlauf_bund())
+    assert doc.matrix is None
+
+
+def test_matrix_regeln_werden_erzwungen() -> None:
+    p = _matrix_payload()
+    p["matrix_rows"] = ["a1", "unbekannt"]
+    with pytest.raises(WizardError):
+        build_wizard_document(p)
+    p = _matrix_payload()
+    p["matrix_columns"] = ["a1", "a1"]
+    with pytest.raises(WizardError):
+        build_wizard_document(p)
+    p = _matrix_payload()
+    p["matrix_owner"] = "gibtsnicht"
+    with pytest.raises(WizardError):
+        build_wizard_document(p)
+    p = _matrix_payload()
+    p["matrix_rows"] = []
+    with pytest.raises(WizardError):
+        build_wizard_document(p)

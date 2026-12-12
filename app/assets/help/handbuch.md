@@ -399,6 +399,9 @@ einträgst. Jeder Schritt wird geprüft, bevor es weitergeht; Fehler stehen oben
 **Bitte prüfen**, der Cursor springt in das betroffene Feld.
 
 1. **Organisation.** Name und Träger sind Pflicht (Bund, Land, Kommune, mittelbare Verwaltung).
+   Hake außerdem **Matrix-Organisation** an, wenn das Organigramm als Matrix dargestellt werden
+   soll (W33): Dann folgt nach den Einheiten ein sechster Schritt **Matrix-Raster** mit Titel,
+   verantwortlicher Einheit sowie Zeilen und Spalten (Schlüssel der Einheiten, kommagetrennt).
    Je nach Träger kommen Behördenstufe (Bund, Land), Bundesland (Land, Kommune), Gemeindeschlüssel
    (Kommune) oder Rechtsform (mittelbar) dazu. Titel und Version sind vorbelegt.
 2. **Ebenen.** Die Ebenen unter der Leitung, etwa im Bund Leitungsfunktion, Abteilung,

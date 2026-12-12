@@ -905,6 +905,13 @@ check("Erstellen: Einstieg Aus PDF vorgewaehlt, Assistent verborgen", doc.queryS
 doc.querySelector("#create-mode-wiz").click();
 await sleep(60);
 check("Assistent: laedt Vorlagen, Schritt 1 aktiv", calls.some((c) => c.url === "/api/create/vorlagen") && !doc.querySelector("#create-wiz").hidden && doc.querySelector("#create-pdf").hidden && doc.querySelector('#wiz-steps [aria-current="step"]').textContent === "Organisation");
+// W33/D-78: Matrix-Organisation in Schritt 1 -> 6 Schritte, Schritt 6 fuers Raster
+doc.querySelector("#wiz-matrix").click();
+await sleep(30);
+check("Assistent: Matrix-Organisation angehakt -> 6 Schritte", doc.querySelectorAll("#wiz-steps li").length === 6 && !!doc.querySelector('.wiz-step[data-step="6"]'));
+doc.querySelector("#wiz-matrix").click();
+await sleep(30);
+check("Assistent: Matrix abgewählt -> wieder 5 Schritte", doc.querySelectorAll("#wiz-steps li").length === 5);
 const checksBefore = calls.filter((c) => c.url === "/api/create/check").length;
 doc.querySelector("#wiz-next").click();
 await sleep(30);

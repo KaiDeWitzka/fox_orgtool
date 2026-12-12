@@ -95,7 +95,8 @@ def test_reihenfolge_aus_der_detailansicht_gilt_im_raster() -> None:
 def test_unbekannte_und_doppelte_ids_fallen_weg() -> None:
     doc = _doc({"rows": ["sc-a", "gibtsnicht", "sc-a"], "columns": ["st-ki", "sc-a"]})
     assert doc.matrix is not None
-    assert (doc.matrix.rows, doc.matrix.columns) == (["sc-a"], ["st-ki"])
+    # W33: doppelt nur innerhalb derselben Liste; dieselbe ID darf zugleich Zeile und Spalte sein
+    assert (doc.matrix.rows, doc.matrix.columns) == (["sc-a"], ["st-ki", "sc-a"])
     assert doc.matrix.owner == "opl"  # ohne Angabe: Elterneinheit der ersten Zeile
 
 

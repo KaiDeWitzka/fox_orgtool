@@ -907,3 +907,10 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 
 - **Verhalten:** Dokument mit `matrix`-Angabe wird in der Ansicht „Matrix“ geöffnet (Default-Wechsel in `syncMatrixOption`, app.js); ohne Matrix weiter Baum; manuelle Layout-Wahl bleibt beim Dokumentwechsel bestehen
 - **Test:** UI-DOM `tests/ui_dom_check.mjs` (Auto-Sprung auf layout=matrix)
+
+## D-78: W33 — Assistent kann Matrix-Organisationen erstellen (2026-12-12, Kai: „Frag beim ersten Schritt des Assistenten nach ob es sich um eine Matrixorganisation handelt und wenn ja, dann passe die Schritte dafür an“)
+
+- **Verhalten:** Schritt 1 fragt „Matrix-Organisation (ja/nein)“; bei „ja“ kommt Schritt 6 „Matrix-Raster“ (Titel, verantwortliche Einheit, Zeilen/Spalten als kommagetrennte Einheiten-Schlüssel; Zellen bleiben reserviert leer wie in D-75). Dokument bekommt `matrix`-Angabe und öffnet dank W32 direkt in der Matrix-Ansicht
+- **Server:** `build_wizard_document` baut und prüft die Matrix (unbekannte/doppelte Schlüssel, fehlender Owner → WizardError); JSON+TTL-Roundtrip getestet
+- **Bugfix aus W30:** gleiche ID durfte bisher nicht zugleich Zeile und Spalte sein (wurde als „mehrfach“ verworfen); jetzt getrennt pro Liste geprüft
+- **Tests:** test_wizard.py +3, test_matrix\*.py angepasst, UI-DOM +2; Handbuch Abschnitt 17 de/en
