@@ -2087,6 +2087,12 @@
   function wizSteps() {
     return state.wiz && state.wiz.matrix ? 6 : 5;
   }
+  // D-78 Nachtrag: Die Felder liegen in festen Bereichen (data-step 1-6; 6 = Raster, 5 = Pruefen). Mit
+  // Matrix kommt das Raster vor "Pruefen und speichern", damit Vorschau und Speichern am Ende stehen.
+  function wizPanel(n) {
+    return state.wiz && state.wiz.matrix ? [1, 2, 3, 4, 6, 5][n - 1] : n;
+  }
+  const WIZ_MATRIX_STEP = 5; // Position des Rasters, wenn es eine Matrix gibt
   const WIZ_OTHER = "Sonstige Organisationseinheit";
   const WIZ_EXTRA_ROLES = ["Ständige:r Vertreter:in", "Persönliche:r Referent:in", "Sekretär:in", "Sachbearbeitung"];
 
@@ -2265,7 +2271,7 @@
   }
 
   function wizStepName(n) {
-    return t("wiz_step_" + n);
+    return t("wiz_step_" + wizPanel(n));
   }
 
   function renderWizard() {
@@ -2285,19 +2291,22 @@
       }
       list.appendChild(li);
     }
+    const panel = wizPanel(w.step);
     document.querySelectorAll("#wiz-form .wiz-step").forEach((fs) => {
-      const n = Number(fs.getAttribute("data-step"));
-      fs.hidden = n !== w.step;
-      $("#wiz-legend-" + n).textContent = t("wiz_step_of").replace("{n}", String(n)).replace("{total}", String(wizSteps())) + ": " + wizStepName(n);
+      const p = Number(fs.getAttribute("data-step"));
+      fs.hidden = p !== panel;
+      let n = 0;
+      for (let i = 1; i <= wizSteps(); i++) if (wizPanel(i) === p) n = i;
+      if (n) $("#wiz-legend-" + p).textContent = t("wiz_step_of").replace("{n}", String(n)).replace("{total}", String(wizSteps())) + ": " + wizStepName(n);
     });
     $("#wiz-back").disabled = w.step === 1;
     $("#wiz-next").hidden = w.step === wizSteps();
     $("#wiz-save").hidden = w.step !== wizSteps();
-    if (w.step === 1) renderWizOrg();
-    if (w.step === 2) renderWizLevels();
-    if (w.step === 3) renderWizTree();
-    if (w.step === 4) renderWizPosts();
-    if (w.step === 6) renderWizMatrix();
+    if (panel === 1) renderWizOrg();
+    if (panel === 2) renderWizLevels();
+    if (panel === 3) renderWizTree();
+    if (panel === 4) renderWizPosts();
+    if (panel === 6) renderWizMatrix();
   }
 
   // Schritt 1: Organisation
@@ -2353,7 +2362,9 @@
     const o = () => state.wiz.org;
     $("#wiz-matrix").addEventListener("change", (ev) => {
       state.wiz.matrix = ev.target.checked;
-      if (!state.wiz.matrix && state.wiz.step > 5) state.wiz.step = 5;
+      // Ab Schritt 5 verschieben sich die Schritte: dorthin nur wieder ueber "Weiter"
+      state.wiz.max = Math.min(state.wiz.max, 4);
+      if (state.wiz.step > 4) state.wiz.step = 4;
       renderWizard();
     });
     for (const id of ["wiz-matrix-title", "wiz-matrix-rows", "wiz-matrix-cols"]) {
@@ -2654,6 +2665,10 @@
     if (step === 3) {
       for (const u of w.units) if (!u.name.trim()) errs.push([t("wiz_err_unit_name"), `wiz-u-${u.key}-name`]);
     }
+    if (step === 6) {
+      if (!String(w.matrixRows || "").trim()) errs.push([t("wiz_err_matrix_rows"), "wiz-matrix-rows"]);
+      if (!String(w.matrixCols || "").trim()) errs.push([t("wiz_err_matrix_cols"), "wiz-matrix-cols"]);
+    }
     if (step === 4) {
       const all = [{ unit: w.org, key: "org" }].concat(w.units.map((u) => ({ unit: u, key: u.key })));
       for (const { unit, key } of all) {
@@ -2688,10 +2703,14 @@
   }
 
   async function wizServerCheck(preview) {
+    const w = state.wiz;
+    // D-78 Nachtrag: das Raster erst pruefen, wenn sein Schritt erreicht ist (vorher fehlen Zeilen/Spalten)
+    const extra = { preview: !!preview };
+    if (w.matrix && w.step < WIZ_MATRIX_STEP) extra.matrix = false;
     return apiJson("/api/create/check", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(wizPayload({ preview: !!preview })),
+      body: JSON.stringify(wizPayload(extra)),
     });
   }
 
@@ -2705,13 +2724,13 @@
     $("#wiz-reset").textContent = t("wiz_reset");
     if (target > w.step) {
       for (let s = w.step; s < target; s++) {
-        const errs = wizLocalErrors(s);
+        const errs = wizLocalErrors(wizPanel(s));
         if (errs.length) {
           if (s !== w.step) {
             w.step = s;
             renderWizard();
           }
-          if (s === 4) renderWizPosts();
+          if (wizPanel(s) === 4) renderWizPosts();
           wizShowErrors(errs);
           return;
         }

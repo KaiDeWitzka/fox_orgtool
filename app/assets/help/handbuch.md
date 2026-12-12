@@ -249,9 +249,10 @@ Der Bereich **Erstellen** bietet zwei Wege.
 5. **Prüfen und speichern:** Zusammenfassung, Hinweise und Vorschau, dann **In den Verlauf
    speichern**.
 
-Bei einer Matrix-Organisation folgt nach den Einheiten der Schritt **Matrix-Raster**: Titel,
-verantwortliche Einheit sowie Zeilen und Spalten als Schlüssel der Einheiten, durch Kommas
-getrennt. Die Zellen bleiben vorerst leer.
+Bei einer Matrix-Organisation folgt nach **Posten und Kontakt** der Schritt **Matrix-Raster**,
+**Prüfen und speichern** wird dann zu Schritt 6. Im Raster gibst du Titel, verantwortliche Einheit
+sowie Zeilen und Spalten als Schlüssel der Einheiten ein, durch Kommas getrennt; die Schlüssel
+stehen in der Auswahl der verantwortlichen Einheit in Klammern. Die Zellen bleiben vorerst leer.
 
 Jeder Schritt wird vor dem Weitergehen geprüft. Die Eingaben liegen nur im Browser; Neuladen der
 Seite verwirft sie.

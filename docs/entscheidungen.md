@@ -914,6 +914,7 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Server:** `build_wizard_document` baut und prüft die Matrix (unbekannte/doppelte Schlüssel, fehlender Owner → WizardError); JSON+TTL-Roundtrip getestet
 - **Bugfix aus W30:** gleiche ID durfte bisher nicht zugleich Zeile und Spalte sein (wurde als „mehrfach“ verworfen); jetzt getrennt pro Liste geprüft
 - **Tests:** test_wizard.py +3, test_matrix\*.py angepasst, UI-DOM +2; Handbuch Abschnitt 17 de/en
+- **Nachtrag (2026-12-12, Fehlermeldung von Kai):** Raster steht vor „Prüfen und speichern“ (Schritt 5 von 6); die Serverprüfung beim Weiterklicken lässt das Raster weg, bis sein Schritt erreicht ist
 
 ## D-79: W34 — Zwei Handbücher: Benutzer und Technik (2026-12-12, Kai: „Ich möchte ein Handbuch haben, das auf der einen Seite den Nutzer unterstützt und eines für einen Techniker der das betreut“)
 
