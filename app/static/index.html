@@ -325,11 +325,19 @@
             </fieldset>
             <fieldset class="st-group wiz-step" data-step="6" hidden>
               <legend id="wiz-legend-6"></legend>
-              <p class="hint" data-i18n="wiz_matrix_step_hint">Raster der Matrix-Organisation: verantwortliche Einheit sowie Zeilen und Spalten als Schlüssel der Einheiten (kommagetrennt). Zellen bleiben vorerst leer.</p>
+              <p class="hint" id="wiz-matrix-step-hint" data-i18n="wiz_matrix_step_hint">Wähle die Einheiten für die Zeilen und die Spalten des Rasters. Eine Einheit darf in beiden stehen. Die Zellen bleiben vorerst leer.</p>
               <label><span data-i18n="wiz_matrix_title">Titel der Matrix</span> <input type="text" id="wiz-matrix-title" autocomplete="off" /></label>
               <label><span data-i18n="wiz_matrix_owner">Verantwortliche Einheit</span> <select id="wiz-matrix-owner"></select></label>
-              <label><span data-i18n="wiz_matrix_rows">Zeilen (Schlüssel, kommagetrennt)</span> <input type="text" id="wiz-matrix-rows" autocomplete="off" placeholder="z. B. a1, s1" /></label>
-              <label><span data-i18n="wiz_matrix_cols">Spalten (Schlüssel, kommagetrennt)</span> <input type="text" id="wiz-matrix-cols" autocomplete="off" placeholder="z. B. a1, r1" /></label>
+              <div class="wiz-pick-row">
+                <fieldset id="wiz-matrix-rows" class="wiz-pick" aria-describedby="wiz-matrix-step-hint">
+                  <legend data-i18n="wiz_matrix_rows">Zeilen</legend>
+                  <div id="wiz-matrix-rows-list" class="wiz-pick-list"></div>
+                </fieldset>
+                <fieldset id="wiz-matrix-cols" class="wiz-pick" aria-describedby="wiz-matrix-step-hint">
+                  <legend data-i18n="wiz_matrix_cols">Spalten</legend>
+                  <div id="wiz-matrix-cols-list" class="wiz-pick-list"></div>
+                </fieldset>
+              </div>
             </fieldset>
           </form>
           <div class="btn-row">

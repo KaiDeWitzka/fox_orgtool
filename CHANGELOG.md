@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### W36: Matrix-Raster im Assistenten zum Anhaken (D-81)
+
+- **Neu:** Im Schritt **Matrix-Raster** wählt man Zeilen und Spalten in zwei Listen zum Anhaken statt interne Schlüssel wie `u1, u2` einzutippen. Die Listen zeigen alle Einheiten in Baum-Reihenfolge, eingerückt und mit Kürzel; eine Einheit darf in beiden stehen. Die verantwortliche Einheit erscheint ebenfalls mit Kürzel statt Schlüssel
+- Fehlt eine Auswahl, meldet der Schritt das und setzt den Fokus auf das erste Häkchen der Liste
+- Tests: UI-DOM (+5: Listen, Beschriftung und Einrückung, Kürzel, Reihenfolge, Erhalt beim Zurückgehen, Fehlermarkierung); Handbuch Abschnitt 13 de/en
+
 ### Fix: Assistent mit Matrix-Organisation (Nachtrag zu W33, D-78)
 
 - Mit angehakter **Matrix-Organisation** meldete schon Schritt 1 „Zeilen der Matrix fehlt“, weil die Serverprüfung beim Weiterklicken das Raster mitprüfte. Das Raster wird jetzt erst ab seinem eigenen Schritt geprüft; fehlende Zeilen oder Spalten meldet der Schritt selbst

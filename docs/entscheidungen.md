@@ -928,3 +928,9 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Kopfzeile:** Sie darf weiter umbrechen (WCAG 1.4.10 Reflow bis 320 px). Auf Desktop-Breiten brach sie nur, weil Organigramm-Auswahl (560 px) und Suche (360 px) starr waren. In einer umbrechenden Flex-Zeile wird vor dem Schrumpfen umgebrochen; deshalb bekommen beide eine kleine Grundbreite (`18rem` bzw. `14rem`) und wachsen bis zu ihrem Maximum, Buttons brechen nicht um. Gekürzte Titel enden mit „…“, der volle Titel steht im `title` der Auswahl. Gemessen in Chrome: einzeilig bei 1280 und 1440 px in de und en, bei 1024 px nur noch de zweizeilig, bei 320 px kein Überlauf
 - **Compose:** Alle Einstellungen stehen mit dem Standard aus `app/config.py` in `x-orgt-env`; Werte aus dem Tab „Einstellungen“ gewinnen weiterhin (D-38). `foxhole` bleibt unverändert (Release-Ablauf)
 - **Tests:** Layout-Regeln als CSS-Test (die Gate-Umgebung hat keinen Browser), Tooltip im UI-DOM-Test, Compose-Abdeckung samt Standardwerten
+
+## D-81: W36 — Matrix-Raster im Assistenten zum Anhaken (2026-12-12, Kai: „ja mach das“ auf den Vorschlag, Zeilen und Spalten per Liste zu wählen)
+
+- **Bedienung:** zwei Gruppen (`fieldset` mit `legend` „Zeilen“ und „Spalten“), je ein Kontrollkästchen pro Einheit in Baum-Reihenfolge, eingerückt nach Tiefe, beschriftet mit Name und Kürzel. Interne Schlüssel (`u1` …) sieht niemand mehr, auch nicht in der Auswahl der verantwortlichen Einheit
+- **Daten:** Der Browser schickt `matrix_rows`/`matrix_columns` als Listen in Baum-Reihenfolge; Einheiten, die im Schritt „Einheiten“ entfernt wurden, fallen heraus. Server unverändert (verstand Listen schon, D-78)
+- **Prüfung:** leere Liste wird im Schritt gemeldet, Fokus auf dem ersten Häkchen; Anhaken nimmt die Fehlermarkierung weg
