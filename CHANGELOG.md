@@ -2,7 +2,6 @@
 
 ## [Unreleased]
 
-## [1.1.2] — 2026-12-12
 ### W35: Einzeilige Kopfzeile, vollständige Compose-Datei (D-80)
 
 - **Fix:** Die Kopfzeile bleibt ab 1280 px Breite auf Deutsch und Englisch einzeilig (vorher brachen „Exportieren“ bzw. Suche in eine zweite Zeile um). Organigramm-Auswahl und Suche passen ihre Breite an, lange Titel enden mit „…“, der volle Titel steht im Tooltip. Bei schmalen Fenstern bricht die Kopfzeile weiter um, bei 320 px ohne Überlauf
@@ -22,6 +21,8 @@
 - **Neu:** Schritt 1 des Assistenten fragt **Matrix-Organisation (ja/nein)**; bei „ja“ folgt ein sechster Schritt **Matrix-Raster** (Titel, verantwortliche Einheit, Zeilen/Spalten als Einheiten-Schlüssel). Das erzeugte Dokument enthält die `matrix`-Angabe und öffnet automatisch in der Matrix-Ansicht (W32)
 - **Fix (W30-Nacharbeit):** Dieselbe Einheit darf zugleich Matrix-Zeile und -Spalte sein; doppelt zählt nur innerhalb derselben Liste (TTL-Roundtrip-Test hat den Bug aufgedeckt)
 - Tests: `tests/test_wizard.py` (+3), Matrix-Regressionstests angepasst; UI-DOM (+2 Schritte-Checks); Handbuch Abschnitt 17
+
+## [1.1.2] — 2026-12-12
 
 ## [1.1.1] — 2026-12-12
 
