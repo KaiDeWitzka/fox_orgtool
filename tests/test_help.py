@@ -82,3 +82,15 @@ def test_help_bilder_ohne_session_redirect(tmp_path) -> None:
     c = TestClient(create_app(s), follow_redirects=False)
     r = c.get("/help/bilder/uebersicht.de.png")
     assert r.status_code == 303 and r.headers["location"] == "/login"
+
+
+def test_bild_pfad_nur_aus_fester_liste() -> None:
+    """D-79 (CodeQL py/path-injection): Der Pfad kommt aus der festen Bildliste, nie aus der Eingabe."""
+    from app.help import BILDER_DIR, _bilder, bild_pfad
+
+    namen = _bilder()
+    assert "uebersicht.de.png" in namen and len(namen) >= 20
+    assert bild_pfad("uebersicht.de.png") is namen["uebersicht.de.png"]
+    assert bild_pfad("uebersicht.de.png").parent == BILDER_DIR
+    for boese in ("../handbuch.md", "/etc/passwd", "bilder/uebersicht.de.png", ""):
+        assert bild_pfad(boese) is None

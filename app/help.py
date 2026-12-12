@@ -23,12 +23,15 @@ BILD_NAME_RE = re.compile(r"[a-z0-9-]{1,40}\.(de|en)\.png")
 REPO_DOCS = "https://github.com/KaiDeWitzka/fox_orgtool/blob/main/docs/"
 
 
+@lru_cache(maxsize=1)
+def _bilder() -> dict[str, Path]:
+    """Feste Liste der vorhandenen Bilder; der Pfad entsteht nie aus der Anfrage."""
+    return {p.name: p for p in BILDER_DIR.glob("*.png") if BILD_NAME_RE.fullmatch(p.name)}
+
+
 def bild_pfad(name: str) -> Path | None:
-    """Pfad eines Hilfe-Bildes oder None, wenn der Name nicht erlaubt ist oder fehlt."""
-    if not BILD_NAME_RE.fullmatch(name):
-        return None
-    path = BILDER_DIR / name
-    return path if path.is_file() else None
+    """Pfad eines Hilfe-Bildes oder None, wenn der Name nicht in der festen Liste steht."""
+    return _bilder().get(name)
 
 
 @lru_cache(maxsize=4)
