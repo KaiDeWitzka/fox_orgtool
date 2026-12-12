@@ -2344,3 +2344,12 @@ th {
 .errors li.warn {
   color: var(--warn-fg);
 }
+
+/* Online-Hilfe (W31, D-76) */
+.help-page { margin: 0; }
+.help { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; line-height: 1.55; }
+.help h1 { font-size: 1.6rem; } .help h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 1px solid var(--border, #ccc); padding-bottom: .25rem; }
+.help h3 { font-size: 1.05rem; margin-top: 1.5rem; }
+.help table { border-collapse: collapse; } .help th, .help td { border: 1px solid var(--border, #ccc); padding: .3rem .5rem; }
+.help code { background: var(--code-bg, rgba(127,127,127,.12)); padding: .1rem .3rem; border-radius: 3px; }
+.help pre { overflow-x: auto; background: var(--code-bg, rgba(127,127,127,.12)); padding: .75rem; border-radius: 6px; }

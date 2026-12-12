@@ -4,6 +4,8 @@ fox_orgtool v0.1.0 — internal tool for publishing org charts from JSON/TTL fil
 
 Illustrated introduction with screenshots and examples: [docs/07-benutzerhandbuch-bilder.en.md](07-benutzerhandbuch-bilder.en.md).
 
+The **online help** (`/help`) is linked at the bottom of the sidebar: the full user manual directly in the app, no repository needed.
+
 ## 1. Upload
 
 Drag files anywhere onto the window (a "Drop to upload" hint appears while dragging), into the
@@ -348,7 +350,7 @@ with official title in bold below that. The tool reads it like this:
 
 - The **type** comes from the type word or the abbreviation ("S 1" is a Referat, "SB I" an
   Unterabteilung), the **person** only from the bold line with an official title (MinDir, MinR, RD,
-  ORR, TB …). "N.N." becomes a vacant post, an asterisk with footnote ("* Ansprechperson bis auf
+  ORR, TB …). "N.N." becomes a vacant post, an asterisk with footnote ("\* Ansprechperson bis auf
   Weiteres") a remark on the post.
 - Leadership boxes (minister, state secretary, parliamentary state secretaries) give title, person,
   personal assistant ("Pers. Ref.") and the responsibility "(Abteilungen …)". For the state secretary
