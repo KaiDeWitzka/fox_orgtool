@@ -37,7 +37,7 @@ docker compose up -d --build   # http://localhost:8477, Daten in ./data
 
 Image: `ghcr.io/kaidewitzka/fox_orgtool` (Tags siehe Releases; SBOM + Trivy-Bericht hängen
 an jedem GitHub-Release). Alle Einstellungen als `ORGT_*`-Umgebungsvariablen, siehe
-`.env.example` und [docs/05-betrieb.md](docs/05-betrieb.md).
+`.env.example` und das [Technikhandbuch](docs/05-technikhandbuch.md).
 
 ## Funktionsumfang (Welle 1)
 
@@ -68,10 +68,10 @@ Pseudonymisierung, Freigabeprozess mit Rollen) sind in
 ## Dokumentation
 
 - [Anforderungen & Use Cases](docs/01-anforderungen.md)
-- [Benutzerhandbuch](docs/02-benutzerhandbuch.md) · [User manual (en)](docs/02-benutzerhandbuch.en.md)
-- [Benutzerhandbuch mit Bildern & Beispielen](docs/07-benutzerhandbuch-bilder.md) · [User manual with images (en)](docs/07-benutzerhandbuch-bilder.en.md)
+- [Benutzerhandbuch](docs/02-benutzerhandbuch.md) für alle, die mit der App arbeiten (mit Bildern, auch als Online-Hilfe in der App) · [User manual (en)](docs/02-benutzerhandbuch.en.md)
+- [Technikhandbuch](docs/05-technikhandbuch.md) für Installation, Betrieb, Konfiguration und Schnittstellen · [Technical manual (en)](docs/05-technikhandbuch.en.md)
 - [Sicherheit](docs/03-sicherheit.md) · [Datenschutz](docs/04-datenschutz.md)
-- [Betrieb](docs/05-betrieb.md) · [Architektur](docs/06-architektur.md) · [Entscheidungen](docs/entscheidungen.md)
+- [Architektur](docs/06-architektur.md) · [Entscheidungen](docs/entscheidungen.md)
 - [Organisationsmodell der Verwaltung](docs/08-organisationsmodell.md)
 - [Mitmachen (Contributing)](CONTRIBUTING.md) · [Security Policy](SECURITY.md) · [Changelog](CHANGELOG.md)
 

@@ -914,3 +914,10 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Server:** `build_wizard_document` baut und prüft die Matrix (unbekannte/doppelte Schlüssel, fehlender Owner → WizardError); JSON+TTL-Roundtrip getestet
 - **Bugfix aus W30:** gleiche ID durfte bisher nicht zugleich Zeile und Spalte sein (wurde als „mehrfach“ verworfen); jetzt getrennt pro Liste geprüft
 - **Tests:** test_wizard.py +3, test_matrix\*.py angepasst, UI-DOM +2; Handbuch Abschnitt 17 de/en
+
+## D-79: W34 — Zwei Handbücher: Benutzer und Technik (2026-12-12, Kai: „Ich möchte ein Handbuch haben, das auf der einen Seite den Nutzer unterstützt und eines für einen Techniker der das betreut“)
+
+- **Aufbau:** `02-benutzerhandbuch` (Bedienung, Bilder, keine API- oder Umgebungsdetails) und `05-technikhandbuch` (Installation, Betrieb, Konfiguration, API, Formate), jeweils de + en mit gleichen `## N.`-Nummern. `03-sicherheit`, `04-datenschutz`, `06-architektur` und `08-organisationsmodell` bleiben eigene Nachweise und werden aus dem Technikhandbuch verlinkt. `05-betrieb` und `07-benutzerhandbuch-bilder` entfallen
+- **Online-Hilfe:** zeigt nur das Benutzerhandbuch (Wahl Kai). Bilder liegen zusätzlich unter `app/assets/help/bilder` (ins Image wird nur `app/` kopiert) und kommen über `/help/bilder/<name>.png` mit fester Namensprüfung; Verweise auf andere Dokumente zeigen auf das Repository
+- **Bilder:** PNG-Bildschirmfotos der echten Oberfläche mit den fiktiven Beispielen (`example.org`), 256 Farben; die alten SVG-Exporte entfallen
+- **Drift-Schutz:** Tests prüfen Paarigkeit, Spiegel, Bildkopien und dass jede `ORGT_*`-Einstellung im Technikhandbuch steht

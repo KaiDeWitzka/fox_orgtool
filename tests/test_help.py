@@ -45,3 +45,59 @@ def test_help_spiegel_deckt_docs02_ab() -> None:
             )
         ).read_bytes()
         assert asset == doc, f"{name} weicht von docs/02 ab"
+
+
+def test_help_zeigt_bilder_und_liefert_sie_aus(auth_client) -> None:
+    """D-79: Bilder des Handbuchs kommen ueber /help/bilder, Verweise auf andere Dokumente
+    zeigen ins Repository statt ins Leere."""
+    auth_client.follow_redirects = False
+    assert auth_client.post("/api/login", json={"username": "admin", "password": "ci-secret"}).status_code == 200
+    for path, endung in (("/help", ".de.png"), ("/help/en", ".en.png")):
+        html = auth_client.get(path).text
+        assert 'src="/help/bilder/' in html and 'src="screenshots/' not in html
+        assert 'href="05-technikhandbuch' not in html
+        assert "github.com/KaiDeWitzka/fox_orgtool/blob/main/docs/05-technikhandbuch" in html
+        bild = html.split('src="/help/bilder/', 1)[1].split('"', 1)[0]
+        assert bild.endswith(endung)
+        r = auth_client.get(f"/help/bilder/{bild}")
+        assert r.status_code == 200 and r.headers["content-type"] == "image/png"
+        assert r.content[:8] == b"\x89PNG\r\n\x1a\n"
+        assert r.headers.get("X-Content-Type-Options") == "nosniff"
+
+
+def test_help_bilder_nur_erlaubte_namen(auth_client) -> None:
+    auth_client.follow_redirects = False
+    assert auth_client.post("/api/login", json={"username": "admin", "password": "ci-secret"}).status_code == 200
+    for name in ("..%2Fhandbuch.md", "handbuch.md", "uebersicht.png", "fehlt.de.png", "UEBERSICHT.de.png"):
+        assert auth_client.get(f"/help/bilder/{name}").status_code == 404, name
+
+
+def test_help_bilder_ohne_session_redirect(tmp_path) -> None:
+    from fastapi.testclient import TestClient
+
+    from app.config import Settings
+    from app.web import create_app
+
+    s = Settings(data_dir=str(tmp_path / "data"), auth_enabled=True, auth_user="admin", auth_pass="ci-secret")
+    c = TestClient(create_app(s), follow_redirects=False)
+    r = c.get("/help/bilder/uebersicht.de.png")
+    assert r.status_code == 303 and r.headers["location"] == "/login"
+
+
+def test_bild_pfad_nur_aus_fester_liste() -> None:
+    """D-79 (CodeQL py/path-injection): Der Pfad kommt aus der festen Bildliste, nie aus der Eingabe."""
+    from app.help import BILDER_DIR, _bilder, bild_pfad
+
+    namen = _bilder()
+    assert "uebersicht.de.png" in namen and len(namen) >= 20
+    assert bild_pfad("uebersicht.de.png") == namen["uebersicht.de.png"].resolve()
+    assert bild_pfad("uebersicht.de.png").parent == BILDER_DIR.resolve()
+    for boese in (
+        "../handbuch.md",
+        "/etc/passwd",
+        "bilder/uebersicht.de.png",
+        "..%2Fhandbuch.md",
+        "uebersicht.de.png/..",
+        "",
+    ):
+        assert bild_pfad(boese) is None

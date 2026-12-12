@@ -17,7 +17,7 @@ bash scripts/gate.sh   # ruff + format + mypy + pytest+cov + UI-DOM + eslint + p
 - Ein PR = ein Thema; kleine, fokussierte Commits
 - Vor dem PR lokal: `bash scripts/gate.sh` muss grün sein; CI prüft dasselbe auf Python 3.14 (Pflicht, wie im Image) und 3.15 (Vorwarnung, blockiert nicht) plus den docker/Trivy-Job
 - **Commits:** Conventional Commits, deutsch, Umlaute im Betreff als `ae oe ue ss` (z. B. `feat(ui): H/D-Umschalter fuer Hell/Dunkel`)
-- **Doku mitpflegen:** User-Änderungen gehören in `docs/02-benutzerhandbuch.md` + `.en.md` (gleiche `## `-Überschriften in beiden Sprachen), README (`README.md` de + `README.en.md`) und `CHANGELOG.md` (`[Unreleased]`)
+- **Doku mitpflegen:** Änderungen an der Bedienung gehören in `docs/02-benutzerhandbuch.md` + `.en.md` und dessen Kopie unter `app/assets/help/` (Online-Hilfe, Bilder in `docs/screenshots/` und `app/assets/help/bilder/`), Änderungen an Betrieb, Einstellungen, API oder Formaten in `docs/05-technikhandbuch.md` + `.en.md` (jeweils gleiche `## N.`-Nummern in beiden Sprachen), README (`README.md` de + `README.en.md`) und `CHANGELOG.md` (`[Unreleased]`)
 - **Version:** wird zentral vom Maintainer gebumpt (PR + Tag `vX.Y.Z`); bitte nicht selbst erhöhen. `release.yml` bricht ab, wenn Tag ≠ `app.__version__`
 - **Datenschutz-Regel (hart):** Original-Organigramme (Realdaten) dürfen nie committet werden — weder als Datei noch als Ausschnitt in Doku/Tests/Issues. Nur pseudonymisierte Beispieldaten (Basis-URI `example.org`). `tests/test_no_real_data.py` und gitleaks prüfen das automatisch
 - PR-Template ausfüllen (siehe `.github/PULL_REQUEST_TEMPLATE.md`)

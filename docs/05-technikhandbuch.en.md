@@ -1,0 +1,312 @@
+# Technical manual
+
+This manual is for the technical staff who install, run and look after fox_orgtool. How to use
+the app is described in the [user manual](02-benutzerhandbuch.en.md). Further documents (German):
+[security](03-sicherheit.md), [data protection](04-datenschutz.md),
+[architecture](06-architektur.md), [organisation model and data format](08-organisationsmodell.md),
+[decisions](entscheidungen.md).
+
+## 1. Overview
+
+fox_orgtool is a web application in a single container.
+
+- **Server:** Python 3.14 with FastAPI and Uvicorn, one process, port 8477.
+- **User interface:** static HTML, CSS and JavaScript without a build step, fonts bundled in the
+  image. The map is rendered as SVG on the server, PDFs with reportlab.
+- **Storage:** SQLite database and files in one data directory (volume `/data`).
+- **No outbound connections:** the app calls no external services and loads no fonts or scripts
+  from third parties.
+- **Sign-in:** login page with a session cookie, HTTP Basic Auth for scripts.
+
+Flow of a request: upload → check and parse (JSON, TTL, PDF) → stored in `uploads/` and the
+database → output as map, report, PDF/A, SVG, JSON or TTL. More in
+[architecture](06-architektur.md).
+
+## 2. Installation
+
+### Docker Compose (recommended)
+
+```bash
+git clone https://github.com/KaiDeWitzka/fox_orgtool.git
+cd fox_orgtool
+cp .env.example .env          # adjust values, at least ORGT_AUTH_PASS
+docker compose up -d --build  # http://<host>:8477
+```
+
+`docker-compose.yml` starts the container hardened: read-only file system, `/tmp` as tmpfs,
+`no-new-privileges`, memory limit 512 MB, process as UID 10002 without capabilities, health check
+every 30 seconds. The host port can be changed with `ORGTOOL_PORT`. The data directory `./data`
+must be writable for UID 10002.
+
+Ready-made images are published as `ghcr.io/kaidewitzka/fox_orgtool` (tags per release,
+multi-arch). Every release comes with an SBOM (CycloneDX and SPDX) and a Trivy report.
+
+### Runtipi
+
+The app is listed in the Runtipi app store `foxhole` (repo `KaiDeWitzka/foxhole`), with the image
+pinned by digest. After a release the store is updated; in Runtipi, **Update App Stores** and then
+updating the app is enough. The Runtipi form asks for the most important settings.
+
+### Without Docker (development)
+
+```bash
+uv sync && npm ci
+uv run python -m app web      # http://127.0.0.1:8477, loopback only
+```
+
+### First sign-in
+
+On first start the app creates the account `admin` (name via `ORGT_AUTH_USER`).
+
+- If `ORGT_AUTH_PASS` is set, that password applies. It is set again on every start, which is also
+  the way to reset a forgotten admin password.
+- Otherwise the app generates a random password and writes it to
+  `<data>/initial-admin-password.txt` (mode 0600). After the first sign-in, delete the file and
+  create further accounts under **Settings › Users & roles**.
+
+## 3. Configuration
+
+All settings are environment variables with the prefix `ORGT_`. Template: `.env.example`.
+
+| Variable                      | Default      | Meaning                                                                            | Changeable in the tab |
+| ----------------------------- | ------------ | ---------------------------------------------------------------------------------- | --------------------- |
+| `ORGT_DATA_DIR`               | `./data`     | data directory; `/data` in the container                                           | no                    |
+| `ORGT_HOST`                   | `127.0.0.1`  | bind address; Compose sets `0.0.0.0`                                               | no                    |
+| `ORGT_PORT`                   | `8477`       | port inside the container                                                          | no                    |
+| `ORGT_AUTH_ENABLED`           | `true`       | sign-in required; `false` only for local development                               | no                    |
+| `ORGT_AUTH_USER`              | `admin`      | name of the first admin account                                                    | no                    |
+| `ORGT_AUTH_PASS`              | empty        | password of that account (secret, never commit)                                    | no                    |
+| `ORGT_FORWARDED_ALLOW_IPS`    | empty        | IPs of an upstream proxy whose `X-Forwarded-*` headers are trusted                 | no                    |
+| `ORGT_LANG`                   | `de`         | interface language (`de`, `en`)                                                    | yes                   |
+| `ORGT_THEME`                  | `auto`       | colour theme (`auto`, `hell`, `dunkel`)                                            | yes                   |
+| `ORGT_MAX_UPLOAD_MB`          | `25`         | size per file in MB, at most 64                                                    | yes                   |
+| `ORGT_MAX_FILES_PER_REQUEST`  | `20`         | files per upload, at most 20                                                       | yes                   |
+| `ORGT_RETENTION_DAYS`         | `90`         | retention period of versions in days                                               | yes                   |
+| `ORGT_MAX_DOCUMENTS`          | `20`         | maximum number of versions, at least 1                                             | yes                   |
+| `ORGT_BRAND_MAP`              | `true`       | branding profile colours the map                                                   | yes                   |
+| `ORGT_BRAND_EXPORT`           | `false`      | branding profile also colours SVG and PDF                                          | yes                   |
+| `ORGT_PSEUDONYM_VORLAGE`      | `Person {n}` | form of the pseudonyms, `{n}` = running number                                     | yes                   |
+| `ORGT_PSEUDONYM_KLARTEXT_BIS` | `keine`      | head posts in plain text down to `leitung`, `sts`, `abteilung` or `unterabteilung` | yes                   |
+
+**Precedence:** what the administrators save in the **Settings** tab is stored in the `settings`
+table of the database and wins over the environment on the next start. The environment is only
+the initial value. Invalid stored values are ignored with a warning in the log.
+`GET /api/settings` only returns the changeable values, never secrets.
+
+`docker-compose.yml` only passes through the variables for operation, sign-in, language, theme and
+uploads; the others apply with their defaults or are set in the tab. To set them via the
+environment, add them to the `x-orgt-env` block.
+
+**Behind a reverse proxy:** terminate TLS at the proxy, make the app reachable internally only and
+set `ORGT_FORWARDED_ALLOW_IPS` to the proxy's IP. The proxy must pass the `Host` header unchanged,
+because writing requests require a matching `Origin` (CSRF protection).
+
+## 4. Users, roles and sign-in
+
+- **Roles:** `view` (read and export), `editor` (additionally upload, edit, pseudonymise, submit),
+  `admin` (additionally approve, delete, settings, users).
+- **Accounts** are managed by the administrators in the interface or via `POST /api/users`
+  (create, or change password and role) and `DELETE /api/users/{name}`. Name 2–32 characters
+  (`A-Z a-z 0-9 _ . -`), password at least 8 characters. At least one admin account always
+  remains.
+- **Storage:** `<data>/users.json` with PBKDF2 hashes, never plain text.
+- **Sessions:** cookie `orgtool_session` (HttpOnly, SameSite=Lax), valid for 12 hours, held in
+  memory only: a restart signs everybody out. One session per account; a new sign-in ends the old
+  one. At most 200 sessions in total.
+- **Basic Auth:** for scripts and API clients, `Authorization: Basic …` works in parallel,
+  independent of sessions.
+- **Protection against guessing:** after 5 failed attempts per account or 20 per IP within 15
+  minutes, sign-in is locked for 15 minutes.
+- **Reachable without sign-in:** `/api/health`, `/api/v1/health`, the login page, static files as
+  well as `/branding.css` and `/branding/logo` (for the coloured login page, without org chart
+  data).
+
+## 5. Data and retention
+
+Content of the data directory (`/data` in the container, access for UID 10002 only):
+
+| Path                         | Content                                                       |
+| ---------------------------- | ------------------------------------------------------------- |
+| `orgtool.db`                 | SQLite (WAL): versions, status, settings                      |
+| `uploads/<uuid><extension>`  | uploaded original files; the original name is only in the DB  |
+| `pseudonym/<uuid>.json`      | mapping name → pseudonym per org chart (directory 0700)       |
+| `branding/`                  | branding profile and logo (0600), only if set                 |
+| `users.json`                 | accounts with password hashes                                 |
+| `initial-admin-password.txt` | only without `ORGT_AUTH_PASS`, delete after the first sign-in |
+
+**Retention:** versions older than `ORGT_RETENTION_DAYS` and everything beyond
+`ORGT_MAX_DOCUMENTS` (oldest first) are deleted on upload and on start, together with the file and
+the pseudonym mapping. Exempt is the newest approved version of each org chart (same title). If
+the administrators shorten the period or lower the maximum, the interface first shows how many
+versions would be removed.
+
+**Examples:** the image contains the fictitious examples for **View example** under
+`/app/examples/` (only `example.org`).
+
+**Original data** never belongs in the repository, not in tickets or commit messages either. A
+test (`tests/test_no_real_data.py`) and gitleaks check this in CI.
+
+## 6. Backup and restore
+
+- **Backup:** the whole data directory. The database runs in WAL mode; while running, back it up
+  consistently with `sqlite3 /data/orgtool.db ".backup /backup/orgtool.db"` and copy `uploads/`,
+  `pseudonym/`, `branding/` and `users.json` as well. Alternatively stop the container briefly and
+  copy the directory.
+- **Restore:** stop the container, put the directory back, set ownership to UID 10002, start the
+  container.
+- The backup contains personal data and password hashes; keep it in a suitably protected place.
+
+## 7. Updating
+
+- **Compose:** `docker compose pull && docker compose up -d` (or rebuild). The database is migrated
+  automatically on start where needed.
+- **Runtipi:** once `foxhole` has been updated, **Update App Stores**, then update the app. Runtipi
+  detects updates by `tipi_version`.
+- **Versions:** the version is in `app/__init__.py`; a tag `vX.Y.Z` triggers `release.yml`
+  (multi-arch image, SBOM, Trivy report attached to the release). Changes are listed in
+  `CHANGELOG.md`.
+- **Security updates:** base images are pinned by digest; Dependabot and a weekly Trivy rescan
+  (`image-scan.yml`) report new vulnerabilities.
+
+## 8. Monitoring and troubleshooting
+
+- **Health check:** `GET /api/health` (without sign-in) or `python -m app health` in the container;
+  Compose and the Dockerfile check every 30 seconds.
+- **Logs:** structured lines on stdout (`docker compose logs -f`). They contain titles, versions,
+  counts and parser error messages, but no personal data and no secrets.
+- **Typical API responses:**
+
+| Code | Meaning                                                                                    |
+| ---- | ------------------------------------------------------------------------------------------ |
+| 400  | invalid input, e.g. layout `matrix` without a matrix block or an invalid appearance change |
+| 401  | not signed in; the interface redirects to `/login`                                         |
+| 403  | role not sufficient, or `Origin` does not match (CSRF; often a misconfigured proxy)        |
+| 404  | version not found, for example after the retention period                                  |
+| 409  | status transition not allowed, PDF cannot be pseudonymised, last admin account             |
+| 413  | file too large (`ORGT_MAX_UPLOAD_MB`)                                                      |
+| 422  | invalid value in the settings                                                              |
+| 429  | sign-in locked after too many failed attempts                                              |
+
+- **Common cases:**
+  - All users signed out: the container was restarted (sessions are held in memory).
+  - One user keeps being signed out: the same account is used in two places.
+  - Container does not start, database locked: check the ownership of `./data` (UID 10002).
+  - Very large org charts abort when creating a PDF: raise the memory limit (512 MB) or choose a
+    smaller paper size.
+
+## 9. Interfaces (REST API)
+
+There are two contracts. Both require sign-in (session or Basic Auth); writing requests with a
+cookie or Basic Auth need a matching `Origin` header.
+
+- **`/api` (v0):** the full contract of the app's own interface, may change with the app. OpenAPI:
+  `/api/openapi.json`.
+- **`/api/v1`:** the stable contract for other systems. All read requests (list, model, SVG, PDF,
+  file, export, report, key figures, search, reachability, compare); writing only upload
+  (`POST /api/v1/documents`) and pseudonymisation (`POST /api/v1/documents/{uuid}/pseudonymize`),
+  both from `editor`. OpenAPI: `/api/v1/openapi.json`.
+
+Important requests (v0):
+
+| Method    | Path                                            | Purpose                                                      |
+| --------- | ----------------------------------------------- | ------------------------------------------------------------ |
+| GET       | `/api/health`, `/api/meta`                      | health check, name and version                               |
+| GET       | `/api/documents`                                | history                                                      |
+| POST      | `/api/documents`                                | upload (multipart, field `files`)                            |
+| GET       | `/api/documents/{uuid}`                         | parsed model as JSON                                         |
+| GET       | `/api/documents/{uuid}/svg`                     | map; `layout`, `scheme`, `rels=0`, `pseudo=1`, `brand=1`     |
+| GET       | `/api/documents/{uuid}/pdf`                     | PDF/A-3b; additionally `paper=A0…A4`, `orientation`          |
+| GET       | `/api/documents/{uuid}/file`                    | original file (`pseudo=1` possible)                          |
+| GET       | `/api/documents/{uuid}/export?format=json\|ttl` | checked model as a file                                      |
+| GET       | `/api/documents/{uuid}/report`                  | report with findings and key figures                         |
+| GET       | `/api/documents/{uuid}/metrics[.csv]`           | key figures as JSON or CSV                                   |
+| GET       | `/api/documents/{uuid}/search?q=`               | full-text search                                             |
+| GET       | `/api/documents/{uuid}/reachability?unit=`      | deputy chain of a unit                                       |
+| GET       | `/api/compare?a=&b=`                            | version compare                                              |
+| POST      | `/api/documents/{uuid}/status`                  | set approval status                                          |
+| POST      | `/api/documents/{uuid}/pseudonymize`            | pseudonymised copy in the history                            |
+| POST      | `/api/documents/{uuid}/darstellung[/vorschau]`  | change order and colours (save or preview)                   |
+| POST      | `/api/check`, `/api/format`                     | check or format a file, saves nothing                        |
+| POST      | `/api/import/pdf/{uuid}/analyse`, `…/save`      | read out a PDF and save the confirmed version                |
+| GET/POST  | `/api/create/vorlagen`, `/check`, `/save`       | assistant                                                    |
+| GET/PATCH | `/api/settings`                                 | settings (`PATCH` admin only, `?dry_run=1` counts deletions) |
+| *         | `/api/branding…`, `/api/users…`                 | branding profile and accounts (admin)                        |
+| DELETE    | `/api/documents/{uuid}`                         | delete a version (admin)                                     |
+
+Layouts: `tree`, `indented`, `sunburst`, `radial`, `treemap`, `force`, `matrix`. Colour schemes:
+`aus`, `ebenen`, `zweige`, `typen`.
+
+Examples:
+
+```bash
+B=https://orgtool.example.org; A="-u admin:<password> -H Origin:$B"
+curl -sS $A -F "files=@orgchart.json" $B/api/documents
+curl -sS $A "$B/api/documents/<uuid>/pdf?paper=A3&layout=tree" -o orgchart.pdf
+curl -sS $A "$B/api/v1/documents/<uuid>/report"
+```
+
+## 10. File formats
+
+The app reads JSON exports and RDF in Turtle (W3C ORG ontology), as well as PDF. The full data
+model with all optional fields is described in
+[organisation model and data format](08-organisationsmodell.md). Important for operation:
+
+- **IDs:** every unit should have its own unique `id` (TTL: a unique URI). Substitute IDs for units
+  without an `id` may repeat; adjusting the appearance, the matrix and the version compare need
+  unique IDs.
+- **Appearance:** `layout.order` (order) and `layout.bgColor` (`#rrggbb`) per unit; in TTL
+  `orgt:reihenfolge` and `orgt:hintergrundfarbe`.
+- **Relations:** list `relations` with `type` (`betreut`, `dienstaufsicht`, `fachaufsicht`,
+  `rechtsaufsicht`, `angebunden`), `from` and `to`.
+- **Matrix:** block `matrix` with `rows`, `columns` (unit IDs), optionally `owner`, `title` and
+  `cells`; in TTL `orgt:Matrix` with `orgt:zeilen` and `orgt:spalten` as RDF lists. The report lists
+  faulty entries.
+- **PDF:** made accessible on upload (title, language, structure). Exports are PDF/A-3b with the
+  source file attached, pseudonymised ones only with the pseudonymised source.
+- **Examples:** `examples/organigramm-beispiel.json` and `.ttl`, `examples/kommune-beispiel.json`,
+  `examples/matrix-beispiel.json`, `examples/branding-beispiel.json`.
+
+## 11. Command line
+
+```bash
+python -m app web                     # start the server
+python -m app health                  # health check against 127.0.0.1
+python -m app parse FILE [--svg out.svg] [--pdf out.pdf] \
+  [--layout tree|indented|sunburst|radial|treemap|force|matrix] \
+  [--paper A0|A1|A2|A3|A4] [--orientation portrait|landscape]
+```
+
+`parse` works without a server and without a database, for example for batch processing. In the
+container: `docker compose exec orgtool python -m app …`.
+
+## 12. Security and data protection in operation
+
+The details are in [security](03-sicherheit.md) and [data protection](04-datenschutz.md). In short,
+for operation:
+
+- **Network:** the app belongs in the internal network or behind a proxy with TLS. It only speaks
+  HTTP itself.
+- **Headers:** strict Content Security Policy without inline scripts, `nosniff`, no framing, no
+  referrer.
+- **Container:** pinned base images, without pip, not as root, read-only, without capabilities.
+- **Supply chain:** CodeQL, Trivy, gitleaks and pip-audit in CI, SBOM per release.
+- **Personal data:** stays in the data directory, never appears in logs and is deleted with the
+  retention. Pseudonymised exports contain no real names; which head level may stay in plain text
+  is decided by the organisation (setting `ORGT_PSEUDONYM_KLARTEXT_BIS`, default: nobody).
+- **Accessibility:** WCAG 2.1 AA and BITV 2.0, secured by tests (contrast, keyboard, ARIA).
+
+## 13. Maintaining the repository
+
+- **Gate:** `bash scripts/gate.sh` runs ruff, mypy, pytest with minimum coverage, the UI DOM test,
+  eslint, prettier for the Markdown files and pip-audit. It must be green before every push.
+- **CI:** tests with Python 3.14 (required) and 3.15 (early warning), Docker build with Trivy,
+  CodeQL, gitleaks.
+- **Rulesets:** `.github/rulesets/protect-main.json` and `protect-tags.json` are imported in GitHub
+  under Settings › Rules: changes to `main` only via pull request with green required checks, tags
+  only in the form `vX.Y.Z` and immutable.
+- **Documentation:** this manual and the user manual exist in German and English with the same
+  structure (test `tests/test_docs.py`). The user manual and its images are copied to
+  `app/assets/help/` for the online help; a test checks that the copy is up to date. Images for the
+  manuals are made with the fictitious examples, never with real data.
+- **Decisions** are recorded in `docs/entscheidungen.md`, the state of work in
+  `docs/produktionsreife/STAND.md`.

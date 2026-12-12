@@ -21,7 +21,7 @@ def test_readme_version_matches_app() -> None:
 
 HANDBUCH_PAIRS = [
     ("02-benutzerhandbuch.md", "02-benutzerhandbuch.en.md"),
-    ("07-benutzerhandbuch-bilder.md", "07-benutzerhandbuch-bilder.en.md"),
+    ("05-technikhandbuch.md", "05-technikhandbuch.en.md"),
 ]
 
 
@@ -55,6 +55,43 @@ def test_env_example_covers_settings() -> None:
     env = (REPO / ".env.example").read_text(encoding="utf-8")
     for field in cfg.Settings.model_fields:
         assert f"ORGT_{field.upper()}=" in env, f"ORGT_{field.upper()} fehlt in .env.example"
+
+
+def test_technikhandbuch_nennt_alle_einstellungen() -> None:
+    """D-79: Jede ORGT_*-Einstellung steht im Technikhandbuch (de und en)."""
+    import app.config as cfg
+
+    for name in ("05-technikhandbuch.md", "05-technikhandbuch.en.md"):
+        text = (REPO / "docs" / name).read_text(encoding="utf-8")
+        for field in cfg.Settings.model_fields:
+            assert f"`ORGT_{field.upper()}`" in text, f"ORGT_{field.upper()} fehlt in {name}"
+
+
+def test_handbuch_bilder_vorhanden_und_sprachrichtig() -> None:
+    """D-79: Jedes Bild im Benutzerhandbuch existiert in docs/screenshots und in der Kopie
+    fuer die Online-Hilfe (gleiche Bytes); de verweist auf .de.png, en auf .en.png."""
+    for name, lang in (("02-benutzerhandbuch.md", "de"), ("02-benutzerhandbuch.en.md", "en")):
+        text = (REPO / "docs" / name).read_text(encoding="utf-8")
+        bilder = re.findall(r"!\[[^\]]+\]\(screenshots/([^)]+)\)", text)
+        assert len(bilder) >= 10, f"{name}: zu wenige Bilder"
+        for bild in bilder:
+            assert bild.endswith(f".{lang}.png"), f"{name}: {bild} ist nicht in der Sprache {lang}"
+            doc = REPO / "docs" / "screenshots" / bild
+            asset = REPO / "app" / "assets" / "help" / "bilder" / bild
+            assert doc.is_file() and asset.is_file(), f"{bild} fehlt"
+            assert doc.read_bytes() == asset.read_bytes(), f"{bild}: Kopie der Online-Hilfe veraltet"
+
+
+def test_keine_verweise_auf_entfernte_handbuecher() -> None:
+    """D-79: 05-betrieb und 07-benutzerhandbuch-bilder sind in den Handbuechern aufgegangen."""
+    alt = ("05-betrieb", "07-benutzerhandbuch-bilder")
+    pfade = [*REPO.glob("*.md"), *REPO.glob("docs/*.md"), *REPO.glob("app/assets/help/*.md")]
+    for path in pfade:
+        if path.name in ("CHANGELOG.md", "entscheidungen.md"):
+            continue  # Historie darf die alten Namen nennen
+        text = path.read_text(encoding="utf-8")
+        for name in alt:
+            assert name not in text, f"{path.relative_to(REPO)} verweist noch auf {name}"
 
 
 def _d_nummern(text: str) -> list[int]:
