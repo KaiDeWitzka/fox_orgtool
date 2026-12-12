@@ -239,8 +239,10 @@ The **Create** area offers two ways.
    may be published.
 5. **Review and save:** summary, notes and preview, then **Save to history**.
 
-For a matrix organisation, the step **Matrix grid** follows the units: title, responsible unit and
-rows and columns as unit keys, separated by commas. The cells stay empty for now.
+For a matrix organisation, the step **Matrix grid** follows **Posts and contact**, and **Review and
+save** becomes step 6. In the grid you enter the title, the responsible unit and rows and columns as
+unit keys, separated by commas; the keys are shown in brackets in the selection of the responsible
+unit. The cells stay empty for now.
 
 Each step is checked before you continue. The entries only live in the browser; reloading the
 page discards them.

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fix: Assistent mit Matrix-Organisation (Nachtrag zu W33, D-78)
+
+- Mit angehakter **Matrix-Organisation** meldete schon Schritt 1 „Zeilen der Matrix fehlt“, weil die Serverprüfung beim Weiterklicken das Raster mitprüfte. Das Raster wird jetzt erst ab seinem eigenen Schritt geprüft; fehlende Zeilen oder Spalten meldet der Schritt selbst
+- Das **Matrix-Raster** steht jetzt vor **Prüfen und speichern** (Schritt 5 von 6), damit Vorschau und Speichern am Ende kommen; vorher lag es dahinter
+- Kontrollkästchen neben seiner Beschriftung, Hinweis per `aria-describedby`; Umlaute in den Texten des Rasters korrigiert
+- Tests: UI-DOM (+6, ganzer Ablauf mit Matrix), Handbuch Abschnitt 13 de/en
+
 ### W35: Einzeilige Kopfzeile, vollständige Compose-Datei (D-80)
 
 - **Fix:** Die Kopfzeile bleibt ab 1280 px Breite auf Deutsch und Englisch einzeilig (vorher brachen „Exportieren“ bzw. Suche in eine zweite Zeile um). Organigramm-Auswahl und Suche passen ihre Breite an, lange Titel enden mit „…“, der volle Titel steht im Tooltip. Bei schmalen Fenstern bricht die Kopfzeile weiter um, bei 320 px ohne Überlauf

@@ -285,8 +285,8 @@
               <label id="wiz-legal-wrap" hidden><span data-i18n="wiz_legal">Rechtsform</span> <input type="text" id="wiz-legal" autocomplete="off" /></label>
               <label><span data-i18n="col_titel">Titel</span> <input type="text" id="wiz-title" autocomplete="off" /></label>
               <label><span data-i18n="col_version">Version</span> <input type="text" id="wiz-version" autocomplete="off" /></label>
-              <label><input type="checkbox" id="wiz-matrix" /> <span data-i18n="wiz_matrix_q">Matrix-Organisation (ja/nein)</span></label>
-              <p class="hint" data-i18n="wiz_matrix_hint">Bei „ja“ folgt nach den Einheiten ein Schritt für das Matrix-Raster (Zeilen, Spalten, verantwortliche Einheit).</p>
+              <label class="check"><input type="checkbox" id="wiz-matrix" aria-describedby="wiz-matrix-hint" /> <span data-i18n="wiz_matrix_q">Matrix-Organisation</span></label>
+              <p class="hint" id="wiz-matrix-hint" data-i18n="wiz_matrix_hint">Bei ja folgt nach „Posten und Kontakt“ ein Schritt für das Matrix-Raster.</p>
             </fieldset>
             <fieldset class="st-group wiz-step" data-step="2" hidden>
               <legend id="wiz-legend-2"></legend>

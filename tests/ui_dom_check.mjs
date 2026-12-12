@@ -83,6 +83,8 @@ const makeWin = (url) => {
     if (u === "/api/create/check" && opts.method === "POST") {
       w.__wizCheck = opts.body;
       if (w.__wizFail) return json({ detail: "Kürzel „Z“ kommt doppelt vor" }, 422);
+      // wie der Server (build_wizard_document): Matrix ohne Zeilen ist ein Fehler
+      { const b = JSON.parse(opts.body); if (b.matrix && !String(b.matrix_rows || "").trim()) return json({ detail: "Zeilen der Matrix fehlt" }, 422); }
       return json({ ok: true, report: { unit_count: 3, position_count: 3, findings: [{ severity: "hinweis", unit_name: "Abteilung <i>Z</i>", detail: "1 Referat(e)" }] },
         svg: JSON.parse(opts.body).preview ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><g class="ot-node" tabindex="0" data-id="org"><text>X</text></g><script>window.__wizXss=1</script></svg>' : undefined });
     }
@@ -962,6 +964,44 @@ await sleep(30);
 check("Nach dem Speichern beginnt der Assistent leer", doc.querySelector("#wiz-org-name").value === "" && doc.querySelector('#wiz-steps [aria-current="step"]').textContent === "Organisation");
 doc.querySelector("#wiz-reset").click();
 check("Neu beginnen fragt erst nach", doc.querySelector("#wiz-reset").textContent === "Wirklich verwerfen");
+// D-78 Nachtrag: Matrix-Organisation durchspielen. Schritt 1 darf das Raster noch nicht pruefen,
+// das Raster kommt vor "Pruefen und speichern".
+{
+  doc.querySelector("#wiz-reset").click(); // zweiter Klick verwirft
+  await sleep(20);
+  setVal("#wiz-org-name", "Muh");
+  setVal("#wiz-carrier", "bund", "change");
+  doc.querySelector("#wiz-matrix").click();
+  await sleep(20);
+  const stepNames = () => [...doc.querySelectorAll("#wiz-steps li")].map((li) => li.textContent);
+  check("Matrix-Assistent: Raster steht vor Pruefen und speichern", JSON.stringify(stepNames()) === JSON.stringify(["Organisation", "Ebenen", "Einheiten", "Posten und Kontakt", "Matrix-Raster", "Prüfen und speichern"]));
+  doc.querySelector("#wiz-next").click();
+  await sleep(40);
+  const cur = () => doc.querySelector('#wiz-steps [aria-current="step"]').textContent;
+  check("Matrix-Assistent: Schritt 1 -> 2 ohne Fehler zur Matrix", cur() === "Ebenen" && doc.querySelector("#wiz-errors").hidden);
+  doc.querySelector("#wiz-next").click();
+  await sleep(40);
+  doc.querySelector("#wiz-add-org").click();
+  setVal("#wiz-u-u1-name", "Abteilung A");
+  setVal("#wiz-u-u1-alt", "A");
+  doc.querySelector("#wiz-next").click();
+  await sleep(40);
+  doc.querySelector("#wiz-next").click();
+  await sleep(40);
+  const legend = [...doc.querySelectorAll("#wiz-form .wiz-step")].find((fs) => !fs.hidden);
+  check("Matrix-Assistent: Schritt 5 ist das Raster", cur() === "Matrix-Raster" && legend && legend.getAttribute("data-step") === "6" && legend.querySelector("legend").textContent.startsWith("Schritt 5 von 6") && doc.querySelector("#wiz-save").hidden);
+  const before = calls.filter((c) => c.url === "/api/create/check").length;
+  doc.querySelector("#wiz-next").click();
+  await sleep(30);
+  check("Matrix-Assistent: Raster ohne Zeilen wird im Schritt abgefangen", cur() === "Matrix-Raster" && !doc.querySelector("#wiz-errors").hidden && doc.activeElement === doc.querySelector("#wiz-matrix-rows") && calls.filter((c) => c.url === "/api/create/check").length === before);
+  setVal("#wiz-matrix-rows", "u1");
+  setVal("#wiz-matrix-cols", "u1");
+  doc.querySelector("#wiz-next").click();
+  await sleep(80);
+  check("Matrix-Assistent: danach Pruefen und speichern mit Matrix", cur() === "Prüfen und speichern" && !doc.querySelector("#wiz-save").hidden && doc.querySelector("#wiz-next").hidden && (() => { try { const b = JSON.parse(w.__wizCheck); return b.matrix === true && b.matrix_rows === "u1" && b.preview === true; } catch (e) { return false; } })());
+  doc.querySelector("#wiz-reset").click();
+  doc.querySelector("#wiz-reset").click();
+}
 doc.querySelector("#create-mode-pdf").click();
 w.__docsPdf = false;
 
