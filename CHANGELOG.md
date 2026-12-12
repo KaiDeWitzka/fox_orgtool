@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### W37: Oberfläche siezt durchgehend (D-82)
+
+- **Geändert:** Die deutschen Texte der Oberfläche siezen jetzt einheitlich, wie das Benutzerhandbuch. Elf Texte duzten bisher (Hinweise im Bereich **Erstellen**, im Assistenten, beim Auslesen von PDFs und beim Branding-Profil sowie die Meldungen im Schritt **Matrix-Raster**)
+- Deutsche Bilder vom Assistenten im Handbuch erneuert
+- Tests: `tests/test_anrede.py` prüft alle deutschen Texte in `i18n.js`, `index.html` und `login.html` auf Du-Pronomen und Aufforderungen in Du-Form
+
 ### Doku: Benutzerhandbuch auf Stand v1.1.2
 
 - Alle Bildschirmfotos neu (Version 1.1.2, einzeilige Kopfzeile); neues Bild vom Schritt **Matrix-Raster** mit den Listen zum Anhaken (W36), de und en, auch in der Online-Hilfe
