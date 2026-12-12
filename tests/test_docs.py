@@ -57,6 +57,22 @@ def test_env_example_covers_settings() -> None:
         assert f"ORGT_{field.upper()}=" in env, f"ORGT_{field.upper()} fehlt in .env.example"
 
 
+def test_compose_reicht_alle_einstellungen_durch() -> None:
+    """D-80: docker-compose.yml nennt jede ORGT_*-Einstellung, mit dem Standard aus config.py
+    (der Kommentar "Vollstaendige Liste" stimmte vorher nicht)."""
+    import app.config as cfg
+
+    compose = (REPO / "docker-compose.yml").read_text(encoding="utf-8")
+    for name, field in cfg.Settings.model_fields.items():
+        var = f"ORGT_{name.upper()}"
+        assert f"  {var}:" in compose, f"{var} fehlt in docker-compose.yml"
+        if name in ("data_dir", "host"):
+            continue  # im Container bewusst anders als lokal (/data, 0.0.0.0)
+        default = field.default
+        text = str(default).lower() if isinstance(default, bool) else ("" if default is None else str(default))
+        assert f"${{{var}:-{text}}}" in compose, f"{var}: Standard in docker-compose.yml weicht von config.py ab"
+
+
 def test_technikhandbuch_nennt_alle_einstellungen() -> None:
     """D-79: Jede ORGT_*-Einstellung steht im Technikhandbuch (de und en)."""
     import app.config as cfg

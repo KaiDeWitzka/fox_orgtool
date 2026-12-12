@@ -207,6 +207,8 @@
       sel.appendChild(og);
     }
     if (state.current) sel.value = state.current;
+    // D-80: In der Kopfzeile wird ein langer Titel gekuerzt; der volle Titel steht im Tooltip
+    sel.title = sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : "";
     const has = state.docs.length > 0;
     $("#docbar").hidden = !has;
     $("#tab-organigramm").classList.toggle("has-docs", has);

@@ -284,6 +284,7 @@ check("Verlauf zeigt Freigabestatus als Kennzeichen", doc.querySelector("#histor
 check("Zeile enthaelt Titel", doc.querySelector("#history-body").textContent.includes("Beispielbehoerde"));
 // Regression: beim Aufruf blieb die Karte leer, obwohl Organigramme im Verlauf lagen
 check("Beim Aufruf oeffnet das neueste Organigramm automatisch", doc.querySelector("#viewer").hidden === false && doc.querySelector("#current-doc").value === "abc123");
+check("Auswahl oben zeigt den vollen Titel als Tooltip (D-80: Titel wird in der Kopfzeile gekuerzt)", (() => { const c = doc.querySelector("#current-doc"); return !!c.title && c.title === c.selectedOptions[0].textContent; })());
 check("Toolbar sichtbar und mit Dokument aktiv", (() => { const tb = doc.querySelector(".toolbar"); return !!tb && !tb.closest("[hidden]") && doc.querySelector("#layout-select").disabled === false; })());
 check("Karte hat Randschatten und Text-Hinweis fuer verdeckte Teile", doc.querySelectorAll(".map-frame .map-edge").length === 4 && !!doc.querySelector("#map-more") && doc.querySelector("#svg-wrap").getAttribute("aria-describedby").split(" ").includes("map-more"));
 check("Kein extra Zahnrad-Button im Header (nur Nav-Tab oeffnet Einstellungen)", doc.querySelector("#btn-settings") === null);
