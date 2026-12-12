@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.2] — 2026-12-12
+
 ### W34: Zwei Handbücher – Benutzer und Technik (D-79)
 
 - **Benutzerhandbuch neu** (`docs/02-benutzerhandbuch.md` + `.en.md`): aufgabenorientiert in 19 Abschnitten von der Anmeldung bis zu häufigen Fragen, mit 11 aktuellen Bildschirmfotos je Sprache (fiktive Beispieldaten), ohne Technikdetails. Das bisherige bebilderte Handbuch (`07-benutzerhandbuch-bilder`) ist darin aufgegangen
