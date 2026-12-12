@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.3] — 2026-12-12
+
 ### W37: Oberfläche siezt durchgehend (D-82)
 
 - **Geändert:** Die deutschen Texte der Oberfläche siezen jetzt einheitlich, wie das Benutzerhandbuch. Elf Texte duzten bisher (Hinweise im Bereich **Erstellen**, im Assistenten, beim Auslesen von PDFs und beim Branding-Profil sowie die Meldungen im Schritt **Matrix-Raster**)
