@@ -133,6 +133,7 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W26   | Physik-Ansicht überarbeitet (D-70)                                    | erledigt            | PR #86, `tests/test_layout_force.py`, UI-DOM                  |
 | W27   | Eine Kennung = eine aktive Sitzung (D-71)                             | erledigt            | `tests/test_login.py` (+2)                                    |
 | W31   | Online-Hilfe /help (Handbuch in der App) (D-76)                       | in Arbeit           | `tests/test_help.py`                                          |
+| W32   | Matrix-Dokument oeffnet automatisch in Matrix-Ansicht (D-77)          | in Arbeit           | UI-DOM `ui_dom_check.mjs`                                     |
 | UX-1  | Bedienung aus Nutzersicht, schnelle Punkte (D-55)                     | erledigt            | `tests/test_ui_styles.py`, UI-DOM                             |
 | UX-2  | Bedienung: aktuelles Organigramm, Karte nach oben (D-56)              | erledigt            | `tests/test_bedienung.py`, UI-DOM                             |
 
