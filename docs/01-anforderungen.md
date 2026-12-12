@@ -201,3 +201,9 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Ansicht „Matrix“ in Karte, SVG und PDF; Köpfe klickbar, Raster als Tabelle für Screenreader
 - Zellen vorerst leer; Aufgaben in Zellen folgen später
 - Tests: `tests/test_matrix.py`, UI-DOM
+
+## Welle 34 (W34) — Zwei Handbücher (D-79)
+
+- Benutzerhandbuch für die Arbeit mit der App, mit Bildern, auch als Online-Hilfe
+- Technikhandbuch für Installation, Betrieb, Konfiguration und Schnittstellen
+- Beide auf Deutsch und Englisch

@@ -42,7 +42,7 @@
   Aufbewahrt wird damit nur, was als gültiger Stand gebraucht wird.
 - Datenlöschung: `DELETE /api/documents/{uuid}` entfernt DB-Eintrag und Originaldatei;
   Backups des Daten-Volumes liegen in der Verantwortung des Betreibers (siehe
-  docs/05-betrieb.md)
+  [Technikhandbuch](05-technikhandbuch.md), Abschnitt 6)
 
 ## Rechtsgrundlagen (interner Betrieb)
 

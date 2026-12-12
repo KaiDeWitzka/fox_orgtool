@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### W34: Zwei Handbücher – Benutzer und Technik (D-79)
+
+- **Benutzerhandbuch neu** (`docs/02-benutzerhandbuch.md` + `.en.md`): aufgabenorientiert in 19 Abschnitten von der Anmeldung bis zu häufigen Fragen, mit 11 aktuellen Bildschirmfotos je Sprache (fiktive Beispieldaten), ohne Technikdetails. Das bisherige bebilderte Handbuch (`07-benutzerhandbuch-bilder`) ist darin aufgegangen
+- **Technikhandbuch neu** (`docs/05-technikhandbuch.md` + `.en.md`, ersetzt `05-betrieb.md`): Installation (Compose, Runtipi, lokal), erste Anmeldung, alle `ORGT_*`-Einstellungen mit Vorrang Tab vor Umgebung, Benutzer und Sitzungen, Datenablage und Aufbewahrung, Sicherung, Aktualisierung, Fehlersuche mit HTTP-Codes, REST-API v0/v1, Dateiformate, Kommandozeile, Sicherheit im Betrieb, Repo-Pflege
+- **Online-Hilfe zeigt Bilder:** `/help/bilder/<name>.png` liefert die Handbuchbilder aus (nur feste Namen, Login-Pflicht); Verweise auf andere Dokumente führen ins Repository
+- Tests: Paarprüfung de/en für beide Handbücher, Technikhandbuch nennt jede Einstellung, Bilder vorhanden und sprachrichtig, keine Verweise auf entfernte Dokumente, Bild-Route (Auslieferung, Namensprüfung, Login)
+
 ### W33: Assistent erstellt Matrix-Organisationen (D-78)
 
 - **Neu:** Schritt 1 des Assistenten fragt **Matrix-Organisation (ja/nein)**; bei „ja“ folgt ein sechster Schritt **Matrix-Raster** (Titel, verantwortliche Einheit, Zeilen/Spalten als Einheiten-Schlüssel). Das erzeugte Dokument enthält die `matrix`-Angabe und öffnet automatisch in der Matrix-Ansicht (W32)

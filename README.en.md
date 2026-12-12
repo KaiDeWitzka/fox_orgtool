@@ -37,7 +37,7 @@ docker compose up -d --build   # http://localhost:8477, data in ./data
 
 Image: `ghcr.io/kaidewitzka/fox_orgtool` (tags see releases; SBOM + Trivy report are
 attached to every GitHub release). All settings via `ORGT_*` environment variables, see
-`.env.example` and [docs/05-betrieb.md](docs/05-betrieb.md).
+`.env.example` and the [technical manual](docs/05-technikhandbuch.en.md).
 
 ## Features (wave 1)
 
@@ -64,10 +64,10 @@ pseudonymization, approval workflow with roles) are planned as waves W2–W8 in
 ## Documentation
 
 - [Requirements & use cases](docs/01-anforderungen.md)
-- [User manual (de)](docs/02-benutzerhandbuch.md) · [Benutzerhandbuch (en)](docs/02-benutzerhandbuch.en.md)
-- [User manual with images & examples (de)](docs/07-benutzerhandbuch-bilder.md) · [Illustrated manual (en)](docs/07-benutzerhandbuch-bilder.en.md)
+- [User manual](docs/02-benutzerhandbuch.en.md) for everyone working with the app (with images, also as online help in the app) · [Benutzerhandbuch (de)](docs/02-benutzerhandbuch.md)
+- [Technical manual](docs/05-technikhandbuch.en.md) for installation, operation, configuration and interfaces · [Technikhandbuch (de)](docs/05-technikhandbuch.md)
 - [Security](docs/03-sicherheit.md) · [Privacy](docs/04-datenschutz.md)
-- [Operations](docs/05-betrieb.md) · [Architecture](docs/06-architektur.md) · [Decisions](docs/entscheidungen.md)
+- [Architecture](docs/06-architektur.md) · [Decisions](docs/entscheidungen.md)
 - [Organisation model of German public administration (de)](docs/08-organisationsmodell.md)
 - [Contributing](CONTRIBUTING.md) · [Security Policy](SECURITY.md) · [Changelog](CHANGELOG.md)
 

@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from urllib.parse import urlparse
 
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -117,6 +117,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         from .help import help_page
 
         return HTMLResponse(help_page("en"))
+
+    @app.get("/help/bilder/{name}", include_in_schema=False)
+    def help_bild(name: str) -> FileResponse:
+        """Bilder des Benutzerhandbuchs (D-79); nur erlaubte Namen aus app/assets/help/bilder."""
+        from .help import bild_pfad
+
+        path = bild_pfad(name)
+        if path is None:
+            raise HTTPException(status_code=404, detail="Bild nicht gefunden")
+        return FileResponse(path, media_type="image/png")
 
     @app.get("/branding.css", include_in_schema=False)
     def branding_css(request: Request) -> Response:
