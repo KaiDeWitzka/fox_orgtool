@@ -902,3 +902,8 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Umsetzung:** `/help` (de) + `/help/en` rendern `docs/02-benutzerhandbuch*.md` serverseitig (markdown-it-py, commonmark+tables, raw HTML escaped) aus `app/assets/help/` (Spiegel, weil das Image nur `app/` enthält); Link in der Seitenleiste; Login-Pflicht wie die App, STATIC_HEADERS/CSP greifen global
 - **Drift-Schutz:** Test `test_help_spiegel_deckt_docs02_ab` vergleicht Spiegel byte-gleich mit docs/02
 - **Tests:** `tests/test_help.py` (303 ohne Session, 200 + Inhalt + CSP mit Session, de/en)
+
+## D-77: W32 — Matrix-Ansicht automatisch bei Matrix-Organisation (2026-12-12, Kai: „Wenn bei Organigramm eine Matrixorganisation ausgewählt wird, bitte automatisch auf die Matrixsicht springen“)
+
+- **Verhalten:** Dokument mit `matrix`-Angabe wird in der Ansicht „Matrix“ geöffnet (Default-Wechsel in `syncMatrixOption`, app.js); ohne Matrix weiter Baum; manuelle Layout-Wahl bleibt beim Dokumentwechsel bestehen
+- **Test:** UI-DOM `tests/ui_dom_check.mjs` (Auto-Sprung auf layout=matrix)

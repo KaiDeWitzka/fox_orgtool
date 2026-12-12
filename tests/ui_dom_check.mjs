@@ -978,8 +978,10 @@ check("Beispiel ansehen laedt das Beispiel und zeigt es", calls.some((c) => c.ur
   doc.querySelector("#darstellung-discard").click(); // laedt das Dokument neu
   await sleep(60);
   const opt = doc.querySelector('#layout-select option[value="matrix"]');
-  check("Matrix: Option frei, Hinweis unter der Karte", !opt.disabled && doc.querySelector("#map-more").textContent.includes("Matrix"));
+  check("Matrix: Option frei", !opt.disabled);
   const sel = doc.querySelector("#layout-select");
+  // W32/D-77: Matrix-Dokument oeffnet automatisch in der Matrix-Ansicht
+  check("Matrix: Auto-Sprung auf Matrix-Ansicht (layout=matrix)", sel.value === "matrix" && calls.some((c) => c.url.includes("/svg?") && c.url.includes("layout=matrix")));
   sel.value = "matrix";
   sel.dispatchEvent(new w.Event("change", { bubbles: true }));
   await sleep(40);

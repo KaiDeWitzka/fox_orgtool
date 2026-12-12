@@ -1716,6 +1716,11 @@
       state.layout = "tree";
       sel.value = "tree";
     }
+    // W32/D-77 (Kai): Dokument mit Matrix-Organisation automatisch in der Matrix-Ansicht oeffnen
+    if (has && state.layout !== "matrix") {
+      state.layout = "matrix";
+      sel.value = "matrix";
+    }
   }
 
   function setToolbarEnabled(on) {
