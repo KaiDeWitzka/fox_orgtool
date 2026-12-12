@@ -34,7 +34,8 @@ def test_gueltige_matrix_ohne_meldungen() -> None:
     [
         ({**MATRIX, "rows": ["sc-a", "sc-xyz"]}, "Zeile „sc-xyz“ gibt es im Dokument nicht"),
         ({**MATRIX, "columns": ["st-ki", "st-tippfehler"]}, "Spalte „st-tippfehler“ gibt es im Dokument nicht"),
-        ({**MATRIX, "columns": ["st-ki", "sc-a"]}, "„sc-a“ steht mehrfach in Zeilen/Spalten"),
+        # W33: Zeile+Spalte zugleich ist erlaubt; doppelt erst innerhalb derselben Liste
+        ({**MATRIX, "columns": ["st-ki", "st-ki"]}, "„st-ki“ steht mehrfach in den Spalten"),
         ({**MATRIX, "owner": "chef"}, "verantwortliche Einheit „chef“ gibt es nicht, verwendet wird „opl“"),
         ({**MATRIX, "cells": [{"row": "sc-a", "column": "pb"}]}, "Zelle (sc-a, pb) liegt außerhalb"),
     ],

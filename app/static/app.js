@@ -2081,7 +2081,10 @@
   // --- Erstellen: Assistent "Daten -> Orga" (W15 / UC 11) ------------------------------------
   // Ebenen und Bezeichnungen kommen vom Server (Organisationsmodell, /api/create/vorlagen).
   // Alle Texte per textContent/value, nie innerHTML. Kein Speichern im Browser (Personendaten).
-  const WIZ_STEPS = 5;
+  // W33/D-78: mit Matrix-Organisation (Schritt 1 "ja") kommt Schritt 6 "Matrix-Raster" dazu
+  function wizSteps() {
+    return state.wiz && state.wiz.matrix ? 6 : 5;
+  }
   const WIZ_OTHER = "Sonstige Organisationseinheit";
   const WIZ_EXTRA_ROLES = ["Ständige:r Vertreter:in", "Persönliche:r Referent:in", "Sekretär:in", "Sachbearbeitung"];
 
@@ -2100,6 +2103,11 @@
       open: {},
       removed: null,
       resetArmed: false,
+      matrix: false,
+      matrixTitle: "",
+      matrixOwner: "org",
+      matrixRows: "",
+      matrixCols: "",
     };
   }
 
@@ -2244,6 +2252,11 @@
           positions: u.positions,
           contact: u.contact,
         })),
+        matrix: w.matrix,
+        matrix_title: w.matrixTitle,
+        matrix_owner: w.matrixOwner,
+        matrix_rows: w.matrixRows,
+        matrix_columns: w.matrixCols,
       },
       extra || {}
     );
@@ -2257,7 +2270,7 @@
     const w = state.wiz;
     const list = $("#wiz-steps");
     list.replaceChildren();
-    for (let n = 1; n <= WIZ_STEPS; n++) {
+    for (let n = 1; n <= wizSteps(); n++) {
       const li = mk("li", { className: n === w.step ? "current" : n <= w.max ? "done" : "" });
       if (n === w.step) {
         li.appendChild(mk("span", { "aria-current": "step" }, wizStepName(n)));
@@ -2273,15 +2286,16 @@
     document.querySelectorAll("#wiz-form .wiz-step").forEach((fs) => {
       const n = Number(fs.getAttribute("data-step"));
       fs.hidden = n !== w.step;
-      $("#wiz-legend-" + n).textContent = t("wiz_step_of").replace("{n}", String(n)).replace("{total}", String(WIZ_STEPS)) + ": " + wizStepName(n);
+      $("#wiz-legend-" + n).textContent = t("wiz_step_of").replace("{n}", String(n)).replace("{total}", String(wizSteps())) + ": " + wizStepName(n);
     });
     $("#wiz-back").disabled = w.step === 1;
-    $("#wiz-next").hidden = w.step === WIZ_STEPS;
-    $("#wiz-save").hidden = w.step !== WIZ_STEPS;
+    $("#wiz-next").hidden = w.step === wizSteps();
+    $("#wiz-save").hidden = w.step !== wizSteps();
     if (w.step === 1) renderWizOrg();
     if (w.step === 2) renderWizLevels();
     if (w.step === 3) renderWizTree();
     if (w.step === 4) renderWizPosts();
+    if (w.step === 6) renderWizMatrix();
   }
 
   // Schritt 1: Organisation
@@ -2297,6 +2311,7 @@
     $("#wiz-legal").value = o.legal_form;
     $("#wiz-title").value = state.wiz.title;
     $("#wiz-version").value = state.wiz.version;
+    $("#wiz-matrix").checked = state.wiz.matrix;
     renderWizOrgVisibility();
   }
 
@@ -2312,6 +2327,19 @@
     for (const ty of tpl ? tpl.root_types : []) dl.appendChild(mk("option", { value: ty }));
   }
 
+  // W33/D-78: Schritt 6 "Matrix-Raster" (nur bei "Matrix-Organisation" in Schritt 1)
+  function renderWizMatrix() {
+    const w = state.wiz;
+    $("#wiz-matrix-title").value = w.matrixTitle;
+    $("#wiz-matrix-rows").value = w.matrixRows;
+    $("#wiz-matrix-cols").value = w.matrixCols;
+    const sel = $("#wiz-matrix-owner");
+    sel.replaceChildren();
+    sel.appendChild(mk("option", { value: "org" }, t("wiz_matrix_owner_org")));
+    for (const u of w.units) sel.appendChild(mk("option", { value: u.key }, `${u.name} (${u.key})`));
+    sel.value = w.matrixOwner || "org";
+  }
+
   function wizSyncTitle() {
     if (!state.wiz.titleTouched) {
       state.wiz.title = state.wiz.org.name ? t("wiz_title_default").replace("{name}", state.wiz.org.name) : "";
@@ -2321,6 +2349,20 @@
 
   function wireWizard() {
     const o = () => state.wiz.org;
+    $("#wiz-matrix").addEventListener("change", (ev) => {
+      state.wiz.matrix = ev.target.checked;
+      if (!state.wiz.matrix && state.wiz.step > 5) state.wiz.step = 5;
+      renderWizard();
+    });
+    for (const id of ["wiz-matrix-title", "wiz-matrix-rows", "wiz-matrix-cols"]) {
+      $("#" + id).addEventListener("input", (ev) => {
+        const w = state.wiz;
+        if (id === "wiz-matrix-title") w.matrixTitle = ev.target.value;
+        if (id === "wiz-matrix-rows") w.matrixRows = ev.target.value;
+        if (id === "wiz-matrix-cols") w.matrixCols = ev.target.value;
+      });
+    }
+    $("#wiz-matrix-owner").addEventListener("change", (ev) => { state.wiz.matrixOwner = ev.target.value; });
     const bind = (sel, fn) => $(sel).addEventListener("input", (ev) => fn(ev.target.value));
     bind("#wiz-org-name", (v) => {
       o().name = v;
@@ -2653,7 +2695,7 @@
 
   async function wizGo(target) {
     const w = state.wiz;
-    if (target < 1 || target > WIZ_STEPS || target === w.step) return;
+    if (target < 1 || target > wizSteps() || target === w.step) return;
     const status = $("#wiz-status");
     status.className = "status";
     status.textContent = "";
@@ -2688,7 +2730,7 @@
       fs.setAttribute("tabindex", "-1");
       fs.focus();
     }
-    if (target === WIZ_STEPS) await wizReview();
+    if (target === wizSteps()) await wizReview();
   }
 
   async function wizReview() {

@@ -115,9 +115,11 @@ def _finish_matrix(doc: OrgDocument) -> OrgDocument:
     dupes = {i for i in all_ids if all_ids.count(i) > 1} if len(set(all_ids)) != len(all_ids) else set()
     units = {u.id: u for u in doc.iter_units()}
     parent: dict[str, str] = {c.id: u.id for u in doc.iter_units() for c in u.children}
-    seen: set[str] = set()
 
     def keep(ids: list[str], what: str) -> list[str]:
+        # W33: dieselbe Einheit darf gleichzeitig Zeile UND Spalte sein; doppelt zaehlt nur
+        # innerhalb derselben Liste (frueher wurde die Spalte verworfen, weil sie schon Zeile war)
+        seen: set[str] = set()
         out = []
         for i in ids:
             if i not in units:
@@ -125,7 +127,7 @@ def _finish_matrix(doc: OrgDocument) -> OrgDocument:
             elif i in dupes:
                 issues.append(f"Matrix: {what} „{i}“ ist nicht eindeutig, die ID ist im Dokument mehrfach vergeben")
             elif i in seen:
-                issues.append(f"Matrix: „{i}“ steht mehrfach in Zeilen/Spalten, nur das erste Vorkommen zählt")
+                issues.append(f"Matrix: „{i}“ steht mehrfach in den {what}n, nur das erste Vorkommen zählt")
             else:
                 seen.add(i)
                 out.append(i)

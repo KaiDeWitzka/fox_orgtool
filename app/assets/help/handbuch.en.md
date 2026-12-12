@@ -374,6 +374,8 @@ nothing) and `POST /api/import/pdf/{uuid}/save` (`{format, title, version, units
 ## 17. Create: org chart with the assistant (W15)
 
 In the **Create** tab, **With the assistant** leads in five steps to a new org chart without needing
+(and with a **matrix organisation** ticked in step 1, in six steps — step 6 is the matrix grid with
+title, responsible unit and rows/columns as unit keys, W33).
 a file. Suggested levels, names and head roles come from the organisation model (section 15). The
 assistant adds nothing you do not enter. Every step is checked before you can continue; errors
 appear in the **Please check** box at the top and the cursor jumps to the affected field.

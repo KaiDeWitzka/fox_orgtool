@@ -12,7 +12,7 @@ Behoerdenstufe, Status), eindeutige Schluessel, vorhandene Eltern, keine Zyklen,
 import re
 from typing import Any
 
-from .models import STATUS_WERTE, OrgDocument, Position, Unit
+from .models import STATUS_WERTE, Matrix, OrgDocument, Position, Unit
 from .orgmodell import BEHOERDENSTUFEN, TRAEGER
 from .parsers import ParseError
 
@@ -285,6 +285,38 @@ def _units(raw: Any) -> tuple[list[str], dict[str, Unit], dict[str, str]]:
     return keys, nodes, parent_of
 
 
+def _matrix_keys(payload: dict[str, Any], field: str, label: str, keys: list[str]) -> list[str]:
+    raw = payload.get(field)
+    items = [x.strip() for x in (raw if isinstance(raw, list) else str(raw or "").split(",")) if x.strip()]
+    if not items:
+        raise WizardError(f"{label} der Matrix fehlt")
+    for k in items:
+        if k != "org" and k not in keys:
+            raise WizardError(f"{label} „{k}“ ist keine bekannte Einheit")
+        if not _KEY.match(k):
+            raise WizardError(f"{label} „{k}“ ist kein gueltiger Schluessel")
+    if len(set(items)) != len(items):
+        raise WizardError(f"{label} der Matrix doppelt vergeben")
+    return items
+
+
+def _matrix(payload: dict[str, Any], keys: list[str]) -> Matrix | None:
+    """W33/D-78: Matrix-Raster aus den Assistenten-Antworten (nur wenn Schritt 1 "ja"); Zellen
+    bleiben reserviert leer (D-75: erst das Raster, Aufgaben spaeter)."""
+    if not payload.get("matrix"):
+        return None
+    owner = str(payload.get("matrix_owner") or "org")
+    if owner != "org" and owner not in keys:
+        raise WizardError("verantwortliche Einheit der Matrix fehlt")
+    return Matrix(
+        title=_text(payload.get("matrix_title"), "Matrix-Titel"),
+        owner=owner,
+        rows=_matrix_keys(payload, "matrix_rows", "Zeilen", keys),
+        columns=_matrix_keys(payload, "matrix_columns", "Spalten", keys),
+        cells=[],
+    )
+
+
 def build_wizard_document(payload: dict[str, Any]) -> OrgDocument:
     """Antworten des Assistenten in ein Organigramm uebersetzen; WizardError bei Fehlern."""
     root = _org_unit(payload.get("org"))
@@ -316,4 +348,5 @@ def build_wizard_document(payload: dict[str, Any]) -> OrgDocument:
         version=_text(payload.get("version"), "Version"),
         note="Mit dem Assistenten erstellt (W15)",
         organisations=[root],
+        matrix=_matrix(payload, keys),
     )
