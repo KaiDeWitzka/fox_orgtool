@@ -921,3 +921,9 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Online-Hilfe:** zeigt nur das Benutzerhandbuch (Wahl Kai). Bilder liegen zusätzlich unter `app/assets/help/bilder` (ins Image wird nur `app/` kopiert) und kommen über `/help/bilder/<name>.png` mit fester Namensprüfung; Verweise auf andere Dokumente zeigen auf das Repository
 - **Bilder:** PNG-Bildschirmfotos der echten Oberfläche mit den fiktiven Beispielen (`example.org`), 256 Farben; die alten SVG-Exporte entfallen
 - **Drift-Schutz:** Tests prüfen Paarigkeit, Spiegel, Bildkopien und dass jede `ORGT_*`-Einstellung im Technikhandbuch steht
+
+## D-80: W35 — Einzeilige Kopfzeile und vollständige Compose-Datei (2026-12-12, Kai: Go für beide Empfehlungen nach W34)
+
+- **Kopfzeile:** Sie darf weiter umbrechen (WCAG 1.4.10 Reflow bis 320 px). Auf Desktop-Breiten brach sie nur, weil Organigramm-Auswahl (560 px) und Suche (360 px) starr waren. In einer umbrechenden Flex-Zeile wird vor dem Schrumpfen umgebrochen; deshalb bekommen beide eine kleine Grundbreite (`18rem` bzw. `14rem`) und wachsen bis zu ihrem Maximum, Buttons brechen nicht um. Gekürzte Titel enden mit „…“, der volle Titel steht im `title` der Auswahl. Gemessen in Chrome: einzeilig bei 1280 und 1440 px in de und en, bei 1024 px nur noch de zweizeilig, bei 320 px kein Überlauf
+- **Compose:** Alle Einstellungen stehen mit dem Standard aus `app/config.py` in `x-orgt-env`; Werte aus dem Tab „Einstellungen“ gewinnen weiterhin (D-38). `foxhole` bleibt unverändert (Release-Ablauf)
+- **Tests:** Layout-Regeln als CSS-Test (die Gate-Umgebung hat keinen Browser), Tooltip im UI-DOM-Test, Compose-Abdeckung samt Standardwerten
