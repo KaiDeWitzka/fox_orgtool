@@ -2114,8 +2114,8 @@
       matrix: false,
       matrixTitle: "",
       matrixOwner: "org",
-      matrixRows: "",
-      matrixCols: "",
+      matrixRows: [], // D-81: Schluessel der angehakten Einheiten
+      matrixCols: [],
     };
   }
 
@@ -2263,8 +2263,8 @@
         matrix: w.matrix,
         matrix_title: w.matrixTitle,
         matrix_owner: w.matrixOwner,
-        matrix_rows: w.matrixRows,
-        matrix_columns: w.matrixCols,
+        matrix_rows: wizMatrixKeys(w.matrixRows),
+        matrix_columns: wizMatrixKeys(w.matrixCols),
       },
       extra || {}
     );
@@ -2338,17 +2338,58 @@
     for (const ty of tpl ? tpl.root_types : []) dl.appendChild(mk("option", { value: ty }));
   }
 
-  // W33/D-78: Schritt 6 "Matrix-Raster" (nur bei "Matrix-Organisation" in Schritt 1)
+  // D-81: Anzeigename einer Einheit im Raster-Schritt: Name und Kuerzel, nie der interne Schluessel
+  function wizUnitLabel(u) {
+    const name = u.name.trim() || t("wiz_unnamed");
+    return u.alt_name && u.alt_name.trim() ? `${name} (${u.alt_name.trim()})` : name;
+  }
+
+  // Angehakte Schluessel in Baum-Reihenfolge; entfernte Einheiten fallen weg
+  function wizMatrixKeys(picked) {
+    const set = new Set(picked);
+    return wizOrdered()
+      .map(({ unit }) => unit.key)
+      .filter((k) => set.has(k));
+  }
+
+  // W33/D-78: Schritt "Matrix-Raster" (nur bei "Matrix-Organisation" in Schritt 1).
+  // D-81: Zeilen und Spalten zum Anhaken statt Schluessel zum Eintippen
   function renderWizMatrix() {
     const w = state.wiz;
     $("#wiz-matrix-title").value = w.matrixTitle;
-    $("#wiz-matrix-rows").value = w.matrixRows;
-    $("#wiz-matrix-cols").value = w.matrixCols;
     const sel = $("#wiz-matrix-owner");
     sel.replaceChildren();
     sel.appendChild(mk("option", { value: "org" }, t("wiz_matrix_owner_org")));
-    for (const u of w.units) sel.appendChild(mk("option", { value: u.key }, `${u.name} (${u.key})`));
+    for (const u of w.units) sel.appendChild(mk("option", { value: u.key }, wizUnitLabel(u)));
     sel.value = w.matrixOwner || "org";
+    w.matrixRows = wizMatrixKeys(w.matrixRows);
+    w.matrixCols = wizMatrixKeys(w.matrixCols);
+    for (const [listId, prefix, field] of [
+      ["#wiz-matrix-rows-list", "wiz-mr-", "matrixRows"],
+      ["#wiz-matrix-cols-list", "wiz-mc-", "matrixCols"],
+    ]) {
+      const list = $(listId);
+      list.replaceChildren();
+      const ordered = wizOrdered();
+      if (!ordered.length) {
+        list.appendChild(mk("p", { className: "hint" }, t("wiz_matrix_no_units")));
+        continue;
+      }
+      for (const { unit, depth } of ordered) {
+        const box = mk("input", { type: "checkbox", id: prefix + unit.key, value: unit.key });
+        box.checked = w[field].includes(unit.key);
+        box.addEventListener("change", () => {
+          const cur = new Set(state.wiz[field]);
+          if (box.checked) cur.add(unit.key);
+          else cur.delete(unit.key);
+          state.wiz[field] = wizMatrixKeys([...cur]);
+          list.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+        });
+        const label = mk("label", { className: `check wiz-depth-${Math.min(depth, 4)}` });
+        label.append(box, " ", mk("span", {}, wizUnitLabel(unit)));
+        list.appendChild(label);
+      }
+    }
   }
 
   function wizSyncTitle() {
@@ -2367,14 +2408,9 @@
       if (state.wiz.step > 4) state.wiz.step = 4;
       renderWizard();
     });
-    for (const id of ["wiz-matrix-title", "wiz-matrix-rows", "wiz-matrix-cols"]) {
-      $("#" + id).addEventListener("input", (ev) => {
-        const w = state.wiz;
-        if (id === "wiz-matrix-title") w.matrixTitle = ev.target.value;
-        if (id === "wiz-matrix-rows") w.matrixRows = ev.target.value;
-        if (id === "wiz-matrix-cols") w.matrixCols = ev.target.value;
-      });
-    }
+    $("#wiz-matrix-title").addEventListener("input", (ev) => {
+      state.wiz.matrixTitle = ev.target.value;
+    });
     $("#wiz-matrix-owner").addEventListener("change", (ev) => { state.wiz.matrixOwner = ev.target.value; });
     const bind = (sel, fn) => $(sel).addEventListener("input", (ev) => fn(ev.target.value));
     bind("#wiz-org-name", (v) => {
@@ -2666,8 +2702,12 @@
       for (const u of w.units) if (!u.name.trim()) errs.push([t("wiz_err_unit_name"), `wiz-u-${u.key}-name`]);
     }
     if (step === 6) {
-      if (!String(w.matrixRows || "").trim()) errs.push([t("wiz_err_matrix_rows"), "wiz-matrix-rows"]);
-      if (!String(w.matrixCols || "").trim()) errs.push([t("wiz_err_matrix_cols"), "wiz-matrix-cols"]);
+      const first = (prefix) => {
+        const o = wizOrdered();
+        return o.length ? prefix + o[0].unit.key : null;
+      };
+      if (!wizMatrixKeys(w.matrixRows).length) errs.push([t("wiz_err_matrix_rows"), first("wiz-mr-")]);
+      if (!wizMatrixKeys(w.matrixCols).length) errs.push([t("wiz_err_matrix_cols"), first("wiz-mc-")]);
     }
     if (step === 4) {
       const all = [{ unit: w.org, key: "org" }].concat(w.units.map((u) => ({ unit: u, key: u.key })));

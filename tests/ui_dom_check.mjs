@@ -984,21 +984,34 @@ check("Neu beginnen fragt erst nach", doc.querySelector("#wiz-reset").textConten
   doc.querySelector("#wiz-add-org").click();
   setVal("#wiz-u-u1-name", "Abteilung A");
   setVal("#wiz-u-u1-alt", "A");
+  doc.querySelector("#wiz-add-u1").click();
+  setVal("#wiz-u-u2-name", "Referat A 1");
+  setVal("#wiz-u-u2-alt", "A1");
   doc.querySelector("#wiz-next").click();
   await sleep(40);
   doc.querySelector("#wiz-next").click();
   await sleep(40);
   const legend = [...doc.querySelectorAll("#wiz-form .wiz-step")].find((fs) => !fs.hidden);
   check("Matrix-Assistent: Schritt 5 ist das Raster", cur() === "Matrix-Raster" && legend && legend.getAttribute("data-step") === "6" && legend.querySelector("legend").textContent.startsWith("Schritt 5 von 6") && doc.querySelector("#wiz-save").hidden);
+  // W36/D-81: Zeilen und Spalten zum Anhaken statt interner Schluessel zum Eintippen
+  const lbl = (id) => doc.querySelector(`#${id}`).closest("label").textContent.trim();
+  check("Matrix-Auswahl: Einheiten als Haken fuer Zeilen und Spalten, mit Name und Kuerzel, kein Textfeld", !!doc.querySelector("#wiz-mr-u1") && !!doc.querySelector("#wiz-mr-u2") && !!doc.querySelector("#wiz-mc-u1") && !!doc.querySelector("#wiz-mc-u2") && lbl("wiz-mr-u1") === "Abteilung A (A)" && lbl("wiz-mc-u2") === "Referat A 1 (A1)" && !doc.querySelector('input[type="text"]#wiz-matrix-rows') && !doc.querySelector("#wiz-matrix-step-hint, .wiz-step[data-step='6']").textContent.includes("kommagetrennt"));
+  check("Matrix-Auswahl: Gruppen fuer Zeilen und Spalten beschriftet, Untereinheit eingerueckt", doc.querySelector("#wiz-matrix-rows").tagName === "FIELDSET" && doc.querySelector("#wiz-matrix-rows legend").textContent === "Zeilen" && doc.querySelector("#wiz-matrix-cols legend").textContent === "Spalten" && doc.querySelector("#wiz-mr-u2").closest("label").classList.contains("wiz-depth-2"));
+  check("Matrix-Auswahl: verantwortliche Einheit mit Kuerzel statt internem Schluessel", [...doc.querySelectorAll("#wiz-matrix-owner option")].some((o) => o.value === "u1" && o.textContent === "Abteilung A (A)") && ![...doc.querySelectorAll("#wiz-matrix-owner option")].some((o) => o.textContent.includes("(u1)")));
   const before = calls.filter((c) => c.url === "/api/create/check").length;
   doc.querySelector("#wiz-next").click();
   await sleep(30);
-  check("Matrix-Assistent: Raster ohne Zeilen wird im Schritt abgefangen", cur() === "Matrix-Raster" && !doc.querySelector("#wiz-errors").hidden && doc.activeElement === doc.querySelector("#wiz-matrix-rows") && calls.filter((c) => c.url === "/api/create/check").length === before);
-  setVal("#wiz-matrix-rows", "u1");
-  setVal("#wiz-matrix-cols", "u1");
+  check("Matrix-Assistent: Raster ohne Zeilen wird im Schritt abgefangen", cur() === "Matrix-Raster" && !doc.querySelector("#wiz-errors").hidden && doc.activeElement === doc.querySelector("#wiz-mr-u1") && calls.filter((c) => c.url === "/api/create/check").length === before);
+  doc.querySelector("#wiz-mr-u2").click();
+  check("Matrix-Auswahl: Anhaken nimmt die Fehlermarkierung der Gruppe weg", !doc.querySelector("#wiz-matrix-rows-list [aria-invalid]"));
+  doc.querySelector("#wiz-mr-u1").click();
+  doc.querySelector("#wiz-mc-u1").click();
   doc.querySelector("#wiz-next").click();
   await sleep(80);
-  check("Matrix-Assistent: danach Pruefen und speichern mit Matrix", cur() === "Prüfen und speichern" && !doc.querySelector("#wiz-save").hidden && doc.querySelector("#wiz-next").hidden && (() => { try { const b = JSON.parse(w.__wizCheck); return b.matrix === true && b.matrix_rows === "u1" && b.preview === true; } catch (e) { return false; } })());
+  check("Matrix-Assistent: danach Pruefen und speichern mit Matrix, Zeilen in Baum-Reihenfolge", cur() === "Prüfen und speichern" && !doc.querySelector("#wiz-save").hidden && doc.querySelector("#wiz-next").hidden && (() => { try { const b = JSON.parse(w.__wizCheck); return b.matrix === true && JSON.stringify(b.matrix_rows) === '["u1","u2"]' && JSON.stringify(b.matrix_columns) === '["u1"]' && b.preview === true; } catch (e) { return false; } })());
+  [...doc.querySelectorAll("#wiz-steps button")].find((x) => x.textContent === "Matrix-Raster").click();
+  await sleep(40);
+  check("Matrix-Auswahl: Haken bleiben beim Zurueckgehen erhalten", doc.querySelector("#wiz-mr-u1").checked && doc.querySelector("#wiz-mr-u2").checked && doc.querySelector("#wiz-mc-u1").checked && !doc.querySelector("#wiz-mc-u2").checked);
   doc.querySelector("#wiz-reset").click();
   doc.querySelector("#wiz-reset").click();
 }

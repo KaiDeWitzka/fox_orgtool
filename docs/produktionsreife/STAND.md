@@ -137,6 +137,7 @@ de+en; Basic-Auth optional, Rollen in W8; Wellenprozess nach UEBERGABE.md.
 | W33   | Assistent: Matrix-Organisation im ersten Schritt waehlbar (D-78)      | in Arbeit           | `tests/test_wizard.py` (+3), UI-DOM (+2)                      |
 | W34   | Zwei Handbücher: Benutzer und Technik, de + en (D-79)                 | in Arbeit           | `tests/test_docs.py`, `tests/test_help.py`                    |
 | W35   | Kopfzeile einzeilig, Compose mit allen Einstellungen (D-80)           | in Arbeit           | `tests/test_kopfzeile.py`, `tests/test_docs.py`, UI-DOM       |
+| W36   | Assistent: Matrix-Raster zum Anhaken (D-81)                           | in Arbeit           | UI-DOM `ui_dom_check.mjs`                                     |
 | UX-1  | Bedienung aus Nutzersicht, schnelle Punkte (D-55)                     | erledigt            | `tests/test_ui_styles.py`, UI-DOM                             |
 | UX-2  | Bedienung: aktuelles Organigramm, Karte nach oben (D-56)              | erledigt            | `tests/test_bedienung.py`, UI-DOM                             |
 

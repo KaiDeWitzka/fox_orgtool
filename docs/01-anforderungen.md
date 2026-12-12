@@ -212,3 +212,7 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 
 - Kopfzeile auf Desktop-Breiten einzeilig, bei schmalen Fenstern weiter umbrechend
 - Alle Einstellungen in `docker-compose.yml`
+
+## Welle 36 (W36) — Matrix-Raster zum Anhaken (D-81)
+
+- Zeilen und Spalten des Rasters im Assistenten per Liste wählen statt Schlüssel einzutippen
