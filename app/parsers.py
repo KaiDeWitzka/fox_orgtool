@@ -151,8 +151,12 @@ def _finish_matrix(doc: OrgDocument) -> OrgDocument:
         if m.owner:
             issues.append(f"Matrix: verantwortliche Einheit „{m.owner}“ gibt es nicht, verwendet wird „{owner or '-'}“")
     cells = []
+    seen: set[tuple[str, str]] = set()
     for c in m.cells:
-        if c.row in rows and c.column in cols:
+        if (c.row, c.column) in seen:
+            issues.append(f"Matrix: Zelle ({c.row}, {c.column}) ist doppelt angegeben, es gilt die erste Angabe")
+        elif c.row in rows and c.column in cols:
+            seen.add((c.row, c.column))
             cells.append(c)
         else:
             issues.append(f"Matrix: Zelle ({c.row}, {c.column}) liegt außerhalb der Zeilen und Spalten und fällt weg")
@@ -173,7 +177,12 @@ def _json_matrix(raw: Any) -> Matrix | None:
         return [_str(v) for v in value if _str(v)] if isinstance(value, list) else []
 
     cells = [
-        MatrixCell(row=_str(c.get("row")), column=_str(c.get("column") or c.get("col")), label=_str(c.get("label")))
+        MatrixCell(
+            row=_str(c.get("row")),
+            column=_str(c.get("column") or c.get("col")),
+            label=_str(c.get("label")),
+            responsible=_str(c.get("responsible")),
+        )
         for c in (m.get("cells") or [])
         if isinstance(c, dict)
     ]
@@ -203,7 +212,28 @@ def _ttl_matrix(g: Graph, nodes: dict[str, Unit]) -> Matrix | None:
             (nodes[str(o)].id for p, o in g.predicate_objects(s) if _local(p) == "verantwortlich" and str(o) in nodes),
             "",
         )
-        return Matrix(title=_label(g, s), owner=owner, rows=lst("zeilen"), columns=lst("spalten"))
+
+        def ref(node: Any, name: str) -> str:
+            for p, o in g.predicate_objects(node):
+                if _local(p) == name:
+                    return nodes[str(o)].id if str(o) in nodes else _local(o)
+            return ""
+
+        def lit(node: Any, name: str) -> str:
+            return next((str(o).strip() for p, o in g.predicate_objects(node) if _local(p) == name), "")
+
+        # D-83 (W38): orgt:zelle [ orgt:zeile ?z ; orgt:spalte ?s ; rdfs:label "..." ; orgt:zustaendig "..." ]
+        cells = [
+            MatrixCell(
+                row=ref(c, "zeile"),
+                column=ref(c, "spalte"),
+                label=_label(g, c) if (c, RDFS.label, None) in g else "",
+                responsible=lit(c, "zustaendig"),
+            )
+            for p, c in sorted(g.predicate_objects(s), key=lambda po: str(po[1]))
+            if _local(p) == "zelle"
+        ]
+        return Matrix(title=_label(g, s), owner=owner, rows=lst("zeilen"), columns=lst("spalten"), cells=cells)
     return None
 
 

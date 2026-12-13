@@ -14,6 +14,8 @@ from . import __version__
 from .colors import PALETTE_DARK, PALETTE_LIGHT, scheme_fill_class
 from .darstellung import cross_relations, ink_for, normalize_color, rel_class, rel_curve, rel_label
 from .layout import (
+    CELL_LINE,
+    CELL_PAD,
     LINE_H,
     SUN_FONT_MAX,
     Arc,
@@ -64,6 +66,13 @@ _CSS = """
 .ot .ot-legend{fill:var(--ot-mut);font-size:11px}
 .ot .ot-cell{fill:var(--ot-chip);stroke:var(--ot-line);stroke-width:1;stroke-dasharray:4 3}
 .ot .ot-grid-label{fill:var(--ot-mut);font-size:11px;font-weight:600}
+.ot .ot-cellg{cursor:pointer;outline:none}
+.ot .ot-cellg.ot-filled .ot-cell{fill:var(--ot-card);stroke-dasharray:none}
+.ot .ot-cell-text{fill:var(--ot-fg);font-size:12px}
+.ot .ot-cell-who{fill:var(--ot-mut);font-size:11px;font-weight:600}
+.ot .ot-cellg:hover .ot-cell,.ot .ot-cellg:focus-visible .ot-cell{stroke:var(--ot-accent);stroke-width:2}
+.ot .ot-cellg:focus-visible .ot-cell{stroke-width:3}
+.ot .ot-cellg.ot-sel .ot-cell{stroke:var(--ot-accent);stroke-width:2;stroke-dasharray:none}
 .ot .ot-force-label{font-size:11px;paint-order:stroke;stroke:var(--ot-bg);stroke-width:3px;stroke-linejoin:round}
 .ot.ot-hood .ot-node:not(.ot-near){opacity:.5}
 .ot.ot-hood .ot-edge:not(.ot-near){opacity:.35}
@@ -404,16 +413,40 @@ def _render_matrix(
         parts.append(f'<g role="columnheader">{card(cid)}</g>')
     parts.append("</g>")
     by_row: dict[str, list[tuple[str, Box]]] = {}
+    cells = {(c.row, c.column): c for c in m.cells} if m is not None else {}
     for rid, cid, box in layout.cells:
         by_row.setdefault(rid, []).append((cid, box))
     for rid in layout.rows:
         parts.append(f'<g role="row"><g role="rowheader">{card(rid)}</g>')
         for cid, box in by_row.get(rid, []):
             label = f"{units[rid].name}{_TIMES}{units[cid].name}"
+            lines, who = layout.cell_text.get((rid, cid), ([], ""))
+            cell = cells.get((rid, cid))
+            # D-83 (W38): Aufgabe und verantwortliche Person; Zelle ist fokussier- und klickbar
+            if cell is not None and (cell.label or cell.responsible):
+                label += f": {cell.label or '-'}" + (
+                    f", verantwortlich: {cell.responsible}" if cell.responsible else ""
+                )
+            cls = (
+                "ot-cellg"
+                + (" ot-filled" if lines or who else "")
+                + (" ot-sel" if selected == f"cell:{rid}|{cid}" else "")
+            )
+            y0 = box.y + offset_y
+            text = "".join(
+                f'<text class="ot-cell-text" x="{box.x + CELL_PAD:.1f}" y="{y0 + CELL_PAD + 11 + i * CELL_LINE:.1f}">{escape(ln)}</text>'
+                for i, ln in enumerate(lines)
+            )
+            if who:
+                text += (
+                    f'<text class="ot-cell-who" x="{box.x + CELL_PAD:.1f}" '
+                    f'y="{y0 + CELL_PAD + 11 + len(lines) * CELL_LINE + (2 if lines else 0):.1f}">{escape(who)}</text>'
+                )
             parts.append(
-                f'<g role="cell" aria-label="{escape(label)}" data-row="{escape(rid)}" data-col="{escape(cid)}">'
-                f'<rect class="ot-cell" x="{box.x:.1f}" y="{box.y + offset_y:.1f}" width="{box.w:.1f}" '
-                f'height="{box.h:.1f}" rx="8"><title>{escape(label)}</title></rect></g>'
+                f'<g role="cell" class="{cls}" tabindex="0" aria-label="{escape(label)}" data-row="{escape(rid)}" '
+                f'data-col="{escape(cid)}"><rect class="ot-cell" x="{box.x:.1f}" y="{y0:.1f}" width="{box.w:.1f}" '
+                f'height="{box.h:.1f}" rx="8"><title>{escape(label)}</title></rect>'
+                f'<g aria-hidden="true">{text}</g></g>'
             )
         parts.append("</g>")
     parts.append("</g></svg>")

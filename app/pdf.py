@@ -27,6 +27,8 @@ from . import __version__
 from .colors import PALETTE_LIGHT, level_index, root_index_map, type_index
 from .darstellung import cross_relations, ink_for, rel_class, rel_curve
 from .layout import (
+    CELL_LINE,
+    CELL_PAD,
     TM_HEAD,
     Arc,
     Box,
@@ -291,13 +293,26 @@ def _draw_matrix_page(
     c.translate(PDF_MARGIN * _MM, ph - header_h - PDF_MARGIN * _MM)
     c.scale(scale, scale)
     units = {u.id: u for u in doc.iter_units()}
-    for _rid, _cid, box in layout.cells:
+    for rid, cid, box in layout.cells:
+        lines, who = layout.cell_text.get((rid, cid), ([], ""))
         c.setFillColor(_k().parent)
         c.setStrokeColor(_k().line)
         c.setLineWidth(1.0)
-        c.setDash([4, 3], 0)
+        if not (lines or who):
+            c.setDash([4, 3], 0)
         c.roundRect(box.x, -box.bottom, box.w, box.h, 6, stroke=1, fill=1)
         c.setDash()
+        # D-83 (W38): Aufgabe und verantwortliche Person in der Zelle
+        y = -box.y - CELL_PAD - 11
+        c.setFillColor(_k().ink)
+        c.setFont("Vera", 10)
+        for ln in lines:
+            c.drawString(box.x + CELL_PAD, y, ln)
+            y -= CELL_LINE
+        if who:
+            c.setFillColor(_k().mut)
+            c.setFont("Vera-Bold", 9)
+            c.drawString(box.x + CELL_PAD, y - (2 if lines else 0), who)
     if doc.matrix is not None and doc.matrix.title:
         c.setFillColor(_k().mut)
         c.setFont("Vera-Bold", 11)

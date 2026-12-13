@@ -325,7 +325,7 @@
             </fieldset>
             <fieldset class="st-group wiz-step" data-step="6" hidden>
               <legend id="wiz-legend-6"></legend>
-              <p class="hint" id="wiz-matrix-step-hint" data-i18n="wiz_matrix_step_hint">Wählen Sie die Einheiten für die Zeilen und die Spalten des Rasters. Eine Einheit darf in beiden stehen. Die Zellen bleiben vorerst leer.</p>
+              <p class="hint" id="wiz-matrix-step-hint" data-i18n="wiz_matrix_step_hint">Wählen Sie die Einheiten für die Zeilen und die Spalten des Rasters. Eine Einheit darf in beiden stehen.</p>
               <label><span data-i18n="wiz_matrix_title">Titel der Matrix</span> <input type="text" id="wiz-matrix-title" autocomplete="off" /></label>
               <label><span data-i18n="wiz_matrix_owner">Verantwortliche Einheit</span> <select id="wiz-matrix-owner"></select></label>
               <div class="wiz-pick-row">
@@ -338,6 +338,11 @@
                   <div id="wiz-matrix-cols-list" class="wiz-pick-list"></div>
                 </fieldset>
               </div>
+              <fieldset id="wiz-matrix-cells" class="wiz-pick wiz-cells" aria-describedby="wiz-matrix-cells-hint">
+                <legend data-i18n="wiz_cells_title">Aufgaben in den Zellen (optional)</legend>
+                <p class="hint" id="wiz-matrix-cells-hint" data-i18n="wiz_cells_hint">Je Zelle eine Aufgabe und die verantwortliche Person. Leere Zellen bleiben leer.</p>
+                <div id="wiz-matrix-cells-grid" class="wiz-cells-grid"></div>
+              </fieldset>
             </fieldset>
           </form>
           <div class="btn-row">

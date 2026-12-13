@@ -12,7 +12,7 @@ Behoerdenstufe, Status), eindeutige Schluessel, vorhandene Eltern, keine Zyklen,
 import re
 from typing import Any
 
-from .models import STATUS_WERTE, Matrix, OrgDocument, Position, Unit
+from .models import STATUS_WERTE, Matrix, MatrixCell, OrgDocument, Position, Unit
 from .orgmodell import BEHOERDENSTUFEN, TRAEGER
 from .parsers import ParseError
 
@@ -301,20 +301,46 @@ def _matrix_keys(payload: dict[str, Any], field: str, label: str, keys: list[str
 
 
 def _matrix(payload: dict[str, Any], keys: list[str]) -> Matrix | None:
-    """W33/D-78: Matrix-Raster aus den Assistenten-Antworten (nur wenn Schritt 1 "ja"); Zellen
-    bleiben reserviert leer (D-75: erst das Raster, Aufgaben spaeter)."""
+    """W33/D-78: Matrix-Raster aus den Assistenten-Antworten (nur wenn Schritt 1 "ja"); Zellen mit
+    Aufgaben seit W38 (D-83)."""
     if not payload.get("matrix"):
         return None
     owner = str(payload.get("matrix_owner") or "org")
     if owner != "org" and owner not in keys:
         raise WizardError("verantwortliche Einheit der Matrix fehlt")
+    rows = _matrix_keys(payload, "matrix_rows", "Zeilen", keys)
+    columns = _matrix_keys(payload, "matrix_columns", "Spalten", keys)
     return Matrix(
         title=_text(payload.get("matrix_title"), "Matrix-Titel"),
         owner=owner,
-        rows=_matrix_keys(payload, "matrix_rows", "Zeilen", keys),
-        columns=_matrix_keys(payload, "matrix_columns", "Spalten", keys),
-        cells=[],
+        rows=rows,
+        columns=columns,
+        cells=_matrix_cells(payload.get("matrix_cells"), rows, columns),
     )
+
+
+def _matrix_cells(raw: Any, rows: list[str], columns: list[str]) -> list[MatrixCell]:
+    """D-83 (W38): Aufgaben je Zelle (Text und verantwortliche Person); leere Zellen fallen weg."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise WizardError("Zellen der Matrix muessen eine Liste sein")
+    out: list[MatrixCell] = []
+    seen: set[tuple[str, str]] = set()
+    for c in raw:
+        if not isinstance(c, dict):
+            raise WizardError("Zelle der Matrix ist ungueltig")
+        row, col = str(c.get("row") or ""), str(c.get("column") or "")
+        if row not in rows or col not in columns:
+            raise WizardError(f"Zelle ({row}, {col}) liegt nicht im Raster")
+        if (row, col) in seen:
+            raise WizardError(f"Zelle ({row}, {col}) ist doppelt angegeben")
+        seen.add((row, col))
+        label = _text(c.get("label"), "Aufgabe in der Zelle")
+        responsible = _text(c.get("responsible"), "Verantwortliche Person in der Zelle")
+        if label or responsible:
+            out.append(MatrixCell(row=row, column=col, label=label, responsible=responsible))
+    return out
 
 
 def build_wizard_document(payload: dict[str, Any]) -> OrgDocument:

@@ -220,3 +220,9 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 ## Welle 37 (W37) — Einheitliche Anrede (D-82)
 
 - Deutsche Oberfläche siezt durchgehend, abgesichert durch einen Test
+
+## Welle 38 (W38) — Aufgaben in Matrix-Zellen (D-83)
+
+- Je Zelle eine Aufgabe (Text) und die verantwortliche Person
+- Pflege in der Datei (JSON/TTL), im Assistenten und direkt in der Karte
+- Anzeige in Karte, SVG und PDF; Pseudonymisierung der Verantwortlichen

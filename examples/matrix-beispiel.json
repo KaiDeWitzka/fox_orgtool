@@ -178,6 +178,25 @@
       "st-dat",
       "st-rol"
     ],
-    "cells": []
+    "cells": [
+      {
+        "row": "sc-fa",
+        "column": "st-ein",
+        "label": "Beschaffungsportal anbinden",
+        "responsible": "Person 5"
+      },
+      {
+        "row": "sc-pl",
+        "column": "st-dat",
+        "label": "Datenplattform bereitstellen",
+        "responsible": "Person 6"
+      },
+      {
+        "row": "sc-bt",
+        "column": "st-rol",
+        "label": "Betriebsübergabe planen",
+        "responsible": "Person 7"
+      }
+    ]
   }
 }

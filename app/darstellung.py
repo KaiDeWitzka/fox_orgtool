@@ -15,7 +15,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from rdflib import Graph, Literal, URIRef
+from rdflib import BNode, Graph, Literal, URIRef
+from rdflib.namespace import RDF, RDFS
 
 from .branding import contrast
 from .layout import Box
@@ -30,6 +31,7 @@ MAX_ENTRIES = 5000
 _HEX = re.compile(r"^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
 _COLOR_PREDICATES = ("hintergrundfarbe", "bgColor")
 _ORDER_PREDICATES = ("reihenfolge",)
+MAX_CELL_TEXT = 300  # D-83 (W38): wie die Felder im Assistenten
 
 # Querbeziehungen, die als eigene Linie gezeichnet werden ("angebunden" hat schon eine, D-61)
 REL_LABELS = {
@@ -52,10 +54,12 @@ class DarstellungError(ValueError):
 class Changes:
     order: dict[str, list[str]] = field(default_factory=dict)
     colors: dict[str, str] = field(default_factory=dict)
+    # D-83 (W38): (Zeile, Spalte) -> (Aufgabe, verantwortliche Person); beides leer = Zelle leeren
+    cells: dict[tuple[str, str], tuple[str, str]] = field(default_factory=dict)
 
     @property
     def empty(self) -> bool:
-        return not self.order and not self.colors
+        return not self.order and not self.colors and not self.cells
 
     def positions(self) -> dict[str, int]:
         """Einheit -> neue Reihenfolge (1-basiert)."""
@@ -106,17 +110,52 @@ def parse_changes(doc: OrgDocument, payload: Any) -> Changes:
         raise DarstellungError("Aenderungen muessen ein Objekt {order, colors} sein")
     order_raw = payload.get("order")
     colors_raw = payload.get("colors")
+    cells_raw = payload.get("cells")
     order_raw = {} if order_raw is None else order_raw
     colors_raw = {} if colors_raw is None else colors_raw
+    cells_raw = [] if cells_raw is None else cells_raw
     if not isinstance(order_raw, dict) or not isinstance(colors_raw, dict):
         raise DarstellungError("order und colors muessen Objekte sein")
-    count = len(colors_raw) + sum(len(v) for v in order_raw.values() if isinstance(v, list))
+    if not isinstance(cells_raw, list):
+        raise DarstellungError("cells muss eine Liste sein")
+    count = len(colors_raw) + len(cells_raw) + sum(len(v) for v in order_raw.values() if isinstance(v, list))
     if count > MAX_ENTRIES:
         raise DarstellungError(f"zu viele Aenderungen (max. {MAX_ENTRIES})")
     ids = [u.id for u in doc.iter_units()]
     dupes = {i for i in ids if ids.count(i) > 1} if len(set(ids)) != len(ids) else set()
     kids = _children_of(doc)
-    return Changes(order=_parse_order(order_raw, kids, dupes), colors=_parse_colors(colors_raw, kids, dupes))
+    return Changes(
+        order=_parse_order(order_raw, kids, dupes),
+        colors=_parse_colors(colors_raw, kids, dupes),
+        cells=_parse_cells(cells_raw, doc),
+    )
+
+
+def _parse_cells(cells_raw: list[Any], doc: OrgDocument) -> dict[tuple[str, str], tuple[str, str]]:
+    """D-83 (W38): Aufgaben je Zelle; die Zelle muss im Raster liegen."""
+    if not cells_raw:
+        return {}
+    m = doc.matrix
+    if m is None:
+        raise DarstellungError("Dieses Organigramm hat keine Matrix")
+    out: dict[tuple[str, str], tuple[str, str]] = {}
+    for c in cells_raw:
+        if not isinstance(c, dict):
+            raise DarstellungError("Zelle muss ein Objekt {row, column, label, responsible} sein")
+        row, col = str(c.get("row") or ""), str(c.get("column") or "")
+        if row not in m.rows or col not in m.columns:
+            raise DarstellungError(f"Zelle ({row}, {col}) liegt nicht im Raster")
+        vals = []
+        for key, name in (("label", "Aufgabe"), ("responsible", "Verantwortliche Person")):
+            v = c.get(key)
+            if v is not None and not isinstance(v, str):
+                raise DarstellungError(f"{name}: Text erwartet")
+            v = " ".join((v or "").split())
+            if len(v) > MAX_CELL_TEXT:
+                raise DarstellungError(f"{name} ist zu lang (höchstens {MAX_CELL_TEXT} Zeichen)")
+            vals.append(v)
+        out[(row, col)] = (vals[0], vals[1])
+    return out
 
 
 def _parse_order(order_raw: dict[Any, Any], kids: dict[str, list[str]], dupes: set[str]) -> dict[str, list[str]]:
@@ -209,7 +248,27 @@ def _apply_json(raw: bytes, changes: Changes) -> bytes:
     for i, root in enumerate(data.get("organisations") or []):
         if isinstance(root, dict):
             visit(root, i)
+    if changes.cells:
+        _apply_json_cells(data, changes.cells)
     return (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
+def _apply_json_cells(data: dict[str, Any], cells: dict[tuple[str, str], tuple[str, str]]) -> None:
+    """D-83 (W38): Zellen im Block ``matrix.cells`` ersetzen, anlegen oder (leer) entfernen."""
+    m = data.get("matrix")
+    if not isinstance(m, dict):
+        raise DarstellungError("Die Datei hat keinen Matrix-Block")
+    raw = m.get("cells")
+    old = raw if isinstance(raw, list) else []
+    key = lambda c: (str(c.get("row") or ""), str(c.get("column") or c.get("col") or ""))  # noqa: E731
+    keep = [c for c in old if not (isinstance(c, dict) and key(c) in cells)]
+    for (row, col), (label, responsible) in cells.items():
+        if label or responsible:
+            entry: dict[str, str] = {"row": row, "column": col, "label": label}
+            if responsible:
+                entry["responsible"] = responsible
+            keep.append(entry)
+    m["cells"] = keep
 
 
 def _local(uri: object) -> str:
@@ -243,7 +302,42 @@ def _apply_ttl(raw: bytes, changes: Changes, doc: OrgDocument) -> bytes:
         if uid in changes.colors:
             color = changes.colors[uid]
             replace(s, _COLOR_PREDICATES, Literal(color) if color else None)
+    if changes.cells:
+        _apply_ttl_cells(g, changes.cells, by_id)
     return g.serialize(format="turtle").encode("utf-8")
+
+
+def _apply_ttl_cells(g: Graph, cells: dict[tuple[str, str], tuple[str, str]], by_id: dict[str, Unit]) -> None:
+    """D-83 (W38): ``orgt:zelle``-Knoten der Matrix ersetzen, anlegen oder (leer) entfernen."""
+    matrix = next((s for s, o in g.subject_objects(RDF.type) if _local(o) == "Matrix"), None)
+    if matrix is None:
+        raise DarstellungError("Die Datei hat keine Matrix")
+
+    def ref(node: Any, name: str) -> str:
+        for p, o in g.predicate_objects(node):
+            if _local(p) == name:
+                u = next((x for x in by_id.values() if x.uri == str(o)), None)
+                return u.id if u else _local(o)
+        return ""
+
+    for p, node in list(g.predicate_objects(matrix)):
+        if _local(p) == "zelle" and (ref(node, "zeile"), ref(node, "spalte")) in cells:
+            g.remove((matrix, p, node))
+            g.remove((node, None, None))
+    for (row, col), (label, responsible) in cells.items():
+        if not (label or responsible):
+            continue
+        ru, cu = by_id.get(row), by_id.get(col)
+        if ru is None or cu is None or not ru.uri or not cu.uri:
+            raise DarstellungError("Einheit ohne URI kann nicht angepasst werden")
+        node = BNode()
+        g.add((matrix, ORGT.zelle, node))
+        g.add((node, ORGT.zeile, URIRef(ru.uri)))
+        g.add((node, ORGT.spalte, URIRef(cu.uri)))
+        if label:
+            g.add((node, RDFS.label, Literal(label, lang="de")))
+        if responsible:
+            g.add((node, ORGT.zustaendig, Literal(responsible)))
 
 
 # --- Querbeziehungen ------------------------------------------------------------------------------

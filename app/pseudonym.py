@@ -232,10 +232,10 @@ def pseudonymize_document(doc: OrgDocument, mapping: dict[str, str], opts: Pseud
     opts = opts or PseudoOptions()
     out = doc.model_copy(deep=True)
     # D-54: `deputy` (Vertretung) nennt eine Person -> wie person_name pseudonymisieren
-    reals = sorted(
-        {n for u in out.iter_units() for p in u.positions for n in (p.person_name, p.deputy) if n.strip()},
-        key=lambda n: hashlib.sha256(n.encode("utf-8")).hexdigest(),
-    )
+    names = {n for u in out.iter_units() for p in u.positions for n in (p.person_name, p.deputy) if n.strip()}
+    if out.matrix is not None:  # D-83 (W38): Verantwortliche in Matrix-Zellen
+        names |= {c.responsible for c in out.matrix.cells if c.responsible.strip()}
+    reals = sorted(names, key=lambda n: hashlib.sha256(n.encode("utf-8")).hexdigest())
     for real in reals:
         if real not in mapping:
             mapping[real] = f"Person {len(mapping) + 1}"
@@ -254,6 +254,10 @@ def pseudonymize_document(doc: OrgDocument, mapping: dict[str, str], opts: Pseud
         for obj in (u.contact, u.address):
             for k in list(obj.keys()):
                 obj[k] = _apply_text(str(obj[k]), shown)
+    if out.matrix is not None:
+        for c in out.matrix.cells:
+            c.responsible = shown.get(c.responsible, _apply_text(c.responsible, shown))
+            c.label = _apply_text(c.label, shown)
     return out
 
 
