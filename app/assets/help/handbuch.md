@@ -175,19 +175,30 @@ die die Datei pflegt.
 Manche Organisationen kreuzen zwei Linien, zum Beispiel Schichten und Streams eines Programms.
 Enthält die Datei eine solche Matrix, öffnet sich das Organigramm gleich in der Ansicht **Matrix**.
 
-![Ansicht Matrix: oben Projekt und operative Projektleitung als Balken, darunter das Raster aus Streams (Spalten) und Schichten (Zeilen) mit leeren Zellen](screenshots/matrix.de.png)
+![Ansicht Matrix: oben Projekt und operative Projektleitung als Balken, darunter das Raster aus Streams (Spalten) und Schichten (Zeilen); drei Zellen enthalten eine Aufgabe mit verantwortlicher Person](screenshots/matrix.de.png)
 
 - **Oben** stehen die Leitung bis zur verantwortlichen Einheit als Balken, **darunter** das
   Raster mit Spalten- und Zeilenköpfen, **rechts** weitere Einheiten wie ein Programmbüro.
 - Köpfe und Balken öffnen wie im Baum die Detailansicht. Screenreader lesen das Raster als
   Tabelle.
-- Die Zellen sind vorerst leer; Aufgaben in den Zellen folgen später.
+- Jede Zelle kann eine **Aufgabe** mit **verantwortlicher Person** enthalten. Beides steht in der
+  Zelle, auch im PDF und im SVG. Leere Zellen sind gestrichelt.
 - In der Ansicht **Baum** stehen unter der Leitung erst die übrigen Einheiten, dann die Spalten,
   dann die Zeilen.
 - Ist die Matrix-Angabe der Datei fehlerhaft, ist die Ansicht **Matrix** gesperrt, und ein
   Hinweis unter der Karte nennt den Grund. Die Einzelheiten stehen im Bericht (Abschnitt 11).
 
-Wie man eine Matrix in der Datei beschreibt, steht im Technikhandbuch.
+**Aufgabe in der Karte bearbeiten:** Klicken Sie auf eine Zelle oder wählen Sie sie mit der
+Tabulatortaste und drücken Sie die Eingabetaste. Die Detailansicht zeigt Aufgabe und verantwortliche
+Person. Ab der Rolle Bearbeiten können Sie beides unter **Aufgabe bearbeiten** ändern und mit
+**Übernehmen** in die Karte holen. Gespeichert wird wie beim Anpassen der Darstellung (Abschnitt 8)
+mit **Als neue Version speichern**: Es entsteht eine neue Version im Entwurf, das Original bleibt.
+Lassen Sie beide Felder leer, um eine Zelle zu leeren.
+
+![Die Detailansicht einer Zelle mit Aufgabe und verantwortlicher Person und den Feldern zum Bearbeiten](screenshots/matrix-zelle.de.png)
+
+Aufgaben lassen sich außerdem im Assistenten (Abschnitt 13) und direkt in der Datei pflegen. Wie man
+eine Matrix in der Datei beschreibt, steht im Technikhandbuch.
 
 ## 10. Exportieren und drucken
 
@@ -254,9 +265,11 @@ Bei einer Matrix-Organisation folgt nach **Posten und Kontakt** der Schritt **Ma
 **Prüfen und speichern** wird dann zu Schritt 6. Im Raster geben Sie einen Titel ein, wählen die
 verantwortliche Einheit und haken in den Listen **Zeilen** und **Spalten** die Einheiten an, die das
 Raster bilden. Die Listen zeigen alle Einheiten aus dem Schritt **Einheiten** mit Kürzel und
-eingerückt wie im Baum. Eine Einheit darf in beiden Listen stehen. Die Zellen bleiben vorerst leer.
+eingerückt wie im Baum. Eine Einheit darf in beiden Listen stehen. Darunter erscheint eine Tabelle
+mit den gewählten Zeilen und Spalten: Tragen Sie dort je Zelle eine **Aufgabe** und die
+**verantwortliche Person** ein. Beides ist freiwillig, leere Zellen bleiben leer.
 
-![Der Schritt Matrix-Raster mit Titel, verantwortlicher Einheit und den Listen Zeilen und Spalten, in denen je zwei Einheiten angehakt sind](screenshots/assistent-matrix.de.png)
+![Der Schritt Matrix-Raster mit den Listen Zeilen und Spalten und darunter der Tabelle für die Aufgaben je Zelle](screenshots/assistent-matrix.de.png)
 
 Jeder Schritt wird vor dem Weitergehen geprüft. Die Eingaben liegen nur im Browser; Neuladen der
 Seite verwirft sie.
@@ -299,7 +312,7 @@ Pseudonymisieren ersetzt Personennamen, bevor ein Organigramm den Kreis der Bere
    Verlauf.
 
 Dieselbe Person bekommt im selben Organigramm immer dasselbe Pseudonym („Person 1“, „Person 2“ …),
-auch in Vertretungen, Bemerkungen und E-Mail-Adressen. Ein pseudonymisiertes PDF enthält nur die
+auch in Vertretungen, Bemerkungen, E-Mail-Adressen und bei den Verantwortlichen in Matrix-Zellen. Ein pseudonymisiertes PDF enthält nur die
 pseudonymisierte Quelldatei. Die Zuordnung bleibt auf dem Server und wird mit dem Organigramm
 gelöscht.
 

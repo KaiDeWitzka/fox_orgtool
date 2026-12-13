@@ -248,15 +248,21 @@ Ein vollständiges Beispiel steht in `examples/kommune-beispiel.json`.
 **Matrix (D-75):** Ein optionaler Block `matrix` beschreibt zwei sich kreuzende Linien. `rows`
 und `columns` sind Listen von Einheiten-IDs des Dokuments (Reihenfolge = Anzeige), `owner` ist
 die Einheit, unter der die Matrix steht (fehlt sie, gilt die Elterneinheit der ersten Zeile),
-`title` ist optional. `cells` ist für später reserviert (`row`, `column`, `label`).
+`title` ist optional. `cells` enthält die Aufgaben je Zelle (W38): `row` und `column` nennen
+Zeile und Spalte, `label` ist der Text der Aufgabe, `responsible` die verantwortliche Person (wird
+beim Pseudonymisieren ersetzt). Beides ist optional, höchstens 300 Zeichen im Assistenten und in
+der Karte.
 
 Zu beachten:
 
 - Jede Einheit, die in `rows` oder `columns` steht, braucht eine eigene, eindeutige `id`. Ohne
   `id` vergibt das Tool Ersatz-IDs (`unit-0`, …), die sich wiederholen können und hier nicht
   taugen.
-- Zeilen und Spalten müssen Einheiten desselben Dokuments sein. Eine Einheit darf nur einmal
-  vorkommen, also nicht zugleich Zeile und Spalte sein.
+- Zeilen und Spalten müssen Einheiten desselben Dokuments sein. Innerhalb der Zeilen und innerhalb
+  der Spalten darf eine Einheit nur einmal vorkommen; zugleich Zeile und Spalte zu sein ist
+  erlaubt (seit W33).
+- Eine Zelle muss im Raster liegen und darf nur einmal angegeben sein; sonst gilt die erste
+  Angabe, der Rest wird gemeldet.
 - Was nicht passt, lässt das Tool weg und meldet es: im **Bericht** als Warnung „Matrix-Angabe“
   und bei **Prüfen** im Editor als Warnung. Bleibt keine Zeile oder keine Spalte übrig, ist die
   Ansicht „Matrix“ gesperrt, und ein Hinweis unter der Karte nennt den Grund.
@@ -267,8 +273,18 @@ Zu beachten:
   "owner": "pl",
   "rows": ["sc-fa", "sc-pl", "sc-bt"],
   "columns": ["st-ein", "st-dat", "st-rol"],
-  "cells": []
+  "cells": [
+    { "row": "sc-pl", "column": "st-dat", "label": "Datenplattform bereitstellen", "responsible": "Person 6" }
+  ]
 }
+```
+
+In TTL hängt jede Zelle als `orgt:zelle` an der Matrix:
+
+```turtle
+ex:matrix a orgt:Matrix ;
+  orgt:zelle [ orgt:zeile ex:sc-pl ; orgt:spalte ex:st-dat ;
+               rdfs:label "Datenplattform bereitstellen"@de ; orgt:zustaendig "Person 6" ] .
 ```
 
 Vollständig in `examples/matrix-beispiel.json`.

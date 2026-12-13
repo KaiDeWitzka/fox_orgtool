@@ -2407,3 +2407,46 @@ th {
 .wiz-pick-list .wiz-depth-4 {
   padding-left: 3.75rem;
 }
+
+/* W38: Aufgaben je Zelle im Assistenten */
+.wiz-cells {
+  margin-top: 12px;
+}
+.wiz-cells-grid {
+  overflow-x: auto;
+}
+.wiz-cells-table {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.wiz-cells-table th,
+.wiz-cells-table td {
+  border: 1px solid var(--line);
+  padding: 6px;
+  text-align: left;
+  vertical-align: top;
+}
+.wiz-cells-table th {
+  font-weight: 600;
+  background: var(--surface);
+}
+.wiz-cells-table td input {
+  display: block;
+  width: 12rem;
+  margin: 2px 0;
+}
+.cell-edit textarea,
+.cell-edit input {
+  display: block;
+  width: 100%;
+  margin: 4px 0 8px;
+}
+.cell-edit textarea {
+  font: inherit;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 8px 10px;
+  resize: vertical;
+}

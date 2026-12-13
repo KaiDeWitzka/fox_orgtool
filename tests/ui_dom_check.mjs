@@ -31,7 +31,11 @@ const DOC = {
   ],
   relations: [{ kind: "betreut", source: "root", target: "dep1", origin: "abgeleitet" }],
 };
-const svgFor = () => SVG.replace('data-kind="force"', `data-kind="${w0ref.kind || "force"}"`);
+const svgFor = () => {
+  const out = SVG.replace('data-kind="force"', `data-kind="${w0ref.kind || "force"}"`);
+  // W38: Matrix-Zelle wie vom Server (klickbar, per Tastatur erreichbar)
+  return w0ref.cell ? out.replace("</svg>", '<g role="cell" class="ot-cellg ot-filled" tabindex="0" aria-label="Abteilung A × Abteilung A: Alt" data-row="dep1" data-col="dep1"><rect class="ot-cell"/></g></svg>') : out;
+};
 const w0ref = {};
 const SVG =
   '<svg class="ot" data-kind="force" role="img" aria-labelledby="ot-title ot-desc" viewBox="0 0 100 100">' +
@@ -207,6 +211,8 @@ const makeWin = (url) => {
     }
     if (u === "/api/documents/abc123" && w.__dsMatrixBad)
       return json({ ...DOC, matrix: null, matrix_issues: ["Matrix: keine gültige Zeile, die Ansicht „Matrix“ ist für dieses Dokument nicht verfügbar"] });
+    if (u === "/api/documents/abc123" && w.__dsCells)
+      return json({ ...DOC, matrix: { title: "Raster", owner: "root", rows: ["dep1"], columns: ["dep1"], cells: [{ row: "dep1", column: "dep1", label: "Alt", responsible: "Erika Muster" }] } });
     if (u === "/api/documents/abc123" && w.__dsMatrix)
       return json({ ...DOC, matrix: { title: "Streams x Schichten", owner: "root", rows: ["dep1"], columns: ["dep1"], cells: [] } });
     if (u === "/api/documents/abc123" && w.__dsDup)
@@ -571,6 +577,37 @@ check("Esc auf der Einheit in der Karte schliesst das Detail", doc.querySelector
   doc.querySelector("#darstellung-discard").click();
   await sleep(40);
   doc.querySelector("#detail .detail-close").click();
+}
+
+// W38/D-83: Aufgabe in einer Matrix-Zelle in der Karte bearbeiten
+{
+  w.__dsCells = true;
+  w0ref.cell = true;
+  doc.querySelector("#darstellung-discard").click();
+  await sleep(50);
+  const cell = () => doc.querySelector("#svg-zoom .ot-cellg");
+  check("Matrix-Zelle: in der Karte fokussierbar", !!cell() && cell().getAttribute("tabindex") === "0");
+  cell().dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  await sleep(10);
+  const det = doc.querySelector("#detail");
+  check("Matrix-Zelle: Enter oeffnet Details mit Zeile x Spalte, Aufgabe und Person", !det.hidden && det.querySelector("h3").textContent === "Abteilung A × Abteilung A" && det.textContent.includes("Alt") && det.textContent.includes("Erika Muster"));
+  check("Matrix-Zelle: Felder zum Bearbeiten vorbelegt", doc.querySelector("#cell-label").value === "Alt" && doc.querySelector("#cell-who").value === "Erika Muster" && !!doc.querySelector("#cell-label").closest("label") && !!doc.querySelector("#cell-who").closest("label"));
+  doc.querySelector("#cell-label").value = "Neue Aufgabe ";
+  doc.querySelector("#cell-who").value = "Max Beispiel";
+  const nPrev = (w.__dsPreview || []).length;
+  doc.querySelector("#cell-apply").click();
+  await sleep(50);
+  const lastPrev = (() => { try { return JSON.parse((w.__dsPreview || []).slice(-1)[0]); } catch (e) { return {}; } })();
+  check("Matrix-Zelle: Uebernehmen zeigt Vorschau mit der Aenderung", (w.__dsPreview || []).length > nPrev && JSON.stringify(lastPrev.changes.cells) === JSON.stringify([{ row: "dep1", column: "dep1", label: "Neue Aufgabe", responsible: "Max Beispiel" }]));
+  check("Matrix-Zelle: Leiste zum Speichern sichtbar, Details zeigen den neuen Stand, Fokus bleibt", !doc.querySelector("#darstellung-bar").hidden && doc.querySelector("#detail").textContent.includes("Neue Aufgabe") && doc.activeElement === doc.querySelector("#cell-apply") && doc.querySelector("#cell-status").getAttribute("role") === "status");
+  doc.querySelector("#darstellung-save").click();
+  await sleep(60);
+  check("Matrix-Zelle: Speichern schickt die Zelle als neue Version", (() => { try { return JSON.parse(w.__dsSave).changes.cells[0].label === "Neue Aufgabe"; } catch (e) { return false; } })());
+  w.__dsCells = false;
+  w0ref.cell = false;
+  doc.querySelector("#darstellung-discard").click();
+  await sleep(40);
+  if (!doc.querySelector("#detail").hidden) doc.querySelector("#detail .detail-close").click();
 }
 
 // Layout-Wechsel ruft API mit layout=indented
@@ -1006,12 +1043,17 @@ check("Neu beginnen fragt erst nach", doc.querySelector("#wiz-reset").textConten
   check("Matrix-Auswahl: Anhaken nimmt die Fehlermarkierung der Gruppe weg", !doc.querySelector("#wiz-matrix-rows-list [aria-invalid]"));
   doc.querySelector("#wiz-mr-u1").click();
   doc.querySelector("#wiz-mc-u1").click();
+  // W38/D-83: Aufgaben je Zelle im Assistenten
+  check("Matrix-Assistent: Tabelle Zeilen x Spalten mit Feldern fuer Aufgabe und Person", doc.querySelectorAll("#wiz-matrix-cells-grid tbody tr").length === 2 && doc.querySelectorAll('#wiz-matrix-cells-grid th[scope="col"]').length === 2 && !!doc.querySelector("#wiz-mx-u2-u1-label") && doc.querySelector("#wiz-mx-u2-u1-who").getAttribute("aria-label") === "Verantwortlich: Referat A 1 (A1) × Abteilung A (A)");
+  setVal("#wiz-mx-u2-u1-label", "Datenkatalog");
+  setVal("#wiz-mx-u2-u1-who", "Erika Muster");
   doc.querySelector("#wiz-next").click();
   await sleep(80);
-  check("Matrix-Assistent: danach Pruefen und speichern mit Matrix, Zeilen in Baum-Reihenfolge", cur() === "Prüfen und speichern" && !doc.querySelector("#wiz-save").hidden && doc.querySelector("#wiz-next").hidden && (() => { try { const b = JSON.parse(w.__wizCheck); return b.matrix === true && JSON.stringify(b.matrix_rows) === '["u1","u2"]' && JSON.stringify(b.matrix_columns) === '["u1"]' && b.preview === true; } catch (e) { return false; } })());
+  check("Matrix-Assistent: danach Pruefen und speichern mit Matrix, Zeilen in Baum-Reihenfolge", cur() === "Prüfen und speichern" && !doc.querySelector("#wiz-save").hidden && doc.querySelector("#wiz-next").hidden && (() => { try { const b = JSON.parse(w.__wizCheck); return b.matrix === true && JSON.stringify(b.matrix_rows) === '["u1","u2"]' && JSON.stringify(b.matrix_columns) === '["u1"]' && b.preview === true && JSON.stringify(b.matrix_cells) === JSON.stringify([{ row: "u2", column: "u1", label: "Datenkatalog", responsible: "Erika Muster" }]); } catch (e) { return false; } })());
   [...doc.querySelectorAll("#wiz-steps button")].find((x) => x.textContent === "Matrix-Raster").click();
   await sleep(40);
   check("Matrix-Auswahl: Haken bleiben beim Zurueckgehen erhalten", doc.querySelector("#wiz-mr-u1").checked && doc.querySelector("#wiz-mr-u2").checked && doc.querySelector("#wiz-mc-u1").checked && !doc.querySelector("#wiz-mc-u2").checked);
+  check("Matrix-Assistent: Aufgaben bleiben beim Zurueckgehen erhalten", doc.querySelector("#wiz-mx-u2-u1-label").value === "Datenkatalog");
   doc.querySelector("#wiz-reset").click();
   doc.querySelector("#wiz-reset").click();
 }

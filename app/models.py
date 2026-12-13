@@ -126,12 +126,13 @@ class Relation(BaseModel):
 
 
 class MatrixCell(BaseModel):
-    """Zelle der Matrix (D-75). Vorerst nur Ort und optionale Beschriftung; Aufgaben kommen
-    spaeter dazu (Kai, 2026-12-11: "Erstmal nur das Raster - spaeter gibt es Aufgaben")."""
+    """Zelle der Matrix (D-75) mit Aufgabe (D-83, W38): ``label`` ist der Text der Aufgabe,
+    ``responsible`` der Name der verantwortlichen Person (wird pseudonymisiert)."""
 
     row: str
     column: str
     label: str = ""
+    responsible: str = ""
 
 
 class Matrix(BaseModel):

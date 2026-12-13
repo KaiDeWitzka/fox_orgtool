@@ -579,6 +579,18 @@
   }
 
   function wireSvg(svg) {
+    // W38: Zellen der Matrix sind klickbar und per Tastatur erreichbar
+    svg.querySelectorAll(".ot-cellg").forEach((cell) => {
+      const r = cell.getAttribute("data-row");
+      const c = cell.getAttribute("data-col");
+      cell.addEventListener("click", () => selectCell(r, c));
+      cell.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          selectCell(r, c);
+        }
+      });
+    });
     svg.querySelectorAll(".ot-node").forEach((node) => {
       const id = node.getAttribute("data-id");
       node.addEventListener("click", () => {
@@ -786,6 +798,88 @@
     renderDetail(id);
   }
 
+  // W38: Auswahl einer Matrix-Zelle; Schluessel "cell:<Zeile>|<Spalte>" (der Server markiert sie)
+  function cellKey(r, c) {
+    return `cell:${r}|${c}`;
+  }
+
+  function selectCell(r, c) {
+    state.selected = cellKey(r, c);
+    const svg = $("#svg-zoom svg");
+    if (svg) {
+      svg.querySelectorAll(".ot-node.ot-sel").forEach((n) => n.classList.remove("ot-sel"));
+      svg.querySelectorAll(".ot-cellg").forEach((g) =>
+        g.classList.toggle("ot-sel", g.getAttribute("data-row") === r && g.getAttribute("data-col") === c),
+      );
+    }
+    renderCellDetail(r, c);
+  }
+
+  // Aktueller Inhalt einer Zelle: ungespeicherte Aenderung vor dem Dokument
+  function cellValue(r, c) {
+    const pend = ((state.pending && state.pending.cells) || []).find((x) => x.row === r && x.column === c);
+    if (pend) return { label: pend.label, responsible: pend.responsible };
+    const m = state.doc && state.doc.matrix;
+    const cell = m && (m.cells || []).find((x) => x.row === r && x.column === c);
+    return { label: (cell && cell.label) || "", responsible: (cell && cell.responsible) || "" };
+  }
+
+  async function applyCell(r, c, label, responsible) {
+    const p = state.pending || { order: {}, colors: {}, cells: [] };
+    p.cells = (p.cells || []).filter((x) => !(x.row === r && x.column === c));
+    p.cells.push({ row: r, column: c, label: label.trim(), responsible: responsible.trim() });
+    setPending(p);
+    await renderSvg();
+    const btn = $("#cell-apply");
+    if (btn) btn.focus();
+    const st = $("#cell-status");
+    if (st) st.textContent = t("cell_applied");
+  }
+
+  function renderCellDetail(r, c) {
+    const aside = $("#detail");
+    const row = findUnit(state.doc, r);
+    const col = findUnit(state.doc, c);
+    if (!aside || !row || !col) return;
+    aside.replaceChildren();
+    aside.hidden = false;
+    const close = mk("button", { type: "button", className: "btn ghost icon detail-close" }, "✕");
+    close.setAttribute("aria-label", t("detail_close"));
+    close.addEventListener("click", () => {
+      closeDetail();
+      const wrap = $("#svg-wrap");
+      if (wrap) wrap.focus();
+    });
+    aside.appendChild(close);
+    aside.appendChild(mk("h3", {}, `${row.name} × ${col.name}`));
+    const val = cellValue(r, c);
+    const dl = mk("dl");
+    for (const [k, v] of [
+      [t("cell_task"), val.label],
+      [t("cell_who"), val.responsible],
+    ]) {
+      dl.append(mk("dt", {}, k), mk("dd", {}, v || t("detail_none")));
+    }
+    aside.appendChild(dl);
+    if (!canEditDarstellung()) return;
+    const box = mk("div", { className: "ds-section cell-edit" });
+    box.appendChild(mk("h4", {}, t("cell_edit")));
+    const lab = mk("label", {}, t("cell_task"));
+    const ta = mk("textarea", { id: "cell-label", rows: 3, maxLength: 300 });
+    ta.value = val.label;
+    lab.appendChild(ta);
+    const lw = mk("label", {}, t("cell_who"));
+    const who = mk("input", { id: "cell-who", type: "text", maxLength: 300, autocomplete: "off" });
+    who.value = val.responsible;
+    lw.appendChild(who);
+    const btn = mk("button", { type: "button", id: "cell-apply", className: "btn" }, t("cell_apply"));
+    btn.addEventListener("click", () => applyCell(r, c, ta.value, who.value).catch((e) => showDsError(e)));
+    const status = mk("p", { id: "cell-status", className: "hint" });
+    status.setAttribute("role", "status");
+    box.append(lab, lw, btn, mk("p", { className: "hint" }, t("cell_hint")), status);
+    aside.appendChild(box);
+  }
+
   // Detailansicht nur bei Auswahl (D-62): seitliches Panel ueber der Karte, mit Schliessen-Knopf
   function closeDetail() {
     const aside = $("#detail");
@@ -793,11 +887,16 @@
     aside.hidden = true;
     state.selected = null;
     const svg = $("#svg-zoom svg");
-    if (svg) svg.querySelectorAll(".ot-node.ot-sel").forEach((n) => n.classList.remove("ot-sel"));
+    if (svg) svg.querySelectorAll(".ot-node.ot-sel, .ot-cellg.ot-sel").forEach((n) => n.classList.remove("ot-sel"));
     if (svg && MOVABLE.includes(svg.getAttribute("data-kind"))) highlightNeighbours(svg, null);
   }
 
   function renderDetail(id) {
+    if (id && id.startsWith("cell:")) {
+      const [r, c] = id.slice(5).split("|");
+      renderCellDetail(r, c);
+      return;
+    }
     const aside = $("#detail");
     aside.replaceChildren();
     const unit = findUnit(state.doc, id);
@@ -922,7 +1021,7 @@
 
   function hasPending() {
     const p = state.pending;
-    return !!p && (Object.keys(p.order).length > 0 || Object.keys(p.colors).length > 0);
+    return !!p && (Object.keys(p.order).length > 0 || Object.keys(p.colors).length > 0 || (p.cells || []).length > 0);
   }
 
   function setPending(p) {
@@ -976,7 +1075,7 @@
     const j = i + delta;
     if (i < 0 || j < 0 || j >= list.length) return;
     [list[i], list[j]] = [list[j], list[i]];
-    const p = state.pending || { order: {}, colors: {} };
+    const p = state.pending || { order: {}, colors: {}, cells: [] };
     p.order[pid] = list.map((u) => u.id);
     setPending(p);
     await renderSvg();
@@ -989,7 +1088,7 @@
     const unit = findUnit(state.doc, id);
     if (!unit) return;
     unit.bg_color = color;
-    const p = state.pending || { order: {}, colors: {} };
+    const p = state.pending || { order: {}, colors: {}, cells: [] };
     p.colors[id] = color;
     setPending(p);
     if (color && state.scheme !== "aus") {
@@ -2116,6 +2215,7 @@
       matrixOwner: "org",
       matrixRows: [], // D-81: Schluessel der angehakten Einheiten
       matrixCols: [],
+      matrixCells: {}, // W38: "Zeile|Spalte" -> {label, responsible}
     };
   }
 
@@ -2265,6 +2365,7 @@
         matrix_owner: w.matrixOwner,
         matrix_rows: wizMatrixKeys(w.matrixRows),
         matrix_columns: wizMatrixKeys(w.matrixCols),
+        matrix_cells: wizMatrixCells(),
       },
       extra || {}
     );
@@ -2352,6 +2453,70 @@
       .filter((k) => set.has(k));
   }
 
+  // W38: Aufgaben der Zellen fuer den Server; nur Zellen im aktuellen Raster mit Inhalt
+  function wizMatrixCells() {
+    const w = state.wiz;
+    const rows = wizMatrixKeys(w.matrixRows);
+    const cols = wizMatrixKeys(w.matrixCols);
+    const out = [];
+    for (const r of rows)
+      for (const c of cols) {
+        const v = w.matrixCells[`${r}|${c}`];
+        if (v && (v.label.trim() || v.responsible.trim()))
+          out.push({ row: r, column: c, label: v.label.trim(), responsible: v.responsible.trim() });
+      }
+    return out;
+  }
+
+  // W38: Tabelle Zeilen x Spalten mit je zwei Feldern (Aufgabe, verantwortliche Person)
+  function renderWizCells() {
+    const w = state.wiz;
+    const grid = $("#wiz-matrix-cells-grid");
+    if (!grid) return;
+    grid.replaceChildren();
+    const byKey = new Map(wizOrdered().map(({ unit }) => [unit.key, unit]));
+    const rows = wizMatrixKeys(w.matrixRows);
+    const cols = wizMatrixKeys(w.matrixCols);
+    if (!rows.length || !cols.length) {
+      grid.appendChild(mk("p", { className: "hint" }, t("wiz_cells_empty")));
+      return;
+    }
+    const table = mk("table", { className: "wiz-cells-table" });
+    const head = mk("tr");
+    head.appendChild(mk("th", { scope: "col" }, ""));
+    for (const c of cols) head.appendChild(mk("th", { scope: "col" }, wizUnitLabel(byKey.get(c))));
+    table.appendChild(mk("thead")).appendChild(head);
+    const body = mk("tbody");
+    for (const r of rows) {
+      const tr = mk("tr");
+      tr.appendChild(mk("th", { scope: "row" }, wizUnitLabel(byKey.get(r))));
+      for (const c of cols) {
+        const key = `${r}|${c}`;
+        const v = w.matrixCells[key] || { label: "", responsible: "" };
+        const where = `${wizUnitLabel(byKey.get(r))} × ${wizUnitLabel(byKey.get(c))}`;
+        const td = mk("td");
+        for (const [field, ph, id] of [
+          ["label", t("cell_task"), `wiz-mx-${r}-${c}-label`],
+          ["responsible", t("cell_who"), `wiz-mx-${r}-${c}-who`],
+        ]) {
+          const inp = mk("input", { type: "text", id, maxLength: 300, autocomplete: "off", placeholder: ph });
+          inp.setAttribute("aria-label", `${ph}: ${where}`);
+          inp.value = v[field];
+          inp.addEventListener("input", () => {
+            const cur = state.wiz.matrixCells[key] || { label: "", responsible: "" };
+            cur[field] = inp.value;
+            state.wiz.matrixCells[key] = cur;
+          });
+          td.appendChild(inp);
+        }
+        tr.appendChild(td);
+      }
+      body.appendChild(tr);
+    }
+    table.appendChild(body);
+    grid.appendChild(table);
+  }
+
   // W33/D-78: Schritt "Matrix-Raster" (nur bei "Matrix-Organisation" in Schritt 1).
   // D-81: Zeilen und Spalten zum Anhaken statt Schluessel zum Eintippen
   function renderWizMatrix() {
@@ -2364,6 +2529,7 @@
     sel.value = w.matrixOwner || "org";
     w.matrixRows = wizMatrixKeys(w.matrixRows);
     w.matrixCols = wizMatrixKeys(w.matrixCols);
+    renderWizCells();
     for (const [listId, prefix, field] of [
       ["#wiz-matrix-rows-list", "wiz-mr-", "matrixRows"],
       ["#wiz-matrix-cols-list", "wiz-mc-", "matrixCols"],
@@ -2384,6 +2550,7 @@
           else cur.delete(unit.key);
           state.wiz[field] = wizMatrixKeys([...cur]);
           list.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+          renderWizCells();
         });
         const label = mk("label", { className: `check wiz-depth-${Math.min(depth, 4)}` });
         label.append(box, " ", mk("span", {}, wizUnitLabel(unit)));

@@ -437,6 +437,37 @@ MX_MIN_H = 64.0
 MX_GAP = 8.0
 MX_SIDE_W = 250.0
 MX_SIDE_GAP = 24.0
+# D-83 (W38): Aufgabe und verantwortliche Person in der Zelle
+CELL_FONT = 12.0
+CELL_RESP_FONT = 11.0
+CELL_LINE = 15.0
+CELL_PAD = 10.0
+CELL_MAX_LINES = 5
+
+
+def cell_lines(text: str, max_w: float, font_px: float = CELL_FONT, max_lines: int = CELL_MAX_LINES) -> list[str]:
+    """Aufgabentext wortweise auf die Zellbreite umbrechen, hoechstens ``max_lines`` Zeilen;
+    ein abgeschnittener Rest endet mit Ellipsis. Ueberlange Woerter werden gekuerzt."""
+    lines: list[str] = []
+    cur = ""
+    words = text.split()
+    for i, w in enumerate(words):
+        cand = f"{cur} {w}" if cur else w
+        if est_text_width(cand, font_px) <= max_w:
+            cur = cand
+            continue
+        if cur:
+            lines.append(cur)
+        cur = fit_text(w, font_px, max_w)
+        if len(lines) == max_lines:
+            break
+        if len(lines) == max_lines - 1 and i < len(words) - 1:
+            rest = " ".join([cur, *words[i + 1 :]])
+            lines.append(fit_text(rest, font_px, max_w))
+            return lines
+    if cur and len(lines) < max_lines:
+        lines.append(cur)
+    return lines
 
 
 @dataclass
@@ -449,6 +480,8 @@ class MatrixLayout(Layout):
     columns: list[str] = field(default_factory=list)
     side: list[tuple[str, int]] = field(default_factory=list)  # (ID, Tiefe) der Seitenleiste
     cells: list[tuple[str, str, Box]] = field(default_factory=list)
+    # D-83 (W38): (Zeile, Spalte) -> (Textzeilen der Aufgabe, gekuerzter Name der Person)
+    cell_text: dict[tuple[str, str], tuple[list[str], str]] = field(default_factory=dict)
     grid: Box = field(default_factory=lambda: Box(0.0, 0.0, 0.0, 0.0))
 
 
@@ -491,8 +524,23 @@ def matrix_layout(doc: OrgDocument, with_positions: bool = False) -> MatrixLayou
     for i, cid in enumerate(m.columns):
         lay.boxes[cid] = Box(x0 + MX_ROW_HEAD_W + i * (MX_COL_W + MX_GAP), top_grid, MX_COL_W, head_h)
     y = top_grid + head_h + MX_GAP
+    inner = MX_COL_W - 2 * CELL_PAD
+    for mc in m.cells:
+        lines = cell_lines(mc.label, inner) if mc.label else []
+        who = fit_text(mc.responsible, CELL_RESP_FONT, inner) if mc.responsible else ""
+        if lines or who:
+            lay.cell_text[(mc.row, mc.column)] = (lines, who)
+
+    def cell_h(rid: str) -> float:
+        hs = [
+            2 * CELL_PAD + len(lines) * CELL_LINE + (CELL_LINE + 2 if who else 0)
+            for (r, _c), (lines, who) in lay.cell_text.items()
+            if r == rid
+        ]
+        return max(hs, default=0.0)
+
     for rid in m.rows:
-        h = max(MX_MIN_H, node_size(units[rid], with_positions)[1])
+        h = max(MX_MIN_H, node_size(units[rid], with_positions)[1], cell_h(rid))
         lay.boxes[rid] = Box(x0, y, MX_ROW_HEAD_W - MX_GAP, h)
         for i, cid in enumerate(m.columns):
             lay.cells.append((rid, cid, Box(x0 + MX_ROW_HEAD_W + i * (MX_COL_W + MX_GAP), y, MX_COL_W, h)))

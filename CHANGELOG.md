@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### W38: Aufgaben in Matrix-Zellen (D-83)
+
+- **Neu:** Jede Zelle einer Matrix-Organisation kann eine Aufgabe mit verantwortlicher Person enthalten. Beides steht in der Zelle, in der Karte, im SVG und im PDF; die Zeile wächst mit dem Text. Screenreader lesen Aufgabe und Person mit vor
+- **Pflege in der Datei:** JSON `matrix.cells` mit `row`, `column`, `label`, `responsible`; TTL `orgt:zelle` mit `orgt:zeile`, `orgt:spalte`, `rdfs:label`, `orgt:zustaendig`. Export behält die Aufgaben; doppelte Zellen meldet der Bericht
+- **Pflege im Assistenten:** Im Schritt **Matrix-Raster** erscheint unter den Listen eine Tabelle Zeilen × Spalten mit je einem Feld für Aufgabe und verantwortliche Person
+- **Pflege in der Karte:** Zelle anklicken oder per Tastatur öffnen, unter **Aufgabe bearbeiten** ändern, mit **Übernehmen** in die Vorschau holen und mit **Als neue Version speichern** sichern; das Original bleibt
+- **Datenschutz:** Verantwortliche Personen werden wie alle Namen pseudonymisiert (Kopie, Exporte, Quelldatei JSON und TTL)
+- Beispiel `examples/matrix-beispiel.json` mit drei fiktiven Aufgaben; Handbücher de/en (Abschnitte 9, 13, 15; Technikhandbuch Abschnitt 10), Format-Doku `08-organisationsmodell.md` (auch: Einheit darf zugleich Zeile und Spalte sein, seit W33); neue Bilder `matrix-zelle`, erneuerte Bilder mit saubererer Farbreduzierung
+- Tests: `tests/test_matrix_aufgaben.py` (13), UI-DOM (Karte und Assistent)
+
 ## [1.1.3] — 2026-12-12
 
 ### W37: Oberfläche siezt durchgehend (D-82)

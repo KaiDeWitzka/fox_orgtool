@@ -210,30 +210,30 @@ mit Cookie oder Basic Auth brauchen einen passenden `Origin`-Header.
 
 Wichtige Abrufe (v0):
 
-| Methode   | Pfad                                            | Zweck                                                            |
-| --------- | ----------------------------------------------- | ---------------------------------------------------------------- |
-| GET       | `/api/health`, `/api/meta`                      | Healthcheck, Name und Version                                    |
-| GET       | `/api/documents`                                | Verlauf                                                          |
-| POST      | `/api/documents`                                | Upload (multipart, Feld `files`)                                 |
-| GET       | `/api/documents/{uuid}`                         | eingelesenes Modell als JSON                                     |
-| GET       | `/api/documents/{uuid}/svg`                     | Karte; `layout`, `scheme`, `rels=0`, `pseudo=1`, `brand=1`       |
-| GET       | `/api/documents/{uuid}/pdf`                     | PDF/A-3b; zusätzlich `paper=A0…A4`, `orientation`                |
-| GET       | `/api/documents/{uuid}/file`                    | Originaldatei (`pseudo=1` möglich)                               |
-| GET       | `/api/documents/{uuid}/export?format=json\|ttl` | geprüftes Modell als Datei                                       |
-| GET       | `/api/documents/{uuid}/report`                  | Bericht mit Befunden und Kennzahlen                              |
-| GET       | `/api/documents/{uuid}/metrics[.csv]`           | Kennzahlen als JSON oder CSV                                     |
-| GET       | `/api/documents/{uuid}/search?q=`               | Volltextsuche                                                    |
-| GET       | `/api/documents/{uuid}/reachability?unit=`      | Vertretungskette einer Einheit                                   |
-| GET       | `/api/compare?a=&b=`                            | Versionsvergleich                                                |
-| POST      | `/api/documents/{uuid}/status`                  | Freigabe-Status setzen                                           |
-| POST      | `/api/documents/{uuid}/pseudonymize`            | pseudonymisierte Kopie im Verlauf                                |
-| POST      | `/api/documents/{uuid}/darstellung[/vorschau]`  | Reihenfolge und Farben ändern (speichern bzw. Vorschau)          |
-| POST      | `/api/check`, `/api/format`                     | Datei prüfen bzw. formatieren, speichert nichts                  |
-| POST      | `/api/import/pdf/{uuid}/analyse`, `…/save`      | PDF auslesen und bestätigte Fassung speichern                    |
-| GET/POST  | `/api/create/vorlagen`, `/check`, `/save`       | Assistent                                                        |
-| GET/PATCH | `/api/settings`                                 | Einstellungen (`PATCH` nur admin, `?dry_run=1` zählt Löschungen) |
-| *         | `/api/branding…`, `/api/users…`                 | Branding-Profil und Kennungen (admin)                            |
-| DELETE    | `/api/documents/{uuid}`                         | Stand löschen (admin)                                            |
+| Methode   | Pfad                                            | Zweck                                                                           |
+| --------- | ----------------------------------------------- | ------------------------------------------------------------------------------- |
+| GET       | `/api/health`, `/api/meta`                      | Healthcheck, Name und Version                                                   |
+| GET       | `/api/documents`                                | Verlauf                                                                         |
+| POST      | `/api/documents`                                | Upload (multipart, Feld `files`)                                                |
+| GET       | `/api/documents/{uuid}`                         | eingelesenes Modell als JSON                                                    |
+| GET       | `/api/documents/{uuid}/svg`                     | Karte; `layout`, `scheme`, `rels=0`, `pseudo=1`, `brand=1`                      |
+| GET       | `/api/documents/{uuid}/pdf`                     | PDF/A-3b; zusätzlich `paper=A0…A4`, `orientation`                               |
+| GET       | `/api/documents/{uuid}/file`                    | Originaldatei (`pseudo=1` möglich)                                              |
+| GET       | `/api/documents/{uuid}/export?format=json\|ttl` | geprüftes Modell als Datei                                                      |
+| GET       | `/api/documents/{uuid}/report`                  | Bericht mit Befunden und Kennzahlen                                             |
+| GET       | `/api/documents/{uuid}/metrics[.csv]`           | Kennzahlen als JSON oder CSV                                                    |
+| GET       | `/api/documents/{uuid}/search?q=`               | Volltextsuche                                                                   |
+| GET       | `/api/documents/{uuid}/reachability?unit=`      | Vertretungskette einer Einheit                                                  |
+| GET       | `/api/compare?a=&b=`                            | Versionsvergleich                                                               |
+| POST      | `/api/documents/{uuid}/status`                  | Freigabe-Status setzen                                                          |
+| POST      | `/api/documents/{uuid}/pseudonymize`            | pseudonymisierte Kopie im Verlauf                                               |
+| POST      | `/api/documents/{uuid}/darstellung[/vorschau]`  | Reihenfolge, Farben, Aufgaben in Matrix-Zellen ändern (speichern bzw. Vorschau) |
+| POST      | `/api/check`, `/api/format`                     | Datei prüfen bzw. formatieren, speichert nichts                                 |
+| POST      | `/api/import/pdf/{uuid}/analyse`, `…/save`      | PDF auslesen und bestätigte Fassung speichern                                   |
+| GET/POST  | `/api/create/vorlagen`, `/check`, `/save`       | Assistent                                                                       |
+| GET/PATCH | `/api/settings`                                 | Einstellungen (`PATCH` nur admin, `?dry_run=1` zählt Löschungen)                |
+| *         | `/api/branding…`, `/api/users…`                 | Branding-Profil und Kennungen (admin)                                           |
+| DELETE    | `/api/documents/{uuid}`                         | Stand löschen (admin)                                                           |
 
 Layouts: `tree`, `indented`, `sunburst`, `radial`, `treemap`, `force`, `matrix`. Farbschemata:
 `aus`, `ebenen`, `zweige`, `typen`.
@@ -263,6 +263,9 @@ vollständige Datenmodell mit allen optionalen Feldern steht in
 - **Matrix:** Block `matrix` mit `rows`, `columns` (Einheiten-IDs), optional `owner`, `title`
   und `cells`; in TTL `orgt:Matrix` mit `orgt:zeilen` und `orgt:spalten` als RDF-Listen.
   Fehlerhafte Angaben meldet der Bericht.
+- **Aufgaben in Matrix-Zellen:** `cells` mit `row`, `column`, `label` (Aufgabe) und
+  `responsible` (verantwortliche Person); in TTL `orgt:zelle [ orgt:zeile …; orgt:spalte …;
+rdfs:label …; orgt:zustaendig … ]`. Die Personen werden beim Pseudonymisieren ersetzt.
 - **PDF:** wird beim Upload barrierefrei aufbereitet (Titel, Sprache, Struktur). Exporte sind
   PDF/A-3b mit der Quelldatei als Anhang, pseudonymisiert nur mit der pseudonymisierten Quelle.
 - **Beispiele:** `examples/organigramm-beispiel.json` und `.ttl`, `examples/kommune-beispiel.json`,

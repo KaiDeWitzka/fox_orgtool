@@ -167,18 +167,28 @@ own in the file. Add one in the editor (section 14) or ask the person who mainta
 Some organisations cross two lines, for example the layers and streams of a programme. If the file
 contains such a matrix, the org chart opens straight in the **Matrix** layout.
 
-![Matrix layout: the project and the operational project management as bars at the top, below them the grid of streams (columns) and layers (rows) with empty cells](screenshots/matrix.en.png)
+![Matrix layout: the project and the operational project management as bars at the top, below them the grid of streams (columns) and layers (rows); three cells contain a task with a responsible person](screenshots/matrix.en.png)
 
 - **At the top** the leadership down to the owning unit is shown as bars, **below** the grid with
   column and row headers, **on the right** other units such as a programme office.
 - Headers and bars open the details as in the tree. Screen readers read the grid as a table.
-- The cells are empty for now; tasks in the cells will follow later.
+- Each cell can hold a **task** with a **responsible person**. Both are shown in the cell, also in
+  the PDF and the SVG. Empty cells are dashed.
 - In the **Tree** layout, the other units come first under the leadership, then the columns, then
   the rows.
 - If the matrix block in the file is faulty, the **Matrix** layout is disabled and a note below
   the map gives the reason. The details are in the report (section 11).
 
-How to describe a matrix in the file is explained in the technical manual.
+**Editing a task in the map:** click a cell, or reach it with the Tab key and press Enter. The
+details show the task and the responsible person. From the Edit role you can change both under
+**Edit task** and bring them into the map with **Apply**. Saving works as for adjusting the
+appearance (section 8) with **Save as new version**: a new version is created as a draft, the
+original stays unchanged. Leave both fields empty to clear a cell.
+
+![The details of a cell with task and responsible person and the fields for editing](screenshots/matrix-zelle.en.png)
+
+Tasks can also be maintained in the assistant (section 13) and directly in the file. How to describe
+a matrix in the file is explained in the technical manual.
 
 ## 10. Exporting and printing
 
@@ -243,10 +253,11 @@ The **Create** area offers two ways.
 For a matrix organisation, the step **Matrix grid** follows **Posts and contact**, and **Review and
 save** becomes step 6. In the grid you enter a title, choose the responsible unit and tick the units
 that form the grid in the lists **Rows** and **Columns**. The lists show all units from the step
-**Units** with their abbreviation, indented as in the tree. A unit may be in both lists. The cells
-stay empty for now.
+**Units** with their abbreviation, indented as in the tree. A unit may be in both lists. Below them a
+table with the chosen rows and columns appears: enter a **task** and the **responsible person** per
+cell there. Both are optional, empty cells stay empty.
 
-![The step Matrix grid with title, responsible unit and the lists Rows and Columns, each with two units ticked](screenshots/assistent-matrix.en.png)
+![The step Matrix grid with the lists Rows and Columns and below them the table for the tasks per cell](screenshots/assistent-matrix.en.png)
 
 Each step is checked before you continue. The entries only live in the browser; reloading the
 page discards them.
@@ -290,7 +301,7 @@ people.
    in the history.
 
 The same person always gets the same pseudonym in the same org chart ("Person 1", "Person 2" …),
-also in deputies, remarks and e-mail addresses. A pseudonymised PDF only contains the pseudonymised
+also in deputies, remarks, e-mail addresses and for the responsible persons in matrix cells. A pseudonymised PDF only contains the pseudonymised
 source file. The mapping stays on the server and is deleted with the org chart.
 
 At the top of the area you see the rule in force: what the pseudonyms are called and whether head

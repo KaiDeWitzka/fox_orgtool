@@ -940,3 +940,10 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Regel:** Alle deutschen Texte der Oberfläche siezen, wie Benutzer- und Technikhandbuch. Kurze Anweisungen ohne Anrede („Bitte prüfen:“, „Bitte den Träger wählen.“) bleiben erlaubt
 - **Umfang:** elf Texte in `i18n.js` und ihre Vorbelegungen in `index.html`; Server-Meldungen enthielten keine Du-Form
 - **Absicherung:** `tests/test_anrede.py` (Du-Pronomen und Aufforderungen in Du-Form am Satzanfang)
+
+## D-83: W38 — Aufgaben in Matrix-Zellen (2026-12-13, Kai: „Text und verantwortlicher in die Zelle. Gerne in allen drei pflegen“)
+
+- **Modell:** eine Aufgabe je Zelle, `MatrixCell.label` (Text) und `MatrixCell.responsible` (Name der verantwortlichen Person, Freitext). JSON `matrix.cells[]` mit `row`, `column`, `label`, `responsible`; TTL `orgt:zelle` als Knoten mit `orgt:zeile`, `orgt:spalte`, `rdfs:label`, `orgt:zustaendig` (nicht `orgt:verantwortlich`, das ist die Einheit der Matrix). Doppelte Zellen: erste gilt, Meldung im Bericht
+- **Anzeige:** Text bis fünf Zeilen, Person darunter; die Zeile des Rasters wächst mit. Gefüllte Zellen durchgezogen, leere gestrichelt. Zelle ist `role="cell"` mit `tabindex="0"`, Aufgabe und Person im `aria-label`
+- **Pflege:** Datei; Assistent (Tabelle im Schritt „Matrix-Raster“, Payload `matrix_cells`); Karte über den Weg aus D-73 (`POST …/darstellung[/vorschau]` mit `changes.cells`, neue Version im Entwurf, ab Rolle editor). Text je Feld höchstens 300 Zeichen
+- **Datenschutz:** Verantwortliche zählen als Personen der Pseudonymisierung (D-45/D-74); Aufgabentexte werden auf bekannte Namen geprüft
