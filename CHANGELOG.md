@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.4] — 2026-12-14
+
 ### W38: Aufgaben in Matrix-Zellen (D-83)
 
 - **Neu:** Jede Zelle einer Matrix-Organisation kann eine Aufgabe mit verantwortlicher Person enthalten. Beides steht in der Zelle, in der Karte, im SVG und im PDF; die Zeile wächst mit dem Text. Screenreader lesen Aufgabe und Person mit vor
