@@ -314,7 +314,8 @@ def _finish_gvpl(doc: OrgDocument) -> OrgDocument:
     for n, t in enumerate(raw, 1):
         desc = _gvpl_text(t.description, f"Aufgabe {n}", issues)
         if not desc or not t.unit:
-            grund = "hat keinen Text" if not desc else f"(„{desc[:40]}“) nennt keine Einheit"
+            # kein Textzitat: ein abgeschnittener Name liesse sich nicht mehr pseudonymisieren (D-87)
+            grund = "hat keinen Text" if not desc else "nennt keine Einheit"
             k = len(t.subtasks)
             mit = f" mit {k} Teilaufgabe{'' if k == 1 else 'n'}" if k else ""
             issues.append(f"GVPL: Aufgabe {n} {grund} und fällt{mit} weg")

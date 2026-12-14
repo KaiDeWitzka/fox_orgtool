@@ -29,6 +29,7 @@ V1_PATHS = [
     "/documents/{uuid}/metrics.csv",
     "/documents/{uuid}/search",
     "/documents/{uuid}/reachability",
+    "/documents/{uuid}/gvpl",  # D-87
     "/compare",
 ]
 

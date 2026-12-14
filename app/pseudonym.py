@@ -264,6 +264,9 @@ def pseudonymize_document(doc: OrgDocument, mapping: dict[str, str], opts: Pseud
 
 def _pseudo_gvpl(out: OrgDocument, shown: dict[str, str]) -> None:
     """D-84: Aufgabentexte im Geschaeftsverteilungsplan auf bekannte Namen pruefen."""
+    # D-87: Hinweise zitieren Aufgabentexte und koennen so Namen enthalten (Bericht, API)
+    out.gvpl_issues = [_apply_text(i, shown) for i in out.gvpl_issues]
+    out.matrix_issues = [_apply_text(i, shown) for i in out.matrix_issues]
     if out.gvpl is None:
         return
     for t in out.gvpl.tasks:
