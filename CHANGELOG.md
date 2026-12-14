@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### W43: Fix Download-Namen und Hänger bei doppelten IDs (D-88)
+
+- **Behoben:** `GET …/metrics.csv` endete mit Serverfehler, wenn der Dateiname Zeichen außerhalb von Latin-1 enthielt (etwa „–“). Dasselbe galt für Datei, Export, SVG und PDF, wenn Titel oder Version solche Zeichen hatten. Alle Downloads nennen den Namen jetzt als ASCII-Ersatz in `filename` und vollständig in `filename*` (RFC 6266); Steuerzeichen, Anführungszeichen und Backslash fallen heraus
+- **Behoben:** Bei doppelten Einheiten-IDs (etwa ein Kind mit der ID der Wurzel) hingen Suche, Erreichbarkeit und KIRAS-Export in einer Endlosschleife, die den Speicher füllte. `parent_map` berücksichtigt jetzt nur die erste Fundstelle jeder ID (wie `find`, Wurzeln eingeschlossen) und kann damit keinen Zyklus mehr enthalten; die Suche zeigt den Pfad jeder Fundstelle
+- Technikhandbuch de/en (Abschnitt 9)
+- Tests: `tests/test_download_namen.py` (15), `tests/test_doppelte_ids.py` (14); vier bestehende Tests prüfen den Kopf jetzt ohne den neuen Zusatz `filename*`
+
 ### W42: Geschäftsverteilungsplan lesend über die API (D-87)
 
 - **Neu:** `GET /api/v1/documents/{uuid}/gvpl` (auch unter `/api`) liefert den Geschäftsverteilungsplan für andere Systeme: jede Aufgabe mit ID, Einheiten-ID, aktuellem Namen und Pfad der Einheit, Kennzeichen für verwaiste Aufgaben und Teilaufgaben, dazu Titel, Stand, Zählungen und Hinweise

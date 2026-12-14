@@ -24,7 +24,7 @@ def test_export_json_roundtrip(client) -> None:
     assert resp.status_code == 200
     assert resp.headers["content-type"].startswith("application/json")
     assert "attachment" in resp.headers["content-disposition"]
-    assert resp.headers["content-disposition"].endswith('.json"')
+    assert resp.headers["content-disposition"].split("; filename*")[0].endswith('.json"')
     doc = parse_document("export.json", resp.content)  # Round-Trip: Parser muss den Export lesen
     assert doc.unit_count == 3
     assert doc.title == "Mini-Behoerde <Test>"
@@ -35,7 +35,7 @@ def test_export_ttl_roundtrip(client) -> None:
     resp = client.get(f"/api/documents/{uuid}/export?format=ttl")
     assert resp.status_code == 200
     assert resp.headers["content-type"].startswith("text/turtle")
-    assert resp.headers["content-disposition"].endswith('.ttl"')
+    assert resp.headers["content-disposition"].split("; filename*")[0].endswith('.ttl"')
     doc = parse_document("export.ttl", resp.content)
     assert doc.unit_count == 3
 

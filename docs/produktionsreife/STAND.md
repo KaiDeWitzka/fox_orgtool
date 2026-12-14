@@ -9,18 +9,14 @@ ohne Funde). Image `ghcr.io/kaidewitzka/fox_orgtool:1.1.4@sha256:2825f0df…49`.
 
 ## Laufende Welle
 
-- **W42 Geschäftsverteilungsplan lesend über die API (D-87)**, Draft-PR offen. Letzte Welle der
-  Kampagne GVPL nach KIRAS-Vorbild (W39–W42). Danach: Fix `metrics.csv` (Kai: „wird ein fix“).
+- **W43 Fix Download-Namen und Hänger bei doppelten IDs (D-88)**, Draft-PR offen. Kampagne GVPL
+  nach KIRAS-Vorbild (W39–W42) abgeschlossen.
 
 ## Offen
 
-- **Altfehler Suche (Advisor W42):** `app/search.py` `_path_names` läuft bei doppelten
-  Einheiten-IDs (Kind mit der ID der Wurzel) in eine Endlosschleife, `GET …/search` hängt. Gleiches
-  Muster wie in W42 behoben (Baumdurchlauf statt `parent_map`). Eigener Fix, wartet auf Go von Kai.
-- **Altfehler `metrics.csv` (Advisor W41):** `GET /api/documents/{uuid}/metrics.csv` endet mit
-  Serverfehler (`UnicodeEncodeError`), wenn der Dateiname Zeichen außerhalb von Latin-1 enthält (etwa
-  „–“), weil der Content-Disposition-Kopf aus dem rohen Namen entsteht. Betrifft alle Uploads, seit
-  W41 auch KIRAS-Importe mit solchen Namen. Kai: wird ein Fix (eigener PR nach W42).
+- **Altfehler TTL-Export (Advisor W43):** `GET …/export?format=ttl` endet bei doppelten
+  Einheiten-IDs mit Serverfehler 500 (`ValueError` in `app/writer.py`, nicht abgefangen). Richtig
+  wäre 400 mit Hinweis oder eindeutige Subjekte. Wartet auf Go von Kai.
 - **Pseudonymisierung mit Fantasie-Daten (D-46):** Fantasie-Fassung des öffentlichen
   BMDS-Organigramms (`examples/…-fantasie.*`) zum Testen; Original bleibt außerhalb des Repos.
 - **API v1 für externe Systeme (D-40):** lesend vollständig, schreibend Upload und
@@ -52,4 +48,5 @@ ohne Funde). Image `ghcr.io/kaidewitzka/fox_orgtool:1.1.4@sha256:2825f0df…49`.
 | W39   | Geschäftsverteilungsplan im Datenmodell (D-84)              | erledigt, #120              | `tests/test_gvpl.py`, UI-DOM                    |
 | W40   | Export für KIRAS (D-85)                                     | erledigt, #121              | `tests/test_kiras_export.py`, UI-DOM            |
 | W41   | Import aus KIRAS, Zeitstempel im Export (D-86)              | erledigt, #122              | `tests/test_kiras_import.py`, UI-DOM            |
-| W42   | Geschäftsverteilungsplan lesend über die API (D-87)         | Draft-PR                    | `tests/test_gvpl_api.py`, v1-Vertrag            |
+| W42   | Geschäftsverteilungsplan lesend über die API (D-87)         | erledigt, #123              | `tests/test_gvpl_api.py`, v1-Vertrag            |
+| W43   | Fix Download-Namen, Hänger bei doppelten IDs (D-88)         | Draft-PR                    | `tests/test_download_namen.py`, `…doppelte_ids` |

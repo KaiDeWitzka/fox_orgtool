@@ -229,12 +229,20 @@ class OrgDocument(BaseModel):
         return {s: t for s, t in out.items() if t not in out}
 
     def parent_map(self) -> dict[str, str]:
-        """Kind-ID -> Eltern-ID (leere Wurzeln fehlen)."""
+        """Kind-ID -> Eltern-ID (leere Wurzeln fehlen). Bei doppelten IDs zaehlt nur die erste
+        Fundstelle in Baumreihenfolge, wie bei ``find`` (Wurzeln eingeschlossen). Damit zeigt jede ID
+        auf eine ID, deren erste Fundstelle frueher liegt, und die Abbildung kann keinen Zyklus
+        enthalten. Vorher brachten doppelte IDs (Kind mit der ID der Wurzel, vertauschte IDs) jede
+        Schleife zum Haengen, die nach oben laeuft (Suche, Erreichbarkeit, KIRAS-Export; Fix nach
+        Advisor W42/W43). Aufwand linear."""
         out: dict[str, str] = {}
+        seen: set[str] = set()
 
         def walk(u: Unit, parent: str | None) -> None:
-            if parent is not None:
-                out[u.id] = parent
+            if u.id not in seen:
+                seen.add(u.id)
+                if parent is not None:
+                    out[u.id] = parent
             for c in u.children:
                 walk(c, u.id)
 

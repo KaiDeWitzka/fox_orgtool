@@ -206,6 +206,10 @@ cookie or Basic Auth need a matching `Origin` header.
   (`POST /api/v1/documents`) and pseudonymisation (`POST /api/v1/documents/{uuid}/pseudonymize`),
   both from `editor`. OpenAPI: `/api/v1/openapi.json`.
 
+Downloads (file, export, SVG, PDF, key figures as CSV) give the file name twice: as an ASCII
+substitute in `filename` and in full in `filename*` (UTF-8 according to RFC 6266). Umlauts and
+characters such as "–" in the name are therefore no problem.
+
 Important requests (v0):
 
 | Method    | Path                                                   | Purpose                                                                     |

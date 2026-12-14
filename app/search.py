@@ -29,24 +29,27 @@ class Hit:
         }
 
 
-def _path_names(doc: OrgDocument, parents: dict[str, str], unit_id: str) -> list[str]:
-    names: list[str] = []
-    cur: str = unit_id
-    while cur:
-        u = doc.find(cur)
-        if u is None:
-            break
-        names.append(u.name or u.id)
-        cur = parents.get(cur, "")
-    return list(reversed(names))
+def _with_paths(doc: OrgDocument) -> list[tuple[Unit, list[str]]]:
+    """Jede Einheit mit dem Pfad ihrer Fundstelle (Namen von der Wurzel bis zur Einheit). Per
+    Durchlauf durch den Baum statt ueber IDs, damit gleiche IDs ihren eigenen Pfad behalten."""
+    out: list[tuple[Unit, list[str]]] = []
+
+    def walk(u: Unit, above: list[str]) -> None:
+        here = [*above, u.name or u.id]
+        out.append((u, here))
+        for c in u.children:
+            walk(c, here)
+
+    for root in doc.organisations:
+        walk(root, [])
+    return out
 
 
 def search_document(doc: OrgDocument, q: str) -> dict[str, object]:
     needle = q.strip().lower()
     hits: list[Hit] = []
     if needle:
-        parents = doc.parent_map()
-        for unit in doc.iter_units():
+        for unit, path in _with_paths(doc):
             hay: list[tuple[str, str]] = [
                 ("name", unit.name),
                 ("alt_name", unit.alt_name),
@@ -66,7 +69,7 @@ def search_document(doc: OrgDocument, q: str) -> dict[str, object]:
                 if text and needle in str(text).lower() and label not in matched:
                     matched.append(label)
             if matched:
-                hits.append(Hit(unit.id, unit.name, unit.type, _path_names(doc, parents, unit.id), matched))
+                hits.append(Hit(unit.id, unit.name, unit.type, path, matched))
     return {"query": q.strip(), "hit_count": len(hits), "hits": [h.as_dict() for h in hits]}
 
 

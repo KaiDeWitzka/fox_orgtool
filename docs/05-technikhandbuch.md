@@ -209,6 +209,10 @@ mit Cookie oder Basic Auth brauchen einen passenden `Origin`-Header.
   (`POST /api/v1/documents/{uuid}/pseudonymize`), beide ab `editor`. OpenAPI:
   `/api/v1/openapi.json`.
 
+Downloads (Datei, Export, SVG, PDF, Kennzahlen als CSV) nennen den Dateinamen zweifach: als
+ASCII-Ersatz in `filename` und vollständig in `filename*` (UTF-8 nach RFC 6266). Umlaute und
+Zeichen wie „–“ im Namen sind damit kein Problem.
+
 Wichtige Abrufe (v0):
 
 | Methode   | Pfad                                                   | Zweck                                                                           |

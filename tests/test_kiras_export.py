@@ -147,7 +147,7 @@ def test_api_export_kiras(client) -> None:
     r = client.get(f"/api/documents/{uuid}/export?format=kiras")
     assert r.status_code == 200
     assert r.headers["content-type"].startswith("application/json")
-    assert r.headers["content-disposition"].endswith('.kiras.json"')
+    assert r.headers["content-disposition"].split("; filename*")[0].endswith('.kiras.json"')
     assert len(r.json()["units"]) == 4
     assert client.get(f"/api/documents/{uuid}/export?format=xml").status_code == 400
 
