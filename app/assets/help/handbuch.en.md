@@ -208,6 +208,15 @@ The **Export** menu at the top right offers:
   the viewer's light or dark mode.
 - **JSON** and **TTL:** the checked org chart as a file, also for org charts taken over from a
   PDF.
+- **KIRAS:** the allocation of responsibilities as a JSON file for KIRAS, the tool of the BMUV
+  data lab that suggests which divisions to involve for a given text. It contains all units with
+  tasks; the tool fills in directorate and sub-directorate from the org chart. Posts, persons,
+  relations and layout are not included. Units with the same name get their short code added,
+  tasks whose unit is missing from the org chart are left out. If the org chart has no allocation
+  of responsibilities, the menu says so; the file then contains no units. Good to know for KIRAS:
+  it keeps one file per short code and export date. KIRAS only picks up a second file from the
+  same day once its cache is cleared there. KIRAS leaves out texts containing "des Referats" when
+  comparing.
 
 Pseudonymised exports are in the **Pseudonymize** area (section 15).
 

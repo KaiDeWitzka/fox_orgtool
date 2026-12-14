@@ -14,6 +14,7 @@ from rdflib import RDF, RDFS, SKOS, BNode, Graph, Literal, Namespace, URIRef
 from rdflib.collection import Collection
 from rdflib.namespace import DCTERMS
 
+from .kiras import to_kiras
 from .models import Gvpl, Matrix, OrgDocument, Position, Unit
 
 ORG = Namespace("http://www.w3.org/ns/org#")
@@ -298,4 +299,6 @@ def serialize(doc: OrgDocument, fmt: str) -> bytes:
         return to_json(doc)
     if fmt == "ttl":
         return to_ttl(doc)
+    if fmt == "kiras":  # D-85: Geschaeftsverteilungsplan im Format von KIRAS
+        return to_kiras(doc)
     raise ValueError(f"unbekanntes Format: {fmt}")

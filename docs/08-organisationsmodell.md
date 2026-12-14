@@ -323,6 +323,17 @@ Eine verwaiste Aufgabe trägt statt `orgt:einheit` die ID als Literal `orgt:einh
 ordnet das Tool nach der URI, also alphabetisch (`aufgabe-10` vor `aufgabe-2`).
 Vollständig in `examples/gvpl-beispiel.json`.
 
+**Export für KIRAS (D-85):** `…/export?format=kiras` schreibt den GVPL im Format von KIRAS. Je
+Einheit mit Aufgaben entsteht ein Eintrag; `directorate_general_name` ist die nächste
+übergeordnete Einheit vom Typ Abteilung (Kommune: Amt oder Fachbereich), `directorate_name` die vom
+Typ Unterabteilung oder Referatsgruppe (Kommune: Abteilung, Fachdienst oder Sachgebiet). Es zählt
+der Typ bzw. das Ebenen-Label; Stäbe, Projektgruppen und Einheiten ohne Typ sind keine Ebene. Die
+Einheit selbst zählt nur, wenn sie Untereinheiten hat. Die Beschreibungen kommen aus
+`purpose`. Teilaufgaben werden zu `subtasks`; ohne Teilaufgaben steht `null`, weil KIRAS eine
+leere Liste als „keine Texte“ liest. Gleichnamige Einheiten bekommen das Kürzel als Zusatz (ist es
+nicht eindeutig, die ID), weil KIRAS Einheiten über den Namen führt; die Namen sind immer
+eindeutig. Im Kürzel (`abbreviation`) wird „/“ zu „-“. Verwaiste Aufgaben fehlen.
+
 ### TTL
 
 Das Tool liest Prädikate über ihren lokalen Namen, der Namensraum ist frei wählbar

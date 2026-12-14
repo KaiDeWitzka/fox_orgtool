@@ -1698,6 +1698,17 @@
       if (base) ttl.setAttribute("href", `${base}/export?format=ttl`);
       else ttl.removeAttribute("href");
     }
+    // D-85: KIRAS-Export; ohne Aufgaben ist die Datei gueltig, aber leer -> Hinweis statt Sperre
+    const kiras = $("#export-kiras");
+    const kirasHint = $("#export-kiras-hint");
+    if (kiras) {
+      if (base) kiras.setAttribute("href", `${base}/export?format=kiras`);
+      else kiras.removeAttribute("href");
+    }
+    if (kirasHint) {
+      const n = (state.doc && state.doc.gvpl && state.doc.gvpl.tasks && state.doc.gvpl.tasks.length) || 0;
+      kirasHint.textContent = t(n ? "export_kiras_hint" : "export_kiras_empty");
+    }
     if (pdf) {
       const paper = $("#paper-select") ? $("#paper-select").value : "";
       if (base) pdf.setAttribute("href", `${base}/pdf?paper=${encodeURIComponent(paper)}&scheme=${encodeURIComponent(state.scheme)}&layout=${encodeURIComponent(state.layout)}${brand}`);
@@ -3410,6 +3421,7 @@
         applyI18n();
         renderBrandingSettings();
         labelShortcut();
+        updateExportLinks(); // D-85: Hinweis zum KIRAS-Export in der neuen Sprache
         msg.textContent = t("st_saved");
       }
     } catch (err) {

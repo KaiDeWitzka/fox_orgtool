@@ -210,6 +210,7 @@ const makeWin = (url) => {
       w.__dsSave = opts.body;
       return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde (Darstellung angepasst)", version: "2026-08-15", format: "json", filename: "b-darstellung.json", sha256: "d", size: 1, uploaded_at: "2026-12-10T10:00:00+00:00", expires_at: "2027-03-10T10:00:00+00:00", retention_days: 90, max_documents: 20, unit_count: 3, position_count: 2, status: "entwurf" }] }, 201);
     }
+    if (u === "/api/documents/abc123" && w.__noGvpl) return json({ ...DOC, gvpl: null });
     if (u === "/api/documents/abc123" && w.__dsMatrixBad)
       return json({ ...DOC, matrix: null, matrix_issues: ["Matrix: keine gültige Zeile, die Ansicht „Matrix“ ist für dieses Dokument nicht verfügbar"] });
     if (u === "/api/documents/abc123" && w.__dsCells)
@@ -625,6 +626,13 @@ await sleep(30);
 check("Layout-Wechsel fetcht indented", calls.some((c) => c.url.includes("layout=indented")));
 check("Export-PDF-Link traegt gewaehltes Layout", (expPdf.getAttribute("href") || "").includes("layout=indented"));
 check("Export-SVG-Link traegt gewaehltes Layout", (expSvg.getAttribute("href") || "").includes("layout=indented"));
+// D-85: KIRAS-Export im Menue, Link mit format=kiras, Hinweis per aria-describedby
+{
+  const k = doc.querySelector("#export-pop #export-kiras");
+  const hint = doc.querySelector("#export-kiras-hint");
+  check("KIRAS-Export: Link mit download und format=kiras", !!k && k.hasAttribute("download") && (k.getAttribute("href") || "").endsWith("/export?format=kiras"));
+  check("KIRAS-Export: Hinweis verknuepft und mit Aufgaben neutral", !!hint && k.getAttribute("aria-describedby") === "export-kiras-hint" && hint.textContent === "Geschäftsverteilungsplan für KIRAS (JSON)");
+}
 check("Export-PDF-Link enthaelt Papier+Schema", (expPdf.getAttribute("href") || "").includes("paper=A0") && (expPdf.getAttribute("href") || "").includes("scheme=aus"));
 doc.querySelector("#paper-select").value = "A4";
 doc.querySelector("#paper-select").dispatchEvent(new w.Event("change", { bubbles: true }));
@@ -768,6 +776,13 @@ await sleep(40);
 check("Settings: dry_run-PATCH vor echtem PATCH (W10/R9)", calls.some((c) => c.url === "/api/settings?dry_run=1" && c.method === "PATCH") && calls.some((c) => c.url === "/api/settings" && c.method === "PATCH"));
 check("Settings: Pseudonym-Einstellungen werden mitgespeichert", w.__settingsBody && w.__settingsBody.pseudonym_vorlage === "pseudonymisiert {n}" && w.__settingsBody.pseudonym_klartext_bis === "abteilung");
 check("Settings-Meldung ok", doc.querySelector("#settings-msg").className.includes("ok"));
+// D-85: Hinweis zum KIRAS-Export folgt dem Sprachwechsel
+for (const [lang, text] of [["en", "Allocation of responsibilities for KIRAS (JSON)"], ["de", "Geschäftsverteilungsplan für KIRAS (JSON)"]]) {
+  doc.querySelector("#st-lang").value = lang;
+  doc.querySelector("#settings-form").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
+  await sleep(40);
+  check(`KIRAS-Hinweis nach Sprachwechsel auf ${lang}`, doc.querySelector("#export-kiras-hint").textContent === text);
+}
 const realPatches = () => calls.filter((c) => c.url === "/api/settings" && c.method === "PATCH").length;
 const before = realPatches();
 w.confirm = () => false; // Abbruch: kein echtes PATCH
@@ -1126,6 +1141,15 @@ check("Beispiel ansehen laedt das Beispiel und zeigt es", calls.some((c) => c.ur
   w.__dsMatrixBad = false;
   doc.querySelector("#darstellung-discard").click();
   await sleep(60);
+  // D-85: ohne Geschaeftsverteilungsplan sagt der Hinweis, dass die KIRAS-Datei leer ist
+  w.__noGvpl = true;
+  doc.querySelector("#darstellung-discard").click();
+  await sleep(60);
+  check("KIRAS-Export: ohne GVPL Hinweis auf leere Datei, Link bleibt", doc.querySelector("#export-kiras-hint").textContent.startsWith("Kein Geschäftsverteilungsplan") && !!doc.querySelector("#export-kiras").getAttribute("href"));
+  w.__noGvpl = false;
+  doc.querySelector("#darstellung-discard").click();
+  await sleep(60);
+  check("KIRAS-Export: mit GVPL wieder neutraler Hinweis", doc.querySelector("#export-kiras-hint").textContent === "Geschäftsverteilungsplan für KIRAS (JSON)");
 }
 
 // Regression (Kai, 2026-12-10, Safari): wird die Seite neu geladen, bleibt der Tab aus der Adresse

@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### W40: Export für KIRAS (D-85)
+
+- **Neu:** Im Menü **Exportieren** liefert **KIRAS** den Geschäftsverteilungsplan als JSON im Format von KIRAS (BMUV-Datenlabor), API `GET /api/documents/{uuid}/export?format=kiras`, Datei `….kiras.json`
+- **Ebenen aus dem Organigramm:** Abteilung und Unterabteilung (Kommune: Amt bzw. Abteilung, Fachdienst oder Sachgebiet) berechnet der Export aus der Hierarchie; es zählt der Typ der übergeordneten Einheiten, Stäbe, Projektgruppen und Einheiten ohne Typ sind keine Ebene. Eine Umbenennung erscheint im nächsten Export ohne Abgleich
+- **Verträglich mit KIRAS:** Aufgaben ohne Teilaufgaben stehen mit `subtasks: null`, damit KIRAS den Aufgabentext liest; gleichnamige Einheiten bekommen das Kürzel (sonst die ID) als Zusatz, weil KIRAS über den Namen zuordnet; die Namen sind immer eindeutig. Im Kürzel wird „/“ zu „-“. Gegen die Datenmodelle von KIRAS geprüft
+- **Bewusst nicht enthalten:** Posten, Personen, Beziehungen, Darstellung und verwaiste Aufgaben. KIRAS ist nur Exportformat, Assistent und PDF-Import speichern weiter JSON oder TTL
+- Ohne Geschäftsverteilungsplan weist das Menü darauf hin; die Datei ist dann gültig, aber ohne Einheiten
+- Handbücher de/en (Abschnitt 10, Technikhandbuch Abschnitte 9 und 10), Format-Doku `08-organisationsmodell.md`
+- Tests: `tests/test_kiras_export.py` (23), UI-DOM (Exportmenü, Hinweis ohne GVPL, Sprachwechsel)
+
 ### W39: Geschäftsverteilungsplan im Datenmodell (D-84)
 
 - **Neu:** Ein Organigramm kann einen Geschäftsverteilungsplan (GVPL) mitbringen: Aufgaben je Einheit mit Teilaufgaben, eigener Titel und Stand. Die Struktur folgt KIRAS (BMUV-Datenlabor), übernommen ist nur die Datenstruktur, kein Code
