@@ -18,6 +18,7 @@ from pydantic import BaseModel
 from . import __version__, branding, darstellung, db, editor, storage
 from .compare import compare_documents, diff_marks
 from .config import Settings
+from .gvpl import gvpl_view
 from .layout import make_layout
 from .logsetup import get_logger
 from .metrics import compute_metrics, metrics_csv
@@ -949,6 +950,21 @@ def get_reachability(request: Request, uuid: str, unit: str = Query(...)) -> dic
     if result is None:
         raise HTTPException(status_code=404, detail="Einheit nicht gefunden")
     return result
+
+
+@router.get("/documents/{uuid}/gvpl")
+def get_gvpl(
+    request: Request, uuid: str, unit: str | None = Query(None), pseudo: bool = Query(False)
+) -> dict[str, Any]:
+    """D-87: Geschaeftsverteilungsplan lesend, Aufgaben mit aktuellem Namen und Pfad der Einheit;
+    ``unit`` filtert auf die Aufgaben einer Einheit, ``pseudo=1`` wie bei den Exporten."""
+    row, doc = _load_doc(request, uuid)
+    if pseudo:
+        doc = _pseudonymize(request, row, doc)
+    try:
+        return gvpl_view(doc, unit)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Einheit nicht gefunden") from None
 
 
 @router.get("/documents/{uuid}/file")

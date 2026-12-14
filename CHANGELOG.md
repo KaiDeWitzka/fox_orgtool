@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### W42: Geschäftsverteilungsplan lesend über die API (D-87)
+
+- **Neu:** `GET /api/v1/documents/{uuid}/gvpl` (auch unter `/api`) liefert den Geschäftsverteilungsplan für andere Systeme: jede Aufgabe mit ID, Einheiten-ID, aktuellem Namen und Pfad der Einheit, Kennzeichen für verwaiste Aufgaben und Teilaufgaben, dazu Titel, Stand, Zählungen und Hinweise
+- **Filter:** `unit=<id>` liefert nur die eigenen Aufgaben einer Einheit (unbekannte ID: 404), `pseudo=1` pseudonymisiert wie die Exporte. Pfade entstehen per Durchlauf durch das Organigramm (erste Fundstelle bei doppelten IDs, kein Hänger)
+- **Datenschutz:** Hinweise zum GVPL zitieren keinen Aufgabentext mehr, und die Pseudonymisierung ersetzt Namen jetzt auch in den Hinweisen zu GVPL und Matrix (Bericht und API)
+- **Vertrag:** v1 bleibt lesend bis auf Upload und Pseudonymisieren; der neue Pfad ist in der Allowlist und im OpenAPI-Schema gepinnt. Den KIRAS-Export gibt es unter v1 schon seit W40 (`…/export?format=kiras`)
+- Technikhandbuch de/en (Abschnitte 9 und 10)
+- Tests: `tests/test_gvpl_api.py` (15), v1-Vertrag in `tests/test_api_v1.py` und `tests/test_nacharbeit_w10.py`
+
 ### W41: Import aus KIRAS, Zeitstempel im KIRAS-Export (D-86)
 
 - **Neu:** Eine hochgeladene KIRAS-Datei wird erkannt und immer als **neues** Organigramm im JSON-Format gespeichert. Aus den Angaben zu Abteilung und Unterabteilung entsteht die Gliederung, jede Einheit wird ein Referat mit ihren Aufgaben und einer neuen ID; eigene Aufgaben einer Abteilung oder Unterabteilung hängen an dieser Ebene

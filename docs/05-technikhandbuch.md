@@ -203,7 +203,8 @@ mit Cookie oder Basic Auth brauchen einen passenden `Origin`-Header.
 - **`/api` (v0):** der volle Vertrag der eigenen Oberfläche, kann sich mit der App ändern.
   OpenAPI: `/api/openapi.json`.
 - **`/api/v1`:** der stabile Vertrag für andere Systeme. Lesend alle Abrufe (Liste, Modell, SVG,
-  PDF, Datei, Export, Bericht, Kennzahlen, Suche, Erreichbarkeit, Vergleich), schreibend nur
+  PDF, Datei, Export, Bericht, Kennzahlen, Suche, Erreichbarkeit, Geschäftsverteilungsplan,
+  Vergleich), schreibend nur
   Upload (`POST /api/v1/documents`) und Pseudonymisieren
   (`POST /api/v1/documents/{uuid}/pseudonymize`), beide ab `editor`. OpenAPI:
   `/api/v1/openapi.json`.
@@ -224,6 +225,7 @@ Wichtige Abrufe (v0):
 | GET       | `/api/documents/{uuid}/metrics[.csv]`                  | Kennzahlen als JSON oder CSV                                                    |
 | GET       | `/api/documents/{uuid}/search?q=`                      | Volltextsuche                                                                   |
 | GET       | `/api/documents/{uuid}/reachability?unit=`             | Vertretungskette einer Einheit                                                  |
+| GET       | `/api/documents/{uuid}/gvpl`                           | Geschäftsverteilungsplan mit Name und Pfad der Einheit; `unit=`, `pseudo=1`     |
 | GET       | `/api/compare?a=&b=`                                   | Versionsvergleich                                                               |
 | POST      | `/api/documents/{uuid}/status`                         | Freigabe-Status setzen                                                          |
 | POST      | `/api/documents/{uuid}/pseudonymize`                   | pseudonymisierte Kopie im Verlauf                                               |
@@ -270,6 +272,12 @@ rdfs:label …; orgt:zustaendig … ]`. Die Personen werden beim Pseudonymisiere
   Aufgabe hat `id`, `unit` (Einheiten-ID), `description` und `subtasks` (`id`, `description`).
   In TTL `orgt:Geschaeftsverteilungsplan` mit `orgt:aufgabe` und `orgt:teilaufgabe`. Grenzen:
   5000 Aufgaben, 200 Teilaufgaben je Aufgabe, 2000 Zeichen je Text; Korrekturen meldet der Bericht.
+- **Geschäftsverteilungsplan über die API:** `GET …/gvpl` (auch unter `/api/v1`) liefert `present`,
+  `title`, `as_of`, `document_version`, `task_count`, `orphan_count`, `issues` und `tasks`; jede
+  Aufgabe mit `id`, `unit`, `unit_name`, `unit_path` (Namen von der Wurzel bis zur Einheit),
+  `orphan`, `description` und `subtasks`. Namen werden bei jeder Abfrage aus dem Organigramm
+  gelesen. `unit=<id>` liefert nur die eigenen Aufgaben dieser Einheit (unbekannte ID: 404),
+  `pseudo=1` wie bei den Exporten.
 - **KIRAS:** `GET …/export?format=kiras` liefert den Geschäftsverteilungsplan im Format von KIRAS
   (`name`, `abbreviation`, `last_exported`, `units` mit `directorate_general_*`, `directorate_*`
   und `tasks`). Abteilung und Unterabteilung berechnet der Export aus den Ebenen des Organigramms.

@@ -35,6 +35,7 @@ V1_READONLY_PATHS = frozenset(
         "/documents/{uuid}/metrics.csv",
         "/documents/{uuid}/search",
         "/documents/{uuid}/reachability",
+        "/documents/{uuid}/gvpl",  # D-87: Geschaeftsverteilungsplan lesend
         "/compare",
     }
 )

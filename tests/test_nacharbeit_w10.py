@@ -22,6 +22,7 @@ from app.parsers import parse_document
 METRIKEN_JSON = Path(__file__).parent / "fixtures" / "metriken.json"
 
 V1_READONLY = {
+    "/documents/{uuid}/gvpl",  # D-87
     "/health",
     "/meta",
     "/documents",
