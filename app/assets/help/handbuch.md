@@ -218,6 +218,15 @@ Das Menü **Exportieren** oben rechts bietet:
   folgt dem Hell- oder Dunkelmodus des Betrachters.
 - **JSON** und **TTL:** das geprüfte Organigramm als Datei, auch für Organigramme, die aus einem
   PDF übernommen wurden.
+- **KIRAS:** der Geschäftsverteilungsplan als JSON-Datei für KIRAS, das Werkzeug des
+  BMUV-Datenlabors, das zu einem Text die zu beteiligenden Referate vorschlägt. Enthalten sind
+  alle Einheiten mit Aufgaben; Abteilung und Unterabteilung trägt das Tool aus dem Organigramm
+  ein. Posten, Personen, Beziehungen und Darstellung enthält die Datei nicht. Gleichnamige
+  Einheiten bekommen das Kürzel als Zusatz, Aufgaben ohne Einheit im Organigramm fehlen. Hat das
+  Organigramm keinen Geschäftsverteilungsplan, weist das Menü darauf hin; die Datei enthält dann
+  keine Einheiten. Gut zu wissen für KIRAS: Es merkt sich eine Datei je Kürzel und Exportdatum.
+  Eine zweite Datei vom selben Tag übernimmt KIRAS erst, wenn dort der Zwischenspeicher gelöscht
+  wird. Texte, die „des Referats“ enthalten, lässt KIRAS beim Vergleich aus.
 
 Pseudonymisierte Exporte finden Sie im Bereich **Pseudonymisieren** (Abschnitt 15).
 

@@ -207,30 +207,30 @@ cookie or Basic Auth need a matching `Origin` header.
 
 Important requests (v0):
 
-| Method    | Path                                            | Purpose                                                        |
-| --------- | ----------------------------------------------- | -------------------------------------------------------------- |
-| GET       | `/api/health`, `/api/meta`                      | health check, name and version                                 |
-| GET       | `/api/documents`                                | history                                                        |
-| POST      | `/api/documents`                                | upload (multipart, field `files`)                              |
-| GET       | `/api/documents/{uuid}`                         | parsed model as JSON                                           |
-| GET       | `/api/documents/{uuid}/svg`                     | map; `layout`, `scheme`, `rels=0`, `pseudo=1`, `brand=1`       |
-| GET       | `/api/documents/{uuid}/pdf`                     | PDF/A-3b; additionally `paper=A0…A4`, `orientation`            |
-| GET       | `/api/documents/{uuid}/file`                    | original file (`pseudo=1` possible)                            |
-| GET       | `/api/documents/{uuid}/export?format=json\|ttl` | checked model as a file                                        |
-| GET       | `/api/documents/{uuid}/report`                  | report with findings and key figures                           |
-| GET       | `/api/documents/{uuid}/metrics[.csv]`           | key figures as JSON or CSV                                     |
-| GET       | `/api/documents/{uuid}/search?q=`               | full-text search                                               |
-| GET       | `/api/documents/{uuid}/reachability?unit=`      | deputy chain of a unit                                         |
-| GET       | `/api/compare?a=&b=`                            | version compare                                                |
-| POST      | `/api/documents/{uuid}/status`                  | set approval status                                            |
-| POST      | `/api/documents/{uuid}/pseudonymize`            | pseudonymised copy in the history                              |
-| POST      | `/api/documents/{uuid}/darstellung[/vorschau]`  | change order, colours, tasks in matrix cells (save or preview) |
-| POST      | `/api/check`, `/api/format`                     | check or format a file, saves nothing                          |
-| POST      | `/api/import/pdf/{uuid}/analyse`, `…/save`      | read out a PDF and save the confirmed version                  |
-| GET/POST  | `/api/create/vorlagen`, `/check`, `/save`       | assistant                                                      |
-| GET/PATCH | `/api/settings`                                 | settings (`PATCH` admin only, `?dry_run=1` counts deletions)   |
-| *         | `/api/branding…`, `/api/users…`                 | branding profile and accounts (admin)                          |
-| DELETE    | `/api/documents/{uuid}`                         | delete a version (admin)                                       |
+| Method    | Path                                                   | Purpose                                                        |
+| --------- | ------------------------------------------------------ | -------------------------------------------------------------- |
+| GET       | `/api/health`, `/api/meta`                             | health check, name and version                                 |
+| GET       | `/api/documents`                                       | history                                                        |
+| POST      | `/api/documents`                                       | upload (multipart, field `files`)                              |
+| GET       | `/api/documents/{uuid}`                                | parsed model as JSON                                           |
+| GET       | `/api/documents/{uuid}/svg`                            | map; `layout`, `scheme`, `rels=0`, `pseudo=1`, `brand=1`       |
+| GET       | `/api/documents/{uuid}/pdf`                            | PDF/A-3b; additionally `paper=A0…A4`, `orientation`            |
+| GET       | `/api/documents/{uuid}/file`                           | original file (`pseudo=1` possible)                            |
+| GET       | `/api/documents/{uuid}/export?format=json\|ttl\|kiras` | checked model as a file                                        |
+| GET       | `/api/documents/{uuid}/report`                         | report with findings and key figures                           |
+| GET       | `/api/documents/{uuid}/metrics[.csv]`                  | key figures as JSON or CSV                                     |
+| GET       | `/api/documents/{uuid}/search?q=`                      | full-text search                                               |
+| GET       | `/api/documents/{uuid}/reachability?unit=`             | deputy chain of a unit                                         |
+| GET       | `/api/compare?a=&b=`                                   | version compare                                                |
+| POST      | `/api/documents/{uuid}/status`                         | set approval status                                            |
+| POST      | `/api/documents/{uuid}/pseudonymize`                   | pseudonymised copy in the history                              |
+| POST      | `/api/documents/{uuid}/darstellung[/vorschau]`         | change order, colours, tasks in matrix cells (save or preview) |
+| POST      | `/api/check`, `/api/format`                            | check or format a file, saves nothing                          |
+| POST      | `/api/import/pdf/{uuid}/analyse`, `…/save`             | read out a PDF and save the confirmed version                  |
+| GET/POST  | `/api/create/vorlagen`, `/check`, `/save`              | assistant                                                      |
+| GET/PATCH | `/api/settings`                                        | settings (`PATCH` admin only, `?dry_run=1` counts deletions)   |
+| *         | `/api/branding…`, `/api/users…`                        | branding profile and accounts (admin)                          |
+| DELETE    | `/api/documents/{uuid}`                                | delete a version (admin)                                       |
 
 Layouts: `tree`, `indented`, `sunburst`, `radial`, `treemap`, `force`, `matrix`. Colour schemes:
 `aus`, `ebenen`, `zweige`, `typen`.
@@ -267,6 +267,11 @@ orgt:zustaendig … ]`. The persons are replaced when pseudonymising.
   each task has `id`, `unit` (unit ID), `description` and `subtasks` (`id`, `description`). In TTL
   `orgt:Geschaeftsverteilungsplan` with `orgt:aufgabe` and `orgt:teilaufgabe`. Limits: 5000 tasks,
   200 subtasks per task, 2000 characters per text; the report lists corrections.
+- **KIRAS (export only):** `GET …/export?format=kiras` returns the allocation of responsibilities
+  in the KIRAS format (`name`, `abbreviation`, `last_exported`, `units` with
+  `directorate_general_*`, `directorate_*` and `tasks`). The export derives directorate and
+  sub-directorate from the levels of the org chart. Org charts cannot be saved in this format, it
+  loses posts, relations and layout.
 - **PDF:** made accessible on upload (title, language, structure). Exports are PDF/A-3b with the
   source file attached, pseudonymised ones only with the pseudonymised source.
 - **Examples:** `examples/organigramm-beispiel.json` and `.ttl`, `examples/kommune-beispiel.json`,

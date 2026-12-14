@@ -52,6 +52,7 @@ logger = get_logger("api")
 router = APIRouter()  # Prefix /api wird beim include_router in web.py gesetzt (v1 mountet ohne Prefix)
 
 LAYOUTS = {"tree", "indented", "sunburst", "radial", "treemap", "force", "matrix"}  # W23/D-19, W24/D-68, D-75 Matrix
+SAVE_FORMATS = ("json", "ttl")  # D-85: gespeichert wird nur verlustfrei, KIRAS ist nur Export
 PAPERS = {"A0", "A1", "A2", "A3", "A4"}
 SCHEMES = {"aus", "ebenen", "zweige", "typen"}  # app/colors.py
 
@@ -543,7 +544,7 @@ def import_pdf_save(request: Request, uuid: str, payload: ImportSaveIn) -> JSONR
         doc = parse_document(name, data)
         entry = _store(request, settings, name, data, doc)
     else:
-        if payload.format not in ("json", "ttl"):
+        if payload.format not in SAVE_FORMATS:
             raise HTTPException(status_code=422, detail="Format muss json oder ttl sein")
         try:
             built = build_document(payload.model_dump())
@@ -586,7 +587,7 @@ async def _wizard_payload(request: Request) -> dict[str, Any]:
 
 def _wizard_build(payload: dict[str, Any], fmt: str) -> tuple[bytes, OrgDocument]:
     """Aufbauen, schreiben und wieder einlesen (Round-Trip: der Parser muss es lesen)."""
-    if fmt not in ("json", "ttl"):
+    if fmt not in SAVE_FORMATS:
         raise HTTPException(status_code=422, detail="Format muss json oder ttl sein")
     try:
         data = serialize(build_wizard_document(payload), fmt)
@@ -941,7 +942,8 @@ def get_file(request: Request, uuid: str, pseudo: bool = Query(False)) -> Respon
     )
 
 
-EXPORT_FORMATS = {"json": "application/json", "ttl": "text/turtle"}
+EXPORT_FORMATS = {"json": "application/json", "ttl": "text/turtle", "kiras": "application/json"}  # kiras: D-85
+EXPORT_EXT = {"json": "json", "ttl": "ttl", "kiras": "kiras.json"}
 
 
 @router.get("/documents/{uuid}/export")
@@ -952,7 +954,8 @@ def export_document(
     pseudo: bool = Query(False),
 ) -> Response:
     """W22 (D-66): geprüftes Modell als JSON oder TTL exportieren - auch für per PDF
-    importierte Dokumente (das gespeicherte PDF bleibt Quellformat, /file liefert es)."""
+    importierte Dokumente (das gespeicherte PDF bleibt Quellformat, /file liefert es).
+    D-85: ``format=kiras`` liefert den Geschäftsverteilungsplan im Format von KIRAS."""
     if format not in EXPORT_FORMATS:
         raise HTTPException(
             status_code=400, detail=f"unbekanntes Exportformat '{format}' (erlaubt: {sorted(EXPORT_FORMATS)})"
@@ -964,7 +967,7 @@ def export_document(
     stem = slugify(doc.title or "organigramm")
     if pseudo:
         stem = f"{stem}-pseudonymisiert"
-    fname = f"{stem}-{doc.version or 'stand'}.{format}"
+    fname = f"{stem}-{doc.version or 'stand'}.{EXPORT_EXT[format]}"
     return Response(
         content=content,
         media_type=EXPORT_FORMATS[format],
