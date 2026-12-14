@@ -266,10 +266,14 @@ vollständige Datenmodell mit allen optionalen Feldern steht in
 - **Aufgaben in Matrix-Zellen:** `cells` mit `row`, `column`, `label` (Aufgabe) und
   `responsible` (verantwortliche Person); in TTL `orgt:zelle [ orgt:zeile …; orgt:spalte …;
 rdfs:label …; orgt:zustaendig … ]`. Die Personen werden beim Pseudonymisieren ersetzt.
+- **Geschäftsverteilungsplan:** Block `gvpl` mit `title`, `asOf` (Stand) und `tasks`; jede
+  Aufgabe hat `id`, `unit` (Einheiten-ID), `description` und `subtasks` (`id`, `description`).
+  In TTL `orgt:Geschaeftsverteilungsplan` mit `orgt:aufgabe` und `orgt:teilaufgabe`. Grenzen:
+  5000 Aufgaben, 200 Teilaufgaben je Aufgabe, 2000 Zeichen je Text; Korrekturen meldet der Bericht.
 - **PDF:** wird beim Upload barrierefrei aufbereitet (Titel, Sprache, Struktur). Exporte sind
   PDF/A-3b mit der Quelldatei als Anhang, pseudonymisiert nur mit der pseudonymisierten Quelle.
 - **Beispiele:** `examples/organigramm-beispiel.json` und `.ttl`, `examples/kommune-beispiel.json`,
-  `examples/matrix-beispiel.json`, `examples/branding-beispiel.json`.
+  `examples/matrix-beispiel.json`, `examples/gvpl-beispiel.json`, `examples/branding-beispiel.json`.
 
 ## 11. Kommandozeile
 

@@ -947,3 +947,12 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Anzeige:** Text bis fünf Zeilen, Person darunter; die Zeile des Rasters wächst mit. Gefüllte Zellen durchgezogen, leere gestrichelt. Zelle ist `role="cell"` mit `tabindex="0"`, Aufgabe und Person im `aria-label`
 - **Pflege:** Datei; Assistent (Tabelle im Schritt „Matrix-Raster“, Payload `matrix_cells`); Karte über den Weg aus D-73 (`POST …/darstellung[/vorschau]` mit `changes.cells`, neue Version im Entwurf, ab Rolle editor). Text je Feld höchstens 300 Zeichen
 - **Datenschutz:** Verantwortliche zählen als Personen der Pseudonymisierung (D-45/D-74); Aufgabentexte werden auf bekannte Namen geprüft
+
+## D-84: W39 — Geschäftsverteilungsplan im Datenmodell (2026-12-14, Kai: „Punkt 1 und 2 finde ich gut – Code möchte ich keinen übernehmen, aber die Datenstruktur“, „übernimm du die vier Wellen Stück für Stück“)
+
+- **Herkunft:** Datenstruktur Aufgabe → Teilaufgaben aus KIRAS (BMUV-Datenlabor, Apache-2.0). Kein Code übernommen. KIRAS speichert Abteilung und Unterabteilung als Text an jedem Referat und nutzt den Namen als Schlüssel; das übernimmt das Tool bewusst nicht
+- **Modell:** `OrgDocument.gvpl` (`Gvpl`: `title`, `as_of`, `tasks`), `Task` (`id`, `unit`, `description`, `subtasks`), `Subtask` (`id`, `description`). `unit` ist eine Einheiten-ID dieses Dokuments; der GVPL ist ein eigener Abschnitt neben dem Organigramm wie die Matrix (D-75), nicht verschachtelt in `Unit`. So bleibt ein Organigramm ohne GVPL unverändert gültig, und der GVPL hat einen eigenen Stand
+- **Prüfung beim Einlesen:** Aufgaben ohne Text oder ohne Einheit fallen weg; Aufgaben mit unbekannter Einheit bleiben als **verwaist** erhalten (anders als bei der Matrix), weil Aufgaben nach einer Umorganisation neu zugeordnet und nicht still verloren werden sollen. Fehlende oder doppelte IDs werden ersetzt. Obergrenzen 5000/200/2000 (Eingaben begrenzen, Grundschutz). Meldungen in `gvpl_issues`, angezeigt in Bericht und Editor
+- **TTL:** `orgt:Geschaeftsverteilungsplan` mit `orgt:aufgabe`, Aufgaben `orgt:Aufgabe` mit `orgt:einheit`, `orgt:kennung`, `rdfs:label`, `orgt:reihenfolge`, `orgt:teilaufgabe`; verwaiste Aufgaben mit `orgt:einheitKennung` (Literal)
+- **Personen:** in dieser Welle keine Bearbeiter oder Vertretungen je Aufgabe; Aufgabentexte werden trotzdem auf bekannte Namen pseudonymisiert
+- **Folgewellen:** KIRAS-Export (Ebenen aus der Hierarchie berechnet), KIRAS-Import (immer als neues Dokument), lesender Export über `/api/v1`

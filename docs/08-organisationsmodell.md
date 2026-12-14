@@ -289,6 +289,40 @@ ex:matrix a orgt:Matrix ;
 
 Vollständig in `examples/matrix-beispiel.json`.
 
+### Geschäftsverteilungsplan (D-84)
+
+Der Block `gvpl` ordnet den Einheiten Aufgaben zu. Die Struktur Aufgabe → Teilaufgaben folgt
+KIRAS (BMUV-Datenlabor); übernommen ist nur die Datenstruktur, kein Code. Anders als dort
+verweist eine Aufgabe über `unit` auf die **ID** der Einheit. Name, Abteilung und Unterabteilung
+stehen nur im Organigramm, eine Umbenennung wirkt so überall, ohne Abgleich.
+
+```json
+"gvpl": {
+  "title": "Geschäftsverteilungsplan",
+  "asOf": "2026-12-01",
+  "tasks": [
+    { "id": "a-1", "unit": "org-1-11-1", "description": "Grundsatzfragen",
+      "subtasks": [ { "id": "a-1.1", "description": "Leitlinien" } ] }
+  ]
+}
+```
+
+Fehlt eine `id`, vergibt das Tool eine. Aufgaben ohne Text oder ohne `unit` fallen weg; Aufgaben
+mit einer `unit`, die es im Dokument nicht gibt, bleiben erhalten und erscheinen im Bericht als
+verwaist. In TTL:
+
+```turtle
+ex:gvpl a orgt:Geschaeftsverteilungsplan ; rdfs:label "Geschäftsverteilungsplan"@de ;
+  dcterms:issued "2026-12-01" ; orgt:aufgabe ex:a1 .
+ex:a1 a orgt:Aufgabe ; orgt:kennung "a-1" ; orgt:einheit ex:r1 ; orgt:reihenfolge 1 ;
+  rdfs:label "Grundsatzfragen"@de ; orgt:teilaufgabe ex:a1-1 .
+ex:a1-1 a orgt:Teilaufgabe ; orgt:kennung "a-1.1" ; orgt:reihenfolge 1 ; rdfs:label "Leitlinien"@de .
+```
+
+Eine verwaiste Aufgabe trägt statt `orgt:einheit` die ID als Literal `orgt:einheitKennung`. Ohne `orgt:reihenfolge`
+ordnet das Tool nach der URI, also alphabetisch (`aufgabe-10` vor `aufgabe-2`).
+Vollständig in `examples/gvpl-beispiel.json`.
+
 ### TTL
 
 Das Tool liest Prädikate über ihren lokalen Namen, der Namensraum ist frei wählbar
@@ -306,4 +340,5 @@ Eine Matrix (D-75) ist eine Ressource vom Typ `orgt:Matrix` mit `rdfs:label`,
 ### Datenschutz
 
 `vertretung` kann eine Person nennen. Beim Pseudonymisieren wird das Feld wie ein Personenname
-ersetzt, Namen in `bemerkung` werden ebenfalls ersetzt (D-45).
+ersetzt, Namen in `bemerkung` werden ebenfalls ersetzt (D-45). Aufgabentexte im
+Geschäftsverteilungsplan werden auf bekannte Namen geprüft und ebenso ersetzt.

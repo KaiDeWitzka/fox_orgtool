@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### W39: Geschäftsverteilungsplan im Datenmodell (D-84)
+
+- **Neu:** Ein Organigramm kann einen Geschäftsverteilungsplan (GVPL) mitbringen: Aufgaben je Einheit mit Teilaufgaben, eigener Titel und Stand. Die Struktur folgt KIRAS (BMUV-Datenlabor), übernommen ist nur die Datenstruktur, kein Code
+- **Verweis über die ID:** Eine Aufgabe nennt nur die ID ihrer Einheit. Name, Abteilung und Unterabteilung stehen allein im Organigramm, eine Umbenennung wirkt überall ohne Abgleich
+- **Datei:** JSON-Block `gvpl` (`title`, `asOf`, `tasks` mit `id`, `unit`, `description`, `subtasks`); TTL `orgt:Geschaeftsverteilungsplan` mit `orgt:aufgabe`/`orgt:teilaufgabe`. Export als JSON und TTL behält den GVPL verlustfrei
+- **Prüfung:** Fehlende IDs vergibt das Tool. Aufgaben ohne Text oder Einheit und Einträge mit falschem Typ fallen weg, doppelte IDs werden ersetzt, verwaiste Aufgaben (Einheit fehlt) bleiben erhalten; diese Korrekturen meldet der Bericht und der Editor. Grenzen: 5000 Aufgaben, 200 Teilaufgaben, 2000 Zeichen je Text
+- **Karte:** Die Detailansicht einer Einheit zeigt ihre Aufgaben und Teilaufgaben
+- **Datenschutz:** Aufgabentexte werden beim Pseudonymisieren auf bekannte Namen geprüft
+- Beispiel `examples/gvpl-beispiel.json`; Handbücher de/en (Abschnitt 5, Technikhandbuch Abschnitt 10), Format-Doku `08-organisationsmodell.md`
+- Tests: `tests/test_gvpl.py` (20), UI-DOM (Detailansicht)
+
 ## [1.1.4] — 2026-12-14
 
 ### W38: Aufgaben in Matrix-Zellen (D-83)

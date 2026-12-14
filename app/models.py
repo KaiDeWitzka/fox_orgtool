@@ -147,6 +147,32 @@ class Matrix(BaseModel):
     cells: list[MatrixCell] = Field(default_factory=list)
 
 
+class Subtask(BaseModel):
+    """Teilaufgabe im Geschaeftsverteilungsplan (D-84)."""
+
+    id: str = ""
+    description: str = ""
+
+
+class Task(BaseModel):
+    """Aufgabe im Geschaeftsverteilungsplan (D-84). ``unit`` ist die ID einer Einheit dieses
+    Dokuments; der Name steht nur an der Einheit, damit eine Umbenennung ueberall wirkt."""
+
+    id: str = ""
+    unit: str = ""
+    description: str = ""
+    subtasks: list[Subtask] = Field(default_factory=list)
+
+
+class Gvpl(BaseModel):
+    """Geschaeftsverteilungsplan (D-84): Aufgaben je Einheit, eigener Stand neben dem
+    Organigramm. Struktur Aufgabe -> Teilaufgaben nach dem Vorbild von KIRAS (BMUV)."""
+
+    title: str = ""
+    as_of: str = ""
+    tasks: list[Task] = Field(default_factory=list)
+
+
 class OrgDocument(BaseModel):
     title: str = ""
     version: str = ""
@@ -161,6 +187,8 @@ class OrgDocument(BaseModel):
     relations: list[Relation] = Field(default_factory=list)
     matrix: Matrix | None = None  # D-75
     matrix_issues: list[str] = Field(default_factory=list)  # D-75: Korrekturen beim Einlesen
+    gvpl: Gvpl | None = None  # D-84: Geschaeftsverteilungsplan
+    gvpl_issues: list[str] = Field(default_factory=list)  # D-84: Korrekturen beim Einlesen
 
     def iter_units(self) -> Iterator[Unit]:
         for root in self.organisations:

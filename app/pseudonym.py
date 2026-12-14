@@ -258,7 +258,18 @@ def pseudonymize_document(doc: OrgDocument, mapping: dict[str, str], opts: Pseud
         for c in out.matrix.cells:
             c.responsible = shown.get(c.responsible, _apply_text(c.responsible, shown))
             c.label = _apply_text(c.label, shown)
+    _pseudo_gvpl(out, shown)
     return out
+
+
+def _pseudo_gvpl(out: OrgDocument, shown: dict[str, str]) -> None:
+    """D-84: Aufgabentexte im Geschaeftsverteilungsplan auf bekannte Namen pruefen."""
+    if out.gvpl is None:
+        return
+    for t in out.gvpl.tasks:
+        t.description = _apply_text(t.description, shown)
+        for st in t.subtasks:
+            st.description = _apply_text(st.description, shown)
 
 
 def pseudonymize_raw(filename: str, raw: bytes, mapping: dict[str, str], opts: PseudoOptions | None = None) -> bytes:

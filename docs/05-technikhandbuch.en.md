@@ -263,10 +263,14 @@ model with all optional fields is described in
 - **Tasks in matrix cells:** `cells` with `row`, `column`, `label` (task) and `responsible`
   (responsible person); in TTL `orgt:zelle [ orgt:zeile …; orgt:spalte …; rdfs:label …;
 orgt:zustaendig … ]`. The persons are replaced when pseudonymising.
+- **Allocation of responsibilities:** block `gvpl` with `title`, `asOf` (as of) and `tasks`;
+  each task has `id`, `unit` (unit ID), `description` and `subtasks` (`id`, `description`). In TTL
+  `orgt:Geschaeftsverteilungsplan` with `orgt:aufgabe` and `orgt:teilaufgabe`. Limits: 5000 tasks,
+  200 subtasks per task, 2000 characters per text; the report lists corrections.
 - **PDF:** made accessible on upload (title, language, structure). Exports are PDF/A-3b with the
   source file attached, pseudonymised ones only with the pseudonymised source.
 - **Examples:** `examples/organigramm-beispiel.json` and `.ttl`, `examples/kommune-beispiel.json`,
-  `examples/matrix-beispiel.json`, `examples/branding-beispiel.json`.
+  `examples/matrix-beispiel.json`, `examples/gvpl-beispiel.json`, `examples/branding-beispiel.json`.
 
 ## 11. Command line
 
