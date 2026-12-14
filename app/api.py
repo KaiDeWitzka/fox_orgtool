@@ -654,6 +654,19 @@ async def upload_documents(
             public = exc.public if isinstance(exc, ParseError) else "Parse-Fehler (Details im Server-Log)"
             errors.append({"filename": name, "error": public})
             continue
+        kiras_notes: list[str] | None = None
+        if doc.source_format == "kiras":
+            # D-86: KIRAS-Datei immer als neues Organigramm im JSON-Format speichern (das Original
+            # bleibt nicht liegen), damit Editor, Darstellung und Export wie gewohnt arbeiten
+            # Hinweise je hoechstens 200 Zeichen; sie bleiben in document.note erhalten, weil das
+            # gespeicherte JSON neu eingelesen wird und der Bericht sie danach nicht mehr kennt
+            kiras_notes = [i.removeprefix("GVPL: ").removeprefix("KIRAS: ")[:200] for i in doc.gvpl_issues]
+            if kiras_notes:
+                mehr = f" … ({len(kiras_notes)} insgesamt)" if len(kiras_notes) > 20 else ""
+                doc = doc.model_copy(update={"note": f"{doc.note} Hinweise: " + "; ".join(kiras_notes[:20]) + mehr})
+            name = _kiras_upload_name(name)
+            raw = serialize(doc, "json")
+            doc = parse_document(name, raw)
         pdfua_report: dict[str, object] | None = None
         if doc.source_format == "pdf":  # W14/UC10: hochgeladenes PDF barrierefrei remediieren
             try:
@@ -667,11 +680,23 @@ async def upload_documents(
                 errors.append({"filename": name, "error": public})
                 continue
         entry = _store(request, settings, name, raw, doc)
+        if kiras_notes is not None:
+            entry["kiras"] = {"notes": kiras_notes}  # D-86: Hinweise aus der Uebernahme
         if pdfua_report is not None:
             entry["pdfua"] = pdfua_report  # W14: Pruefbericht der Barrierefrei-Remediation
         created.append(entry)
     cleanup_storage(request)  # Cap 20: aelteste Uploads (inkl. Datei) fallen automatisch raus
     return JSONResponse(status_code=201, content={"created": created, "errors": errors})
+
+
+def _kiras_upload_name(name: str) -> str:
+    """D-86: Name fuer das aus KIRAS erzeugte JSON: ohne Pfad, ohne ``.json``/``.kiras`` (Gross-
+    und Kleinschreibung egal), Umlaute bleiben. Abgelegt wird ohnehin unter einem Hash-Namen."""
+    base = name.replace("\\", "/").rsplit("/", 1)[-1]
+    for suffix in (".json", ".kiras"):
+        if base.lower().endswith(suffix):
+            base = base[: -len(suffix)]
+    return (base.strip(" .") or "kiras") + ".json"
 
 
 async def _editor_payload(request: Request) -> tuple[str, bytes]:

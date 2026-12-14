@@ -267,11 +267,14 @@ orgt:zustaendig … ]`. The persons are replaced when pseudonymising.
   each task has `id`, `unit` (unit ID), `description` and `subtasks` (`id`, `description`). In TTL
   `orgt:Geschaeftsverteilungsplan` with `orgt:aufgabe` and `orgt:teilaufgabe`. Limits: 5000 tasks,
   200 subtasks per task, 2000 characters per text; the report lists corrections.
-- **KIRAS (export only):** `GET …/export?format=kiras` returns the allocation of responsibilities
-  in the KIRAS format (`name`, `abbreviation`, `last_exported`, `units` with
-  `directorate_general_*`, `directorate_*` and `tasks`). The export derives directorate and
-  sub-directorate from the levels of the org chart. Org charts cannot be saved in this format, it
-  loses posts, relations and layout.
+- **KIRAS:** `GET …/export?format=kiras` returns the allocation of responsibilities in the KIRAS
+  format (`name`, `abbreviation`, `last_exported`, `units` with `directorate_general_*`,
+  `directorate_*` and `tasks`). The export derives directorate and sub-directorate from the levels
+  of the org chart. `last_exported` is a UTC timestamp without colons (`2026-12-14T210533Z`),
+  because KIRAS writes the value into a file name. An uploaded KIRAS file (recognised by `units`
+  with `abbreviation` or `last_exported`, without `organisations`) is saved as a new org chart in
+  JSON format; the response of `POST /api/documents` then contains `kiras.notes`. Limit: 5000
+  units. KIRAS is not a storage format, it loses posts, relations and layout.
 - **PDF:** made accessible on upload (title, language, structure). Exports are PDF/A-3b with the
   source file attached, pseudonymised ones only with the pseudonymised source.
 - **Examples:** `examples/organigramm-beispiel.json` and `.ttl`, `examples/kommune-beispiel.json`,

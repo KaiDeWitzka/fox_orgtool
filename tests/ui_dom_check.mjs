@@ -101,7 +101,7 @@ const makeWin = (url) => {
     if (u === "/api/examples/bund" && opts.method === "POST")
       return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "organigramm-beispiel.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" }], errors: [] }, 201);
     if (u === "/api/documents" && opts.method === "POST")
-      return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" }], errors: [] }, 201);
+      return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf", ...(w.__kirasNotes ? { kiras: { notes: w.__kirasNotes } } : {}) }], errors: [] }, 201);
     if (u === "/api/documents" && (!opts.method || opts.method === "GET") && w.__docsTwo)
       // Zwei Staende desselben Organigramms (neu -> alt), fuer die Vorbelegung im Vergleich
       return json({ documents: [
@@ -674,6 +674,20 @@ await sleep(60);
 check("Upload sendet POST /api/documents mit FormData", calls.some((c) => c.url === "/api/documents" && c.method === "POST" && c.body === "FormData"));
 check("Upload-Status meldet Erfolg", doc.querySelector("#upload-status").textContent.includes("Hochgeladen"));
 check("Viewer nach Upload sichtbar", doc.querySelector("#viewer").hidden === false);
+// D-86: KIRAS-Datei -> Meldung mit Hinweisen (hoechstens fuenf, als Text), ohne Hinweise kurz
+w.__kirasNotes = ["Einheit 2 hat keinen Namen und fällt weg", "<b>x</b>", "c", "d", "e", "f"];
+Object.defineProperty(input, "files", { value: [new w.File(['{"units":[]}'], "bm.kiras.json", { type: "application/json" })], configurable: true });
+input.dispatchEvent(new w.Event("change", { bubbles: true }));
+await sleep(60);
+{
+  const st = doc.querySelector("#upload-status");
+  check("KIRAS-Upload: Meldung mit Zahl und den ersten Hinweisen als Text", st.textContent.includes("aus KIRAS als neues Organigramm übernommen, 6 Hinweise:") && st.textContent.includes("Einheit 2 hat keinen Namen") && st.textContent.includes("<b>x</b>") && !st.textContent.includes("; f") && st.textContent.endsWith(" …") && !st.querySelector("b"));
+}
+w.__kirasNotes = [];
+input.dispatchEvent(new w.Event("change", { bubbles: true }));
+await sleep(60);
+check("KIRAS-Upload ohne Hinweise: kurze Meldung", doc.querySelector("#upload-status").textContent.endsWith("aus KIRAS als neues Organigramm übernommen"));
+w.__kirasNotes = null;
 
 // Doppel-Picker-Regression: Dropzone-Klick -> input.click genau 1x; direkter Input-Klick -> 0x
 let clicks = 0;

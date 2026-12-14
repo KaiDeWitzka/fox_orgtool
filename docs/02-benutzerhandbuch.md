@@ -65,6 +65,15 @@ und wie groß, legt die Verwaltung fest (üblich: 20 Dateien zu je 25 MB). Fehle
 gemeldet, die übrigen trotzdem gespeichert. Ein PDF wird beim Hochladen barrierefrei aufbereitet;
 wie aus einem PDF wieder ein bearbeitbares Organigramm wird, steht in Abschnitt 13.
 
+**KIRAS-Dateien:** Eine Datei aus KIRAS (Geschäftsverteilungsplan des BMUV-Datenlabors) wird beim
+Hochladen erkannt und als **neues** Organigramm im JSON-Format gespeichert, auch wenn es schon eines
+gibt. Aus den Angaben zu Abteilung und Unterabteilung entsteht die Gliederung, jede Einheit wird
+ein Referat mit ihren Aufgaben. Leitung, Stäbe, Posten, Personen und Beziehungen kennt KIRAS
+nicht, sie fehlen. Hinweise (etwa Einheiten ohne Namen oder Angaben mit falschem Typ) zeigt die
+Meldung nach dem Hochladen; sie stehen außerdem in der Notiz der Datei, nicht aber im Bericht des
+neuen Organigramms. Zum Austausch zwischen zwei Installationen dieses Werkzeugs
+eignen sich nur JSON und TTL, weil dabei nichts verloren geht.
+
 **Auswählen:** Die Liste **aktuelles Organigramm** oben zeigt zuerst die freigegebenen Stände,
 darunter alle übrigen, neueste zuerst, jeweils mit Name, Version, Datum, Format und einer kurzen
 ID. Ist der Name zu lang für die Kopfzeile, endet er mit „…“; den vollen Namen sehen Sie,
@@ -224,9 +233,8 @@ Das Menü **Exportieren** oben rechts bietet:
   ein. Posten, Personen, Beziehungen und Darstellung enthält die Datei nicht. Gleichnamige
   Einheiten bekommen das Kürzel als Zusatz, Aufgaben ohne Einheit im Organigramm fehlen. Hat das
   Organigramm keinen Geschäftsverteilungsplan, weist das Menü darauf hin; die Datei enthält dann
-  keine Einheiten. Gut zu wissen für KIRAS: Es merkt sich eine Datei je Kürzel und Exportdatum.
-  Eine zweite Datei vom selben Tag übernimmt KIRAS erst, wenn dort der Zwischenspeicher gelöscht
-  wird. Texte, die „des Referats“ enthalten, lässt KIRAS beim Vergleich aus.
+  keine Einheiten. Jede Datei trägt die Uhrzeit des Exports, so übernimmt KIRAS auch eine
+  zweite Datei vom selben Tag. Texte, die „des Referats“ enthalten, lässt KIRAS beim Vergleich aus.
 
 Pseudonymisierte Exporte finden Sie im Bereich **Pseudonymisieren** (Abschnitt 15).
 

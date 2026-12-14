@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### W41: Import aus KIRAS, Zeitstempel im KIRAS-Export (D-86)
+
+- **Neu:** Eine hochgeladene KIRAS-Datei wird erkannt und immer als **neues** Organigramm im JSON-Format gespeichert. Aus den Angaben zu Abteilung und Unterabteilung entsteht die Gliederung, jede Einheit wird ein Referat mit ihren Aufgaben und einer neuen ID; eigene Aufgaben einer Abteilung oder Unterabteilung hängen an dieser Ebene
+- **Hinweise:** Einträge und Textfelder mit falschem Typ, Einheiten ohne Namen, doppelte Einheiten und abweichende Beschreibungen derselben Ebene werden gemeldet, in der Meldung nach dem Hochladen (höchstens fünf, als Text) und in der Notiz der Datei; die API liefert sie als `kiras.notes`. Grenze: 5000 Einheiten
+- **Bewusst nicht enthalten:** Leitung, Stäbe, Posten, Personen und Beziehungen kennt KIRAS nicht. Hin und zurück bleiben Einheiten mit Aufgaben, Ebenen und Aufgaben erhalten
+- **Export angepasst:** Eine Abteilung oder Unterabteilung mit eigenen Aufgaben nennt sich auch ohne Untereinheiten als ihre Ebene (kommunales Sachgebiet ausgenommen); `name` ist der Name der Hauptorganisation statt des Dokumenttitels. Beides hält den Rundlauf stabil
+- **Geändert (Kai):** `last_exported` im KIRAS-Export ist jetzt ein Zeitstempel in UTC (`2026-12-14T210533Z`, ohne Doppelpunkte wegen des Dateinamens bei KIRAS). KIRAS übernimmt damit auch einen zweiten Export vom selben Tag
+- Handbücher de/en (Abschnitte 4 und 10, Technikhandbuch Abschnitt 10), Format-Doku `08-organisationsmodell.md`
+- Tests: `tests/test_kiras_import.py` (37), `tests/test_kiras_export.py` (Zeitstempel), UI-DOM (Meldung nach dem Hochladen)
+
 ### W40: Export für KIRAS (D-85)
 
 - **Neu:** Im Menü **Exportieren** liefert **KIRAS** den Geschäftsverteilungsplan als JSON im Format von KIRAS (BMUV-Datenlabor), API `GET /api/documents/{uuid}/export?format=kiras`, Datei `….kiras.json`

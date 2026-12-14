@@ -291,6 +291,12 @@
       for (const e of data.errors || []) {
         status.textContent += " · " + t("upload_err").replace("{file}", e.filename).replace("{err}", e.error);
       }
+      // D-86: KIRAS-Datei als neues Organigramm uebernommen, Hinweise zaehlen
+      for (const c of (data.created || []).filter((x) => x.kiras)) {
+        const k = (c.kiras.notes || []).length;
+        status.textContent += " · " + t(k ? "upload_kiras_notes" : "upload_kiras").replace("{n}", String(k));
+        if (k) status.textContent += " " + c.kiras.notes.slice(0, 5).join("; ") + (k > 5 ? " …" : "");
+      }
       $("#file-input").value = ""; // change feuert sonst beim erneuten Auswählen derselben Datei nicht
       await loadDocs();
       if (data.created && data.created.length) viewDoc(data.created[0].uuid);
