@@ -6,6 +6,7 @@ Organigramm (D-84). Texte sind fiktiv.
 
 import datetime as dt
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +20,7 @@ from app.models import Gvpl, OrgDocument, Task, Unit
 from app.parsers import parse_document
 
 ROOT = Path(__file__).resolve().parent.parent
-TAG = dt.date(2026, 12, 14)
+TAG = dt.datetime(2026, 12, 14, 21, 5, 33, tzinfo=dt.UTC)
 
 
 def _beispiel() -> OrgDocument:
@@ -33,8 +34,8 @@ def _unit(data: dict[str, Any], name: str) -> dict[str, Any]:
 def test_kopf_und_nur_einheiten_mit_aufgaben() -> None:
     doc = _beispiel()
     data, info = kiras_data(doc, TAG)
-    assert data["last_exported"] == "2026-12-14"
-    assert data["name"] == doc.title and data["abbreviation"] == "BM"
+    assert data["last_exported"] == "2026-12-14T210533Z"
+    assert data["name"] == "Beispielministerium" and data["abbreviation"] == "BM"  # Behoerde, nicht der Titel
     assert [u["name"] for u in data["units"]] == ["Referat R1", "Referat R2", "Referat R8", "Referat R9"]
     assert (info.units, info.tasks, info.orphans) == (4, 4, 0)
 
@@ -115,7 +116,7 @@ def test_verwaiste_aufgaben_fehlen_und_werden_gezaehlt() -> None:
 def test_ohne_gvpl_gueltig_aber_leer() -> None:
     doc = parse_document("x.json", (ROOT / "examples/organigramm-beispiel.json").read_bytes())
     data = json.loads(to_kiras(doc, TAG))
-    assert data["units"] == [] and data["name"] and data["last_exported"] == "2026-12-14"
+    assert data["units"] == [] and data["name"] and data["last_exported"] == "2026-12-14T210533Z"
 
 
 def test_format_passt_zu_kiras() -> None:
@@ -289,3 +290,13 @@ def test_kuerzel_zusatz_und_id_zusatz_kollidieren_nicht() -> None:
         for u in kiras_data(_mini(a, b, tasks=[Task(id=x, unit=x, description="t") for x in "ay"]), TAG)[0]["units"]
     ]
     assert names == ["G (y)", "G (y-2)"]
+
+
+def test_zeitstempel_utc_ohne_doppelpunkt() -> None:
+    """D-86 (Kai, 2026-12-14): Zeitstempel statt Datum, damit KIRAS einen zweiten Export am selben
+    Tag nicht aus dem Zwischenspeicher bedient; ohne ":" wegen des Dateinamens bei KIRAS."""
+    berlin = dt.timezone(dt.timedelta(hours=1))
+    stamp = kiras_data(_beispiel(), dt.datetime(2026, 12, 14, 22, 5, 33, tzinfo=berlin))[0]["last_exported"]
+    assert stamp == "2026-12-14T210533Z" and ":" not in stamp
+    now = kiras_data(_beispiel())[0]["last_exported"]
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{6}Z", now)

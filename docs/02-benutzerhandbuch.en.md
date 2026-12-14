@@ -61,6 +61,14 @@ always work with this version. If you switch it, you stay in the open area.
 made accessible when it is uploaded; how to turn a PDF back into an editable org chart is
 described in section 13.
 
+**KIRAS files:** a file from KIRAS (allocation of responsibilities of the BMUV data lab) is
+recognised on upload and saved as a **new** org chart in JSON format, even if one already exists.
+The directorate and sub-directorate entries become the structure, each unit becomes a division with
+its tasks. KIRAS knows no head, staff units, posts, persons or relations, so they are missing.
+Notes (such as units without a name or entries of the wrong type) appear in the message after the
+upload; they are also kept in the file's note, but not in the report of the new org chart. Only JSON and TTL are suitable for exchange between two installations of this
+tool, because nothing is lost.
+
 **Select:** the **current org chart** list at the top shows the approved versions first, then all
 others, newest first, each with name, version, date, format and a short ID. If the name is too long
 for the header, it ends with “…”; point at it with the mouse to see the full name. When you open the app,
@@ -213,10 +221,9 @@ The **Export** menu at the top right offers:
   tasks; the tool fills in directorate and sub-directorate from the org chart. Posts, persons,
   relations and layout are not included. Units with the same name get their short code added,
   tasks whose unit is missing from the org chart are left out. If the org chart has no allocation
-  of responsibilities, the menu says so; the file then contains no units. Good to know for KIRAS:
-  it keeps one file per short code and export date. KIRAS only picks up a second file from the
-  same day once its cache is cleared there. KIRAS leaves out texts containing "des Referats" when
-  comparing.
+  of responsibilities, the menu says so; the file then contains no units. Each file carries the
+  time of export, so KIRAS also picks up a second file from the same day. KIRAS leaves out texts
+  containing "des Referats" when comparing.
 
 Pseudonymised exports are in the **Pseudonymize** area (section 15).
 

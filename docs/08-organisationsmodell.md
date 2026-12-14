@@ -328,11 +328,22 @@ Einheit mit Aufgaben entsteht ein Eintrag; `directorate_general_name` ist die n�
 übergeordnete Einheit vom Typ Abteilung (Kommune: Amt oder Fachbereich), `directorate_name` die vom
 Typ Unterabteilung oder Referatsgruppe (Kommune: Abteilung, Fachdienst oder Sachgebiet). Es zählt
 der Typ bzw. das Ebenen-Label; Stäbe, Projektgruppen und Einheiten ohne Typ sind keine Ebene. Die
-Einheit selbst zählt nur, wenn sie Untereinheiten hat. Die Beschreibungen kommen aus
+Einheit selbst zählt, wenn sie vom Typ dieser Ebene ist (eine Abteilung mit eigenen Aufgaben),
+ein kommunales Sachgebiet aber nur mit Untereinheiten (D-86). `name` ist der Name der
+Hauptorganisation. Die Beschreibungen kommen aus
 `purpose`. Teilaufgaben werden zu `subtasks`; ohne Teilaufgaben steht `null`, weil KIRAS eine
 leere Liste als „keine Texte“ liest. Gleichnamige Einheiten bekommen das Kürzel als Zusatz (ist es
 nicht eindeutig, die ID), weil KIRAS Einheiten über den Namen führt; die Namen sind immer
 eindeutig. Im Kürzel (`abbreviation`) wird „/“ zu „-“. Verwaiste Aufgaben fehlen.
+`last_exported` ist ein Zeitstempel in UTC im Format `2026-12-14T210533Z` (D-86).
+
+**Import aus KIRAS (D-86):** Eine KIRAS-Datei wird beim Hochladen als neues Organigramm
+gespeichert. Die Wurzel heißt wie `name` (Kürzel `abbreviation`, Typ „Organisation“); jeder
+verschiedene `directorate_general_name` wird eine Abteilung, jedes Paar aus Abteilung und
+`directorate_name` eine Unterabteilung, jede Einheit ein Referat mit neuer ID (`k-a1`, `k-u1`,
+`k-r1` …). Trägt eine Einheit den Namen ihrer Unterabteilung, ihrer Abteilung oder der Wurzel, hängen
+ihre Aufgaben dort (so schreibt der Export die eigenen Aufgaben einer Ebene). `subtasks: null`
+wird zu einer Aufgabe ohne Teilaufgaben. Fehlerhafte Einträge fallen weg und werden gemeldet.
 
 ### TTL
 

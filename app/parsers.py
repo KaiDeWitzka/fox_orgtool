@@ -17,6 +17,7 @@ from rdflib import Graph, Literal, Namespace
 from rdflib.collection import Collection
 from rdflib.namespace import DCTERMS, ORG, RDF, RDFS, SKOS
 
+from .kiras import KirasError, from_kiras, is_kiras
 from .models import RELATION_ARTEN, Gvpl, Matrix, MatrixCell, OrgDocument, Position, Relation, Subtask, Task, Unit
 from .pdfua import PdfRemediationError, pdf_title
 
@@ -91,6 +92,11 @@ def parse_document(filename: str, raw: bytes) -> OrgDocument:
             raise ParseError(f"Ungueltiges JSON (Zeile {exc.lineno}, Spalte {exc.colno})") from None
         except ValueError:
             raise ParseError("Ungueltiges JSON") from None
+        if is_kiras(data):  # D-86: KIRAS-Datei wird als neues Organigramm uebernommen
+            try:
+                return _derive_relations(_finish_gvpl(order_document(from_kiras(data))))
+            except KirasError as exc:
+                raise ParseError(exc.public) from None
         if not isinstance(data, dict) or "organisations" not in data:
             raise ParseError("JSON enthaelt kein 'organisations'-Array (kein Organigramm-Export?)")
         return _derive_relations(_finish_gvpl(_finish_matrix(order_document(_parse_json(data, source_format="json")))))
@@ -309,7 +315,9 @@ def _finish_gvpl(doc: OrgDocument) -> OrgDocument:
         desc = _gvpl_text(t.description, f"Aufgabe {n}", issues)
         if not desc or not t.unit:
             grund = "hat keinen Text" if not desc else f"(„{desc[:40]}“) nennt keine Einheit"
-            issues.append(f"GVPL: Aufgabe {n} {grund} und fällt weg")
+            k = len(t.subtasks)
+            mit = f" mit {k} Teilaufgabe{'' if k == 1 else 'n'}" if k else ""
+            issues.append(f"GVPL: Aufgabe {n} {grund} und fällt{mit} weg")
             continue
         if t.unit not in units:
             issues.append(f"GVPL: Aufgabe {n} gehört zur Einheit „{t.unit}“, die es im Dokument nicht gibt (verwaist)")

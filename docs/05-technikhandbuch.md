@@ -270,11 +270,15 @@ rdfs:label …; orgt:zustaendig … ]`. Die Personen werden beim Pseudonymisiere
   Aufgabe hat `id`, `unit` (Einheiten-ID), `description` und `subtasks` (`id`, `description`).
   In TTL `orgt:Geschaeftsverteilungsplan` mit `orgt:aufgabe` und `orgt:teilaufgabe`. Grenzen:
   5000 Aufgaben, 200 Teilaufgaben je Aufgabe, 2000 Zeichen je Text; Korrekturen meldet der Bericht.
-- **KIRAS (nur Export):** `GET …/export?format=kiras` liefert den Geschäftsverteilungsplan im
-  Format von KIRAS (`name`, `abbreviation`, `last_exported`, `units` mit
-  `directorate_general_*`, `directorate_*` und `tasks`). Abteilung und Unterabteilung berechnet
-  der Export aus den Ebenen des Organigramms. Speichern lässt sich ein Organigramm in diesem Format
-  nicht, es verliert Posten, Beziehungen und Darstellung.
+- **KIRAS:** `GET …/export?format=kiras` liefert den Geschäftsverteilungsplan im Format von KIRAS
+  (`name`, `abbreviation`, `last_exported`, `units` mit `directorate_general_*`, `directorate_*`
+  und `tasks`). Abteilung und Unterabteilung berechnet der Export aus den Ebenen des Organigramms.
+  `last_exported` ist ein Zeitstempel in UTC ohne Doppelpunkte (`2026-12-14T210533Z`), weil KIRAS
+  den Wert in einen Dateinamen schreibt. Eine hochgeladene KIRAS-Datei (erkannt an `units` mit
+  `abbreviation` oder `last_exported`, ohne `organisations`) wird als neues Organigramm im
+  JSON-Format gespeichert; die Antwort von `POST /api/documents` enthält dann
+  `kiras.notes`. Grenze: 5000 Einheiten. Als Speicherformat dient KIRAS nicht, es verliert Posten,
+  Beziehungen und Darstellung.
 - **PDF:** wird beim Upload barrierefrei aufbereitet (Titel, Sprache, Struktur). Exporte sind
   PDF/A-3b mit der Quelldatei als Anhang, pseudonymisiert nur mit der pseudonymisierten Quelle.
 - **Beispiele:** `examples/organigramm-beispiel.json` und `.ttl`, `examples/kommune-beispiel.json`,

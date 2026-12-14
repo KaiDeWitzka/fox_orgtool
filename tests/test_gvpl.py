@@ -201,3 +201,19 @@ def test_leerzeichen_um_ids_gleich_in_json_und_ttl() -> None:
     assert doc.gvpl.tasks[0].subtasks[0].id == "s"  # type: ignore[union-attr]
     assert doc.gvpl_issues == []
     assert parse_document("y.ttl", serialize(doc, "ttl")).gvpl == doc.gvpl
+
+
+def test_aufgabe_ohne_text_nennt_wegfallende_teilaufgaben() -> None:
+    """Advisor W41: die Meldung sagt, dass auch die Teilaufgaben wegfallen."""
+    doc = parse_document(
+        "x.json",
+        _raw([{"unit": "org-1-11-1", "description": "", "subtasks": [{"description": "a"}, {"description": "b"}]}]),
+    )
+    assert any("2 Teilaufgaben" in i for i in doc.gvpl_issues), doc.gvpl_issues
+
+
+def test_aufgabe_ohne_text_eine_teilaufgabe_singular() -> None:
+    doc = parse_document(
+        "x.json", _raw([{"unit": "org-1-11-1", "description": "", "subtasks": [{"description": "a"}]}])
+    )
+    assert any("mit 1 Teilaufgabe weg" in i for i in doc.gvpl_issues), doc.gvpl_issues

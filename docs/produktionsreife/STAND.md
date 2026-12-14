@@ -9,12 +9,16 @@ ohne Funde). Image `ghcr.io/kaidewitzka/fox_orgtool:1.1.4@sha256:2825f0df…49`.
 
 ## Laufende Welle
 
-- **W40 Export für KIRAS (D-85)**, Draft-PR offen. Kampagne GVPL nach KIRAS-Vorbild (Go von Kai
-  2026-12-14, „Stück für Stück“): W39 erledigt; danach in eigenen PRs je nach Merge: KIRAS-Import
-  (immer als neues Dokument), GVPL lesend über `/api/v1`.
+- **W41 Import aus KIRAS, Zeitstempel im Export (D-86)**, Draft-PR offen. Kampagne GVPL nach
+  KIRAS-Vorbild (Go von Kai 2026-12-14, „Stück für Stück“): W39 und W40 erledigt; danach als
+  letzte Welle der Kampagne: GVPL lesend über `/api/v1`.
 
 ## Offen
 
+- **Altfehler `metrics.csv` (Advisor W41):** `GET /api/documents/{uuid}/metrics.csv` endet mit
+  Serverfehler (`UnicodeEncodeError`), wenn der Dateiname Zeichen außerhalb von Latin-1 enthält (etwa
+  „–“), weil der Content-Disposition-Kopf aus dem rohen Namen entsteht. Betrifft alle Uploads, seit
+  W41 auch KIRAS-Importe mit solchen Namen. Eigene Welle, wartet auf Go von Kai.
 - **Pseudonymisierung mit Fantasie-Daten (D-46):** Fantasie-Fassung des öffentlichen
   BMDS-Organigramms (`examples/…-fantasie.*`) zum Testen; Original bleibt außerhalb des Repos.
 - **API v1 für externe Systeme (D-40):** lesend vollständig, schreibend Upload und
@@ -44,4 +48,5 @@ ohne Funde). Image `ghcr.io/kaidewitzka/fox_orgtool:1.1.4@sha256:2825f0df…49`.
 | W37   | Deutsche Oberfläche siezt durchgehend (D-82)                | erledigt, #113, v1.1.3      | `tests/test_anrede.py`                          |
 | W38   | Aufgaben in Matrix-Zellen (D-83)                            | erledigt, #116, v1.1.4      | `tests/test_matrix_aufgaben.py`, UI-DOM         |
 | W39   | Geschäftsverteilungsplan im Datenmodell (D-84)              | erledigt, #120              | `tests/test_gvpl.py`, UI-DOM                    |
-| W40   | Export für KIRAS (D-85)                                     | Draft-PR                    | `tests/test_kiras_export.py`, UI-DOM            |
+| W40   | Export für KIRAS (D-85)                                     | erledigt, #121              | `tests/test_kiras_export.py`, UI-DOM            |
+| W41   | Import aus KIRAS, Zeitstempel im Export (D-86)              | Draft-PR                    | `tests/test_kiras_import.py`, UI-DOM            |
