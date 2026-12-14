@@ -90,6 +90,10 @@ Anyone who opens the address and is signed in sees the same version in the same 
   short code, purpose, parent and child units, the posts with status (vacant, deputy), contact and
   address, relations to other units and the **reachability**: who deputises for the unit, up to
   the first filled post.
+- **Tasks:** if the file contains an allocation of responsibilities (Geschäftsverteilungsplan),
+  the details list the unit's tasks with their subtasks under **Tasks (allocation of
+  responsibilities)**. Tasks whose unit is missing from the org chart (for example after a
+  reorganisation) are not lost: the report lists them so that you can assign them again.
 - **Order:** child units are sorted by short code ("DS I 2" before "DS I 10") unless someone has
   set their own order (section 8).
 - **Levels in the tree:** each level has its own row: head, state secretaries, directorate,

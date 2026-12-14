@@ -9,7 +9,9 @@ ohne Funde). Image `ghcr.io/kaidewitzka/fox_orgtool:1.1.4@sha256:2825f0df…49`.
 
 ## Laufende Welle
 
-- Keine. Nächste Welle erst auf Go von Kai.
+- **W39 Geschäftsverteilungsplan im Datenmodell (D-84)**, Draft-PR offen (Go von Kai 2026-12-14:
+  vier Wellen nach KIRAS-Vorbild „Stück für Stück“). Danach in eigenen PRs, je nach Merge:
+  KIRAS-Export, KIRAS-Import (immer als neues Dokument), GVPL lesend über `/api/v1`.
 
 ## Offen
 
@@ -41,3 +43,4 @@ ohne Funde). Image `ghcr.io/kaidewitzka/fox_orgtool:1.1.4@sha256:2825f0df…49`.
 | W36   | Assistent: Matrix-Raster zum Anhaken (D-81)                 | erledigt, #111, v1.1.3      | UI-DOM                                          |
 | W37   | Deutsche Oberfläche siezt durchgehend (D-82)                | erledigt, #113, v1.1.3      | `tests/test_anrede.py`                          |
 | W38   | Aufgaben in Matrix-Zellen (D-83)                            | erledigt, #116, v1.1.4      | `tests/test_matrix_aufgaben.py`, UI-DOM         |
+| W39   | Geschäftsverteilungsplan im Datenmodell (D-84)              | Draft-PR                    | `tests/test_gvpl.py`, UI-DOM                    |

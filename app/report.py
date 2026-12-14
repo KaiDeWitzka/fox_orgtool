@@ -282,6 +282,7 @@ def _modell2_findings(doc: OrgDocument) -> list[Finding]:
         out += _baum_findings(u) + _angaben_findings(u)
     out += _relation_findings(doc, by_id)
     out += [Finding("matrix", "warnung", "", "Matrix", d.removeprefix("Matrix: ")) for d in doc.matrix_issues]  # D-75
+    out += [Finding("gvpl", "warnung", "", "GVPL", d.removeprefix("GVPL: ")) for d in doc.gvpl_issues]  # D-84
     out += _traeger_findings(doc)
     if ist_bund(doc):
         out += _person_findings(units, by_id)

@@ -30,6 +30,7 @@ const DOC = {
     },
   ],
   relations: [{ kind: "betreut", source: "root", target: "dep1", origin: "abgeleitet" }],
+  gvpl: { title: "GVPL", as_of: "", tasks: [{ id: "a-1", unit: "dep1", description: "Grundsatz <b>X</b>", subtasks: [{ id: "a-1.1", description: "Teil Y" }] }, { id: "a-2", unit: "root", description: "Nur Leitung" }] },
 };
 const svgFor = () => {
   const out = SVG.replace('data-kind="force"', `data-kind="${w0ref.kind || "force"}"`);
@@ -498,6 +499,13 @@ check("Detail zeigt N.N.-Badge", doc.querySelector("#detail .badge.warn") !== nu
 // D-54: Vertretung und Beziehungen ausserhalb der Linie (als Text, nie als HTML)
 check("Detail zeigt Vertretung als Text", doc.querySelector("#detail").textContent.includes("Vertretung: Vertretung <i>X</i>") && !doc.querySelector("#detail i"));
 check("Detail zeigt eingehende Beziehung", doc.querySelector("#detail").textContent.includes("Ministerium → betreut"));
+// D-84: Aufgaben aus dem GVPL je Einheit, als Text, Teilaufgaben eingerueckt, fremde Aufgaben nicht
+{
+  const ol = doc.querySelector("#detail ol.detail-tasks");
+  check("Detail zeigt GVPL-Aufgaben der Einheit als Liste", !!ol && ol.children.length === 1 && doc.querySelector("#detail").textContent.includes("Aufgaben (Geschäftsverteilungsplan)"));
+  check("GVPL-Aufgabe als Text mit Teilaufgabe, ohne HTML", !!ol && ol.textContent.includes("Grundsatz <b>X</b>") && !ol.querySelector("b") && ol.querySelector("ul li").textContent === "Teil Y");
+  check("GVPL: Aufgaben anderer Einheiten fehlen", !!ol && !ol.textContent.includes("Nur Leitung"));
+}
 
 // Tastatur: Enter auf Knoten oeffnet Detail
 svg.querySelector('.ot-node[data-id="root"]').dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));

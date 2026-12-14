@@ -967,6 +967,30 @@
       }
       aside.appendChild(ul);
     }
+    // D-84: Aufgaben aus dem Geschaeftsverteilungsplan, nur lesend
+    const gvplTasks = ((state.doc && state.doc.gvpl && state.doc.gvpl.tasks) || []).filter((x) => x.unit === unit.id);
+    if (gvplTasks.length) {
+      const h4 = document.createElement("h4");
+      h4.textContent = t("detail_tasks");
+      aside.appendChild(h4);
+      const ol = document.createElement("ol");
+      ol.className = "detail-tasks";
+      for (const task of gvplTasks) {
+        const li = document.createElement("li");
+        li.textContent = task.description;
+        if (task.subtasks && task.subtasks.length) {
+          const sub = document.createElement("ul");
+          for (const st of task.subtasks) {
+            const sli = document.createElement("li");
+            sli.textContent = st.description;
+            sub.appendChild(sli);
+          }
+          li.appendChild(sub);
+        }
+        ol.appendChild(li);
+      }
+      aside.appendChild(ol);
+    }
     const rels = (state.doc && state.doc.relations) || [];
     const mine = rels.filter((r) => r.source === unit.id || r.target === unit.id);
     if (mine.length) {

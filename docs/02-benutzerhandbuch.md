@@ -95,6 +95,10 @@ Bereich. Wer die Adresse öffnet und angemeldet ist, sieht denselben Stand im se
   Detailansicht zeigt Typ, Kürzel, Zweck, über- und untergeordnete Einheiten, die Posten mit
   Status (unbesetzt, Vertretung), Kontakt und Anschrift, Beziehungen zu anderen Einheiten und die
   **Erreichbarkeit**: wer die Einheit vertritt, bis hinauf zum ersten besetzten Posten.
+- **Aufgaben:** Enthält die Datei einen Geschäftsverteilungsplan, zeigt die Detailansicht unter
+  **Aufgaben (Geschäftsverteilungsplan)** die Aufgaben der Einheit mit ihren Teilaufgaben.
+  Aufgaben, deren Einheit im Organigramm fehlt (etwa nach einer Umorganisation), gehen nicht
+  verloren: Der Bericht meldet sie, damit Sie sie neu zuordnen können.
 - **Reihenfolge:** Untereinheiten stehen nach Kürzel sortiert („DS I 2“ vor „DS I 10“), sofern
   niemand eine eigene Reihenfolge festgelegt hat (Abschnitt 8).
 - **Ebenen im Baum:** Jede Ebene hat ihre eigene Zeile: Leitung, Staatssekretär:innen,

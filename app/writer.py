@@ -14,7 +14,7 @@ from rdflib import RDF, RDFS, SKOS, BNode, Graph, Literal, Namespace, URIRef
 from rdflib.collection import Collection
 from rdflib.namespace import DCTERMS
 
-from .models import Matrix, OrgDocument, Position, Unit
+from .models import Gvpl, Matrix, OrgDocument, Position, Unit
 
 ORG = Namespace("http://www.w3.org/ns/org#")
 VCARD = Namespace("http://www.w3.org/2006/vcard/ns#")
@@ -114,6 +114,21 @@ def to_json(doc: OrgDocument) -> bytes:
                     **({"responsible": c.responsible} if c.responsible else {}),
                 }
                 for c in m.cells
+            ],
+        }
+    if doc.gvpl is not None:  # D-84: Geschaeftsverteilungsplan, Einheit nur als ID
+        gv = doc.gvpl
+        data["gvpl"] = {
+            "title": gv.title,
+            "asOf": gv.as_of,
+            "tasks": [
+                {
+                    "id": t.id,
+                    "unit": t.unit,
+                    "description": t.description,
+                    "subtasks": [{"id": st.id, "description": st.description} for st in t.subtasks],
+                }
+                for t in gv.tasks
             ],
         }
     return (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
@@ -217,6 +232,8 @@ def to_ttl(doc: OrgDocument) -> bytes:
         g.add((by_id[r.source], ORGT[r.kind], by_id[r.target]))
     if doc.matrix is not None:
         _ttl_matrix(g, doc.matrix, by_id, base)
+    if doc.gvpl is not None:
+        _ttl_gvpl(g, doc.gvpl, by_id, base)
     return g.serialize(format="turtle").encode("utf-8")
 
 
@@ -243,6 +260,37 @@ def _ttl_matrix(g: Graph, m: Matrix, by_id: dict[str, URIRef], base: str) -> Non
             g.add((cell, RDFS.label, Literal(c.label, lang="de")))
         if c.responsible:
             g.add((cell, ORGT.zustaendig, Literal(c.responsible)))
+
+
+def _ttl_gvpl(g: Graph, gv: Gvpl, by_id: dict[str, URIRef], base: str) -> None:
+    """D-84: Aufgaben je Einheit mit Teilaufgaben, Reihenfolge ueber orgt:reihenfolge. Eine
+    verwaiste Aufgabe (Einheit fehlt im Dokument) behaelt die ID als orgt:einheitKennung."""
+    ps = URIRef(base + "gvpl")
+    g.add((ps, RDF.type, ORGT.Geschaeftsverteilungsplan))
+    if gv.title:
+        g.add((ps, RDFS.label, Literal(gv.title, lang="de")))
+    if gv.as_of:
+        g.add((ps, DCTERMS.issued, Literal(gv.as_of)))
+    for i, t in enumerate(gv.tasks, 1):
+        a = URIRef(f"{base}gvpl/aufgabe-{i}")
+        g.add((ps, ORGT.aufgabe, a))
+        g.add((a, RDF.type, ORGT.Aufgabe))
+        g.add((a, ORGT.reihenfolge, Literal(i)))
+        if t.id:
+            g.add((a, ORGT.kennung, Literal(t.id)))
+        if t.unit in by_id:
+            g.add((a, ORGT.einheit, by_id[t.unit]))
+        elif t.unit:
+            g.add((a, ORGT.einheitKennung, Literal(t.unit)))
+        g.add((a, RDFS.label, Literal(t.description, lang="de")))
+        for k, st in enumerate(t.subtasks, 1):
+            sn = URIRef(f"{a}/teil-{k}")
+            g.add((a, ORGT.teilaufgabe, sn))
+            g.add((sn, RDF.type, ORGT.Teilaufgabe))
+            g.add((sn, ORGT.reihenfolge, Literal(k)))
+            if st.id:
+                g.add((sn, ORGT.kennung, Literal(st.id)))
+            g.add((sn, RDFS.label, Literal(st.description, lang="de")))
 
 
 def serialize(doc: OrgDocument, fmt: str) -> bytes:

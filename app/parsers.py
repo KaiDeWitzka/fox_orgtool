@@ -17,7 +17,7 @@ from rdflib import Graph, Literal, Namespace
 from rdflib.collection import Collection
 from rdflib.namespace import DCTERMS, ORG, RDF, RDFS, SKOS
 
-from .models import RELATION_ARTEN, Matrix, MatrixCell, OrgDocument, Position, Relation, Unit
+from .models import RELATION_ARTEN, Gvpl, Matrix, MatrixCell, OrgDocument, Position, Relation, Subtask, Task, Unit
 from .pdfua import PdfRemediationError, pdf_title
 
 VCARD = Namespace("http://www.w3.org/2006/vcard/ns#")
@@ -93,8 +93,8 @@ def parse_document(filename: str, raw: bytes) -> OrgDocument:
             raise ParseError("Ungueltiges JSON") from None
         if not isinstance(data, dict) or "organisations" not in data:
             raise ParseError("JSON enthaelt kein 'organisations'-Array (kein Organigramm-Export?)")
-        return _derive_relations(_finish_matrix(order_document(_parse_json(data, source_format="json"))))
-    return _derive_relations(_finish_matrix(order_document(_parse_ttl(text, source_format="ttl"))))
+        return _derive_relations(_finish_gvpl(_finish_matrix(order_document(_parse_json(data, source_format="json")))))
+    return _derive_relations(_finish_gvpl(_finish_matrix(order_document(_parse_ttl(text, source_format="ttl")))))
 
 
 # --- Matrix (D-75) -----------------------------------------------------------------------------
@@ -234,6 +234,174 @@ def _ttl_matrix(g: Graph, nodes: dict[str, Unit]) -> Matrix | None:
             if _local(p) == "zelle"
         ]
         return Matrix(title=_label(g, s), owner=owner, rows=lst("zeilen"), columns=lst("spalten"), cells=cells)
+    return None
+
+
+# --- Geschaeftsverteilungsplan (D-84) ----------------------------------------------------------
+
+GVPL_MAX_TASKS = 5000  # Obergrenzen gegen ueberlange Dateien (Grundschutz: Eingaben begrenzen)
+GVPL_MAX_SUBTASKS = 200
+GVPL_MAX_TEXT = 2000
+
+
+def _gvpl_text(value: str, where: str, issues: list[str]) -> str:
+    t = value.strip()
+    if len(t) > GVPL_MAX_TEXT:
+        issues.append(f"GVPL: {where} ist länger als {GVPL_MAX_TEXT} Zeichen und wurde gekürzt")
+        t = t[:GVPL_MAX_TEXT]
+    return t
+
+
+def _gvpl_unique(wanted: str, seen: set[str], taken: set[str], prefix: str) -> tuple[str, bool]:
+    """Eindeutige ID: ``wanted``, solange sie frei ist, sonst ``prefix<n>``. Zweiter Wert: ersetzt?"""
+    if wanted and wanted not in seen:
+        seen.add(wanted)
+        return wanted, False
+    n = 0
+    while f"{prefix}{n + 1}" in taken or f"{prefix}{n + 1}" in seen:
+        n += 1
+    new = f"{prefix}{n + 1}"
+    seen.add(new)
+    taken.add(new)
+    return new, bool(wanted)
+
+
+def _gvpl_subtasks(t: Task, n: int, tid: str, issues: list[str]) -> list[Subtask]:
+    raw = t.subtasks
+    if len(raw) > GVPL_MAX_SUBTASKS:
+        issues.append(f"GVPL: Aufgabe {n} hat mehr als {GVPL_MAX_SUBTASKS} Teilaufgaben, die übrigen fallen weg")
+        raw = raw[:GVPL_MAX_SUBTASKS]
+    seen: set[str] = set()
+    taken = {s.id for s in raw if s.id}
+    out: list[Subtask] = []
+    for k, sub in enumerate(raw, 1):
+        desc = _gvpl_text(sub.description, f"Teilaufgabe {n}.{k}", issues)
+        if not desc:
+            issues.append(f"GVPL: Teilaufgabe {n}.{k} hat keinen Text und fällt weg")
+            continue
+        sid, replaced = _gvpl_unique(sub.id, seen, taken, f"{tid}.")
+        if replaced:
+            issues.append(f"GVPL: Teilaufgaben-ID „{sub.id}“ ist in Aufgabe {n} doppelt und wird ersetzt")
+        out.append(Subtask(id=sid, description=desc))
+    return out
+
+
+def _finish_gvpl(doc: OrgDocument) -> OrgDocument:
+    """GVPL gegen das Dokument pruefen. Aufgaben ohne Text oder ohne Einheit fallen weg; Aufgaben,
+    deren Einheit im Dokument fehlt, bleiben erhalten und werden gemeldet (verwaist, z. B. nach
+    einer Umorganisation), damit niemand Aufgaben still verliert. Fehlende oder doppelte IDs
+    bekommen eine neue, eindeutige ID. Jede Korrektur landet in ``doc.gvpl_issues``."""
+    g = doc.gvpl
+    if g is None:
+        return doc
+    issues = doc.gvpl_issues
+    all_ids = [u.id for u in doc.iter_units()]
+    units = set(all_ids)
+    dupes = {i for i in units if all_ids.count(i) > 1} if len(units) != len(all_ids) else set()
+    raw = g.tasks
+    if len(raw) > GVPL_MAX_TASKS:
+        issues.append(f"GVPL: mehr als {GVPL_MAX_TASKS} Aufgaben, die übrigen {len(raw) - GVPL_MAX_TASKS} fallen weg")
+        raw = raw[:GVPL_MAX_TASKS]
+    seen: set[str] = set()
+    taken = {t.id for t in raw if t.id}
+    tasks: list[Task] = []
+    for n, t in enumerate(raw, 1):
+        desc = _gvpl_text(t.description, f"Aufgabe {n}", issues)
+        if not desc or not t.unit:
+            grund = "hat keinen Text" if not desc else f"(„{desc[:40]}“) nennt keine Einheit"
+            issues.append(f"GVPL: Aufgabe {n} {grund} und fällt weg")
+            continue
+        if t.unit not in units:
+            issues.append(f"GVPL: Aufgabe {n} gehört zur Einheit „{t.unit}“, die es im Dokument nicht gibt (verwaist)")
+        elif t.unit in dupes:
+            issues.append(f"GVPL: Einheit „{t.unit}“ der Aufgabe {n} ist nicht eindeutig, die ID ist mehrfach vergeben")
+        tid, replaced = _gvpl_unique(t.id, seen, taken, "a-")
+        if replaced:
+            issues.append(f"GVPL: Aufgaben-ID „{t.id}“ ist doppelt, Aufgabe {n} bekommt eine neue ID")
+        tasks.append(Task(id=tid, unit=t.unit, description=desc, subtasks=_gvpl_subtasks(t, n, tid, issues)))
+    doc.gvpl = g.model_copy(update={"title": g.title.strip(), "as_of": g.as_of.strip(), "tasks": tasks})
+    return doc
+
+
+def _json_gvpl(raw: Any, issues: list[str]) -> Gvpl | None:
+    """Liest den Block ``gvpl``; Eintraege mit falschem Typ fallen weg und werden gemeldet."""
+    g = _as_dict(raw)
+    if not g:
+        return None
+    raw_tasks = g.get("tasks") or []
+    if not isinstance(raw_tasks, list):
+        issues.append("GVPL: „tasks“ muss eine Liste sein, die Angabe fällt weg")
+        raw_tasks = []
+    tasks = []
+    for n, t in enumerate(raw_tasks, 1):
+        if not isinstance(t, dict):
+            issues.append(f"GVPL: Eintrag {n} in „tasks“ ist kein Objekt und fällt weg")
+            continue
+        raw_subs = t.get("subtasks") or []
+        if not isinstance(raw_subs, list):
+            issues.append(f"GVPL: „subtasks“ von Eintrag {n} muss eine Liste sein, die Angabe fällt weg")
+            raw_subs = []
+        subs = []
+        for k, sub in enumerate(raw_subs, 1):
+            if not isinstance(sub, dict):
+                issues.append(f"GVPL: Teilaufgabe {n}.{k} ist kein Objekt und fällt weg")
+                continue
+            subs.append(Subtask(id=_str(sub.get("id")).strip(), description=_str(sub.get("description"))))
+        tasks.append(
+            Task(
+                id=_str(t.get("id")).strip(),
+                unit=_pick(t, "unit", "unitId").strip(),
+                description=_str(t.get("description")),
+                subtasks=subs,
+            )
+        )
+    return Gvpl(title=_str(g.get("title")), as_of=_pick(g, "asOf", "stand"), tasks=tasks)
+
+
+def _ttl_gvpl(g: Graph, nodes: dict[str, Unit]) -> Gvpl | None:
+    """``?p a orgt:Geschaeftsverteilungsplan; orgt:aufgabe ?a`` mit ``?a orgt:einheit ?u;
+    rdfs:label "..."; orgt:teilaufgabe ?t``; Reihenfolge ueber ``orgt:reihenfolge``."""
+
+    def val(node: Any, name: str) -> Any:
+        return next((o for p, o in g.predicate_objects(node) if _local(p) == name), None)
+
+    def order(node: Any) -> tuple[int, str]:
+        o = val(node, "reihenfolge")
+        try:
+            return (int(str(o)), str(node)) if o is not None else (1 << 30, str(node))
+        except ValueError:
+            return (1 << 30, str(node))
+
+    def kids(node: Any, name: str) -> list[Any]:
+        return sorted((o for p, o in g.predicate_objects(node) if _local(p) == name), key=order)
+
+    for s in _all_subjects(g):
+        if not any(_local(t) == "Geschaeftsverteilungsplan" for t in g.objects(s, RDF.type)):
+            continue
+        tasks = []
+        for a in kids(s, "aufgabe"):
+            ref = val(a, "einheit")
+            if ref is not None:
+                unit = nodes[str(ref)].id if str(ref) in nodes else _local(ref)
+            else:
+                unit = str(val(a, "einheitKennung") or "").strip()
+            subs = [
+                Subtask(
+                    id=str(val(t, "kennung") or "").strip(),
+                    description=_label(g, t) if (t, RDFS.label, None) in g else "",
+                )
+                for t in kids(a, "teilaufgabe")
+            ]
+            tasks.append(
+                Task(
+                    id=str(val(a, "kennung") or "").strip(),
+                    unit=unit,
+                    description=_label(g, a) if (a, RDFS.label, None) in g else "",
+                    subtasks=subs,
+                )
+            )
+        stand = next((str(o) for o in g.objects(s, DCTERMS.issued)), "")
+        return Gvpl(title=_label(g, s) if (s, RDFS.label, None) in g else "", as_of=stand, tasks=tasks)
     return None
 
 
@@ -430,6 +598,11 @@ def _parse_json(data: dict[str, Any], source_format: str) -> OrgDocument:
     ]
     if not roots:
         raise ParseError("JSON enthaelt keine Organisationseinheiten")
+    gvpl_issues: list[str] = (
+        ["GVPL: die Angabe „gvpl“ muss ein Objekt mit „tasks“ sein"]
+        if "gvpl" in data and data["gvpl"] is not None and not isinstance(data["gvpl"], dict)
+        else []
+    )
     return OrgDocument(
         title=_str(doc.get("title")),
         version=_str(doc.get("version")),
@@ -443,6 +616,8 @@ def _parse_json(data: dict[str, Any], source_format: str) -> OrgDocument:
         organisations=roots,
         relations=_json_relations(data),
         matrix=_json_matrix(data.get("matrix")),
+        gvpl=_json_gvpl(data.get("gvpl"), gvpl_issues),
+        gvpl_issues=gvpl_issues,
         matrix_issues=(
             ["Matrix: die Angabe „matrix“ muss ein Objekt mit „rows“ und „columns“ sein"]
             if "matrix" in data and data["matrix"] is not None and not isinstance(data["matrix"], dict)
@@ -699,6 +874,7 @@ def _parse_ttl(text: str, source_format: str) -> OrgDocument:
         organisations=roots,
         relations=_ttl_relations(g, nodes),
         matrix=_ttl_matrix(g, nodes),
+        gvpl=_ttl_gvpl(g, nodes),
     )
 
 
