@@ -1022,3 +1022,8 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 
 - **Regel:** Semantic Versioning. MAJOR bei bruchfester Aenderung, MINOR bei neuen rueckwaertskompatiblen Features, PATCH bei Fixes/Doku. Bisherige Praxis (Patch pro Workpackage) wird damit abgelöst
 - **Anwendung:** v1.1.5 -> v1.2.0, weil W39-W46 neue Features (GVPL, KIRAS) bringen; release.yml pusht weiterhin semver-pattern Tags
+
+## D-93: Offene Punkte nur in STAND.md (2026-12-15, Kai: „Treemap Layout? CSV Export? Das haben wir doch schon alles“)
+
+- **Anlass:** Abschnitt 5 von `HANDOVER.md` (wird in jede Sitzung geladen) war seit 2026-11-28 nicht gepflegt und führte erledigte Wellen (W4–W8, Treemap) als offen; der Agent hat sie Kai deshalb als nächste Wellen vorgeschlagen
+- **Regel:** Offene Punkte, laufende Welle und Wellen-Log stehen nur in `docs/produktionsreife/STAND.md`, Entscheidungen nur in `docs/entscheidungen.md`. `HANDOVER.md` verweist darauf und führt keine eigenen Listen. Vor einem Vorschlag für die nächste Welle wird `STAND.md` gelesen

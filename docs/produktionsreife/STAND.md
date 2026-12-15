@@ -1,16 +1,15 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-14, `main` `5b506d5` = **v1.1.4** (Tag, Release mit SBOM CycloneDX/SPDX und
-Trivy-Bericht: 0 CRITICAL, 47 HIGH nur im Debian-Basis-Image ohne verfügbare Korrektur, Python-Pakete
-ohne Funde). Image `ghcr.io/kaidewitzka/fox_orgtool:1.1.4@sha256:2825f0df…49`. Runtipi-Store
-`foxhole`: fox_orgtool 1.1.4, `tipi_version` 24 (foxhole#113). Keine offenen PRs oder Issues.
-Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidungen: `docs/entscheidungen.md`
-(bis D-83).
+Stand: 2026-12-15, `main` `8b38362` = **v1.2.0** (Tag, Release mit SBOM CycloneDX/SPDX und
+Trivy-Bericht; Versionierung nach SemVer, D-92). Enthält W39–W46 (Geschäftsverteilungsplan,
+KIRAS). Image-Digest und Runtipi-Store `foxhole` trägt der Maintainer nach. Vorher: v1.1.4
+(`5b506d5`, foxhole#113). Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidungen:
+`docs/entscheidungen.md` (bis D-93).
 
 ## Laufende Welle
 
-- **W46 Geschäftsverteilungsplan bearbeiten, Oberfläche (D-91)**, Draft-PR offen. Mit W45 ist
-  „GVPL bearbeiten“ (Server und Oberfläche) vollständig.
+- **W47 Doku-Stand (D-93)**, Draft-PR: diese Datei und `HANDOVER.md` nachgeführt. Danach keine
+  laufende Welle; die nächste startet erst auf Go von Kai.
 
 ## Offen
 
@@ -42,11 +41,12 @@ ohne Funde). Image `ghcr.io/kaidewitzka/fox_orgtool:1.1.4@sha256:2825f0df…49`.
 | W36   | Assistent: Matrix-Raster zum Anhaken (D-81)                 | erledigt, #111, v1.1.3      | UI-DOM                                          |
 | W37   | Deutsche Oberfläche siezt durchgehend (D-82)                | erledigt, #113, v1.1.3      | `tests/test_anrede.py`                          |
 | W38   | Aufgaben in Matrix-Zellen (D-83)                            | erledigt, #116, v1.1.4      | `tests/test_matrix_aufgaben.py`, UI-DOM         |
-| W39   | Geschäftsverteilungsplan im Datenmodell (D-84)              | erledigt, #120              | `tests/test_gvpl.py`, UI-DOM                    |
-| W40   | Export für KIRAS (D-85)                                     | erledigt, #121              | `tests/test_kiras_export.py`, UI-DOM            |
-| W41   | Import aus KIRAS, Zeitstempel im Export (D-86)              | erledigt, #122              | `tests/test_kiras_import.py`, UI-DOM            |
-| W42   | Geschäftsverteilungsplan lesend über die API (D-87)         | erledigt, #123              | `tests/test_gvpl_api.py`, v1-Vertrag            |
-| W43   | Fix Download-Namen, Hänger bei doppelten IDs (D-88)         | erledigt, #124              | `tests/test_download_namen.py`, `…doppelte_ids` |
-| W44   | Fix TTL-Export bei doppelten IDs (D-89)                     | erledigt, #125              | `tests/test_ttl_doppelte_ids.py`                |
-| W45   | GVPL bearbeiten, Server (D-90)                              | erledigt, #126              | `tests/test_gvpl_bearbeiten.py`                 |
-| W46   | GVPL bearbeiten, Oberfläche (D-91)                          | Draft-PR                    | UI-DOM                                          |
+| W39   | Geschäftsverteilungsplan im Datenmodell (D-84)              | erledigt, #120, v1.2.0      | `tests/test_gvpl.py`, UI-DOM                    |
+| W40   | Export für KIRAS (D-85)                                     | erledigt, #121, v1.2.0      | `tests/test_kiras_export.py`, UI-DOM            |
+| W41   | Import aus KIRAS, Zeitstempel im Export (D-86)              | erledigt, #122, v1.2.0      | `tests/test_kiras_import.py`, UI-DOM            |
+| W42   | Geschäftsverteilungsplan lesend über die API (D-87)         | erledigt, #123, v1.2.0      | `tests/test_gvpl_api.py`, v1-Vertrag            |
+| W43   | Fix Download-Namen, Hänger bei doppelten IDs (D-88)         | erledigt, #124, v1.2.0      | `tests/test_download_namen.py`, `…doppelte_ids` |
+| W44   | Fix TTL-Export bei doppelten IDs (D-89)                     | erledigt, #125, v1.2.0      | `tests/test_ttl_doppelte_ids.py`                |
+| W45   | GVPL bearbeiten, Server (D-90)                              | erledigt, #126, v1.2.0      | `tests/test_gvpl_bearbeiten.py`                 |
+| W46   | GVPL bearbeiten, Oberfläche (D-91)                          | erledigt, #127, v1.2.0      | UI-DOM                                          |
+| W47   | Doku-Stand: STAND und HANDOVER nachgeführt (D-93)           | Draft-PR                    | `tests/test_docs.py`                            |
