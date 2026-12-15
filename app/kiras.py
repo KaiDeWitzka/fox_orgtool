@@ -66,8 +66,10 @@ def _ist_sachgebiet(u: Unit) -> bool:
 
 
 def kiras_data(doc: OrgDocument, exported: dt.datetime | None = None) -> tuple[dict[str, Any], KirasInfo]:
-    """Daten im KIRAS-Format und die Angaben dazu. Exportiert werden alle Einheiten mit mindestens
-    einer Aufgabe, in der Reihenfolge des Organigramms."""
+    """Daten im KIRAS-Format und die Angaben dazu. Exportiert werden alle Einheiten in der
+    Reihenfolge des Organigramms (D-94); Einheiten ohne Aufgaben stehen mit ``tasks: null`` darin.
+    KIRAS laesst solche Einheiten beim Abgleich aus; eine leere Liste ``[]`` braeche dort die
+    Aehnlichkeitsrechnung (leeres Array), deshalb null."""
     info = KirasInfo()
     tasks = doc.gvpl.tasks if doc.gvpl is not None else []
     by_unit: dict[str, list[Task]] = {}
@@ -84,31 +86,34 @@ def kiras_data(doc: OrgDocument, exported: dt.datetime | None = None) -> tuple[d
     main = roots[0] if roots else None
     # KIRAS fuehrt Einheiten ueber den Namen: gleichnamige Einheiten bekommen alle einen Zusatz,
     # das Kuerzel, wenn es unter ihnen eindeutig ist, sonst die ID
+    # Zusaetze nur unter Einheiten mit Aufgaben: KIRAS laesst Einheiten mit ``tasks: null`` beim
+    # Abgleich aus, gleiche Namen stoeren dort nicht. Ein Zusatz an einer Ebene oder der Wurzel
+    # liesse sie beim Import doppelt entstehen (Advisor W48).
     chosen = [u for u in doc.iter_units() if by_unit.get(u.id)]
     names = Counter(u.name or u.id for u in chosen)
     pairs = Counter((u.name or u.id, u.alt_name) for u in chosen)
-    # unveraenderte Namen zuerst belegen, damit ein Zusatz nie einen echten Namen trifft
+    # unveraenderte Namen zuerst belegen, damit ein Zusatz nie einen echten Namen trifft (auch
+    # nicht den einer Einheit ohne Aufgaben)
     taken: set[str] = set()
-    reserved = {u.name or u.id for u in chosen if names[u.name or u.id] == 1}
+    reserved = {u.name or u.id for u in doc.iter_units() if names[u.name or u.id] < 2}
     out_units: list[dict[str, Any]] = []
     for u in doc.iter_units():
-        mine = by_unit.get(u.id)
-        if not mine:
-            continue
+        mine = by_unit.get(u.id, [])
         chain = [u]
         while chain[-1].id in parents:
             chain.append(units[parents[chain[-1].id]])
         general = _level_unit(chain, carrier, RANK_ABTEILUNG)
         directorate = _level_unit(chain, carrier, RANK_UNTERABTEILUNG)
         orig = u.name or u.id
-        name = _kiras_name(u, names, pairs)
+        name = _kiras_name(u, names, pairs) if mine else orig
         # Ein Zusatz darf weder einen schon vergebenen noch einen echten Namen treffen
         # (eine andere Einheit heisst woertlich "Grundsatz (B 1)")
         n = 0
-        while name in taken or (name != orig and name in reserved):
+        while mine and (name in taken or (name != orig and name in reserved)):
             n += 1
             name = f"{orig} ({u.id})" if n == 1 else f"{orig} ({u.id}-{n})"
-        taken.add(name)
+        if mine:
+            taken.add(name)
         if name != orig:
             info.renamed.append(orig)
         out_units.append(
@@ -119,7 +124,7 @@ def kiras_data(doc: OrgDocument, exported: dt.datetime | None = None) -> tuple[d
                 "directorate_general_description": (general.purpose or None) if general else None,
                 "directorate_name": directorate.name if directorate else None,
                 "directorate_description": (directorate.purpose or None) if directorate else None,
-                "tasks": [_task(t) for t in mine],
+                "tasks": [_task(t) for t in mine] or None,
             }
         )
         info.tasks += len(mine)

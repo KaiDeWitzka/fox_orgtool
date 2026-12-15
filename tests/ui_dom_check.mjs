@@ -1175,7 +1175,7 @@ check("Beispiel ansehen laedt das Beispiel und zeigt es", calls.some((c) => c.ur
   w.__noGvpl = true;
   doc.querySelector("#darstellung-discard").click();
   await sleep(60);
-  check("KIRAS-Export: ohne GVPL Hinweis auf leere Datei, Link bleibt", doc.querySelector("#export-kiras-hint").textContent.startsWith("Kein Geschäftsverteilungsplan") && !!doc.querySelector("#export-kiras").getAttribute("href"));
+  check("KIRAS-Export: ohne GVPL Hinweis, dass nur die Einheiten drinstehen, Link bleibt", doc.querySelector("#export-kiras-hint").textContent === "Ohne Aufgaben: Die KIRAS-Datei enthält nur die Einheiten; für den Abgleich in KIRAS braucht sie Aufgaben." && !!doc.querySelector("#export-kiras").getAttribute("href"));
   w.__noGvpl = false;
   doc.querySelector("#darstellung-discard").click();
   await sleep(60);

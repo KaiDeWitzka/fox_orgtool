@@ -31,13 +31,21 @@ def _unit(data: dict[str, Any], name: str) -> dict[str, Any]:
     return next(u for u in data["units"] if u["name"] == name)
 
 
-def test_kopf_und_nur_einheiten_mit_aufgaben() -> None:
+def _mit_aufgaben(data: dict[str, Any]) -> list[str]:
+    """Namen der Einheiten mit Aufgaben (die uebrigen stehen mit ``tasks: null`` darin, D-94)."""
+    return [u["name"] for u in data["units"] if u["tasks"] is not None]
+
+
+def test_kopf_und_alle_einheiten() -> None:
     doc = _beispiel()
     data, info = kiras_data(doc, TAG)
     assert data["last_exported"] == "2026-12-14T210533Z"
     assert data["name"] == "Beispielministerium" and data["abbreviation"] == "BM"  # Behoerde, nicht der Titel
-    assert [u["name"] for u in data["units"]] == ["Referat R1", "Referat R2", "Referat R8", "Referat R9"]
-    assert (info.units, info.tasks, info.orphans) == (4, 4, 0)
+    alle = [u.name for u in doc.iter_units()]
+    assert [u["name"] for u in data["units"]] == alle  # alle Einheiten, Reihenfolge des Organigramms
+    assert _mit_aufgaben(data) == ["Referat R1", "Referat R2", "Referat R8", "Referat R9"]
+    assert all(u["tasks"] is None for u in data["units"] if u["name"] not in _mit_aufgaben(data))
+    assert (info.units, info.tasks, info.orphans) == (len(alle), 4, 0)
 
 
 def test_abteilung_und_unterabteilung_aus_der_hierarchie() -> None:
@@ -101,7 +109,7 @@ def test_gleiche_namen_werden_eindeutig() -> None:
     c = Unit(id="c", name="Grundsatz", type="Referat", alt_name="A 1")
     tasks = [Task(id=x, unit=x, description=x) for x in "abc"]
     data, info = kiras_data(_mini(a, b, c, tasks=tasks), TAG)
-    names = [u["name"] for u in data["units"]]
+    names = _mit_aufgaben(data)
     assert names == ["Grundsatz (a)", "Grundsatz (B 1)", "Grundsatz (c)"]
     assert len(info.renamed) == 3
 
@@ -109,14 +117,20 @@ def test_gleiche_namen_werden_eindeutig() -> None:
 def test_verwaiste_aufgaben_fehlen_und_werden_gezaehlt() -> None:
     doc = _mini(tasks=[Task(id="1", unit="weg", description="alt"), Task(id="2", unit="m", description="neu")])
     data, info = kiras_data(doc, TAG)
-    assert [t["description"] for u in data["units"] for t in u["tasks"]] == ["neu"]
+    assert [t["description"] for u in data["units"] for t in u["tasks"] or []] == ["neu"]
     assert info.orphans == 1
 
 
-def test_ohne_gvpl_gueltig_aber_leer() -> None:
+def test_ohne_gvpl_alle_einheiten_mit_null() -> None:
+    """Regression (Kai, 2026-12-15): ohne Geschaeftsverteilungsplan war ``units`` leer, die Datei
+    enthielt nur den Kopf. Jetzt stehen alle Einheiten mit Ebenen darin, ``tasks`` ist null (eine
+    leere Liste braeche bei KIRAS die Aehnlichkeitsrechnung)."""
     doc = parse_document("x.json", (ROOT / "examples/organigramm-beispiel.json").read_bytes())
     data = json.loads(to_kiras(doc, TAG))
-    assert data["units"] == [] and data["name"] and data["last_exported"] == "2026-12-14T210533Z"
+    assert data["name"] and data["last_exported"] == "2026-12-14T210533Z"
+    assert [u["name"] for u in data["units"]] == [u.name or u.id for u in doc.iter_units()]
+    assert len(data["units"]) > 1 and all(u["tasks"] is None for u in data["units"])
+    assert any(u["directorate_general_name"] for u in data["units"])  # Ebenen sind berechnet
 
 
 def test_format_passt_zu_kiras() -> None:
@@ -134,7 +148,8 @@ def test_format_passt_zu_kiras() -> None:
             "tasks",
         }
         assert isinstance(u["name"], str) and isinstance(u["description"], str)
-        for t in u["tasks"]:
+        assert u["tasks"] is None or len(u["tasks"]) > 0  # nie [] (D-94)
+        for t in u["tasks"] or []:
             assert set(t) == {"description", "subtasks"} and isinstance(t["description"], str)
             assert t["subtasks"] is None or all(set(s) == {"description"} for s in t["subtasks"])
 
@@ -148,7 +163,7 @@ def test_api_export_kiras(client) -> None:
     assert r.status_code == 200
     assert r.headers["content-type"].startswith("application/json")
     assert r.headers["content-disposition"].split("; filename*")[0].endswith('.kiras.json"')
-    assert len(r.json()["units"]) == 4
+    assert len([u for u in r.json()["units"] if u["tasks"]]) == 4
     assert client.get(f"/api/documents/{uuid}/export?format=xml").status_code == 400
 
 
@@ -180,7 +195,7 @@ def test_export_kiras_pseudonymisiert(client) -> None:
     assert "Erika Muster" in plain.text
     r = client.get(f"/api/documents/{uuid}/export?format=kiras&pseudo=1")
     assert r.status_code == 200 and "-pseudonymisiert-" in r.headers["content-disposition"]
-    assert "Erika Muster" not in r.text and len(r.json()["units"]) == 4
+    assert "Erika Muster" not in r.text and len([u for u in r.json()["units"] if u["tasks"]]) == 4
 
 
 def test_kuerzel_ohne_schraegstrich() -> None:
@@ -254,12 +269,9 @@ def test_namen_eindeutig_advisor_beispiele() -> None:
         ),
         (Unit(id="x", name="G"), Unit(id="y", name="G"), Unit(id="z", name="G (x)")),
     ):
-        names = [
-            u["name"]
-            for u in kiras_data(_mini(*units, tasks=[Task(id=u.id, unit=u.id, description="t") for u in units]), TAG)[
-                0
-            ]["units"]
-        ]
+        names = _mit_aufgaben(
+            kiras_data(_mini(*units, tasks=[Task(id=u.id, unit=u.id, description="t") for u in units]), TAG)[0]
+        )
         assert len(set(names)) == 3
 
 
@@ -268,7 +280,7 @@ def test_zusatzname_kollidiert_nicht_mit_echtem_namen() -> None:
     b = Unit(id="b", name="Grundsatz", type="Referat", alt_name="B 1")
     echt = Unit(id="e", name="Grundsatz (B 1)", type="Referat")
     tasks = [Task(id=x, unit=x, description=x) for x in "abe"]
-    names = [u["name"] for u in kiras_data(_mini(a, b, echt, tasks=tasks), TAG)[0]["units"]]
+    names = _mit_aufgaben(kiras_data(_mini(a, b, echt, tasks=tasks), TAG)[0])
     assert len(set(names)) == 3 and "Grundsatz (B 1)" in names
 
 
@@ -277,7 +289,7 @@ def test_id_zusatz_kollidiert_nicht_mit_spaeterem_echten_namen() -> None:
     b = Unit(id="b", name="Grundsatz", type="Referat", alt_name="X")
     echt = Unit(id="e", name="Grundsatz (a)", type="Referat")
     tasks = [Task(id=x, unit=x, description=x) for x in "abe"]
-    names = [u["name"] for u in kiras_data(_mini(a, b, echt, tasks=tasks), TAG)[0]["units"]]
+    names = _mit_aufgaben(kiras_data(_mini(a, b, echt, tasks=tasks), TAG)[0])
     assert len(set(names)) == 3 and names[2] == "Grundsatz (a)"
 
 
@@ -285,10 +297,7 @@ def test_kuerzel_zusatz_und_id_zusatz_kollidieren_nicht() -> None:
     """Advisor W40: Kuerzel der einen Einheit gleich der ID der anderen."""
     a = Unit(id="a", name="G", alt_name="y")
     b = Unit(id="y", name="G")
-    names = [
-        u["name"]
-        for u in kiras_data(_mini(a, b, tasks=[Task(id=x, unit=x, description="t") for x in "ay"]), TAG)[0]["units"]
-    ]
+    names = _mit_aufgaben(kiras_data(_mini(a, b, tasks=[Task(id=x, unit=x, description="t") for x in "ay"]), TAG)[0])
     assert names == ["G (y)", "G (y-2)"]
 
 

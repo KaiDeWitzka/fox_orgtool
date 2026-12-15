@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Behoben
+
+- KIRAS-Export enthält alle Einheiten des Organigramms (W48, D-94). Bisher standen nur Einheiten mit Aufgaben darin, ohne Geschäftsverteilungsplan war `units` leer. Einheiten ohne Aufgaben haben `tasks: null`, das KIRAS beim Vergleich auslässt; der Rundlauf Organigramm → KIRAS → Organigramm erhält so auch Einheiten ohne Aufgaben (Leitung, Stäbe und weitere Organisationen kommen als Referat unter der Wurzel zurück). Gleichnamige Einheiten bekommen nur unter Einheiten mit Aufgaben einen Zusatz. Hinweis im Export-Menü angepasst
+
 ### Doku
 
 - Kampagnenstand und Chat-Übergabe nachgeführt (W47, D-93): `STAND.md` auf v1.2.0, W46 erledigt; `HANDOVER.md` verweist für offene Punkte und Entscheidungen nur noch auf `STAND.md` und `docs/entscheidungen.md`, statt eine veraltete Liste zu führen

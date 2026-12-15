@@ -122,13 +122,16 @@ def test_eigene_aufgaben_der_ebene_haengen_an_der_ebene() -> None:
 
 
 def test_rundlauf_orgtool_kiras_orgtool() -> None:
-    """Hin und zurueck bleiben Einheiten mit Aufgaben, Ebenen und Aufgaben erhalten (Leitung,
-    Posten, Beziehungen und Einheiten ohne Aufgaben fehlen erwartungsgemaess)."""
+    """Hin und zurueck bleiben alle Einheiten mit Ebenen und Aufgaben erhalten, seit D-94 auch
+    die ohne Aufgaben (Leitung, Posten und Beziehungen fehlen erwartungsgemaess). Die Reihenfolge
+    ordnet der Import nach Ebenen neu; KIRAS ordnet ueber den Namen zu, deshalb Vergleich je Name."""
     src = parse_document("g.json", (ROOT / "examples/gvpl-beispiel.json").read_bytes())
     back = parse_document("g.kiras.json", serialize(src, "kiras"))
     again, _ = kiras_data(back, TAG)
     first, _ = kiras_data(src, TAG)
-    assert again["units"] == first["units"]
+    assert len(first["units"]) == len(list(src.iter_units()))
+    by_name = lambda d: sorted(d["units"], key=lambda u: u["name"])  # noqa: E731
+    assert by_name(again) == by_name(first)
 
 
 def test_unterschiede_zum_organigramm_bleiben_sichtbar() -> None:
@@ -231,7 +234,10 @@ def test_rundlauf_ebene_mit_eigenen_aufgaben_ohne_aufgaben_darunter() -> None:
     )
     first, again = _rundlauf(doc)
     assert first == again
-    assert first[0]["directorate_general_name"] == "Abteilung Z" and first[1]["directorate_name"] == "Unterabteilung Y"
+    e = {u["name"]: u for u in first}
+    assert e["Abteilung Z"]["directorate_general_name"] == "Abteilung Z"
+    assert e["Unterabteilung Y"]["directorate_name"] == "Unterabteilung Y"
+    assert e["Referat Y1"]["tasks"] is None and e["Referat Y1"]["directorate_name"] == "Unterabteilung Y"
 
 
 def test_rundlauf_eigene_aufgaben_der_wurzel() -> None:
@@ -332,5 +338,37 @@ def test_sachgebiet_mit_untereinheiten_ist_eigene_ebene() -> None:
     amt = Unit(id="amt", name="Sozialamt", type="Amt", children=[sg])
     root = Unit(id="k", name="Stadtverwaltung", type="Stadtverwaltung", carrier="kommune", is_main=True, children=[amt])
     doc = OrgDocument(title="K", organisations=[root], gvpl=Gvpl(tasks=[Task(id="1", unit="s", description="x")]))
-    u = kiras_data(doc, TAG)[0]["units"][0]
+    u = next(x for x in kiras_data(doc, TAG)[0]["units"] if x["name"] == "Sachgebiet S")
     assert (u["directorate_general_name"], u["directorate_name"]) == ("Sozialamt", "Sachgebiet S")
+
+
+def test_gleichnamige_ebene_ohne_aufgaben_bleibt_einmal() -> None:
+    """Advisor W48: Eine Abteilung ohne Aufgaben und ihr gleichnamiges Referat mit Aufgaben
+    bekommen keinen Zusatz; sonst haette das Referat in KIRAS einen neuen Namen und die Abteilung
+    stuende beim Import als Referat unter sich selbst."""
+    from app.models import Gvpl, OrgDocument, Task, Unit
+
+    ref = Unit(id="g1", name="Grundsatz", type="Referat", alt_name="G 1")
+    abt = Unit(id="g", name="Grundsatz", type="Abteilung", alt_name="G", children=[ref])
+    root = Unit(id="m", name="Ministerium", type="Bundesministerium", is_main=True, children=[abt])
+    doc = OrgDocument(title="T", organisations=[root], gvpl=Gvpl(tasks=[Task(id="1", unit="g1", description="x")]))
+    data, info = kiras_data(doc, TAG)
+    assert [u["name"] for u in data["units"]] == ["Ministerium", "Grundsatz", "Grundsatz"] and info.renamed == []
+    back = parse_document("x.kiras.json", serialize(doc, "kiras"))
+    assert sorted(u.name for u in back.iter_units()) == ["Grundsatz", "Ministerium"]  # Ebene nicht doppelt
+    # bekannte Grenze (D-86): das gleichnamige Referat geht in seiner Abteilung auf, die Aufgabe bleibt
+    assert [back.find(t.unit).name for t in back.gvpl.tasks] == ["Grundsatz"]  # type: ignore[union-attr]
+
+
+def test_wurzel_gleichnamig_mit_einheit_bekommt_keinen_zusatz() -> None:
+    """Advisor W48: Heisst die Wurzel wie eine Einheit mit Aufgaben, bleibt die Wurzel ohne Zusatz
+    (der Kopf ``name`` traegt ihren Namen); sonst entstuende beim Import eine zweite Wurzel."""
+    from app.models import Gvpl, OrgDocument, Task, Unit
+
+    z = Unit(id="z", name="Zentrale", type="Referat")
+    root = Unit(id="m", name="Zentrale", alt_name="BM", type="Bundesministerium", is_main=True, children=[z])
+    doc = OrgDocument(title="T", organisations=[root], gvpl=Gvpl(tasks=[Task(id="1", unit="z", description="x")]))
+    data, _ = kiras_data(doc, TAG)
+    assert data["units"][0]["name"] == "Zentrale" and data["units"][0]["tasks"] is None
+    back = parse_document("x.kiras.json", serialize(doc, "kiras"))
+    assert [u.name for u in back.iter_units()].count("Zentrale (BM)") == 0
