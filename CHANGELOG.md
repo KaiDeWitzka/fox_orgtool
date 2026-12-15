@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.2.4] — 2026-12-15
+
 ### Behoben
 
 - Beziehungen zu Organisationen außerhalb des Dokuments (etwa die Rechtsaufsicht durch einen Kreis) überstehen den Export (W50, D-96): Der JSON-Export schreibt `fromLabel`/`toLabel`, der TTL-Export schreibt die Beziehung mit einer Ressource `extern/<kurzname>` und deren Namen. Bisher fehlte im JSON der Name und im TTL die ganze Beziehung
