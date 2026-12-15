@@ -8,8 +8,7 @@ KIRAS). Image-Digest und Runtipi-Store `foxhole` trägt der Maintainer nach. Vor
 
 ## Laufende Welle
 
-- **W49 Doku Dateiformate (D-95)**, Draft-PR: neue Seite `docs/09-dateiformate.md` mit Aufbau
-  von JSON, TTL und KIRAS; Beispiele per Test gegen den Export geprüft.
+- **W50 Fix externe Organisationen an Beziehungen im Export (D-96)**, Draft-PR.
 
 ## Offen
 
@@ -51,4 +50,5 @@ KIRAS). Image-Digest und Runtipi-Store `foxhole` trägt der Maintainer nach. Vor
 | W46   | GVPL bearbeiten, Oberfläche (D-91)                          | erledigt, #127, v1.2.0                              | UI-DOM                                          |
 | W47   | Doku-Stand: STAND und HANDOVER nachgeführt (D-93)           | erledigt, #129                                      | `tests/test_docs.py`                            |
 | W48   | Fix KIRAS-Export mit allen Einheiten (D-94)                 | erledigt, #130 (Commit-Titel versehentlich wie W47) | `tests/test_kiras_export.py`, Rundlauf          |
-| W49   | Doku Dateiformate JSON, TTL, KIRAS (D-95)                   | Draft-PR                                            | `tests/test_dateiformate_doku.py`               |
+| W49   | Doku Dateiformate JSON, TTL, KIRAS (D-95)                   | erledigt, #131                                      | `tests/test_dateiformate_doku.py`               |
+| W50   | Fix externe Organisationen an Beziehungen im Export (D-96)  | Draft-PR                                            | `tests/test_externe_beziehungen.py`             |
