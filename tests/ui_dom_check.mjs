@@ -60,7 +60,7 @@ const makeWin = (url) => {
     calls.push({ url: String(url), method: opts.method || "GET", body: opts.body ? opts.body.constructor.name : null });
     const u = String(url);
     const json = (data, status = 200) => ({ ok: status < 300, status, json: async () => data, text: async () => JSON.stringify(data) });
-    if (u.includes("/api/meta")) return json({ name: "fox_orgtool", version: "0.1.0", lang: "de", theme: "auto", role: "admin", user: "admin", examples: "bund,kommune" });
+    if (u.includes("/api/meta")) return json({ name: "fox_orgtool", version: "0.1.0", lang: "de", theme: "auto", role: w.__metaRole || "admin", user: "admin", examples: "bund,kommune" });
     if (u === "/api/documents" && (!opts.method || opts.method === "GET") && w.__docsEmpty) return json({ documents: [] });
     if (u === "/api/documents" && (!opts.method || opts.method === "GET") && w.__docsPdf)
       return json({ documents: [
@@ -115,6 +115,9 @@ const makeWin = (url) => {
     if (u === "/api/documents" && (!opts.method || opts.method === "GET"))
       return json({ documents: [{ uuid: "abc123", title: "Beispielbehoerde", version: "2026-08-15", format: "json", filename: "b.json", sha256: "x", size: 1, uploaded_at: "2026-11-26T16:57:56+00:00", expires_at: "2027-02-24T16:57:56+00:00", retention_days: 90, max_documents: 20, unit_count: 2, position_count: 2, status: "entwurf" }] });
     if (u.startsWith("/api/documents/abc123/svg")) return { ok: true, status: 200, text: async () => svgFor() };
+    // D-91: zweites Organigramm fuer den Sprung aus einer anderen Detailansicht
+    if (u.startsWith("/api/documents/fff999/svg")) return { ok: true, status: 200, text: async () => svgFor() };
+    if (u === "/api/documents/fff999") return json({ ...DOC, title: "Zweites Organigramm" });
     if (u === "/api/documents/abc123/report" && w.__reportMatrix)
       return json({ unit_count: 2, position_count: 2, finding_count: 1, by_kind: { matrix: 1 }, by_severity: { warnung: 1 }, metrics: { unit_count: 2, position_count: 2, tiefe: 2, breite: 1, pro_ebene: [], abteilungen: 1, referate: 0, referate_pro_abteilung: 0, posten_vakant: 0, vakanz_quote: 0 },
         findings: [{ kind: "matrix", severity: "warnung", unit_id: "", unit_name: "Matrix", detail: "Zeile „sc-xyz“ gibt es im Dokument nicht (keine Einheit mit dieser ID)" }] });
@@ -211,6 +214,19 @@ const makeWin = (url) => {
       return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde (Darstellung angepasst)", version: "2026-08-15", format: "json", filename: "b-darstellung.json", sha256: "d", size: 1, uploaded_at: "2026-12-10T10:00:00+00:00", expires_at: "2027-03-10T10:00:00+00:00", retention_days: 90, max_documents: 20, unit_count: 3, position_count: 2, status: "entwurf" }] }, 201);
     }
     if (u === "/api/documents/abc123" && w.__noGvpl) return json({ ...DOC, gvpl: null });
+    // D-91: GVPL bearbeiten (Server D-90)
+    if (u === "/api/documents/abc123" && w.__gvplPdf) return json({ ...DOC, source_format: "pdf" });
+    if (u === "/api/documents/abc123" && w.__gvplMarkup)
+      return json({ ...DOC, organisations: [{ ...DOC.organisations[0], children: [{ ...DOC.organisations[0].children[0], name: "Abt <img src=x onerror=alert(1)>" }] }] });
+    if (u === "/api/documents/abc123" && w.__gvplOrphan)
+      return json({ ...DOC, gvpl: { ...DOC.gvpl, tasks: [...DOC.gvpl.tasks, { id: "a-x", unit: "weg", description: "Alt <script>", subtasks: [] }] } });
+    if (u.startsWith("/api/documents/abc123/gvpl") && opts.method === "POST") {
+      w.__gvplBody = JSON.parse(opts.body);
+      w.__gvplUrl = u;
+      if (w.__gvplErr) return { ok: false, status: 400, statusText: "Bad Request", json: async () => ({ detail: w.__gvplErr }) };
+      if (u.endsWith("/vorschau")) return json({ present: true, task_count: w.__gvplBody.gvpl.tasks.length, tasks: [], notes: [] });
+      return json({ created: [{ uuid: "abc123", title: "Beispielbehoerde (Geschäftsverteilungsplan bearbeitet)", version: "2026-08-15", format: "json", filename: "b-gvpl.json", status: "entwurf" }], notes: ["Hinweis <b>eins</b>"] }, 201);
+    }
     if (u === "/api/documents/abc123" && w.__dsMatrixBad)
       return json({ ...DOC, matrix: null, matrix_issues: ["Matrix: keine gültige Zeile, die Ansicht „Matrix“ ist für dieses Dokument nicht verfügbar"] });
     if (u === "/api/documents/abc123" && w.__dsCells)
@@ -1164,6 +1180,244 @@ check("Beispiel ansehen laedt das Beispiel und zeigt es", calls.some((c) => c.ur
   doc.querySelector("#darstellung-discard").click();
   await sleep(60);
   check("KIRAS-Export: mit GVPL wieder neutraler Hinweis", doc.querySelector("#export-kiras-hint").textContent === "Geschäftsverteilungsplan für KIRAS (JSON)");
+}
+
+// D-91: Geschaeftsverteilungsplan bearbeiten (Erstellen > GVPL, Sprung aus der Detailansicht)
+{
+  const q = (sel) => doc.querySelector(sel);
+  const qa = (sel) => [...doc.querySelectorAll(sel)];
+  const fire = (el, type) => el.dispatchEvent(new w.Event(type, { bubbles: true }));
+  q('.tab[data-tab="organigramm"]').click();
+  await sleep(60);
+  q('#svg-zoom svg .ot-node[data-id="dep1"]').dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+  await sleep(20);
+  const go = q("#detail #detail-edit-tasks");
+  check("GVPL-UI: Detailansicht hat Knopf „Aufgaben bearbeiten“", !!go && go.textContent === "Aufgaben bearbeiten");
+  const before = calls.length;
+  go.click();
+  await sleep(80);
+  check("GVPL-UI: Sprung laedt das Organigramm genau einmal (kein doppeltes Oeffnen)", calls.slice(before).filter((c) => c.url === "/api/documents/abc123").length === 1);
+  check("GVPL-UI: Sprung oeffnet Erstellen > Geschaeftsverteilungsplan", q(".tab.active").getAttribute("data-tab") === "erstellen" && q("#create-mode-gvpl").getAttribute("aria-pressed") === "true" && !q("#create-gvpl").hidden && q("#create-wiz").hidden);
+  check("GVPL-UI: Einheit gewaehlt, Fokus auf ihrer Ueberschrift", q("#gvpl-unit-h").textContent === "Abteilung A" && doc.activeElement === q("#gvpl-unit-h") && q("#gvpl-unit-path").textContent === "Ministerium");
+  const unitBtns = qa("#gvpl-unit-list .gvpl-unit");
+  check("GVPL-UI: Einheitenliste mit Auswahl und Zahl", unitBtns.length === 2 && unitBtns[1].getAttribute("aria-pressed") === "true" && unitBtns[1].querySelector(".gvpl-count").firstChild.textContent === "1" && unitBtns[1].querySelector(".gvpl-count .visually-hidden").textContent === " Aufgaben" && !unitBtns[1].querySelector("[aria-label]"));
+  const ta0 = q('#gvpl-tasks textarea[data-act="desc"]');
+  check("GVPL-UI: Aufgabe und Teilaufgabe als Text in Feldern mit Label", !!ta0 && ta0.value === "Grundsatz <b>X</b>" && !q("#gvpl-tasks b") && ta0.closest("label").textContent.startsWith("Aufgabe 1") && q('#gvpl-tasks .gvpl-sub input').value === "Teil Y");
+  check("GVPL-UI: Titel und Stand vorbelegt", q("#gvpl-title").value === "GVPL" && q("#gvpl-asof").value === "");
+  // Aufgabe anlegen, Fokus ins neue Feld, Text eingeben
+  q("#gvpl-add").click();
+  await sleep(10);
+  const newTa = doc.activeElement;
+  check("GVPL-UI: neue Aufgabe am Ende, Fokus im neuen Feld", qa("#gvpl-tasks .gvpl-task").length === 2 && newTa.tagName === "TEXTAREA" && newTa.value === "");
+  newTa.value = "Neue Aufgabe";
+  fire(newTa, "input");
+  check("GVPL-UI: Aenderung sperrt den Wechsel des Organigramms", q("#gvpl-doc").disabled === true);
+  // nach oben: Reihenfolge, Fokus bleibt bei der Aufgabe
+  const up = q(`#gvpl-tasks [data-key="${newTa.getAttribute("data-key")}"][data-act="up"]`);
+  check("GVPL-UI: Sortierknopf mit sprechendem Namen", up.getAttribute("aria-label") === "Aufgabe 2 nach oben" && q('#gvpl-tasks [data-act="up"]').disabled === true);
+  up.click();
+  await sleep(10);
+  const order = qa('#gvpl-tasks textarea[data-act="desc"]').map((x) => x.value);
+  check("GVPL-UI: nach oben sortiert, Fokus bleibt an der Aufgabe", order[0] === "Neue Aufgabe" && order[1] === "Grundsatz <b>X</b>" && doc.activeElement.getAttribute("data-key") === newTa.getAttribute("data-key"));
+  // Teilaufgabe anlegen und mit Bestaetigung loeschen
+  q(`#gvpl-tasks [data-key="${newTa.getAttribute("data-key")}"][data-act="addsub"]`).click();
+  await sleep(10);
+  const subIn = doc.activeElement;
+  check("GVPL-UI: Teilaufgabe angelegt, Fokus im Feld", subIn.tagName === "INPUT" && subIn.closest("label").textContent.startsWith("Teilaufgabe 1.1"));
+  subIn.value = "Unterpunkt";
+  fire(subIn, "input");
+  const delSel = `#gvpl-tasks [data-key="${subIn.getAttribute("data-key")}"][data-act="del"]`;
+  const taskDel = `#gvpl-tasks [data-key="${newTa.getAttribute("data-key")}"][data-act="del"]`;
+  q(taskDel).click();
+  await sleep(10);
+  check("GVPL-UI: scharfer Loeschknopf einer Aufgabe nennt die Rueckfrage auch im Namen", q(taskDel).getAttribute("aria-label") === "Aufgabe 1 wirklich löschen?" && q(taskDel).textContent === "Wirklich löschen?");
+  q(delSel).click();
+  await sleep(10);
+  check("GVPL-UI: nur ein Knopf ist scharf", q(taskDel).textContent !== "Wirklich löschen?" && q(taskDel).getAttribute("aria-label") === "Aufgabe 1 löschen");
+  check("GVPL-UI: Loeschen fragt erst nach, Name und Text passen zusammen", q(delSel).textContent === "Wirklich löschen?" && q(delSel).getAttribute("aria-label") === "Teilaufgabe 1.1 wirklich löschen?" && doc.activeElement === q(delSel) && qa("#gvpl-tasks .gvpl-sub").length === 2 && q("#gvpl-status").textContent === "Zum Löschen noch einmal drücken.");
+  q(delSel).click();
+  await sleep(10);
+  check("GVPL-UI: zweiter Druck loescht, Fokus auf „Teilaufgabe hinzufuegen“", qa("#gvpl-tasks .gvpl-sub").length === 1 && doc.activeElement.getAttribute("data-act") === "addsub" && q("#gvpl-status").textContent === "Gelöscht.");
+  // einer anderen Einheit zuordnen
+  const sel = q(`#gvpl-tasks select[data-key="${newTa.getAttribute("data-key")}"]`);
+  check("GVPL-UI: Auswahl der Einheit zeigt den Pfad", [...sel.options].map((o) => o.textContent).join("|") === "Ministerium|Ministerium › Abteilung A");
+  sel.value = "root";
+  fire(sel, "change");
+  await sleep(10);
+  check("GVPL-UI: Aufgabe zu anderer Einheit verschoben, Zahl in der Liste angepasst", qa("#gvpl-tasks .gvpl-task").length === 1 && q("#gvpl-status").textContent === "Aufgabe zu „Ministerium“ verschoben." && q('#gvpl-unit-list [data-unit="root"] .gvpl-count').firstChild.textContent === "2");
+  // Suche
+  q("#gvpl-search").value = "minis";
+  fire(q("#gvpl-search"), "input");
+  check("GVPL-UI: Suche filtert die Einheiten", qa("#gvpl-unit-list .gvpl-unit").length === 1);
+  q("#gvpl-search").value = "";
+  fire(q("#gvpl-search"), "input");
+  // Pruefen: ganzer Plan geht an die Vorschau
+  q("#gvpl-preview").click();
+  await sleep(30);
+  const body = w.__gvplBody && w.__gvplBody.gvpl;
+  check("GVPL-UI: Pruefen schickt den ganzen Plan an die Vorschau", w.__gvplUrl === "/api/documents/abc123/gvpl/vorschau" && body.tasks.length === 3 && body.tasks.some((x) => x.unit === "root" && x.description === "Neue Aufgabe" && !("id" in x) && x.subtasks.length === 0));
+  check("GVPL-UI: verschobene Aufgabe steht hinter der letzten Aufgabe der Zieleinheit", body.tasks.map((x) => x.id || x.description).join("|") === "a-1|a-2|Neue Aufgabe");
+  check("GVPL-UI: bestehende Aufgaben behalten Kennung und Teilaufgaben", body.tasks[0].id === "a-1" && body.tasks[0].subtasks.length === 1 && body.tasks[0].subtasks[0].id === "a-1.1" && body.tasks[0].subtasks[0].description === "Teil Y" && !Object.keys(body.tasks[0]).some((k) => k.startsWith("_")));
+  check("GVPL-UI: Statuszeile ist eine hoefliche Live-Region", q("#gvpl-status").getAttribute("role") === "status" && q("#gvpl-status").getAttribute("aria-live") === "polite");
+  check("GVPL-UI: Ergebnis der Pruefung als Status", q("#gvpl-status").className.includes("ok") && q("#gvpl-status").textContent === "Geprüft: 3 Aufgaben, keine Fehler.");
+  w.__gvplErr = "Aufgabe 3: Text zu lang";
+  q("#gvpl-save").click();
+  await sleep(30);
+  check("GVPL-UI: Fehler des Servers der Ansicht zugeordnet (Einheit, lokale Nummer, Fokus), Aenderungen bleiben", q("#gvpl-status").className.includes("err") && q("#gvpl-status").textContent === "Ministerium, Aufgabe 2: Text zu lang" && q("#gvpl-unit-h").textContent === "Ministerium" && doc.activeElement.value === "Neue Aufgabe" && q("#gvpl-doc").disabled === true);
+  w.__gvplErr = "Teilaufgabe 1.1: Text zu lang";
+  q("#gvpl-save").click();
+  await sleep(30);
+  check("GVPL-UI: Fehler einer Teilaufgabe zugeordnet", q("#gvpl-status").textContent === "Abteilung A, Teilaufgabe 1.1: Text zu lang" && doc.activeElement.value === "Teil Y");
+  w.__gvplErr = "etwas anderes";
+  q("#gvpl-save").click();
+  await sleep(30);
+  check("GVPL-UI: unbekannte Fehlermeldung bleibt wortgleich", q("#gvpl-status").textContent === "etwas anderes");
+  w.__gvplErr = null;
+  q("#gvpl-save").click();
+  await sleep(120);
+  check("GVPL-UI: Speichern als Entwurf, Hinweise als Text, Wechsel wieder frei", w.__gvplUrl === "/api/documents/abc123/gvpl" && q("#gvpl-status").textContent === "Als neuer Entwurf im Verlauf gespeichert." && q("#gvpl-doc").disabled === false && q("#gvpl-notes li").textContent === "Hinweis <b>eins</b>" && !q("#gvpl-notes b"));
+  // leerer Text: schon im Browser gefunden, kein Aufruf, Fokus ins Feld
+  q("#gvpl-add").click();
+  await sleep(10);
+  const emptyKey = doc.activeElement.getAttribute("data-key");
+  q("#gvpl-unit-list .gvpl-unit").click(); // andere Einheit waehlen, damit der Sprung zurueck sichtbar wird
+  await sleep(10);
+  w.__gvplUrl = null;
+  q("#gvpl-preview").click();
+  await sleep(30);
+  check("GVPL-UI: leerer Text wird ohne Serveraufruf gemeldet, Fokus im leeren Feld", w.__gvplUrl === null && q("#gvpl-status").textContent === "Abteilung A, Aufgabe 2: Text fehlt" && q("#gvpl-status").className.includes("err") && doc.activeElement.getAttribute("data-key") === emptyKey);
+  q("#gvpl-discard").click();
+  await sleep(80);
+  check("GVPL-UI: Verwerfen gibt die Auswahl des Organigramms wieder frei", q("#gvpl-doc").disabled === false && qa("#gvpl-tasks .gvpl-task").length === 1);
+  // verwaiste Aufgaben: eigener Abschnitt, Zuordnung ueber Auswahl
+  w.__gvplOrphan = true;
+  q("#gvpl-discard").click();
+  await sleep(80);
+  const orphanSel = q("#gvpl-orphan-list select");
+  check("GVPL-UI: verwaiste Aufgaben lassen sich nicht sortieren", qa('#gvpl-orphan-list [data-act="up"], #gvpl-orphan-list [data-act="down"]').every((b) => b.disabled));
+  check("GVPL-UI: verwaiste Aufgabe im eigenen Abschnitt, Text ohne HTML", !q("#gvpl-orphans").hidden && q("#gvpl-orphan-list textarea").value === "Alt <script>" && !q("#gvpl-orphan-list script") && orphanSel.value === "" && orphanSel.options[0].textContent === "Einheit wählen …");
+  orphanSel.value = "dep1";
+  fire(orphanSel, "change");
+  await sleep(10);
+  check("GVPL-UI: verwaiste Aufgabe zugeordnet, Abschnitt verschwindet", q("#gvpl-orphans").hidden && q('#gvpl-unit-list [data-unit="dep1"] .gvpl-count').firstChild.textContent === "2");
+  q("#gvpl-preview").click();
+  await sleep(30);
+  check("GVPL-UI: zugeordnete Aufgabe steht direkt hinter der letzten Aufgabe ihrer Einheit, nicht am Ende", w.__gvplBody.gvpl.tasks.map((x) => x.id).join("|") === "a-1|a-x|a-2");
+  w.__gvplOrphan = false;
+  // ungespeicherte Arbeit an einem Organigramm geht beim Sprung aus einem anderen nicht verloren
+  q("#gvpl-discard").click();
+  await sleep(80);
+  q("#gvpl-add").click();
+  await sleep(10);
+  const keep = doc.activeElement;
+  keep.value = "Nicht verlieren";
+  fire(keep, "input");
+  w.__docsTwo = true;
+  q('.tab[data-tab="organigramm"]').click();
+  await sleep(40);
+  const cur = q("#current-doc");
+  if (![...cur.options].some((o) => o.value === "fff999")) cur.appendChild(Object.assign(doc.createElement("option"), { value: "fff999", textContent: "Zweites" }));
+  cur.value = "fff999";
+  fire(cur, "change");
+  await sleep(120);
+  q('#svg-zoom svg .ot-node[data-id="dep1"]').dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+  await sleep(20);
+  q("#detail #detail-edit-tasks").click();
+  await sleep(120);
+  check("GVPL-UI: Testaufbau – anderes Organigramm ist offen", q("#viewer-title").textContent.startsWith("Zweites Organigramm"));
+  check("GVPL-UI: Sprung aus anderem Organigramm verwirft keine ungespeicherte Arbeit", qa('#gvpl-tasks textarea[data-act="desc"]').some((x) => x.value === "Nicht verlieren") && q("#gvpl-doc").value === "abc123" && q("#gvpl-doc").disabled === true);
+  check("GVPL-UI: Meldung, dass erst gespeichert oder verworfen werden muss", q("#gvpl-status").textContent.includes("zuerst speichern oder verwerfen") && doc.activeElement === q("#gvpl-save") && q("#gvpl-status").className.includes("err"));
+  w.__docsTwo = false;
+  cur.value = "abc123";
+  fire(cur, "change");
+  await sleep(120);
+  q('.tab[data-tab="erstellen"]').click();
+  await sleep(40);
+  // Fokus bleibt auf dem Sortierknopf, solange er bedienbar ist (Tastatur: mehrfach druecken)
+  q("#gvpl-discard").click();
+  await sleep(80);
+  q("#gvpl-add").click();
+  q("#gvpl-add").click();
+  await sleep(10);
+  const firstKey = q('#gvpl-tasks textarea[data-act="desc"]').getAttribute("data-key");
+  q(`#gvpl-tasks [data-key="${firstKey}"][data-act="down"]`).click();
+  await sleep(10);
+  check("GVPL-UI: nach unten sortiert, Fokus bleibt auf dem Knopf", doc.activeElement.getAttribute("data-act") === "down" && doc.activeElement.getAttribute("data-key") === firstKey && qa('#gvpl-tasks textarea[data-act="desc"]')[1].getAttribute("data-key") === firstKey);
+  // Sprachwechsel bei offener Bearbeitung: auch die dynamischen Knoepfe wechseln die Sprache
+  // ein frueherer Test sperrt localStorage (Sprache ginge dann gar nicht zu wechseln): wieder freigeben
+  const mem = new Map();
+  Object.defineProperty(w, "localStorage", {
+    value: { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k), clear: () => mem.clear() },
+    configurable: true,
+  });
+  for (const [lang, word] of [["en", "Delete"], ["de", "Löschen"]]) {
+    q("#st-lang").value = lang;
+    q("#settings-form").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
+    await sleep(150);
+    check(`GVPL-UI: Knoepfe nach Sprachwechsel auf ${lang}`, q('#gvpl-tasks [data-act="del"]').textContent === word);
+  }
+  // PDF-Quelle: nur Hinweis, kein Editor
+  w.__gvplPdf = true;
+  q("#gvpl-discard").click();
+  await sleep(80);
+  check("GVPL-UI: PDF-Quelle zeigt Hinweis statt Editor", !q("#gvpl-readonly").hidden && q("#gvpl-readonly").textContent.includes("stammt aus einem PDF") && q("#gvpl-editor").hidden);
+  w.__gvplPdf = false;
+  fire(q("#gvpl-doc"), "change");
+  await sleep(80);
+  check("GVPL-UI: zurueck beim JSON-Dokument ist der Editor wieder da", q("#gvpl-readonly").hidden && !q("#gvpl-editor").hidden);
+  check("GVPL-UI: Umschaltknoepfe steuern ihren Bereich", q("#create-mode-gvpl").getAttribute("aria-controls") === "create-gvpl" && q("#gvpl-unit-list").closest("nav").getAttribute("aria-labelledby") === "gvpl-units-h");
+}
+
+// D-91: Leser sehen keinen Sprung und im Editor nur einen Hinweis; Namen mit Markup bleiben Text
+{
+  const w4 = makeWin("http://localhost/#doc=abc123");
+  w4.__metaRole = "viewer";
+  w4.document.dispatchEvent(new w4.Event("DOMContentLoaded", { bubbles: true }));
+  await sleep(250);
+  const d4 = w4.document;
+  d4.querySelector('#svg-zoom svg .ot-node[data-id="dep1"]').dispatchEvent(new w4.MouseEvent("click", { bubbles: true }));
+  await sleep(20);
+  check("GVPL-UI: Leser ohne Knopf „Aufgaben bearbeiten“", !!d4.querySelector("#detail h2, #detail h3") && !d4.querySelector("#detail-edit-tasks"));
+  d4.querySelector('.tab[data-tab="erstellen"]').click();
+  await sleep(40);
+  d4.querySelector("#create-mode-gvpl").click();
+  await sleep(120);
+  check("GVPL-UI: Leser sehen im Editor nur den Hinweis zur Rolle", !d4.querySelector("#gvpl-readonly").hidden && d4.querySelector("#gvpl-readonly").textContent === "Den Geschäftsverteilungsplan können nur Bearbeiter und Admins ändern." && d4.querySelector("#gvpl-editor").hidden);
+  const w5 = makeWin("http://localhost/#doc=abc123");
+  w5.__gvplMarkup = true;
+  w5.document.dispatchEvent(new w5.Event("DOMContentLoaded", { bubbles: true }));
+  await sleep(250);
+  const d5 = w5.document;
+  d5.querySelector('.tab[data-tab="erstellen"]').click();
+  await sleep(40);
+  d5.querySelector("#create-mode-gvpl").click();
+  await sleep(120);
+  d5.querySelector('#gvpl-unit-list [data-unit="dep1"]').click();
+  await sleep(20);
+  const nm = "Abt <img src=x onerror=alert(1)>";
+  check("GVPL-UI: Einheitenname mit Markup bleibt Text (Liste, Ueberschrift, Auswahl)", !d5.querySelector("#create-gvpl img") && d5.querySelector('#gvpl-unit-list [data-unit="dep1"]').textContent.startsWith(nm) && d5.querySelector("#gvpl-unit-h").textContent === nm && [...d5.querySelector("#gvpl-tasks select").options].some((o) => o.textContent === "Ministerium › " + nm));
+}
+
+// D-91 (Advisor W46): leerer Verlauf zeigt Hinweis; nach dem ersten Dokument erscheint der Editor
+{
+  const w6 = makeWin("http://localhost/");
+  w6.__docsEmpty = true;
+  w6.document.dispatchEvent(new w6.Event("DOMContentLoaded", { bubbles: true }));
+  await sleep(250);
+  const d6 = w6.document;
+  d6.querySelector('.tab[data-tab="erstellen"]').click();
+  await sleep(40);
+  d6.querySelector("#create-mode-gvpl").click();
+  await sleep(120);
+  check("GVPL-UI: ohne JSON/TTL-Dokument erklaert ein Hinweis den leeren Editor", !d6.querySelector("#gvpl-readonly").hidden && d6.querySelector("#gvpl-readonly").textContent.startsWith("Im Verlauf liegt kein Organigramm") && d6.querySelector("#gvpl-editor").hidden);
+  w6.__docsEmpty = false;
+  d6.querySelector('.tab[data-tab="organigramm"]').click();
+  await sleep(40);
+  d6.querySelector("#example-bund").click();
+  await sleep(250);
+  d6.querySelector('.tab[data-tab="erstellen"]').click();
+  await sleep(150);
+  check("GVPL-UI: nach dem ersten Dokument weicht der Hinweis dem Editor", d6.querySelector("#gvpl-readonly").hidden && !d6.querySelector("#gvpl-editor").hidden && d6.querySelector("#gvpl-doc").options.length >= 1);
 }
 
 // Regression (Kai, 2026-12-10, Safari): wird die Seite neu geladen, bleibt der Tab aus der Adresse

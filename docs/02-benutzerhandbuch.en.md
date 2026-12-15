@@ -101,7 +101,8 @@ Anyone who opens the address and is signed in sees the same version in the same 
 - **Tasks:** if the file contains an allocation of responsibilities (Geschäftsverteilungsplan),
   the details list the unit's tasks with their subtasks under **Tasks (allocation of
   responsibilities)**. Tasks whose unit is missing from the org chart (for example after a
-  reorganisation) are not lost: the report lists them so that you can assign them again.
+  reorganisation) are not lost: the report lists them so that you can assign them again. **Edit
+  tasks** takes you straight to editing (section 13).
 - **Order:** child units are sorted by short code ("DS I 2" before "DS I 10") unless someone has
   set their own order (section 8).
 - **Levels in the tree:** each level has its own row: head, state secretaries, directorate,
@@ -255,7 +256,8 @@ changed. Removed units only appear in the list.
 
 ## 13. Creating an org chart
 
-The **Create** area offers two ways.
+The **Create** area offers two ways to create an org chart and a third one for the allocation of
+responsibilities.
 
 **With the assistant** you create an org chart without a template, in five steps:
 
@@ -293,6 +295,27 @@ page discards them.
 
 The tool only takes persons from fixed places in the box, such as the bold line with the official
 title.
+
+### Editing the allocation of responsibilities
+
+Under **Allocation of responsibilities** you create and change the tasks of the units. The fastest
+way is from a unit's details with **Edit tasks** (or **Add tasks** if it has none yet): the tool
+opens this area with that unit.
+
+- **On the left** are all units with the number of their tasks; **Search unit** filters the list.
+  **On the right** are the tasks of the selected unit with their subtasks.
+- **Add task** and **Add subtask** create a new field and put the cursor in it. **Up** and **Down**
+  sort; this also works with the keyboard, the focus stays on the button.
+- Use **Unit** to assign a task to another unit. **Delete** asks once: only the second press
+  deletes.
+- **Orphaned tasks**, whose unit is missing from the org chart, are listed in their own section.
+  Assign them to a unit or delete them.
+- **Check** shows whether the plan can be saved like this. **Save as draft** stores it as a new
+  version in the history (status draft, approval as usual); the original stays unchanged.
+  **Discard changes** reloads the saved version.
+- As long as changes are not saved, the org chart at the top cannot be switched.
+
+Editors and admins may edit. Take org charts from a PDF over as JSON or TTL first (**From PDF**).
 
 ## 14. Editing the file in the editor
 

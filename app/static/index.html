@@ -206,6 +206,7 @@
           <span id="create-modes-label" class="visually-hidden" data-i18n="create_modes">Einstieg wählen</span>
           <button type="button" id="create-mode-pdf" class="btn" aria-pressed="true" aria-controls="create-pdf" data-i18n="import_h">Aus PDF</button>
           <button type="button" id="create-mode-wiz" class="btn" aria-pressed="false" aria-controls="create-wiz" data-i18n="wiz_h">Mit dem Assistenten</button>
+          <button type="button" id="create-mode-gvpl" class="btn" aria-pressed="false" aria-controls="create-gvpl" data-i18n="gvpl_h">Geschäftsverteilungsplan</button>
         </div>
         <div id="create-pdf">
         <h2 data-i18n="import_h">Aus PDF</h2>
@@ -354,6 +355,49 @@
             <button type="button" id="wiz-reset" class="btn" data-i18n="wiz_reset">Neu beginnen</button>
           </div>
           <p id="wiz-status" class="status" role="status" aria-live="polite"></p>
+        </div>
+        <!-- D-91: Geschaeftsverteilungsplan bearbeiten (Server: D-90) -->
+        <div id="create-gvpl" hidden>
+          <h2 data-i18n="gvpl_h">Geschäftsverteilungsplan</h2>
+          <p class="hint" data-i18n="gvpl_hint">Aufgaben und Teilaufgaben je Einheit anlegen, ändern, sortieren oder einer anderen Einheit zuordnen. Gespeichert wird als neuer Entwurf im Verlauf; das Original bleibt unverändert.</p>
+          <div class="btn-row">
+            <label class="inline">
+              <span data-i18n="gvpl_doc">Organigramm</span>
+              <select id="gvpl-doc"></select>
+            </label>
+          </div>
+          <p id="gvpl-readonly" class="hint" hidden></p>
+          <div id="gvpl-editor" hidden>
+            <div class="btn-row gvpl-meta">
+              <label class="inline"><span data-i18n="gvpl_title">Titel</span> <input type="text" id="gvpl-title" maxlength="2000" autocomplete="off" /></label>
+              <label class="inline"><span data-i18n="gvpl_asof">Stand</span> <input type="text" id="gvpl-asof" maxlength="2000" autocomplete="off" /></label>
+            </div>
+            <div class="gvpl-layout">
+              <nav class="gvpl-units" aria-labelledby="gvpl-units-h">
+                <h3 id="gvpl-units-h" data-i18n="gvpl_units">Einheiten</h3>
+                <label class="gvpl-search"><span data-i18n="gvpl_search">Einheit suchen</span> <input type="search" id="gvpl-search" autocomplete="off" /></label>
+                <ul id="gvpl-unit-list" class="gvpl-unit-list"></ul>
+              </nav>
+              <div class="gvpl-main">
+                <h3 id="gvpl-unit-h" tabindex="-1"></h3>
+                <p id="gvpl-unit-path" class="hint"></p>
+                <ol id="gvpl-tasks" class="gvpl-tasks"></ol>
+                <button type="button" id="gvpl-add" class="btn" data-i18n="gvpl_add">Aufgabe hinzufügen</button>
+                <section id="gvpl-orphans" class="panel" aria-labelledby="gvpl-orphans-h" hidden>
+                  <h3 id="gvpl-orphans-h" data-i18n="gvpl_orphans">Verwaiste Aufgaben</h3>
+                  <p class="hint" data-i18n="gvpl_orphans_hint">Die Einheit dieser Aufgaben fehlt im Organigramm. Ordnen Sie sie einer Einheit zu oder löschen Sie sie.</p>
+                  <ol id="gvpl-orphan-list" class="gvpl-tasks"></ol>
+                </section>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="gvpl-preview" class="btn" data-i18n="gvpl_preview">Prüfen</button>
+              <button type="button" id="gvpl-save" class="btn primary" data-i18n="gvpl_save">Als Entwurf speichern</button>
+              <button type="button" id="gvpl-discard" class="btn" data-i18n="gvpl_discard">Änderungen verwerfen</button>
+            </div>
+            <ul id="gvpl-notes" class="gvpl-notes" hidden></ul>
+          </div>
+          <p id="gvpl-status" class="status" role="status" aria-live="polite"></p>
         </div>
       </section>
       <section id="tab-bericht" hidden aria-labelledby="h-bericht">
