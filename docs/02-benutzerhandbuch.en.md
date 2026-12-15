@@ -218,11 +218,15 @@ The **Export** menu at the top right offers:
 - **JSON** and **TTL:** the checked org chart as a file, also for org charts taken over from a
   PDF.
 - **KIRAS:** the allocation of responsibilities as a JSON file for KIRAS, the tool of the BMUV
-  data lab that suggests which divisions to involve for a given text. It contains all units with
-  tasks; the tool fills in directorate and sub-directorate from the org chart. Posts, persons,
-  relations and layout are not included. Units with the same name get their short code added,
-  tasks whose unit is missing from the org chart are left out. If the org chart has no allocation
-  of responsibilities, the menu says so; the file then contains no units. Each file carries the
+  data lab that suggests which divisions to involve for a given text. It contains all units of
+  the org chart; the tool fills in directorate and sub-directorate from the org chart. Units
+  without tasks have no task list (`tasks: null`), KIRAS leaves them out when comparing. Posts,
+  persons, relations and layout are not included. Units with the same name get their short code
+  added, tasks whose unit is missing from the org chart are left out. If the org chart has no
+  allocation of responsibilities, the menu says so; the file then contains only the units and is
+  usable for comparison in KIRAS only once it has tasks. When a KIRAS file is read back,
+  management, staff units and further organisations return as divisions under the top unit,
+  because KIRAS only knows directorates and sub-directorates. Each file carries the
   time of export, so KIRAS also picks up a second file from the same day. KIRAS leaves out texts
   containing "des Referats" when comparing.
 

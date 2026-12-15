@@ -230,11 +230,15 @@ Das Menü **Exportieren** oben rechts bietet:
   PDF übernommen wurden.
 - **KIRAS:** der Geschäftsverteilungsplan als JSON-Datei für KIRAS, das Werkzeug des
   BMUV-Datenlabors, das zu einem Text die zu beteiligenden Referate vorschlägt. Enthalten sind
-  alle Einheiten mit Aufgaben; Abteilung und Unterabteilung trägt das Tool aus dem Organigramm
-  ein. Posten, Personen, Beziehungen und Darstellung enthält die Datei nicht. Gleichnamige
-  Einheiten bekommen das Kürzel als Zusatz, Aufgaben ohne Einheit im Organigramm fehlen. Hat das
-  Organigramm keinen Geschäftsverteilungsplan, weist das Menü darauf hin; die Datei enthält dann
-  keine Einheiten. Jede Datei trägt die Uhrzeit des Exports, so übernimmt KIRAS auch eine
+  alle Einheiten des Organigramms; Abteilung und Unterabteilung trägt das Tool aus dem
+  Organigramm ein. Einheiten ohne Aufgaben stehen ohne Aufgabenliste darin (`tasks: null`), KIRAS
+  lässt sie beim Vergleich aus. Posten, Personen, Beziehungen und Darstellung enthält die Datei
+  nicht. Gleichnamige Einheiten bekommen das Kürzel als Zusatz, Aufgaben ohne Einheit im
+  Organigramm fehlen. Hat das Organigramm keinen Geschäftsverteilungsplan, weist das Menü darauf
+  hin; die Datei enthält dann nur die Einheiten und ist für den Abgleich in KIRAS erst mit
+  Aufgaben nutzbar. Beim Einlesen einer KIRAS-Datei kommen Leitung, Stäbe und weitere
+  Organisationen als Referat unter der obersten Einheit zurück, weil KIRAS nur Abteilung und
+  Unterabteilung kennt. Jede Datei trägt die Uhrzeit des Exports, so übernimmt KIRAS auch eine
   zweite Datei vom selben Tag. Texte, die „des Referats“ enthalten, lässt KIRAS beim Vergleich aus.
 
 Pseudonymisierte Exporte finden Sie im Bereich **Pseudonymisieren** (Abschnitt 15).

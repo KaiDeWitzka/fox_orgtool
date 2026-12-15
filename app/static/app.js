@@ -1710,7 +1710,7 @@
       if (base) ttl.setAttribute("href", `${base}/export?format=ttl`);
       else ttl.removeAttribute("href");
     }
-    // D-85: KIRAS-Export; ohne Aufgaben ist die Datei gueltig, aber leer -> Hinweis statt Sperre
+    // D-85/D-94: KIRAS-Export; ohne Aufgaben enthaelt die Datei nur die Einheiten -> Hinweis statt Sperre
     const kiras = $("#export-kiras");
     const kirasHint = $("#export-kiras-hint");
     if (kiras) {

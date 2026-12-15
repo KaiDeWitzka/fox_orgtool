@@ -1,6 +1,6 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-15, `main` `8b38362` = **v1.2.0** (Tag, Release mit SBOM CycloneDX/SPDX und
+Stand: 2026-12-15, `main` `74b7696`. Letztes Release **v1.2.0** (`8b38362`; Tag, Release mit SBOM CycloneDX/SPDX und
 Trivy-Bericht; Versionierung nach SemVer, D-92). Enthält W39–W46 (Geschäftsverteilungsplan,
 KIRAS). Image-Digest und Runtipi-Store `foxhole` trägt der Maintainer nach. Vorher: v1.1.4
 (`5b506d5`, foxhole#113). Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidungen:
@@ -8,8 +8,8 @@ KIRAS). Image-Digest und Runtipi-Store `foxhole` trägt der Maintainer nach. Vor
 
 ## Laufende Welle
 
-- **W47 Doku-Stand (D-93)**, Draft-PR: diese Datei und `HANDOVER.md` nachgeführt. Danach keine
-  laufende Welle; die nächste startet erst auf Go von Kai.
+- **W48 Fix KIRAS-Export mit allen Einheiten (D-94)**, Draft-PR: Bisher fehlten Einheiten ohne
+  Aufgaben, ohne Geschäftsverteilungsplan war die Datei leer (Kai, 2026-12-15).
 
 ## Offen
 
@@ -49,4 +49,5 @@ KIRAS). Image-Digest und Runtipi-Store `foxhole` trägt der Maintainer nach. Vor
 | W44   | Fix TTL-Export bei doppelten IDs (D-89)                     | erledigt, #125, v1.2.0      | `tests/test_ttl_doppelte_ids.py`                |
 | W45   | GVPL bearbeiten, Server (D-90)                              | erledigt, #126, v1.2.0      | `tests/test_gvpl_bearbeiten.py`                 |
 | W46   | GVPL bearbeiten, Oberfläche (D-91)                          | erledigt, #127, v1.2.0      | UI-DOM                                          |
-| W47   | Doku-Stand: STAND und HANDOVER nachgeführt (D-93)           | Draft-PR                    | `tests/test_docs.py`                            |
+| W47   | Doku-Stand: STAND und HANDOVER nachgeführt (D-93)           | erledigt, #129              | `tests/test_docs.py`                            |
+| W48   | Fix KIRAS-Export mit allen Einheiten (D-94)                 | Draft-PR                    | `tests/test_kiras_export.py`, Rundlauf          |
