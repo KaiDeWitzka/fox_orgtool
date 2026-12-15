@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### W45: Geschäftsverteilungsplan bearbeiten, Server (D-90)
+
+- **Neu:** `POST /api/documents/{uuid}/gvpl` speichert einen bearbeiteten Geschäftsverteilungsplan als **neuen Entwurf** im Verlauf, `POST …/gvpl/vorschau` zeigt das Ergebnis ohne zu speichern (mit Name und Pfad je Aufgabe und Hinweisen). Original und freigegebene Stände bleiben unverändert, wie bei „Darstellung anpassen“ (D-73). Die Oberfläche folgt in der nächsten Welle
+- **Gezielt statt neu geschrieben:** In JSON wird nur der Block `gvpl` ersetzt (oder angelegt), in TTL nur die GVPL-Angaben im Graphen; Matrix, Darstellung, Beziehungen und alles andere bleiben erhalten. Verweise bei doppelten IDs gehen auf die erste Fundstelle (D-88)
+- **Strenge Prüfung:** Anders als beim Einlesen wird nichts still gekürzt oder verworfen. Falsche Typen, leere Texte, überschrittene Grenzen, doppelte IDs und Einheiten, die es nicht gibt, lehnt der Server mit 400 ab; eine schon verwaiste Aufgabe darf mit ihrer ID bleiben. Fehlende IDs vergibt das Tool
+- **Rechte und Grenzen:** ab Bearbeiter (Kai), nur für JSON und TTL (sonst 409), nicht unter `/api/v1`. Body und fertige Datei höchstens so groß wie ein Upload (413), IDs höchstens 200 Zeichen ohne Steuerzeichen, zusammen höchstens 20 000 Aufgaben und Teilaufgaben; die Arbeit läuft außerhalb der Event-Loop
+- **TTL von außen:** Alle bisherigen GVPL-Angaben fallen weg, auch Aufgaben ohne Typ und Blank Nodes, damit gelöschter Text nicht in der Datei bleibt; der Plan behält seinen Ort
+- Technikhandbuch de/en (Abschnitte 9 und 10)
+- **Behoben nebenbei:** Drei Stellen beim Einlesen waren quadratisch: die Prüfung auf doppelte Einheiten-IDs bei GVPL und Matrix (20 000 Einheiten mit einer doppelten ID: rund 3 s je Upload) und die Vergabe fehlender Aufgaben-IDs (1000 × 200 Teilaufgaben ohne ID: 3,1 s). Jetzt linear
+- Tests: `tests/test_gvpl_bearbeiten.py` (45), Laufzeit in `tests/test_gvpl.py` und `tests/test_matrix_aufgaben.py`; `tests/conftest.py` setzt das globale Login-Throttle vor jedem Test zurück (sonst summierten sich Fehlversuche über die Suite, und Login-Tests bekamen 429)
+
 ### W44: Fix TTL-Export bei doppelten IDs (D-89)
 
 - **Behoben:** `GET …/export?format=ttl` (auch mit `pseudo=1`) endete mit Serverfehler 500, wenn eine Einheiten-ID mehrfach vorkam oder zwei IDs denselben Kurznamen ergaben (`a b` und `a_b`). Jetzt bekommt jede weitere Fundstelle im TTL einen eindeutigen Zusatz (`x-2`, `x-3` …), der keine vorhandene ID trifft; Verweise aus Beziehungen, Matrix und Geschäftsverteilungsplan zeigen auf die erste Fundstelle wie überall im Tool (D-88)

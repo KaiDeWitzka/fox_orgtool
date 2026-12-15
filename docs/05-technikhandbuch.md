@@ -215,31 +215,32 @@ Zeichen wie „–“ im Namen sind damit kein Problem.
 
 Wichtige Abrufe (v0):
 
-| Methode   | Pfad                                                   | Zweck                                                                           |
-| --------- | ------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| GET       | `/api/health`, `/api/meta`                             | Healthcheck, Name und Version                                                   |
-| GET       | `/api/documents`                                       | Verlauf                                                                         |
-| POST      | `/api/documents`                                       | Upload (multipart, Feld `files`)                                                |
-| GET       | `/api/documents/{uuid}`                                | eingelesenes Modell als JSON                                                    |
-| GET       | `/api/documents/{uuid}/svg`                            | Karte; `layout`, `scheme`, `rels=0`, `pseudo=1`, `brand=1`                      |
-| GET       | `/api/documents/{uuid}/pdf`                            | PDF/A-3b; zusätzlich `paper=A0…A4`, `orientation`                               |
-| GET       | `/api/documents/{uuid}/file`                           | Originaldatei (`pseudo=1` möglich)                                              |
-| GET       | `/api/documents/{uuid}/export?format=json\|ttl\|kiras` | geprüftes Modell als Datei                                                      |
-| GET       | `/api/documents/{uuid}/report`                         | Bericht mit Befunden und Kennzahlen                                             |
-| GET       | `/api/documents/{uuid}/metrics[.csv]`                  | Kennzahlen als JSON oder CSV                                                    |
-| GET       | `/api/documents/{uuid}/search?q=`                      | Volltextsuche                                                                   |
-| GET       | `/api/documents/{uuid}/reachability?unit=`             | Vertretungskette einer Einheit                                                  |
-| GET       | `/api/documents/{uuid}/gvpl`                           | Geschäftsverteilungsplan mit Name und Pfad der Einheit; `unit=`, `pseudo=1`     |
-| GET       | `/api/compare?a=&b=`                                   | Versionsvergleich                                                               |
-| POST      | `/api/documents/{uuid}/status`                         | Freigabe-Status setzen                                                          |
-| POST      | `/api/documents/{uuid}/pseudonymize`                   | pseudonymisierte Kopie im Verlauf                                               |
-| POST      | `/api/documents/{uuid}/darstellung[/vorschau]`         | Reihenfolge, Farben, Aufgaben in Matrix-Zellen ändern (speichern bzw. Vorschau) |
-| POST      | `/api/check`, `/api/format`                            | Datei prüfen bzw. formatieren, speichert nichts                                 |
-| POST      | `/api/import/pdf/{uuid}/analyse`, `…/save`             | PDF auslesen und bestätigte Fassung speichern                                   |
-| GET/POST  | `/api/create/vorlagen`, `/check`, `/save`              | Assistent                                                                       |
-| GET/PATCH | `/api/settings`                                        | Einstellungen (`PATCH` nur admin, `?dry_run=1` zählt Löschungen)                |
-| *         | `/api/branding…`, `/api/users…`                        | Branding-Profil und Kennungen (admin)                                           |
-| DELETE    | `/api/documents/{uuid}`                                | Stand löschen (admin)                                                           |
+| Methode   | Pfad                                                   | Zweck                                                                            |
+| --------- | ------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| GET       | `/api/health`, `/api/meta`                             | Healthcheck, Name und Version                                                    |
+| GET       | `/api/documents`                                       | Verlauf                                                                          |
+| POST      | `/api/documents`                                       | Upload (multipart, Feld `files`)                                                 |
+| GET       | `/api/documents/{uuid}`                                | eingelesenes Modell als JSON                                                     |
+| GET       | `/api/documents/{uuid}/svg`                            | Karte; `layout`, `scheme`, `rels=0`, `pseudo=1`, `brand=1`                       |
+| GET       | `/api/documents/{uuid}/pdf`                            | PDF/A-3b; zusätzlich `paper=A0…A4`, `orientation`                                |
+| GET       | `/api/documents/{uuid}/file`                           | Originaldatei (`pseudo=1` möglich)                                               |
+| GET       | `/api/documents/{uuid}/export?format=json\|ttl\|kiras` | geprüftes Modell als Datei                                                       |
+| GET       | `/api/documents/{uuid}/report`                         | Bericht mit Befunden und Kennzahlen                                              |
+| GET       | `/api/documents/{uuid}/metrics[.csv]`                  | Kennzahlen als JSON oder CSV                                                     |
+| GET       | `/api/documents/{uuid}/search?q=`                      | Volltextsuche                                                                    |
+| GET       | `/api/documents/{uuid}/reachability?unit=`             | Vertretungskette einer Einheit                                                   |
+| GET       | `/api/documents/{uuid}/gvpl`                           | Geschäftsverteilungsplan mit Name und Pfad der Einheit; `unit=`, `pseudo=1`      |
+| GET       | `/api/compare?a=&b=`                                   | Versionsvergleich                                                                |
+| POST      | `/api/documents/{uuid}/status`                         | Freigabe-Status setzen                                                           |
+| POST      | `/api/documents/{uuid}/pseudonymize`                   | pseudonymisierte Kopie im Verlauf                                                |
+| POST      | `/api/documents/{uuid}/darstellung[/vorschau]`         | Reihenfolge, Farben, Aufgaben in Matrix-Zellen ändern (speichern bzw. Vorschau)  |
+| POST      | `/api/documents/{uuid}/gvpl[/vorschau]`                | Geschäftsverteilungsplan bearbeiten (neuer Entwurf bzw. Vorschau), ab Bearbeiter |
+| POST      | `/api/check`, `/api/format`                            | Datei prüfen bzw. formatieren, speichert nichts                                  |
+| POST      | `/api/import/pdf/{uuid}/analyse`, `…/save`             | PDF auslesen und bestätigte Fassung speichern                                    |
+| GET/POST  | `/api/create/vorlagen`, `/check`, `/save`              | Assistent                                                                        |
+| GET/PATCH | `/api/settings`                                        | Einstellungen (`PATCH` nur admin, `?dry_run=1` zählt Löschungen)                 |
+| *         | `/api/branding…`, `/api/users…`                        | Branding-Profil und Kennungen (admin)                                            |
+| DELETE    | `/api/documents/{uuid}`                                | Stand löschen (admin)                                                            |
 
 Layouts: `tree`, `indented`, `sunburst`, `radial`, `treemap`, `force`, `matrix`. Farbschemata:
 `aus`, `ebenen`, `zweige`, `typen`.
@@ -282,6 +283,17 @@ rdfs:label …; orgt:zustaendig … ]`. Die Personen werden beim Pseudonymisiere
   `orphan`, `description` und `subtasks`. Namen werden bei jeder Abfrage aus dem Organigramm
   gelesen. `unit=<id>` liefert nur die eigenen Aufgaben dieser Einheit (unbekannte ID: 404),
   `pseudo=1` wie bei den Exporten.
+- **Geschäftsverteilungsplan bearbeiten:** `POST …/gvpl` mit `{"gvpl": {"title", "asOf", "tasks"}}`
+  (Aufgaben wie im JSON-Block, IDs dürfen fehlen) legt einen neuen Entwurf an, das Original bleibt;
+  `POST …/gvpl/vorschau` liefert dieselbe Antwort wie `GET …/gvpl` plus `notes`, ohne zu speichern.
+  In JSON wird nur der Block `gvpl` ersetzt, in TTL nur die GVPL-Angaben. Abgelehnt (400) werden
+  falsche Typen, leere Texte, überschrittene Grenzen, doppelte IDs und Einheiten, die es nicht
+  gibt; eine schon verwaiste Aufgabe darf mit ihrer ID bleiben. Grenzen zusätzlich: IDs höchstens
+  200 Zeichen ohne Steuerzeichen, zusammen höchstens 20 000 Aufgaben und Teilaufgaben, die fertige
+  Datei höchstens so groß wie ein Upload (413). Im TTL fallen alle bisherigen GVPL-Angaben weg,
+  auch Aufgaben ohne Typ, Blank Nodes und Verweise anderer Ressourcen auf Aufgaben; der Plan behält
+  seinen Ort. Einheiten, Organisationen, Posten und das Organogramm bleiben unberührt, auch wenn ein GVPL-Verweis auf sie zeigt. Einheiten als Blank
+  Node haben keine feste ID; Aufgaben an ihnen lassen sich nicht bearbeiten (400). Ab Bearbeiter, nur JSON und TTL (sonst 409), nicht unter `/api/v1`.
 - **KIRAS:** `GET …/export?format=kiras` liefert den Geschäftsverteilungsplan im Format von KIRAS
   (`name`, `abbreviation`, `last_exported`, `units` mit `directorate_general_*`, `directorate_*`
   und `tasks`). Abteilung und Unterabteilung berechnet der Export aus den Ebenen des Organigramms.

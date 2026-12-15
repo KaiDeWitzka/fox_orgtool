@@ -16,8 +16,9 @@ from urllib.parse import quote
 from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
+from starlette.concurrency import run_in_threadpool
 
-from . import __version__, branding, darstellung, db, editor, storage
+from . import __version__, branding, darstellung, db, editor, gvpl_edit, storage
 from .compare import compare_documents, diff_marks
 from .config import Settings
 from .gvpl import gvpl_view
@@ -1152,6 +1153,70 @@ async def save_darstellung(request: Request, uuid: str) -> JSONResponse:
     db.insert_document(get_conn(request), new_row)
     cleanup_storage(request)
     return JSONResponse(status_code=201, content={"created": [_summary(new_row, settings)]})
+
+
+async def _gvpl_edit_input(request: Request, uuid: str) -> tuple[dict[str, Any], OrgDocument, list[str], bytes]:
+    """D-90: GVPL-Bearbeitung pruefen und in die Quelldatei schreiben (Rollen und Formate wie
+    bei der Darstellung, D-73). Rueckgabe: Zeile, neu eingelesenes Dokument, Hinweise, Rohdaten."""
+    require_role(request, "editor")
+    payload = await _wizard_payload(request)
+    row, doc = _load_doc(request, uuid)
+    if row["format"] not in ("json", "ttl"):
+        raise HTTPException(status_code=409, detail="Geschaeftsverteilungsplan bearbeiten geht nur fuer JSON und TTL")
+    settings = get_settings(request)
+    raw = storage.load_raw(settings.data_dir, row["storage_path"])
+
+    def work() -> tuple[OrgDocument, bytes]:
+        gv, _notes = gvpl_edit.parse_edit(doc, payload)
+        new_raw = gvpl_edit.apply_raw(row["format"], raw, gv, doc)
+        if len(new_raw) > settings.max_upload_mb * 1024 * 1024:  # Advisor W45: TTL waechst stark
+            raise HTTPException(status_code=413, detail=f"Ergebnis groesser als {settings.max_upload_mb} MB")
+        return parse_document(row["filename"], new_raw), new_raw
+
+    try:  # rechenintensiv: nicht in der Event-Loop (Advisor W45)
+        new_doc, new_raw = await run_in_threadpool(work)
+    except gvpl_edit.GvplEditError as exc:
+        raise HTTPException(status_code=400, detail=exc.public) from None
+    return row, new_doc, list(new_doc.gvpl_issues), new_raw
+
+
+@router.post("/documents/{uuid}/gvpl/vorschau")
+async def preview_gvpl(request: Request, uuid: str) -> dict[str, Any]:
+    """D-90: GVPL so, wie er nach dem Speichern aussaehe (Name und Pfad je Aufgabe), plus Hinweise;
+    nichts wird gespeichert."""
+    _row, new_doc, notes, _raw = await _gvpl_edit_input(request, uuid)
+    return {**gvpl_view(new_doc), "notes": notes}
+
+
+@router.post("/documents/{uuid}/gvpl", status_code=201)
+async def save_gvpl(request: Request, uuid: str) -> JSONResponse:
+    """D-90: bearbeiteten GVPL als neues Dokument (Entwurf) in den Verlauf legen; das Original
+    und freigegebene Staende bleiben unveraendert (wie D-73)."""
+    row, doc, notes, new_raw = await _gvpl_edit_input(request, uuid)
+    settings = get_settings(request)
+    stem, dot, ext = row["filename"].rpartition(".")
+    base = (stem or row["filename"]).removesuffix("-gvpl")
+    name = storage.sanitize_filename(f"{base}-gvpl.{ext}" if dot else f"{base}-gvpl")
+    saved = storage.save_upload(settings.data_dir, name, new_raw)
+    suffix = " (Geschäftsverteilungsplan bearbeitet)"
+    title = str(row.get("title") or doc.title or name)
+    new_row = {
+        "uuid": saved.uuid,
+        "title": title if title.endswith(suffix) else title + suffix,
+        "version": doc.version,
+        "format": doc.source_format,
+        "filename": name,
+        "sha256": saved.sha256,
+        "size": saved.size,
+        "uploaded_at": db.utcnow(),
+        "unit_count": doc.unit_count,
+        "position_count": doc.position_count,
+        "status": "entwurf",
+        "storage_path": saved.storage_path,
+    }
+    db.insert_document(get_conn(request), new_row)
+    cleanup_storage(request)
+    return JSONResponse(status_code=201, content={"created": [_summary(new_row, settings)], "notes": notes})
 
 
 @router.delete("/documents/{uuid}")

@@ -250,3 +250,21 @@ def test_api_speichert_zelle_als_neue_version(tmp_path) -> None:
     assert (cell["label"], cell["responsible"]) == ("Geändert", "Max Beispiel")
     old = client.get(f"/api/documents/{uuid}", headers=_basic("ed", "editor-pass-1")).json()
     assert next(c for c in old["matrix"]["cells"] if c["row"] == "sc-a")["label"].startswith("Schnittstellen")
+
+
+def test_matrix_doppelte_ids_linear() -> None:
+    """Advisor W45: _finish_matrix zaehlte doppelte IDs quadratisch (20 000 Einheiten: 3,2 s)."""
+    import json as _json
+    import time
+
+    from app.parsers import parse_document as _parse
+
+    kids = [{"id": f"u{i}", "name": "x"} for i in range(40000)] + [{"id": "u0", "name": "dup"}]
+    data = {
+        "organisations": [{"id": "r", "isMainOrganisation": True, "name": "R", "departments": kids}],
+        "matrix": {"owner": "r", "rows": ["u1"], "columns": ["u2"]},
+    }
+    raw = _json.dumps(data).encode()
+    t0 = time.perf_counter()
+    _parse("x.json", raw)
+    assert time.perf_counter() - t0 < 6.0

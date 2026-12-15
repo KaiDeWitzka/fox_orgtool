@@ -9,8 +9,8 @@ ohne Funde). Image `ghcr.io/kaidewitzka/fox_orgtool:1.1.4@sha256:2825f0df…49`.
 
 ## Laufende Welle
 
-- **W44 Fix TTL-Export bei doppelten IDs (D-89)**, Draft-PR offen. Kampagne GVPL nach KIRAS-Vorbild
-  (W39–W42) und Fix W43 abgeschlossen.
+- **W45 Geschäftsverteilungsplan bearbeiten, Server (D-90)**, Draft-PR offen (Go von Kai
+  2026-12-15). Danach W46: Oberfläche unter „Erstellen“ mit Sprung aus der Detailansicht.
 
 ## Offen
 
@@ -47,4 +47,5 @@ ohne Funde). Image `ghcr.io/kaidewitzka/fox_orgtool:1.1.4@sha256:2825f0df…49`.
 | W41   | Import aus KIRAS, Zeitstempel im Export (D-86)              | erledigt, #122              | `tests/test_kiras_import.py`, UI-DOM            |
 | W42   | Geschäftsverteilungsplan lesend über die API (D-87)         | erledigt, #123              | `tests/test_gvpl_api.py`, v1-Vertrag            |
 | W43   | Fix Download-Namen, Hänger bei doppelten IDs (D-88)         | erledigt, #124              | `tests/test_download_namen.py`, `…doppelte_ids` |
-| W44   | Fix TTL-Export bei doppelten IDs (D-89)                     | Draft-PR                    | `tests/test_ttl_doppelte_ids.py`                |
+| W44   | Fix TTL-Export bei doppelten IDs (D-89)                     | erledigt, #125              | `tests/test_ttl_doppelte_ids.py`                |
+| W45   | GVPL bearbeiten, Server (D-90)                              | Draft-PR                    | `tests/test_gvpl_bearbeiten.py`                 |

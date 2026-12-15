@@ -118,20 +118,7 @@ def to_json(doc: OrgDocument) -> bytes:
             ],
         }
     if doc.gvpl is not None:  # D-84: Geschaeftsverteilungsplan, Einheit nur als ID
-        gv = doc.gvpl
-        data["gvpl"] = {
-            "title": gv.title,
-            "asOf": gv.as_of,
-            "tasks": [
-                {
-                    "id": t.id,
-                    "unit": t.unit,
-                    "description": t.description,
-                    "subtasks": [{"id": st.id, "description": st.description} for st in t.subtasks],
-                }
-                for t in gv.tasks
-            ],
-        }
+        data["gvpl"] = gvpl_to_json(doc.gvpl)
     return (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
 
@@ -291,17 +278,34 @@ def _ttl_matrix(g: Graph, m: Matrix, by_id: dict[str, URIRef], base: str) -> Non
             g.add((cell, ORGT.zustaendig, Literal(c.responsible)))
 
 
-def _ttl_gvpl(g: Graph, gv: Gvpl, by_id: dict[str, URIRef], base: str) -> None:
+def gvpl_to_json(gv: Gvpl) -> dict[str, Any]:
+    """JSON-Block ``gvpl`` (D-84); gemeinsam fuer Export und Bearbeiten (D-90)."""
+    return {
+        "title": gv.title,
+        "asOf": gv.as_of,
+        "tasks": [
+            {
+                "id": t.id,
+                "unit": t.unit,
+                "description": t.description,
+                "subtasks": [{"id": st.id, "description": st.description} for st in t.subtasks],
+            }
+            for t in gv.tasks
+        ],
+    }
+
+
+def _ttl_gvpl(g: Graph, gv: Gvpl, by_id: dict[str, URIRef], base: str, plan: URIRef | None = None) -> None:
     """D-84: Aufgaben je Einheit mit Teilaufgaben, Reihenfolge ueber orgt:reihenfolge. Eine
     verwaiste Aufgabe (Einheit fehlt im Dokument) behaelt die ID als orgt:einheitKennung."""
-    ps = URIRef(base + "gvpl")
+    ps = plan if plan is not None else URIRef(base + "gvpl")  # D-90: bisheriger Ort beim Bearbeiten
     g.add((ps, RDF.type, ORGT.Geschaeftsverteilungsplan))
     if gv.title:
         g.add((ps, RDFS.label, Literal(gv.title, lang="de")))
     if gv.as_of:
         g.add((ps, DCTERMS.issued, Literal(gv.as_of)))
     for i, t in enumerate(gv.tasks, 1):
-        a = URIRef(f"{base}gvpl/aufgabe-{i}")
+        a = URIRef(f"{ps}/aufgabe-{i}")
         g.add((ps, ORGT.aufgabe, a))
         g.add((a, RDF.type, ORGT.Aufgabe))
         g.add((a, ORGT.reihenfolge, Literal(i)))
