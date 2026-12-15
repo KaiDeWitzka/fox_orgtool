@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Doku
+
+- Neue Seite [Dateiformate](docs/09-dateiformate.md) (W49, D-95): schematischer Aufbau von JSON, TTL und KIRAS an einem durchgehenden Beispiel, Zuordnungstabelle zwischen den Formaten und was beim Wechsel verloren geht. Die Beispiele prüft `tests/test_dateiformate_doku.py` gegen den echten Export. Veraltete Stelle zum KIRAS-Umfang in `08-organisationsmodell.md` korrigiert
+
 ### Behoben
 
 - KIRAS-Export enthält alle Einheiten des Organigramms (W48, D-94). Bisher standen nur Einheiten mit Aufgaben darin, ohne Geschäftsverteilungsplan war `units` leer. Einheiten ohne Aufgaben haben `tasks: null`, das KIRAS beim Vergleich auslässt; der Rundlauf Organigramm → KIRAS → Organigramm erhält so auch Einheiten ohne Aufgaben (Leitung, Stäbe und weitere Organisationen kommen als Referat unter der Wurzel zurück). Gleichnamige Einheiten bekommen nur unter Einheiten mit Aufgaben einen Zusatz. Hinweis im Export-Menü angepasst

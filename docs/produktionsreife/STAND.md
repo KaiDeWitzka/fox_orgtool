@@ -8,8 +8,8 @@ KIRAS). Image-Digest und Runtipi-Store `foxhole` trägt der Maintainer nach. Vor
 
 ## Laufende Welle
 
-- **W48 Fix KIRAS-Export mit allen Einheiten (D-94)**, Draft-PR: Bisher fehlten Einheiten ohne
-  Aufgaben, ohne Geschäftsverteilungsplan war die Datei leer (Kai, 2026-12-15).
+- **W49 Doku Dateiformate (D-95)**, Draft-PR: neue Seite `docs/09-dateiformate.md` mit Aufbau
+  von JSON, TTL und KIRAS; Beispiele per Test gegen den Export geprüft.
 
 ## Offen
 
@@ -28,26 +28,27 @@ KIRAS). Image-Digest und Runtipi-Store `foxhole` trägt der Maintainer nach. Vor
 
 ## Wellen-Log (ab W28; W0–W27 im Archiv)
 
-| Welle | Thema                                                       | Status                      | Nachweis                                        |
-| ----- | ----------------------------------------------------------- | --------------------------- | ----------------------------------------------- |
-| W28   | Reihenfolge und Farbe je Kästchen, Querbeziehungen (D-73)   | erledigt, #95, v1.0.8       | `tests/test_darstellung.py`, UI-DOM             |
-| W29   | Pseudonym-Vorlage, Klartext für Leitungsposten (D-74)       | erledigt, #96, v1.0.8       | `tests/test_pseudonym*.py`, UI-DOM              |
-| W30   | Matrix-Organisation als Raster (D-75)                       | erledigt, #100/#101, v1.1.0 | `tests/test_matrix*.py`, UI-DOM                 |
-| W31   | Online-Hilfe `/help` (D-76)                                 | erledigt, #103, v1.1.1      | `tests/test_help.py`                            |
-| W32   | Matrix-Dokument öffnet in der Matrix-Ansicht (D-77)         | erledigt, #104, v1.1.1      | UI-DOM                                          |
-| W33   | Assistent: Matrix-Organisation wählbar (D-78)               | erledigt, #106/#110, v1.1.2 | `tests/test_wizard.py`, UI-DOM                  |
-| W34   | Zwei Handbücher: Benutzer und Technik, de + en (D-79)       | erledigt, #107/#112, v1.1.2 | `tests/test_docs.py`, `tests/test_help.py`      |
-| W35   | Kopfzeile einzeilig, Compose mit allen Einstellungen (D-80) | erledigt, #109, v1.1.3      | `tests/test_kopfzeile.py`, `tests/test_docs.py` |
-| W36   | Assistent: Matrix-Raster zum Anhaken (D-81)                 | erledigt, #111, v1.1.3      | UI-DOM                                          |
-| W37   | Deutsche Oberfläche siezt durchgehend (D-82)                | erledigt, #113, v1.1.3      | `tests/test_anrede.py`                          |
-| W38   | Aufgaben in Matrix-Zellen (D-83)                            | erledigt, #116, v1.1.4      | `tests/test_matrix_aufgaben.py`, UI-DOM         |
-| W39   | Geschäftsverteilungsplan im Datenmodell (D-84)              | erledigt, #120, v1.2.0      | `tests/test_gvpl.py`, UI-DOM                    |
-| W40   | Export für KIRAS (D-85)                                     | erledigt, #121, v1.2.0      | `tests/test_kiras_export.py`, UI-DOM            |
-| W41   | Import aus KIRAS, Zeitstempel im Export (D-86)              | erledigt, #122, v1.2.0      | `tests/test_kiras_import.py`, UI-DOM            |
-| W42   | Geschäftsverteilungsplan lesend über die API (D-87)         | erledigt, #123, v1.2.0      | `tests/test_gvpl_api.py`, v1-Vertrag            |
-| W43   | Fix Download-Namen, Hänger bei doppelten IDs (D-88)         | erledigt, #124, v1.2.0      | `tests/test_download_namen.py`, `…doppelte_ids` |
-| W44   | Fix TTL-Export bei doppelten IDs (D-89)                     | erledigt, #125, v1.2.0      | `tests/test_ttl_doppelte_ids.py`                |
-| W45   | GVPL bearbeiten, Server (D-90)                              | erledigt, #126, v1.2.0      | `tests/test_gvpl_bearbeiten.py`                 |
-| W46   | GVPL bearbeiten, Oberfläche (D-91)                          | erledigt, #127, v1.2.0      | UI-DOM                                          |
-| W47   | Doku-Stand: STAND und HANDOVER nachgeführt (D-93)           | erledigt, #129              | `tests/test_docs.py`                            |
-| W48   | Fix KIRAS-Export mit allen Einheiten (D-94)                 | Draft-PR                    | `tests/test_kiras_export.py`, Rundlauf          |
+| Welle | Thema                                                       | Status                                              | Nachweis                                        |
+| ----- | ----------------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------- |
+| W28   | Reihenfolge und Farbe je Kästchen, Querbeziehungen (D-73)   | erledigt, #95, v1.0.8                               | `tests/test_darstellung.py`, UI-DOM             |
+| W29   | Pseudonym-Vorlage, Klartext für Leitungsposten (D-74)       | erledigt, #96, v1.0.8                               | `tests/test_pseudonym*.py`, UI-DOM              |
+| W30   | Matrix-Organisation als Raster (D-75)                       | erledigt, #100/#101, v1.1.0                         | `tests/test_matrix*.py`, UI-DOM                 |
+| W31   | Online-Hilfe `/help` (D-76)                                 | erledigt, #103, v1.1.1                              | `tests/test_help.py`                            |
+| W32   | Matrix-Dokument öffnet in der Matrix-Ansicht (D-77)         | erledigt, #104, v1.1.1                              | UI-DOM                                          |
+| W33   | Assistent: Matrix-Organisation wählbar (D-78)               | erledigt, #106/#110, v1.1.2                         | `tests/test_wizard.py`, UI-DOM                  |
+| W34   | Zwei Handbücher: Benutzer und Technik, de + en (D-79)       | erledigt, #107/#112, v1.1.2                         | `tests/test_docs.py`, `tests/test_help.py`      |
+| W35   | Kopfzeile einzeilig, Compose mit allen Einstellungen (D-80) | erledigt, #109, v1.1.3                              | `tests/test_kopfzeile.py`, `tests/test_docs.py` |
+| W36   | Assistent: Matrix-Raster zum Anhaken (D-81)                 | erledigt, #111, v1.1.3                              | UI-DOM                                          |
+| W37   | Deutsche Oberfläche siezt durchgehend (D-82)                | erledigt, #113, v1.1.3                              | `tests/test_anrede.py`                          |
+| W38   | Aufgaben in Matrix-Zellen (D-83)                            | erledigt, #116, v1.1.4                              | `tests/test_matrix_aufgaben.py`, UI-DOM         |
+| W39   | Geschäftsverteilungsplan im Datenmodell (D-84)              | erledigt, #120, v1.2.0                              | `tests/test_gvpl.py`, UI-DOM                    |
+| W40   | Export für KIRAS (D-85)                                     | erledigt, #121, v1.2.0                              | `tests/test_kiras_export.py`, UI-DOM            |
+| W41   | Import aus KIRAS, Zeitstempel im Export (D-86)              | erledigt, #122, v1.2.0                              | `tests/test_kiras_import.py`, UI-DOM            |
+| W42   | Geschäftsverteilungsplan lesend über die API (D-87)         | erledigt, #123, v1.2.0                              | `tests/test_gvpl_api.py`, v1-Vertrag            |
+| W43   | Fix Download-Namen, Hänger bei doppelten IDs (D-88)         | erledigt, #124, v1.2.0                              | `tests/test_download_namen.py`, `…doppelte_ids` |
+| W44   | Fix TTL-Export bei doppelten IDs (D-89)                     | erledigt, #125, v1.2.0                              | `tests/test_ttl_doppelte_ids.py`                |
+| W45   | GVPL bearbeiten, Server (D-90)                              | erledigt, #126, v1.2.0                              | `tests/test_gvpl_bearbeiten.py`                 |
+| W46   | GVPL bearbeiten, Oberfläche (D-91)                          | erledigt, #127, v1.2.0                              | UI-DOM                                          |
+| W47   | Doku-Stand: STAND und HANDOVER nachgeführt (D-93)           | erledigt, #129                                      | `tests/test_docs.py`                            |
+| W48   | Fix KIRAS-Export mit allen Einheiten (D-94)                 | erledigt, #130 (Commit-Titel versehentlich wie W47) | `tests/test_kiras_export.py`, Rundlauf          |
+| W49   | Doku Dateiformate JSON, TTL, KIRAS (D-95)                   | Draft-PR                                            | `tests/test_dateiformate_doku.py`               |

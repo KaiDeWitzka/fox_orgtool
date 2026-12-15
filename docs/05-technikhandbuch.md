@@ -258,7 +258,9 @@ curl -sS $A "$B/api/v1/documents/<uuid>/report"
 
 Eingelesen werden JSON-Exporte und RDF in Turtle (W3C ORG-Ontologie), außerdem PDF. Das
 vollständige Datenmodell mit allen optionalen Feldern steht in
-[Organisationsmodell und Datenformat](08-organisationsmodell.md). Für den Betrieb wichtig:
+[Organisationsmodell und Datenformat](08-organisationsmodell.md), den schematischen Aufbau von
+JSON, TTL und KIRAS mit Beispiel und Zuordnungstabelle zeigt [Dateiformate](09-dateiformate.md).
+Für den Betrieb wichtig:
 
 - **IDs:** Jede Einheit sollte eine eigene, eindeutige `id` haben (TTL: eindeutige URI).
   Ersatz-IDs für Einheiten ohne `id` können sich wiederholen; Darstellung anpassen, Matrix und

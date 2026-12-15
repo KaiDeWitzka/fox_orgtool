@@ -68,7 +68,7 @@ pseudonymization, approval workflow with roles) are planned as waves W2–W8 in
 - [Technical manual](docs/05-technikhandbuch.en.md) for installation, operation, configuration and interfaces · [Technikhandbuch (de)](docs/05-technikhandbuch.md)
 - [Security](docs/03-sicherheit.md) · [Privacy](docs/04-datenschutz.md)
 - [Architecture](docs/06-architektur.md) · [Decisions](docs/entscheidungen.md)
-- [Organisation model of German public administration (de)](docs/08-organisationsmodell.md)
+- [Organisation model of German public administration (de)](docs/08-organisationsmodell.md) · [File formats JSON, TTL and KIRAS (de)](docs/09-dateiformate.md)
 - [Contributing](CONTRIBUTING.md) · [Security Policy](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 ## License
