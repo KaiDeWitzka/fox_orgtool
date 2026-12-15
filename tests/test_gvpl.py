@@ -217,3 +217,47 @@ def test_aufgabe_ohne_text_eine_teilaufgabe_singular() -> None:
         "x.json", _raw([{"unit": "org-1-11-1", "description": "", "subtasks": [{"description": "a"}]}])
     )
     assert any("mit 1 Teilaufgabe weg" in i for i in doc.gvpl_issues), doc.gvpl_issues
+
+
+def _dauer(fn: Any) -> float:
+    import time
+
+    t = time.perf_counter()
+    fn()
+    return time.perf_counter() - t
+
+
+def test_doppelte_einheiten_ids_linear() -> None:
+    """Die Pruefung auf doppelte Einheiten-IDs darf nicht quadratisch werden (jeder Upload).
+    40 000 Einheiten: quadratisch rund 12 s, linear unter 2 s; Schwelle mit Abstand fuer CI."""
+    kids = [{"id": f"u{i}", "name": "x"} for i in range(40000)] + [{"id": "u0", "name": "dup"}]
+    data = {
+        "organisations": [{"id": "r", "isMainOrganisation": True, "name": "R", "departments": kids}],
+        "gvpl": {"tasks": [{"unit": "u0", "description": "t"}]},
+    }
+    raw = json.dumps(data).encode()
+    out: dict[str, Any] = {}
+    assert _dauer(lambda: out.update(doc=parse_document("x.json", raw))) < 6.0
+    assert any("nicht eindeutig" in i for i in out["doc"].gvpl_issues)
+
+
+def test_id_vergabe_linear() -> None:
+    """Advisor W45: fehlende IDs durften nicht bei jeder Aufgabe bzw. Teilaufgabe von vorn
+    hochzaehlen (1000 x 200 Teilaufgaben ohne ID: vorher 3,1 s). Gezaehlt werden Nachschlaege
+    statt Sekunden, damit der Test auf jedem Rechner gleich ausfaellt."""
+    from app.parsers import _gvpl_unique
+
+    class Zaehler(set[str]):
+        hits = 0
+
+        def __contains__(self, item: object) -> bool:
+            Zaehler.hits += 1
+            return super().__contains__(item)
+
+    seen, taken, nxt = Zaehler(), Zaehler(), {}
+    ids = [_gvpl_unique("", seen, taken, "a-", nxt)[0] for _ in range(2000)]
+    assert ids[0] == "a-1" and ids[-1] == "a-2000" and len(set(ids)) == 2000
+    assert Zaehler.hits < 3 * 2 * 2000  # linear; ohne Zaehler je Praefix rund 4 Millionen
+    tasks = [{"unit": "org-1-11-1", "description": "x", "subtasks": [{"description": "s"}] * 200} for _ in range(50)]
+    gv = parse_document("x.json", _raw(tasks)).gvpl
+    assert gv is not None and gv.tasks[-1].id == "a-50" and gv.tasks[-1].subtasks[-1].id == "a-50.200"

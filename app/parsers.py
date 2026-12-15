@@ -11,6 +11,7 @@ Namespace-URIs werden ueber lokale Namen aufgeloest, damit beliebige Basis-URIs
 
 import json
 import re
+from collections import Counter
 from typing import Any
 
 from rdflib import Graph, Literal, Namespace
@@ -118,7 +119,7 @@ def _finish_matrix(doc: OrgDocument) -> OrgDocument:
         return doc
     issues = doc.matrix_issues
     all_ids = [u.id for u in doc.iter_units()]
-    dupes = {i for i in all_ids if all_ids.count(i) > 1} if len(set(all_ids)) != len(all_ids) else set()
+    dupes = {i for i, n in Counter(all_ids).items() if n > 1}  # linear (Advisor W45)
     units = {u.id: u for u in doc.iter_units()}
     parent: dict[str, str] = {c.id: u.id for u in doc.iter_units() for c in u.children}
 
@@ -258,14 +259,20 @@ def _gvpl_text(value: str, where: str, issues: list[str]) -> str:
     return t
 
 
-def _gvpl_unique(wanted: str, seen: set[str], taken: set[str], prefix: str) -> tuple[str, bool]:
-    """Eindeutige ID: ``wanted``, solange sie frei ist, sonst ``prefix<n>``. Zweiter Wert: ersetzt?"""
+def _gvpl_unique(
+    wanted: str, seen: set[str], taken: set[str], prefix: str, nxt: dict[str, int] | None = None
+) -> tuple[str, bool]:
+    """Eindeutige ID: ``wanted``, solange sie frei ist, sonst ``prefix<n>``. Zweiter Wert: ersetzt?
+    ``nxt`` merkt je Praefix, bis wohin alles belegt ist (die Mengen wachsen nur), damit viele
+    fehlende IDs linear bleiben (Advisor W45: vorher 1000 x 200 Teilaufgaben ohne ID 3,1 s)."""
     if wanted and wanted not in seen:
         seen.add(wanted)
         return wanted, False
-    n = 0
+    n = nxt.get(prefix, 0) if nxt is not None else 0
     while f"{prefix}{n + 1}" in taken or f"{prefix}{n + 1}" in seen:
         n += 1
+    if nxt is not None:
+        nxt[prefix] = n + 1
     new = f"{prefix}{n + 1}"
     seen.add(new)
     taken.add(new)
@@ -279,13 +286,14 @@ def _gvpl_subtasks(t: Task, n: int, tid: str, issues: list[str]) -> list[Subtask
         raw = raw[:GVPL_MAX_SUBTASKS]
     seen: set[str] = set()
     taken = {s.id for s in raw if s.id}
+    nxt: dict[str, int] = {}
     out: list[Subtask] = []
     for k, sub in enumerate(raw, 1):
         desc = _gvpl_text(sub.description, f"Teilaufgabe {n}.{k}", issues)
         if not desc:
             issues.append(f"GVPL: Teilaufgabe {n}.{k} hat keinen Text und fällt weg")
             continue
-        sid, replaced = _gvpl_unique(sub.id, seen, taken, f"{tid}.")
+        sid, replaced = _gvpl_unique(sub.id, seen, taken, f"{tid}.", nxt)
         if replaced:
             issues.append(f"GVPL: Teilaufgaben-ID „{sub.id}“ ist in Aufgabe {n} doppelt und wird ersetzt")
         out.append(Subtask(id=sid, description=desc))
@@ -303,13 +311,14 @@ def _finish_gvpl(doc: OrgDocument) -> OrgDocument:
     issues = doc.gvpl_issues
     all_ids = [u.id for u in doc.iter_units()]
     units = set(all_ids)
-    dupes = {i for i in units if all_ids.count(i) > 1} if len(units) != len(all_ids) else set()
+    dupes = {i for i, n in Counter(all_ids).items() if n > 1}  # linear (Advisor/Messung W45)
     raw = g.tasks
     if len(raw) > GVPL_MAX_TASKS:
         issues.append(f"GVPL: mehr als {GVPL_MAX_TASKS} Aufgaben, die übrigen {len(raw) - GVPL_MAX_TASKS} fallen weg")
         raw = raw[:GVPL_MAX_TASKS]
     seen: set[str] = set()
     taken = {t.id for t in raw if t.id}
+    nxt: dict[str, int] = {}
     tasks: list[Task] = []
     for n, t in enumerate(raw, 1):
         desc = _gvpl_text(t.description, f"Aufgabe {n}", issues)
@@ -324,7 +333,7 @@ def _finish_gvpl(doc: OrgDocument) -> OrgDocument:
             issues.append(f"GVPL: Aufgabe {n} gehört zur Einheit „{t.unit}“, die es im Dokument nicht gibt (verwaist)")
         elif t.unit in dupes:
             issues.append(f"GVPL: Einheit „{t.unit}“ der Aufgabe {n} ist nicht eindeutig, die ID ist mehrfach vergeben")
-        tid, replaced = _gvpl_unique(t.id, seen, taken, "a-")
+        tid, replaced = _gvpl_unique(t.id, seen, taken, "a-", nxt)
         if replaced:
             issues.append(f"GVPL: Aufgaben-ID „{t.id}“ ist doppelt, Aufgabe {n} bekommt eine neue ID")
         tasks.append(Task(id=tid, unit=t.unit, description=desc, subtasks=_gvpl_subtasks(t, n, tid, issues)))
