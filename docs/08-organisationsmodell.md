@@ -347,6 +347,12 @@ wird zu einer Aufgabe ohne Teilaufgaben. Fehlerhafte Einträge fallen weg und we
 
 ### TTL
 
+**Export und IDs:** Die ID einer Einheit steckt im TTL im lokalen Namen ihrer URI
+(`…/einheit/<id>`). Kommt eine ID mehrfach vor oder ergeben zwei IDs denselben Kurznamen (`a b`
+und `a_b`), bekommt jede weitere Fundstelle einen Zusatz (`x-2`, `x-3` …), der keine vorhandene ID
+trifft. Verweise aus Beziehungen, Matrix und Geschäftsverteilungsplan zeigen auf die erste
+Fundstelle (D-89). Nach dem Einlesen sind die IDs damit eindeutig.
+
 Das Tool liest Prädikate über ihren lokalen Namen, der Namensraum ist frei wählbar
 (Beispiel: `orgt:` in `tests/fixtures/w17.ttl`). An der Einheit: `traeger`, `behoerdenstufe`,
 `bundesland`, `ags`, `rechtsform`, `ebenenLabel`, `kgstKennziffer`. Am Posten: `vertretung`,

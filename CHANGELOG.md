@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### W44: Fix TTL-Export bei doppelten IDs (D-89)
+
+- **Behoben:** `GET …/export?format=ttl` (auch mit `pseudo=1`) endete mit Serverfehler 500, wenn eine Einheiten-ID mehrfach vorkam oder zwei IDs denselben Kurznamen ergaben (`a b` und `a_b`). Jetzt bekommt jede weitere Fundstelle im TTL einen eindeutigen Zusatz (`x-2`, `x-3` …), der keine vorhandene ID trifft; Verweise aus Beziehungen, Matrix und Geschäftsverteilungsplan zeigen auf die erste Fundstelle wie überall im Tool (D-88)
+- Format-Doku `08-organisationsmodell.md` (Abschnitt TTL)
+- Tests: `tests/test_ttl_doppelte_ids.py` (9)
+
 ### W43: Fix Download-Namen und Hänger bei doppelten IDs (D-88)
 
 - **Behoben:** `GET …/metrics.csv` endete mit Serverfehler, wenn der Dateiname Zeichen außerhalb von Latin-1 enthielt (etwa „–“). Dasselbe galt für Datei, Export, SVG und PDF, wenn Titel oder Version solche Zeichen hatten. Alle Downloads nennen den Namen jetzt als ASCII-Ersatz in `filename` und vollständig in `filename*` (RFC 6266); Steuerzeichen, Anführungszeichen und Backslash fallen heraus
