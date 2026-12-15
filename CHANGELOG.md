@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.5] — 2026-12-12
+
 ### W46: Geschäftsverteilungsplan bearbeiten, Oberfläche (D-91)
 
 - **Neu:** Unter **Erstellen** gibt es den dritten Weg **Geschäftsverteilungsplan**: links die Einheiten mit der Zahl ihrer Aufgaben und einer Suche, rechts die Aufgaben der gewählten Einheit mit Teilaufgaben. Aufgaben anlegen, ändern, sortieren, einer anderen Einheit zuordnen und löschen; verwaiste Aufgaben in einem eigenen Abschnitt zum Neuzuordnen
