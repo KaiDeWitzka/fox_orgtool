@@ -255,7 +255,9 @@ curl -sS $A "$B/api/v1/documents/<uuid>/report"
 
 The app reads JSON exports and RDF in Turtle (W3C ORG ontology), as well as PDF. The full data
 model with all optional fields is described in
-[organisation model and data format](08-organisationsmodell.md). Important for operation:
+[organisation model and data format](08-organisationsmodell.md); the schematic structure of JSON,
+TTL and KIRAS with an example and a mapping table is in [file formats (de)](09-dateiformate.md).
+Important for operation:
 
 - **IDs:** every unit should have its own unique `id` (TTL: a unique URI). Substitute IDs for units
   without an `id` may repeat; adjusting the appearance, the matrix and the version compare need

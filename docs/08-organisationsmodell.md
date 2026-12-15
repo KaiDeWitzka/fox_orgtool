@@ -210,6 +210,9 @@ und im Bericht mit `traeger_unklar` markiert.
 
 ## 11. Datenformat (D-54)
 
+Den Grundaufbau der Formate (Gerüst, Beispiel, Zuordnung JSON ↔ TTL ↔ KIRAS) zeigt
+[Dateiformate](09-dateiformate.md). Dieser Abschnitt beschreibt die optionalen Zusatzfelder.
+
 Alle Felder sind optional. Dateien ohne sie bleiben gültig und sehen aus wie bisher. Die Werte
 werden so gespeichert, wie die Quelle sie liefert. Das Tool normiert sie nur zum Prüfen und für
 die Ebenen.
@@ -323,8 +326,8 @@ Eine verwaiste Aufgabe trägt statt `orgt:einheit` die ID als Literal `orgt:einh
 ordnet das Tool nach der URI, also alphabetisch (`aufgabe-10` vor `aufgabe-2`).
 Vollständig in `examples/gvpl-beispiel.json`.
 
-**Export für KIRAS (D-85):** `…/export?format=kiras` schreibt den GVPL im Format von KIRAS. Je
-Einheit mit Aufgaben entsteht ein Eintrag; `directorate_general_name` ist die nächste
+**Export für KIRAS (D-85):** `…/export?format=kiras` schreibt den GVPL im Format von KIRAS. Jede
+Einheit des Organigramms ergibt einen Eintrag, ohne Aufgaben mit `tasks: null` (D-94); `directorate_general_name` ist die nächste
 übergeordnete Einheit vom Typ Abteilung (Kommune: Amt oder Fachbereich), `directorate_name` die vom
 Typ Unterabteilung oder Referatsgruppe (Kommune: Abteilung, Fachdienst oder Sachgebiet). Es zählt
 der Typ bzw. das Ebenen-Label; Stäbe, Projektgruppen und Einheiten ohne Typ sind keine Ebene. Die
@@ -332,9 +335,7 @@ Einheit selbst zählt, wenn sie vom Typ dieser Ebene ist (eine Abteilung mit eig
 ein kommunales Sachgebiet aber nur mit Untereinheiten (D-86). `name` ist der Name der
 Hauptorganisation. Die Beschreibungen kommen aus
 `purpose`. Teilaufgaben werden zu `subtasks`; ohne Teilaufgaben steht `null`, weil KIRAS eine
-leere Liste als „keine Texte“ liest. Gleichnamige Einheiten bekommen das Kürzel als Zusatz (ist es
-nicht eindeutig, die ID), weil KIRAS Einheiten über den Namen führt; die Namen sind immer
-eindeutig. Im Kürzel (`abbreviation`) wird „/“ zu „-“. Verwaiste Aufgaben fehlen.
+leere Liste als „keine Texte“ liest. Gleichnamige Einheiten mit Aufgaben bekommen das Kürzel als Zusatz (ist es unter ihnen nicht eindeutig, die ID), weil KIRAS Einheiten über den Namen führt; Einheiten ohne Aufgaben behalten ihren Namen (D-94). Im Kürzel (`abbreviation`) wird „/“ zu „-“. Verwaiste Aufgaben fehlen.
 `last_exported` ist ein Zeitstempel in UTC im Format `2026-12-14T210533Z` (D-86).
 
 **Import aus KIRAS (D-86):** Eine KIRAS-Datei wird beim Hochladen als neues Organigramm

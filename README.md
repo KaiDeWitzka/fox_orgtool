@@ -72,7 +72,7 @@ Pseudonymisierung, Freigabeprozess mit Rollen) sind in
 - [Technikhandbuch](docs/05-technikhandbuch.md) für Installation, Betrieb, Konfiguration und Schnittstellen · [Technical manual (en)](docs/05-technikhandbuch.en.md)
 - [Sicherheit](docs/03-sicherheit.md) · [Datenschutz](docs/04-datenschutz.md)
 - [Architektur](docs/06-architektur.md) · [Entscheidungen](docs/entscheidungen.md)
-- [Organisationsmodell der Verwaltung](docs/08-organisationsmodell.md)
+- [Organisationsmodell der Verwaltung](docs/08-organisationsmodell.md) · [Dateiformate JSON, TTL und KIRAS](docs/09-dateiformate.md)
 - [Mitmachen (Contributing)](CONTRIBUTING.md) · [Security Policy](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 ## Lizenz
