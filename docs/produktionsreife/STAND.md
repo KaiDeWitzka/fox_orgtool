@@ -9,8 +9,8 @@ ohne Funde). Image `ghcr.io/kaidewitzka/fox_orgtool:1.1.4@sha256:2825f0df…49`.
 
 ## Laufende Welle
 
-- **W45 Geschäftsverteilungsplan bearbeiten, Server (D-90)**, Draft-PR offen (Go von Kai
-  2026-12-15). Danach W46: Oberfläche unter „Erstellen“ mit Sprung aus der Detailansicht.
+- **W46 Geschäftsverteilungsplan bearbeiten, Oberfläche (D-91)**, Draft-PR offen. Mit W45 ist
+  „GVPL bearbeiten“ (Server und Oberfläche) vollständig.
 
 ## Offen
 
@@ -48,4 +48,5 @@ ohne Funde). Image `ghcr.io/kaidewitzka/fox_orgtool:1.1.4@sha256:2825f0df…49`.
 | W42   | Geschäftsverteilungsplan lesend über die API (D-87)         | erledigt, #123              | `tests/test_gvpl_api.py`, v1-Vertrag            |
 | W43   | Fix Download-Namen, Hänger bei doppelten IDs (D-88)         | erledigt, #124              | `tests/test_download_namen.py`, `…doppelte_ids` |
 | W44   | Fix TTL-Export bei doppelten IDs (D-89)                     | erledigt, #125              | `tests/test_ttl_doppelte_ids.py`                |
-| W45   | GVPL bearbeiten, Server (D-90)                              | Draft-PR                    | `tests/test_gvpl_bearbeiten.py`                 |
+| W45   | GVPL bearbeiten, Server (D-90)                              | erledigt, #126              | `tests/test_gvpl_bearbeiten.py`                 |
+| W46   | GVPL bearbeiten, Oberfläche (D-91)                          | Draft-PR                    | UI-DOM                                          |

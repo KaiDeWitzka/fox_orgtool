@@ -107,7 +107,8 @@ Bereich. Wer die Adresse öffnet und angemeldet ist, sieht denselben Stand im se
 - **Aufgaben:** Enthält die Datei einen Geschäftsverteilungsplan, zeigt die Detailansicht unter
   **Aufgaben (Geschäftsverteilungsplan)** die Aufgaben der Einheit mit ihren Teilaufgaben.
   Aufgaben, deren Einheit im Organigramm fehlt (etwa nach einer Umorganisation), gehen nicht
-  verloren: Der Bericht meldet sie, damit Sie sie neu zuordnen können.
+  verloren: Der Bericht meldet sie, damit Sie sie neu zuordnen können. Mit **Aufgaben bearbeiten**
+  geht es direkt zum Bearbeiten (Abschnitt 13).
 - **Reihenfolge:** Untereinheiten stehen nach Kürzel sortiert („DS I 2“ vor „DS I 10“), sofern
   niemand eine eigene Reihenfolge festgelegt hat (Abschnitt 8).
 - **Ebenen im Baum:** Jede Ebene hat ihre eigene Zeile: Leitung, Staatssekretär:innen,
@@ -266,7 +267,8 @@ gestrichelt für verschoben, blau für geändert. Entfernte Einheiten stehen nur
 
 ## 13. Organigramm erstellen
 
-Der Bereich **Erstellen** bietet zwei Wege.
+Der Bereich **Erstellen** bietet zwei Wege, ein Organigramm anzulegen, und einen dritten für den
+Geschäftsverteilungsplan.
 
 **Mit dem Assistenten** entsteht ein Organigramm ohne Vorlage, in fünf Schritten:
 
@@ -306,6 +308,29 @@ Seite verwirft sie.
 
 Personen übernimmt das Werkzeug nur aus festen Stellen im Kasten, etwa der fetten Zeile mit
 Amtsbezeichnung.
+
+### Geschäftsverteilungsplan bearbeiten
+
+Unter **Geschäftsverteilungsplan** legen Sie die Aufgaben der Einheiten an und ändern sie. Am
+schnellsten geht es aus der Detailansicht einer Einheit mit **Aufgaben bearbeiten** (bzw.
+**Aufgaben anlegen**, wenn sie noch keine hat): Das Werkzeug öffnet diesen Bereich mit der Einheit.
+
+- **Links** stehen alle Einheiten mit der Zahl ihrer Aufgaben; **Einheit suchen** filtert die
+  Liste. **Rechts** stehen die Aufgaben der gewählten Einheit mit ihren Teilaufgaben.
+- **Aufgabe hinzufügen** und **Teilaufgabe hinzufügen** legen ein neues Feld an, der Cursor steht
+  gleich darin. **Nach oben** und **Nach unten** sortieren; das geht auch per Tastatur, der Fokus
+  bleibt auf dem Knopf.
+- Über **Einheit** ordnen Sie eine Aufgabe einer anderen Einheit zu. **Löschen** fragt einmal nach:
+  Erst der zweite Druck löscht.
+- **Verwaiste Aufgaben**, deren Einheit im Organigramm fehlt, stehen in einem eigenen Abschnitt.
+  Ordnen Sie sie einer Einheit zu oder löschen Sie sie.
+- **Prüfen** zeigt, ob der Plan so gespeichert werden kann. **Als Entwurf speichern** legt ihn als
+  neuen Stand im Verlauf an (Status Entwurf, Freigabe wie gewohnt); das Original bleibt
+  unverändert. **Änderungen verwerfen** lädt den gespeicherten Stand neu.
+- Solange Änderungen nicht gespeichert sind, lässt sich das Organigramm oben nicht wechseln.
+
+Bearbeiten dürfen Bearbeiter und Admins. Organigramme aus einem PDF übernehmen Sie dafür zuerst als
+JSON oder TTL (**Aus PDF**).
 
 ## 14. Datei im Editor bearbeiten
 

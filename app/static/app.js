@@ -997,6 +997,12 @@
       }
       aside.appendChild(ol);
     }
+    if (state.doc && canEditGvpl(state.doc.source_format)) {
+      // D-91: Sprung in Erstellen > Geschaeftsverteilungsplan mit dieser Einheit (Kai)
+      const go = mk("button", { type: "button", className: "btn small", id: "detail-edit-tasks" }, t(gvplTasks.length ? "gvpl_edit_unit" : "gvpl_add_unit"));
+      go.addEventListener("click", () => goGvpl(unit.id).catch(() => {}));
+      aside.appendChild(go);
+    }
     const rels = (state.doc && state.doc.relations) || [];
     const mine = rels.filter((r) => r.source === unit.id || r.target === unit.id);
     if (mine.length) {
@@ -1900,6 +1906,7 @@
     $("#create-mode-pdf").addEventListener("click", () => setCreateMode("pdf"));
     $("#create-mode-wiz").addEventListener("click", () => setCreateMode("wiz"));
     wireWizard();
+    wireGvpl();
     $("#import-run").addEventListener("click", () => runImport().catch(() => {}));
     $("#import-save").addEventListener("click", () => saveImport(false).catch(() => {}));
     $("#import-save-embedded").addEventListener("click", () => saveImport(true).catch(() => {}));
@@ -1935,6 +1942,16 @@
     if (want && pdfs.some((d) => d.uuid === want)) sel.value = want;
     state.importDoc = sel.value || null;
     if (state.createMode === "wiz") openWizard().catch(() => {});
+    if (state.createMode === "gvpl" && !(state.ge && state.ge.dirty)) {
+      const wasNone = state.ge && state.ge.roKey === "gvpl_ro_none";
+      const uuid = loadGvplDocs();
+      if (wasNone && uuid) {
+        // Advisor W46: nach dem ersten Hochladen den Hinweis „kein Organigramm“ durch den Editor ersetzen
+        state.ge = null;
+        $("#gvpl-readonly").hidden = true;
+        openGvpl(uuid).catch(() => {});
+      }
+    }
   }
 
   async function openImport(uuid) {
@@ -2278,13 +2295,19 @@
     return lab;
   }
 
-  function setCreateMode(mode) {
+  function setCreateMode(mode, open = true) {
     state.createMode = mode;
     $("#create-mode-pdf").setAttribute("aria-pressed", String(mode === "pdf"));
     $("#create-mode-wiz").setAttribute("aria-pressed", String(mode === "wiz"));
+    $("#create-mode-gvpl").setAttribute("aria-pressed", String(mode === "gvpl"));
     $("#create-pdf").hidden = mode !== "pdf";
     $("#create-wiz").hidden = mode !== "wiz";
+    $("#create-gvpl").hidden = mode !== "gvpl";
     if (mode === "wiz") openWizard().catch(() => {});
+    if (mode === "gvpl" && open && !(state.ge && state.ge.dirty)) {
+      const uuid = loadGvplDocs();
+      if (!state.ge || state.ge.uuid !== uuid) openGvpl(uuid).catch((e) => geStatus(String(e.message || e), "err"));
+    }
   }
 
   async function openWizard() {
@@ -3073,6 +3096,465 @@
     }
   }
 
+  // --- Erstellen: Geschaeftsverteilungsplan bearbeiten (D-91; Server D-90) ---------------
+  // Der ganze Plan liegt im Browser (state.ge) und geht beim Pruefen/Speichern komplett an den
+  // Server. Alles Dynamische entsteht ueber mk/textContent, nie als HTML.
+  let geKeySeq = 0;
+  const geKey = () => "k" + ++geKeySeq;
+
+  function canEditGvpl(fmt) {
+    if (fmt !== "json" && fmt !== "ttl") return false;
+    return !state.role || state.role === "editor" || state.role === "admin";
+  }
+
+  function geStatus(text, cls) {
+    const st = $("#gvpl-status");
+    st.className = "status" + (cls ? " " + cls : "");
+    st.textContent = text;
+  }
+
+  function loadGvplDocs() {
+    const sel = $("#gvpl-doc");
+    const docs = state.docs.filter((d) => d.format === "json" || d.format === "ttl");
+    sel.replaceChildren();
+    for (const d of docs) sel.appendChild(mk("option", { value: d.uuid }, docLabel(d)));
+    const want = (state.ge && state.ge.uuid) || state.current;
+    if (want && docs.some((d) => d.uuid === want)) sel.value = want;
+    if (!docs.length) {
+      // Advisor W46: ohne passendes Dokument erklaeren, warum nichts zu sehen ist
+      state.ge = { uuid: null, readonly: true, roKey: "gvpl_ro_none" };
+      $("#gvpl-readonly").hidden = false;
+      $("#gvpl-readonly").textContent = t("gvpl_ro_none");
+      $("#gvpl-editor").hidden = true;
+    }
+    return sel.value || null;
+  }
+
+  function flattenUnits(doc) {
+    const out = [];
+    const walk = (u, path) => {
+      const here = [...path, u.name || u.id];
+      out.push({ id: u.id, name: u.name || u.id, path: here, depth: path.length });
+      for (const c of u.children || []) walk(c, here);
+    };
+    for (const r of doc.organisations || []) walk(r, []);
+    const seen = new Set();
+    return out.filter((u) => (seen.has(u.id) ? false : seen.add(u.id))); // erste Fundstelle wie find (D-88)
+  }
+
+  async function openGvpl(uuid, unitId) {
+    if (!uuid) {
+      $("#gvpl-editor").hidden = true;
+      return;
+    }
+    geStatus("…");
+    const doc = await apiJson(`/api/documents/${encodeURIComponent(uuid)}`);
+    const ro = $("#gvpl-readonly");
+    if (!canEditGvpl(doc.source_format)) {
+      const roKey = doc.source_format === "json" || doc.source_format === "ttl" ? "gvpl_ro_role" : "gvpl_ro_format";
+      ro.hidden = false;
+      ro.textContent = t(roKey);
+      $("#gvpl-editor").hidden = true;
+      state.ge = { uuid, readonly: true, roKey };
+      geStatus("");
+      return;
+    }
+    ro.hidden = true;
+    const units = flattenUnits(doc);
+    const gv = doc.gvpl || { title: "", as_of: "", tasks: [] };
+    const tasks = (gv.tasks || []).map((x) => ({
+      _k: geKey(),
+      id: x.id,
+      unit: x.unit,
+      description: x.description,
+      subtasks: (x.subtasks || []).map((s) => ({ _k: geKey(), id: s.id, description: s.description })),
+    }));
+    const ids = new Set(units.map((u) => u.id));
+    const first = units.find((u) => tasks.some((x) => x.unit === u.id)) || units[0];
+    state.ge = {
+      uuid,
+      units,
+      ids,
+      title: gv.title || "",
+      asOf: gv.as_of || "",
+      tasks,
+      sel: unitId && ids.has(unitId) ? unitId : first && first.id,
+      dirty: false,
+      armed: null,
+    };
+    $("#gvpl-title").value = state.ge.title;
+    $("#gvpl-asof").value = state.ge.asOf;
+    $("#gvpl-search").value = "";
+    $("#gvpl-notes").hidden = true;
+    $("#gvpl-editor").hidden = false;
+    geStatus("");
+    renderGvpl();
+  }
+
+  function geDirty() {
+    state.ge.dirty = true;
+    $("#gvpl-doc").disabled = true; // Wechsel erst nach Speichern oder Verwerfen
+  }
+
+  function renderGvplUnits() {
+    const ge = state.ge;
+    const q = $("#gvpl-search").value.trim().toLowerCase();
+    const ul = $("#gvpl-unit-list");
+    ul.replaceChildren();
+    for (const u of ge.units) {
+      if (q && !u.name.toLowerCase().includes(q)) continue;
+      const n = ge.tasks.filter((x) => x.unit === u.id).length;
+      const li = mk("li");
+      const b = mk("button", { type: "button", className: "gvpl-unit", "aria-pressed": String(u.id === ge.sel), "data-unit": u.id });
+      b.style.paddingInlineStart = 0.5 + u.depth * 0.9 + "rem";
+      b.appendChild(mk("span", {}, u.name));
+      if (n) {
+        const c = mk("span", { className: "gvpl-count" }, String(n));
+        c.appendChild(mk("span", { className: "visually-hidden" }, " " + t("gvpl_count_tail")));
+        b.appendChild(c);
+      }
+      b.addEventListener("click", () => {
+        ge.sel = u.id;
+        ge.armed = null;
+        renderGvpl();
+        $("#gvpl-unit-h").focus();
+      });
+      li.appendChild(b);
+      ul.appendChild(li);
+    }
+  }
+
+  function geMove(list, item, delta, same) {
+    // innerhalb derselben Gruppe (same) mit dem Nachbarn tauschen
+    const idx = list.indexOf(item);
+    let j = idx + delta;
+    while (j >= 0 && j < list.length && !same(list[j])) j += delta;
+    if (j < 0 || j >= list.length) return false;
+    [list[idx], list[j]] = [list[j], list[idx]];
+    return true;
+  }
+
+  function geButton(label, act, key, onClick, extra) {
+    const b = mk("button", { type: "button", className: "btn small", "data-act": act, "data-key": key, ...(extra || {}) }, label);
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  function geRerender(focusKey, focusAct) {
+    renderGvpl();
+    const el = focusKey && document.querySelector(`#create-gvpl [data-key="${focusKey}"][data-act="${focusAct}"]`);
+    if (el && !el.disabled) el.focus();
+    else if (focusKey) {
+      const alt = document.querySelector(`#create-gvpl [data-key="${focusKey}"][data-act="desc"]`);
+      if (alt) alt.focus();
+    }
+  }
+
+  function geDelete(btn, key, onDelete, focusAfter) {
+    const ge = state.ge;
+    if (ge.armed !== key) {
+      ge.armed = key; // nur ein Knopf ist scharf: neu zeichnen setzt die anderen zurueck
+      geRerender(key, "del");
+      geStatus(t("gvpl_delete_hint"));
+      return;
+    }
+    ge.armed = null;
+    onDelete();
+    geDirty();
+    geStatus(t("gvpl_deleted"));
+    renderGvpl();
+    const next = focusAfter();
+    if (next) next.focus();
+  }
+
+  function renderTask(task, n, orphan) {
+    const ge = state.ge;
+    const li = mk("li", { className: "gvpl-task", "data-task": task._k });
+    const name = t("gvpl_task_n").replace("{n}", String(n));
+    const lab = mk("label", { className: "gvpl-label" });
+    lab.appendChild(mk("span", {}, name));
+    const ta = mk("textarea", { rows: "2", maxlength: "2000", "data-key": task._k, "data-act": "desc" });
+    ta.value = task.description;
+    ta.addEventListener("input", () => {
+      task.description = ta.value;
+      geDirty();
+    });
+    lab.appendChild(ta);
+    li.appendChild(lab);
+    const row = mk("div", { className: "btn-row gvpl-actions" });
+    const same = (x) => x.unit === task.unit;
+    const group = ge.tasks.filter(same);
+    const pos = group.indexOf(task);
+    row.appendChild(
+      geButton(t("gvpl_up"), "up", task._k, () => {
+        if (geMove(ge.tasks, task, -1, same)) geDirty();
+        geRerender(task._k, "up");
+      }, { "aria-label": t("gvpl_up_label").replace("{name}", name), disabled: orphan || pos === 0 }),
+    );
+    row.appendChild(
+      geButton(t("gvpl_down"), "down", task._k, () => {
+        if (geMove(ge.tasks, task, 1, same)) geDirty();
+        geRerender(task._k, "down");
+      }, { "aria-label": t("gvpl_down_label").replace("{name}", name), disabled: orphan || pos === group.length - 1 }),
+    );
+    const mv = mk("label", { className: "inline" });
+    mv.appendChild(mk("span", {}, t("gvpl_move")));
+    const sel = mk("select", { "data-key": task._k, "data-act": "unit" });
+    if (orphan) sel.appendChild(mk("option", { value: "" }, t("gvpl_choose")));
+    for (const u of ge.units) sel.appendChild(mk("option", { value: u.id }, u.path.join(" › ")));
+    sel.value = orphan ? "" : task.unit;
+    sel.addEventListener("change", () => {
+      if (!sel.value) return;
+      ge.tasks.splice(ge.tasks.indexOf(task), 1);
+      let at = -1;
+      ge.tasks.forEach((x, i) => {
+        if (x.unit === sel.value) at = i;
+      });
+      task.unit = sel.value;
+      ge.tasks.splice(at === -1 ? ge.tasks.length : at + 1, 0, task); // ans Ende der Zieleinheit
+      geDirty();
+      const target = ge.units.find((u) => u.id === sel.value);
+      geStatus(t("gvpl_moved").replace("{unit}", target ? target.name : sel.value));
+      geRerender(null);
+      const fallback = document.querySelector("#create-gvpl #gvpl-tasks [data-act='desc']") || $("#gvpl-add");
+      fallback.focus();
+    });
+    mv.appendChild(sel);
+    row.appendChild(mv);
+    row.appendChild(
+      geButton(t("gvpl_add_sub"), "addsub", task._k, () => {
+        const s = { _k: geKey(), id: "", description: "" };
+        task.subtasks.push(s);
+        geDirty();
+        geRerender(s._k, "desc");
+      }),
+    );
+    const del = geButton(ge.armed === task._k ? t("gvpl_delete_confirm") : t("gvpl_delete"), "del", task._k, () =>
+      geDelete(del, task._k, () => ge.tasks.splice(ge.tasks.indexOf(task), 1), () => {
+        const list = orphan ? "#gvpl-orphan-list" : "#gvpl-tasks";
+        const rest = document.querySelectorAll(`#create-gvpl ${list} [data-act='desc']`);
+        return rest[Math.min(n - 1, rest.length - 1)] || $(orphan ? "#gvpl-unit-h" : "#gvpl-add");
+      }),
+      { "aria-label": t(ge.armed === task._k ? "gvpl_delete_confirm_label" : "gvpl_delete_label").replace("{name}", name) },
+    );
+    row.appendChild(del);
+    li.appendChild(row);
+    if (task.subtasks.length) {
+      const ul = mk("ul", { className: "gvpl-subtasks" });
+      task.subtasks.forEach((s, k) => ul.appendChild(renderSubtask(task, s, n, k + 1)));
+      li.appendChild(ul);
+    }
+    return li;
+  }
+
+  function renderSubtask(task, s, n, k) {
+    const ge = state.ge;
+    const name = t("gvpl_sub_n").replace("{n}", `${n}.${k}`);
+    const li = mk("li", { className: "gvpl-sub" });
+    const lab = mk("label", { className: "gvpl-label" });
+    lab.appendChild(mk("span", {}, name));
+    const inp = mk("input", { type: "text", maxlength: "2000", "data-key": s._k, "data-act": "desc" });
+    inp.value = s.description;
+    inp.addEventListener("input", () => {
+      s.description = inp.value;
+      geDirty();
+    });
+    lab.appendChild(inp);
+    li.appendChild(lab);
+    const row = mk("div", { className: "btn-row gvpl-actions" });
+    const all = () => true;
+    row.appendChild(
+      geButton(t("gvpl_up"), "up", s._k, () => {
+        if (geMove(task.subtasks, s, -1, all)) geDirty();
+        geRerender(s._k, "up");
+      }, { "aria-label": t("gvpl_up_label").replace("{name}", name), disabled: k === 1 }),
+    );
+    row.appendChild(
+      geButton(t("gvpl_down"), "down", s._k, () => {
+        if (geMove(task.subtasks, s, 1, all)) geDirty();
+        geRerender(s._k, "down");
+      }, { "aria-label": t("gvpl_down_label").replace("{name}", name), disabled: k === task.subtasks.length }),
+    );
+    const del = geButton(ge.armed === s._k ? t("gvpl_delete_confirm") : t("gvpl_delete"), "del", s._k, () =>
+      geDelete(del, s._k, () => task.subtasks.splice(task.subtasks.indexOf(s), 1), () =>
+        document.querySelector(`#create-gvpl [data-key="${task._k}"][data-act="addsub"]`),
+      ),
+      { "aria-label": t(ge.armed === s._k ? "gvpl_delete_confirm_label" : "gvpl_delete_label").replace("{name}", name) },
+    );
+    row.appendChild(del);
+    li.appendChild(row);
+    return li;
+  }
+
+  function renderGvpl() {
+    const ge = state.ge;
+    if (ge && ge.readonly && ge.roKey) $("#gvpl-readonly").textContent = t(ge.roKey); // auch nach Sprachwechsel
+    if (!ge || ge.readonly) return;
+    renderGvplUnits();
+    const unit = ge.units.find((u) => u.id === ge.sel);
+    $("#gvpl-unit-h").textContent = unit ? unit.name : t("gvpl_no_unit");
+    $("#gvpl-unit-path").textContent = unit && unit.path.length > 1 ? unit.path.slice(0, -1).join(" › ") : "";
+    const ol = $("#gvpl-tasks");
+    ol.replaceChildren();
+    ge.tasks.filter((x) => unit && x.unit === unit.id).forEach((task, i) => ol.appendChild(renderTask(task, i + 1, false)));
+    if (unit && !ol.children.length) ol.appendChild(mk("li", { className: "hint gvpl-empty" }, t("gvpl_none")));
+    $("#gvpl-add").disabled = !unit;
+    const orphans = ge.tasks.filter((x) => !ge.ids.has(x.unit));
+    const ool = $("#gvpl-orphan-list");
+    ool.replaceChildren();
+    orphans.forEach((task, i) => ool.appendChild(renderTask(task, i + 1, true)));
+    $("#gvpl-orphans").hidden = !orphans.length;
+  }
+
+  function gvplPayload() {
+    const ge = state.ge;
+    return {
+      gvpl: {
+        title: $("#gvpl-title").value,
+        asOf: $("#gvpl-asof").value,
+        tasks: ge.tasks.map((x) => ({
+          id: x.id || undefined,
+          unit: x.unit,
+          description: x.description,
+          subtasks: x.subtasks.map((s) => ({ id: s.id || undefined, description: s.description })),
+        })),
+      },
+    };
+  }
+
+  function showGvplNotes(notes) {
+    const ul = $("#gvpl-notes");
+    ul.replaceChildren();
+    for (const n of notes || []) ul.appendChild(mk("li", {}, n));
+    ul.hidden = !ul.children.length;
+  }
+
+  function geLocate(task, sub) {
+    // Name, unter dem die Oberflaeche eine Aufgabe zeigt: Einheit und Nummer je Einheit
+    const ge = state.ge;
+    const orphan = !ge.ids.has(task.unit);
+    const group = ge.tasks.filter((x) => (orphan ? !ge.ids.has(x.unit) : x.unit === task.unit));
+    const n = group.indexOf(task) + 1;
+    const unit = ge.units.find((u) => u.id === task.unit);
+    const where = orphan ? t("gvpl_orphans") : unit ? unit.name : task.unit;
+    const name = sub ? t("gvpl_sub_n").replace("{n}", `${n}.${task.subtasks.indexOf(sub) + 1}`) : t("gvpl_task_n").replace("{n}", String(n));
+    return { where, name, orphan, key: (sub || task)._k };
+  }
+
+  function geShowProblem(task, sub, text) {
+    // Fehler zuordnen (WCAG 3.3.1): Einheit waehlen, Feld fokussieren, Meldung mit lokalem Namen
+    const ge = state.ge;
+    const loc = geLocate(task, sub);
+    if (!loc.orphan) ge.sel = task.unit;
+    renderGvpl();
+    geStatus(`${loc.where}, ${loc.name}: ${text}`, "err");
+    const el = document.querySelector(`#create-gvpl [data-key="${loc.key}"][data-act="desc"]`);
+    if (el) el.focus();
+  }
+
+  function geCheckLocal() {
+    // leere Texte schon im Browser finden; der Server meldet sonst globale Nummern
+    for (const task of state.ge.tasks) {
+      if (!task.description.trim()) return geShowProblem(task, null, t("gvpl_err_empty")), false;
+      for (const s of task.subtasks) if (!s.description.trim()) return geShowProblem(task, s, t("gvpl_err_empty")), false;
+    }
+    return true;
+  }
+
+  function geServerProblem(msg) {
+    // „Aufgabe 3: …“ bzw. „Teilaufgabe 3.2: …“ (globaler Index, D-90) auf die Ansicht abbilden
+    const m = /^(Teilaufgabe|Aufgabe) (\d+)(?:\.(\d+))?: (.*)$/.exec(msg);
+    const task = m && state.ge.tasks[Number(m[2]) - 1];
+    if (!task) return false;
+    const sub = m[1] === "Teilaufgabe" ? task.subtasks[Number(m[3]) - 1] : null;
+    if (m[1] === "Teilaufgabe" && !sub) return false;
+    geShowProblem(task, sub, m[4]);
+    return true;
+  }
+
+  async function gvplSend(save) {
+    const ge = state.ge;
+    if (!ge || ge.readonly) return;
+    if (!geCheckLocal()) return;
+    const url = `/api/documents/${encodeURIComponent(ge.uuid)}/gvpl${save ? "" : "/vorschau"}`;
+    geStatus("…");
+    try {
+      const data = await apiJson(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(gvplPayload()) });
+      showGvplNotes(data.notes);
+      if (!save) {
+        geStatus(t("gvpl_checked").replace("{n}", String(data.task_count)), "ok");
+        return;
+      }
+      const created = data.created && data.created[0];
+      ge.dirty = false;
+      $("#gvpl-doc").disabled = false;
+      await loadDocs();
+      if (created) {
+        const sel = ge.sel;
+        state.ge = null;
+        loadGvplDocs();
+        $("#gvpl-doc").value = created.uuid;
+        await openGvpl(created.uuid, sel);
+        showGvplNotes(data.notes);
+      }
+      geStatus(t("gvpl_saved"), "ok");
+    } catch (err) {
+      if (!geServerProblem(String(err.message || err))) geStatus(String(err.message || err), "err");
+    }
+  }
+
+  async function goGvpl(unitId) {
+    // Sprung aus der Detailansicht (Kai): Erstellen > Geschaeftsverteilungsplan, Einheit gewaehlt
+    state.createMode = "gvpl"; // loadErstellen beim Tabwechsel soll nichts selbst oeffnen (Advisor W46: Race)
+    activateTab("erstellen");
+    setCreateMode("gvpl", false);
+    if (state.ge && state.ge.dirty && state.ge.uuid !== state.current) {
+      // ungespeicherte Arbeit an einem anderen Organigramm: nichts verwerfen, erst speichern lassen
+      renderGvpl();
+      geStatus(t("gvpl_dirty_other"), "err");
+      $("#gvpl-save").focus();
+      return;
+    }
+    if (state.ge && state.ge.dirty) {
+      state.ge.sel = unitId;
+      renderGvpl();
+    } else {
+      state.ge = null;
+      $("#gvpl-doc").disabled = false;
+      loadGvplDocs();
+      $("#gvpl-doc").value = state.current;
+      await openGvpl(state.current, unitId);
+    }
+    $("#gvpl-unit-h").focus();
+  }
+
+  function wireGvpl() {
+    $("#create-mode-gvpl").addEventListener("click", () => setCreateMode("gvpl"));
+    $("#gvpl-doc").addEventListener("change", () => openGvpl($("#gvpl-doc").value).catch((e) => geStatus(String(e.message || e), "err")));
+    $("#gvpl-search").addEventListener("input", () => renderGvplUnits());
+    $("#gvpl-title").addEventListener("input", () => geDirty());
+    $("#gvpl-asof").addEventListener("input", () => geDirty());
+    $("#gvpl-add").addEventListener("click", () => {
+      const ge = state.ge;
+      const task = { _k: geKey(), id: "", unit: ge.sel, description: "", subtasks: [] };
+      let at = -1;
+      ge.tasks.forEach((x, i) => {
+        if (x.unit === ge.sel) at = i;
+      });
+      ge.tasks.splice(at === -1 ? ge.tasks.length : at + 1, 0, task);
+      geDirty();
+      geRerender(task._k, "desc");
+    });
+    $("#gvpl-preview").addEventListener("click", () => gvplSend(false));
+    $("#gvpl-save").addEventListener("click", () => gvplSend(true));
+    $("#gvpl-discard").addEventListener("click", () => {
+      const ge = state.ge;
+      if (!ge) return;
+      $("#gvpl-doc").disabled = false;
+      openGvpl(ge.uuid, ge.sel).then(() => geStatus(t("gvpl_discarded")));
+    });
+  }
+
   function wizReset() {
     const btn = $("#wiz-reset");
     const status = $("#wiz-status");
@@ -3428,6 +3910,7 @@
         renderBrandingSettings();
         labelShortcut();
         updateExportLinks(); // D-85: Hinweis zum KIRAS-Export in der neuen Sprache
+        renderGvpl(); // D-91: Beschriftungen im GVPL-Editor in der neuen Sprache
         msg.textContent = t("st_saved");
       }
     } catch (err) {

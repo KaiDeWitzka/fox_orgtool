@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### W46: Geschäftsverteilungsplan bearbeiten, Oberfläche (D-91)
+
+- **Neu:** Unter **Erstellen** gibt es den dritten Weg **Geschäftsverteilungsplan**: links die Einheiten mit der Zahl ihrer Aufgaben und einer Suche, rechts die Aufgaben der gewählten Einheit mit Teilaufgaben. Aufgaben anlegen, ändern, sortieren, einer anderen Einheit zuordnen und löschen; verwaiste Aufgaben in einem eigenen Abschnitt zum Neuzuordnen
+- **Sprung aus der Detailansicht (Kai):** **Aufgaben bearbeiten** bzw. **Aufgaben anlegen** an einer Einheit öffnet den Bereich mit dieser Einheit
+- **Speichern wie bei der Darstellung:** **Prüfen** fragt den Server ohne zu speichern, **Als Entwurf speichern** legt einen neuen Stand an (D-90), **Änderungen verwerfen** lädt neu. Solange Änderungen offen sind, lässt sich das Organigramm nicht wechseln
+- **Barrierefreiheit:** Sortieren per Knopf und Tastatur, der Fokus bleibt auf dem Knopf oder springt ins passende Feld; jedes Feld hat ein Label, Knöpfe nennen ihre Aufgabe („Aufgabe 2 nach oben“), Meldungen laufen über eine Live-Region, Löschen fragt einmal nach (kein Browser-Dialog). Alle Texte als Text, nie als HTML; Deutsch und Englisch
+- Nur für Bearbeiter und Admins bei JSON und TTL; sonst erklärt ein Hinweis, warum
+- Benutzerhandbuch de/en (Abschnitte 5 und 13)
+- Tests: UI-DOM (48 Prüfungen, darunter Fokus, Rückfrage, HTML-Schutz, verwaiste Aufgaben, PDF-Quelle, Leserolle, Fehler vom Server mit Zuordnung zur Einheit, leerer Text ohne Serveraufruf, Sprung ohne doppeltes Laden)
+
 ### W45: Geschäftsverteilungsplan bearbeiten, Server (D-90)
 
 - **Neu:** `POST /api/documents/{uuid}/gvpl` speichert einen bearbeiteten Geschäftsverteilungsplan als **neuen Entwurf** im Verlauf, `POST …/gvpl/vorschau` zeigt das Ergebnis ohne zu speichern (mit Name und Pfad je Aufgabe und Hinweisen). Original und freigegebene Stände bleiben unverändert, wie bei „Darstellung anpassen“ (D-73). Die Oberfläche folgt in der nächsten Welle
