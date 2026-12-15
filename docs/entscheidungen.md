@@ -1017,3 +1017,8 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Schutz vor Verlust:** Solange Änderungen nicht gespeichert sind, ist die Auswahl des Organigramms gesperrt; „Änderungen verwerfen“ lädt den gespeicherten Stand. Fehler vom Server erscheinen als Meldung, die Eingaben bleiben
 - **Rechte und Formate wie D-90:** Bearbeiter und Admins, nur JSON und TTL; sonst ein Hinweis statt des Editors. Leser sehen die Aufgaben weiter in der Detailansicht
 - **Nacharbeit Advisor:** Fehler lassen sich zuordnen (WCAG 3.3.1): Leere Texte findet schon der Browser. Meldungen des Servers mit globalem Index („Aufgabe 3“, D-90) werden auf Einheit und Nummer in der Einheit umgerechnet, der Fokus springt ins Feld. Ein Sprung aus einem anderen Organigramm verwirft keine ungespeicherte Arbeit. Er lädt das Dokument genau einmal (vorher zweimal, mit möglichem Wettlauf). Verschobene oder zugeordnete Aufgaben stehen hinter der letzten Aufgabe ihrer Zieleinheit. Der scharfe Löschknopf ändert auch seinen zugänglichen Namen, und nur ein Knopf ist gleichzeitig scharf. Ohne JSON- oder TTL-Dokument erklärt ein Hinweis den leeren Editor. Er weicht dem Editor, sobald ein Dokument da ist. Nach einem Sprachwechsel wird der Editor neu gezeichnet
+
+## D-92: Versionierung nach SemVer (2026-12-12, Kai: „neue Features -> 1.2.0 statt 1.1.5?“)
+
+- **Regel:** Semantic Versioning. MAJOR bei bruchfester Aenderung, MINOR bei neuen rueckwaertskompatiblen Features, PATCH bei Fixes/Doku. Bisherige Praxis (Patch pro Workpackage) wird damit abgelöst
+- **Anwendung:** v1.1.5 -> v1.2.0, weil W39-W46 neue Features (GVPL, KIRAS) bringen; release.yml pusht weiterhin semver-pattern Tags
