@@ -190,6 +190,35 @@ def _ttl_posts(g: Graph, s: URIRef, u: Unit) -> None:
             g.add((post, ORGT.bemerkung, Literal(p.remark)))
 
 
+def _ttl_subjects(doc: OrgDocument, base: str) -> dict[int, URIRef]:
+    """Subjekt je Einheit (Schluessel: ``id()`` des Objekts). Die erste Fundstelle jeder ID bekommt
+    ``einheit/<slug>``; weitere Fundstellen derselben ID und IDs mit schon vergebenem Kurznamen
+    (``a b`` und ``a_b``) bekommen ``<slug>-2``, ``-3`` ..., ohne einen vergebenen oder spaeter
+    benoetigten Kurznamen zu treffen. Vorher brach der Export mit "ID doppelt" ab (Fix D-89)."""
+    units = list(doc.iter_units())
+    taken: set[str] = set()
+    out: dict[int, URIRef] = {}
+    first: set[str] = set()
+    for u in units:  # 1. Durchlauf: erste Fundstelle jeder ID mit freiem Kurznamen
+        slug = _slug(u.id)
+        if u.id not in first and slug not in taken:
+            first.add(u.id)
+            taken.add(slug)
+            out[id(u)] = URIRef(base + "einheit/" + slug)
+    nxt: dict[str, int] = {}  # naechster Zaehler je Kurzname: linear statt quadratisch
+    for u in units:  # 2. Durchlauf: Wiederholungen und Kurznamen-Kollisionen
+        if id(u) in out:
+            continue
+        slug = _slug(u.id)
+        n = nxt.get(slug, 2)
+        while f"{slug}-{n}" in taken:
+            n += 1
+        nxt[slug] = n + 1
+        taken.add(f"{slug}-{n}")
+        out[id(u)] = URIRef(f"{base}einheit/{slug}-{n}")
+    return out
+
+
 def to_ttl(doc: OrgDocument) -> bytes:
     g = Graph()
     g.bind("org", ORG)
@@ -204,16 +233,13 @@ def to_ttl(doc: OrgDocument) -> bytes:
     g.add((organogram, RDFS.label, Literal(doc.title or "Organigramm", lang="de")))
     if doc.version:
         g.add((organogram, DCTERMS.issued, Literal(doc.version)))
-    used: set[str] = set()
+    subject = _ttl_subjects(doc, base)
 
     def node(u: Unit) -> URIRef:
-        return URIRef(base + "einheit/" + _slug(u.id))
+        return subject[id(u)]
 
     def add_unit(u: Unit, parent: URIRef | None) -> None:
         s = node(u)
-        if str(s) in used:
-            raise ValueError(f"ID doppelt: {u.id}")
-        used.add(str(s))
         _ttl_unit_triples(g, s, u)
         if parent is None:
             g.add((organogram, BUNDORGS.contains, s))
@@ -226,7 +252,9 @@ def to_ttl(doc: OrgDocument) -> bytes:
 
     for root in doc.organisations:
         add_unit(root, None)
-    by_id = {u.id: node(u) for u in doc.iter_units()}
+    by_id: dict[str, URIRef] = {}
+    for u in doc.iter_units():  # Verweise auf die erste Fundstelle, wie find (D-89)
+        by_id.setdefault(u.id, node(u))
     for r in doc.relations:
         if r.origin == "abgeleitet" or r.source not in by_id or r.target not in by_id:
             continue

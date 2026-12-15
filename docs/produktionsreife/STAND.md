@@ -9,14 +9,11 @@ ohne Funde). Image `ghcr.io/kaidewitzka/fox_orgtool:1.1.4@sha256:2825f0df…49`.
 
 ## Laufende Welle
 
-- **W43 Fix Download-Namen und Hänger bei doppelten IDs (D-88)**, Draft-PR offen. Kampagne GVPL
-  nach KIRAS-Vorbild (W39–W42) abgeschlossen.
+- **W44 Fix TTL-Export bei doppelten IDs (D-89)**, Draft-PR offen. Kampagne GVPL nach KIRAS-Vorbild
+  (W39–W42) und Fix W43 abgeschlossen.
 
 ## Offen
 
-- **Altfehler TTL-Export (Advisor W43):** `GET …/export?format=ttl` endet bei doppelten
-  Einheiten-IDs mit Serverfehler 500 (`ValueError` in `app/writer.py`, nicht abgefangen). Richtig
-  wäre 400 mit Hinweis oder eindeutige Subjekte. Wartet auf Go von Kai.
 - **Pseudonymisierung mit Fantasie-Daten (D-46):** Fantasie-Fassung des öffentlichen
   BMDS-Organigramms (`examples/…-fantasie.*`) zum Testen; Original bleibt außerhalb des Repos.
 - **API v1 für externe Systeme (D-40):** lesend vollständig, schreibend Upload und
@@ -49,4 +46,5 @@ ohne Funde). Image `ghcr.io/kaidewitzka/fox_orgtool:1.1.4@sha256:2825f0df…49`.
 | W40   | Export für KIRAS (D-85)                                     | erledigt, #121              | `tests/test_kiras_export.py`, UI-DOM            |
 | W41   | Import aus KIRAS, Zeitstempel im Export (D-86)              | erledigt, #122              | `tests/test_kiras_import.py`, UI-DOM            |
 | W42   | Geschäftsverteilungsplan lesend über die API (D-87)         | erledigt, #123              | `tests/test_gvpl_api.py`, v1-Vertrag            |
-| W43   | Fix Download-Namen, Hänger bei doppelten IDs (D-88)         | Draft-PR                    | `tests/test_download_namen.py`, `…doppelte_ids` |
+| W43   | Fix Download-Namen, Hänger bei doppelten IDs (D-88)         | erledigt, #124              | `tests/test_download_namen.py`, `…doppelte_ids` |
+| W44   | Fix TTL-Export bei doppelten IDs (D-89)                     | Draft-PR                    | `tests/test_ttl_doppelte_ids.py`                |
