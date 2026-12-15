@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [1.1.5] — 2026-12-12
+## [1.2.0] — 2026-12-12
 
 ### W46: Geschäftsverteilungsplan bearbeiten, Oberfläche (D-91)
 
