@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Behoben
+
+- Beziehungen zu Organisationen außerhalb des Dokuments (etwa die Rechtsaufsicht durch einen Kreis) überstehen den Export (W50, D-96): Der JSON-Export schreibt `fromLabel`/`toLabel`, der TTL-Export schreibt die Beziehung mit einer Ressource `extern/<kurzname>` und deren Namen. Bisher fehlte im JSON der Name und im TTL die ganze Beziehung
+
 ### Doku
 
 - Neue Seite [Dateiformate](docs/09-dateiformate.md) (W49, D-95): schematischer Aufbau von JSON, TTL und KIRAS an einem durchgehenden Beispiel, Zuordnungstabelle zwischen den Formaten und was beim Wechsel verloren geht. Die Beispiele prüft `tests/test_dateiformate_doku.py` gegen den echten Export. Veraltete Stelle zum KIRAS-Umfang in `08-organisationsmodell.md` korrigiert

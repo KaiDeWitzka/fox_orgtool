@@ -268,7 +268,9 @@ Für den Betrieb wichtig:
 - **Darstellung:** `layout.order` (Reihenfolge) und `layout.bgColor` (`#rrggbb`) je Einheit; in
   TTL `orgt:reihenfolge` und `orgt:hintergrundfarbe`.
 - **Beziehungen:** Liste `relations` mit `type` (`betreut`, `dienstaufsicht`, `fachaufsicht`,
-  `rechtsaufsicht`, `angebunden`), `from` und `to`.
+  `rechtsaufsicht`, `angebunden`), `from` und `to`; für eine Organisation außerhalb des Dokuments
+  `fromLabel` bzw. `toLabel` mit ihrem Namen (in TTL eine Ressource `extern/<kurzname>` mit
+  `rdfs:label`, D-96).
 - **Matrix:** Block `matrix` mit `rows`, `columns` (Einheiten-IDs), optional `owner`, `title`
   und `cells`; in TTL `orgt:Matrix` mit `orgt:zeilen` und `orgt:spalten` als RDF-Listen.
   Fehlerhafte Angaben meldet der Bericht.

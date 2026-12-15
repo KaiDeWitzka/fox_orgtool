@@ -96,7 +96,15 @@ def to_json(doc: OrgDocument) -> bytes:
     }
     if doc.relations:
         data["relations"] = [
-            {"type": r.kind, "from": r.source, "to": r.target, "origin": r.origin}
+            {
+                "type": r.kind,
+                "from": r.source,
+                "to": r.target,
+                "origin": r.origin,
+                # D-96: Name einer Organisation ausserhalb des Dokuments (fehlte bisher im Export)
+                **({"fromLabel": r.source_label} if r.source_label else {}),
+                **({"toLabel": r.target_label} if r.target_label else {}),
+            }
             for r in doc.relations
             if r.origin != "abgeleitet"  # abgeleitete Beziehungen entstehen beim Einlesen neu
         ]
@@ -242,15 +250,57 @@ def to_ttl(doc: OrgDocument) -> bytes:
     by_id: dict[str, URIRef] = {}
     for u in doc.iter_units():  # Verweise auf die erste Fundstelle, wie find (D-89)
         by_id.setdefault(u.id, node(u))
+    extern = _ttl_extern(doc, base, by_id, {str(v).rsplit("/", 1)[-1] for v in subject.values()})
+    einheiten = set(by_id.values())
     for r in doc.relations:
-        if r.origin == "abgeleitet" or r.source not in by_id or r.target not in by_id:
+        if r.origin == "abgeleitet":
             continue
-        g.add((by_id[r.source], ORGT[r.kind], by_id[r.target]))
+        # D-96: Seiten ausserhalb des Dokuments als eigene Ressource mit Label (bisher fiel die
+        # Beziehung weg); der Parser liest sie als Organisation ausserhalb (_ttl_relations)
+        src = by_id.get(r.source) or extern[r.source]
+        tgt = by_id.get(r.target) or extern[r.target]
+        g.add((src, ORGT[r.kind], tgt))
+        for res, label in ((src, r.source_label), (tgt, r.target_label)):
+            # erster Name gewinnt, falls dieselbe externe ID verschieden benannt ist (D-96)
+            if label and res not in einheiten and (res, RDFS.label, None) not in g:
+                g.add((res, RDFS.label, Literal(label, lang="de")))
     if doc.matrix is not None:
         _ttl_matrix(g, doc.matrix, by_id, base)
     if doc.gvpl is not None:
         _ttl_gvpl(g, doc.gvpl, by_id, base)
     return g.serialize(format="turtle").encode("utf-8")
+
+
+def _ttl_extern(doc: OrgDocument, base: str, by_id: dict[str, URIRef], units: set[str]) -> dict[str, URIRef]:
+    """Ressource je Organisation ausserhalb des Dokuments (D-96): ``extern/<kurzname>``. Der
+    Kurzname trifft weder eine Einheit noch eine andere externe ID, denn eingelesen wird die ID
+    ueber den lokalen Namen (``D1`` und ``d1`` ergaeben sonst dieselbe ID wie die Einheit). Wie bei
+    den Einheiten (D-89) behalten IDs, die schon ein gueltiger Kurzname sind, ihn im ersten
+    Durchlauf; der Zusatz trifft so keine vorhandene ID, unabhaengig von der Reihenfolge."""
+    ids: list[str] = []
+    for r in doc.relations:
+        if r.origin == "abgeleitet":
+            continue
+        for ext in (r.source, r.target):
+            if ext not in by_id and ext not in ids:
+                ids.append(ext)
+    taken = set(units)
+    out: dict[str, URIRef] = {}
+    for ext in ids:  # 1. Durchlauf: ID ist schon ein freier Kurzname
+        if _slug(ext) == ext and ext not in taken:
+            taken.add(ext)
+            out[ext] = URIRef(f"{base}extern/{ext}")
+    for ext in ids:  # 2. Durchlauf: uebrige IDs mit Zusatz
+        if ext in out:
+            continue
+        slug = name = _slug(ext)
+        n = 1
+        while name in taken:
+            n += 1
+            name = f"{slug}-{n}"
+        taken.add(name)
+        out[ext] = URIRef(f"{base}extern/{name}")
+    return out
 
 
 def _ttl_matrix(g: Graph, m: Matrix, by_id: dict[str, URIRef], base: str) -> None:

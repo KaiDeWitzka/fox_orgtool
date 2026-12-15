@@ -61,8 +61,7 @@ Beziehung: Beispielministerium betreut Zentralabteilung
 
 JSON ist das Hauptformat und enthält am meisten. Der Aufbau folgt dem Export des
 Open-Source-Organigramm-Tools; das Tool ergänzt eigene Blöcke. Der JSON-Export
-schreibt alles, was das Tool darstellt, außer: den Namen von Organisationen
-außerhalb des Dokuments an Beziehungen (`fromLabel`, `toLabel`), der Ausrichtung
+schreibt alles, was das Tool darstellt, außer: der Ausrichtung
 `suborganizationOrientation` (das Tool leitet sie beim Einlesen neu ab) und dem
 Stil `layout.style` (das Tool nutzt ihn nicht) sowie `creator`, `uri` und
 `schemaVersion` aus `document`. Die hochgeladene Originaldatei bleibt
@@ -87,9 +86,9 @@ Schlüssel schreibt der Export nicht.
   organisations        […]      Wurzeln, jede ist eine Einheit (siehe 3.2)
   relations?           […]      Beziehungen (D-54, D-61)
     type               Text     betreut | dienstaufsicht | fachaufsicht | rechtsaufsicht | angebunden
-    from, to           Text     Einheiten-IDs; from übt die Aufsicht aus bzw. betreut
+    from, to           Text     Einheiten-IDs oder ID einer Organisation außerhalb; from übt die Aufsicht aus
     origin?            Text     explizit (Vorgabe); abgeleitete Beziehungen schreibt der Export nicht
-    fromLabel?, toLabel?  Text  Name einer Organisation außerhalb des Dokuments, nur gelesen
+    fromLabel?, toLabel?  Text  Name einer Organisation außerhalb des Dokuments (D-96)
   matrix?              Objekt   { title, owner, rows, columns, cells }   (D-75)
   gvpl?                Objekt   Geschäftsverteilungsplan (siehe 3.3)    (D-84)
 }
@@ -281,22 +280,22 @@ Namensräume sind frei wählbar, die URIs oben sind nur die Vorgabe beim Export.
 
 ### 4.3 Klassen und Prädikate
 
-| Im Modell                            | In TTL                                                                                                                                                                                   |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Wurzel                               | `bundorgs:Organogram` → `bundorgs:contains` → Einheit                                                                                                                                    |
-| Einheit                              | `org:OrganizationalUnit`, Hauptorganisation `org:Organization`                                                                                                                           |
-| ID der Einheit                       | lokaler Name der URI `…/einheit/<kurzname>`; der Export bildet ihn aus der ID (klein, Umlaute als ae/oe/ue/ss, andere Zeichen als „-“, Doppelte mit `-2` …, D-89)                        |
-| Typ                                  | zweite Klasse `orgt:typ-<slug>` mit `rdfs:label` (z. B. „Referat“)                                                                                                                       |
-| Name, Kürzel, Zweck                  | `rdfs:label`, `skos:altLabel`, `org:purpose`                                                                                                                                             |
-| Hierarchie                           | `org:unitOf` (Kind → Eltern) und `org:hasUnit` (Eltern → Kind)                                                                                                                           |
-| Kontakt, Adresse                     | `vcard:email`, `vcard:tel`, `vcard:url`, `vcard:adr`                                                                                                                                     |
-| Darstellung                          | `orgt:reihenfolge`, `orgt:hintergrundfarbe`                                                                                                                                              |
-| Posten                               | `org:hasPost` → `org:Post` mit `rdfs:label` (Funktion)                                                                                                                                   |
-| Funktion, Status, Person, Vertretung | `rdfs:label` (auch `org:role`), `bundorgs:positionsstatus` → `orgt:status-…` mit `rdfs:label`, `org:heldBy` → `rdfs:label`, `orgt:vertretung`, `orgt:bemerkung`                          |
-| Beziehung                            | Prädikat zwischen zwei Einheiten: `orgt:betreut`, `orgt:dienstaufsicht`, `orgt:fachaufsicht`, `orgt:rechtsaufsicht`, `orgt:angebunden`                                                   |
-| Matrix                               | `orgt:Matrix` mit `rdfs:label`, `orgt:verantwortlich` (Einheit), `orgt:zeilen`, `orgt:spalten` (RDF-Listen), `orgt:zelle` → `orgt:zeile`, `orgt:spalte`, `rdfs:label`, `orgt:zustaendig` |
-| Geschäftsverteilungsplan             | `orgt:Geschaeftsverteilungsplan` mit `rdfs:label`, `dcterms:issued` → `orgt:aufgabe` → `orgt:Aufgabe` → `orgt:teilaufgabe`                                                               |
-| Aufgabe                              | `orgt:kennung` (ID), `orgt:einheit` (Einheit; verwaist: `orgt:einheitKennung` mit der ID als Text), `orgt:reihenfolge`, `rdfs:label` (Text)                                              |
+| Im Modell                            | In TTL                                                                                                                                                                                                                                            |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wurzel                               | `bundorgs:Organogram` → `bundorgs:contains` → Einheit                                                                                                                                                                                             |
+| Einheit                              | `org:OrganizationalUnit`, Hauptorganisation `org:Organization`                                                                                                                                                                                    |
+| ID der Einheit                       | lokaler Name der URI `…/einheit/<kurzname>`; der Export bildet ihn aus der ID (klein, Umlaute als ae/oe/ue/ss, andere Zeichen als „-“, Doppelte mit `-2` …, D-89)                                                                                 |
+| Typ                                  | zweite Klasse `orgt:typ-<slug>` mit `rdfs:label` (z. B. „Referat“)                                                                                                                                                                                |
+| Name, Kürzel, Zweck                  | `rdfs:label`, `skos:altLabel`, `org:purpose`                                                                                                                                                                                                      |
+| Hierarchie                           | `org:unitOf` (Kind → Eltern) und `org:hasUnit` (Eltern → Kind)                                                                                                                                                                                    |
+| Kontakt, Adresse                     | `vcard:email`, `vcard:tel`, `vcard:url`, `vcard:adr`                                                                                                                                                                                              |
+| Darstellung                          | `orgt:reihenfolge`, `orgt:hintergrundfarbe`                                                                                                                                                                                                       |
+| Posten                               | `org:hasPost` → `org:Post` mit `rdfs:label` (Funktion)                                                                                                                                                                                            |
+| Funktion, Status, Person, Vertretung | `rdfs:label` (auch `org:role`), `bundorgs:positionsstatus` → `orgt:status-…` mit `rdfs:label`, `org:heldBy` → `rdfs:label`, `orgt:vertretung`, `orgt:bemerkung`                                                                                   |
+| Beziehung                            | Prädikat zwischen zwei Ressourcen: `orgt:betreut`, `orgt:dienstaufsicht`, `orgt:fachaufsicht`, `orgt:rechtsaufsicht`, `orgt:angebunden`; eine Organisation außerhalb des Dokuments ist eine Ressource `extern/<kurzname>` mit `rdfs:label` (D-96) |
+| Matrix                               | `orgt:Matrix` mit `rdfs:label`, `orgt:verantwortlich` (Einheit), `orgt:zeilen`, `orgt:spalten` (RDF-Listen), `orgt:zelle` → `orgt:zeile`, `orgt:spalte`, `rdfs:label`, `orgt:zustaendig`                                                          |
+| Geschäftsverteilungsplan             | `orgt:Geschaeftsverteilungsplan` mit `rdfs:label`, `dcterms:issued` → `orgt:aufgabe` → `orgt:Aufgabe` → `orgt:teilaufgabe`                                                                                                                        |
+| Aufgabe                              | `orgt:kennung` (ID), `orgt:einheit` (Einheit; verwaist: `orgt:einheitKennung` mit der ID als Text), `orgt:reihenfolge`, `rdfs:label` (Text)                                                                                                       |
 
 ### 4.4 Beispiel
 
@@ -553,14 +552,17 @@ Einheiten; fehlerhafte Einträge fallen weg und werden gemeldet.
 
 ## 7. Was beim Wechsel verloren geht
 
-- **JSON → JSON:** Namen externer Organisationen an Beziehungen, Ausrichtung,
-  Stil sowie `creator`, `uri` und `schemaVersion` des Dokuments schreibt der
+- **JSON → JSON:** Ausrichtung, Stil sowie `creator`, `uri` und `schemaVersion` des Dokuments schreibt der
   Export nicht (Abschnitt 3).
-- **JSON → TTL → JSON:** Einheiten, Posten, Beziehungen zwischen Einheiten des
-  Dokuments, Matrix und Geschäftsverteilungsplan bleiben erhalten. Nicht in TTL
-  stehen Papierformat, Ausrichtung und Notiz des Dokuments, Kontaktangaben außer
-  E-Mail, Telefon und Web, Adressfelder außer `adr` und Beziehungen zu
-  Organisationen außerhalb des Dokuments (etwa die Aufsicht durch einen Kreis).
+- **JSON → TTL → JSON:** Einheiten, Posten, Beziehungen (auch zu Organisationen
+  außerhalb des Dokuments, D-96), Matrix und Geschäftsverteilungsplan bleiben
+  erhalten. Nicht in TTL stehen Papierformat, Ausrichtung und Notiz des
+  Dokuments, Kontaktangaben außer E-Mail, Telefon und Web sowie Adressfelder
+  außer `adr`. Eine Organisation außerhalb des Dokuments steht als Ressource
+  `extern/<kurzname>` mit `rdfs:label` darin. Ohne Namen liest das Tool ihre ID
+  als Namen; eine Beziehung mit einer falschen ID meldet der Bericht deshalb nach
+  dem Weg über TTL nicht mehr als unbekannt. Hat dieselbe externe ID an
+  verschiedenen Beziehungen verschiedene Namen, behält TTL den ersten.
   Die Reihenfolge der Matrix-Zellen geht verloren. IDs, die nicht nur aus
   Kleinbuchstaben, Ziffern und „-“ bestehen, ändern sich (aus `Abt_Z` wird
   `abt-z`); Verweise aus Beziehungen, Matrix und Geschäftsverteilungsplan ziehen

@@ -105,7 +105,8 @@ def test_json_beispiel_ist_der_export() -> None:
 
 
 def test_verluste_wie_in_abschnitt_7() -> None:
-    """Abschnitt 3 und 7: externe Organisationen an Beziehungen, IDs mit anderen Zeichen."""
+    """Abschnitt 3 und 7: externe Organisationen an Beziehungen bleiben (D-96), IDs mit anderen
+    Zeichen aendern sich in TTL."""
     data = json.loads(_bloecke("json")[0])
     data["organisations"][0]["organisations"][0]["id"] = "Abt_Z"
     data["relations"] = [
@@ -116,12 +117,12 @@ def test_verluste_wie_in_abschnitt_7() -> None:
     extern = [r for r in a.relations if r.source_label]
     assert [(r.kind, r.source_label) for r in extern] == [("rechtsaufsicht", "Beispielkreis")]
     j = parse_document("j.json", serialize(a, "json"))
-    # bekannte Luecke, eigener Fix vorgeschlagen; beim Fix Test und Abschnitt 3/7 umdrehen
-    assert all(not r.source_label for r in j.relations)  # Name der externen Organisation fehlt im JSON
+    assert [(r.kind, r.source_label) for r in j.relations if r.source_label] == [("rechtsaufsicht", "Beispielkreis")]
     t = parse_document("t.ttl", serialize(a, "ttl"))
-    assert [(r.kind, r.source, r.target) for r in t.relations if r.origin == "explizit"] == [
-        ("betreut", "bm", "abt-z")
-    ]  # externe Beziehung fehlt in TTL, ID Abt_Z wird abt-z und der Verweis zieht mit
+    assert sorted((r.kind, r.source, r.target, r.source_label) for r in t.relations if r.origin == "explizit") == [
+        ("betreut", "bm", "abt-z", ""),
+        ("rechtsaufsicht", "aufsicht", "bm", "Beispielkreis"),
+    ]  # externe Beziehung bleibt (D-96), ID Abt_Z wird abt-z und der Verweis zieht mit
 
 
 def test_kiras_ids_wie_in_5_4() -> None:

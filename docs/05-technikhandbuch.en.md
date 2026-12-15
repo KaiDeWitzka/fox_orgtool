@@ -265,7 +265,9 @@ Important for operation:
 - **Appearance:** `layout.order` (order) and `layout.bgColor` (`#rrggbb`) per unit; in TTL
   `orgt:reihenfolge` and `orgt:hintergrundfarbe`.
 - **Relations:** list `relations` with `type` (`betreut`, `dienstaufsicht`, `fachaufsicht`,
-  `rechtsaufsicht`, `angebunden`), `from` and `to`.
+  `rechtsaufsicht`, `angebunden`), `from` and `to`; for an organisation outside the document
+  `fromLabel` or `toLabel` with its name (in TTL a resource `extern/<short-name>` with
+  `rdfs:label`, D-96).
 - **Matrix:** block `matrix` with `rows`, `columns` (unit IDs), optionally `owner`, `title` and
   `cells`; in TTL `orgt:Matrix` with `orgt:zeilen` and `orgt:spalten` as RDF lists. The report lists
   faulty entries.

@@ -236,7 +236,7 @@ Englische Schlüssel wie im Export, die deutschen Namen aus Abschnitt 9 gelten a
 
 Eine Relation hat `type` (`art`): `betreut`, `dienstaufsicht`, `rechtsaufsicht`, `fachaufsicht`
 oder `angebunden` (D-61: freistehende Einheit `from` steht seitlich an `to`, ohne Unterstellung); `from` (`von`) und `to` (`zu`) mit Einheiten-IDs; optional `origin` (`herkunft`)
-und, für eine Organisation außerhalb des Dokuments, `fromLabel` bzw. `toLabel`. Richtung: `from`
+und, für eine Organisation außerhalb des Dokuments, `fromLabel` bzw. `toLabel`. Im TTL-Export wird eine solche Organisation eine Ressource `extern/<kurzname>` mit `rdfs:label` (D-96). Richtung: `from`
 übt die Aufsicht über `to` aus bzw. betreut `to`.
 
 ```json
