@@ -7,9 +7,11 @@ Alle Antworten sind JSON; Fehler als {"detail": ...} mit passendem Statuscode.
 import json
 import re
 import sqlite3
+import unicodedata
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
+from urllib.parse import quote
 
 from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse, Response
@@ -690,6 +692,20 @@ async def upload_documents(
     return JSONResponse(status_code=201, content={"created": created, "errors": errors})
 
 
+def content_disposition(fname: str) -> str:
+    """Content-Disposition fuer Downloads (Fix nach Advisor W41): HTTP-Koepfe sind Latin-1, Datei-
+    und Dokumentnamen nicht. ``filename`` bekommt einen ASCII-Ersatz (Umlaute ohne Punkte,
+    Gedankenstrich als "-", sonst "_"), ``filename*`` den vollen Namen nach RFC 5987/6266.
+    Steuerzeichen fallen weg bzw. werden "_" (keine Kopf-Injektion), Anfuehrungszeichen und
+    Backslash ebenso."""
+    clean = "".join(c for c in fname if c >= " " and c != "\x7f")
+    t = unicodedata.normalize("NFKD", fname.replace("\u2013", "-").replace("\u2014", "-"))
+    t = "".join(c for c in t if not unicodedata.combining(c))
+    t = re.sub(r'[\x00-\x1f\x7f"\\]', "_", t)
+    t = re.sub(r"[^\x20-\x7e]+", "_", t).strip()
+    return f"attachment; filename=\"{t or 'download'}\"; filename*=UTF-8''{quote(clean, safe='')}"
+
+
 def _kiras_upload_name(name: str) -> str:
     """D-86: Name fuer das aus KIRAS erzeugte JSON: ohne Pfad, ohne ``.json``/``.kiras`` (Gross-
     und Kleinschreibung egal), Umlaute bleiben. Abgelegt wird ohnehin unter einem Hash-Namen."""
@@ -842,7 +858,7 @@ def get_svg(
     return Response(
         content=svg,
         media_type="image/svg+xml",
-        headers={"Content-Disposition": f'attachment; filename="{fname}"', "Cache-Control": "no-cache"},
+        headers={"Content-Disposition": content_disposition(fname), "Cache-Control": "no-cache"},
     )
 
 
@@ -892,7 +908,7 @@ def get_pdf(
     return Response(
         content=pdf,
         media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="{fname}"', "Cache-Control": "no-cache"},
+        headers={"Content-Disposition": content_disposition(fname), "Cache-Control": "no-cache"},
     )
 
 
@@ -929,7 +945,7 @@ def get_metrics_csv(request: Request, uuid: str, sep: str = Query("semicolon")) 
         content=content.encode("utf-8"),
         media_type="text/csv; charset=utf-8",
         headers={
-            "Content-Disposition": f'attachment; filename="kennzahlen-{row["filename"]}.csv"',
+            "Content-Disposition": content_disposition(f"kennzahlen-{row['filename']}.csv"),
             "Cache-Control": "no-cache",
         },
     )
@@ -979,7 +995,7 @@ def get_file(request: Request, uuid: str, pseudo: bool = Query(False)) -> Respon
     return Response(
         content=raw,
         media_type=media,
-        headers={"Content-Disposition": f'attachment; filename="{fname}"', "Cache-Control": "no-cache"},
+        headers={"Content-Disposition": content_disposition(fname), "Cache-Control": "no-cache"},
     )
 
 
@@ -1012,7 +1028,7 @@ def export_document(
     return Response(
         content=content,
         media_type=EXPORT_FORMATS[format],
-        headers={"Content-Disposition": f'attachment; filename="{fname}"', "Cache-Control": "no-cache"},
+        headers={"Content-Disposition": content_disposition(fname), "Cache-Control": "no-cache"},
     )
 
 
