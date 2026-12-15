@@ -1,6 +1,7 @@
 # Chat-Handover fox_orgtool
 
-Übergabe für einen neuen Chat/Agenten. Stand: 2026-11-28, `main` grün, zuletzt PR #19 gemerged.
+Übergabe für einen neuen Chat/Agenten. Grundtext vom 2026-11-28; Abschnitte 4 und 5 verweisen seit
+2026-12-15 auf die laufend gepflegten Dateien. Aktueller Stand: [`STAND.md`](STAND.md).
 Alles hier ist pseudonymisiert — **Originaldaten dürfen nie ins Repo** (Guard
 `tests/test_no_real_data.py` + gitleaks in CI, inkl. Commit-Messages). Beispiele nur mit
 `example.org` (siehe `examples/organigramm-beispiel.{json,ttl}`).
@@ -55,26 +56,25 @@ Runtipi-Logik: Apps gehen direkt aus diesem Repo in den Store `foxhole` (D-12).
 - UI-Tabs: **Organigramm** (Upload/Drag&Drop, History unter der Karte, Cap 20 / letzte 5 + Scroll,
   Auto-Löschung `ORGT_RETENTION_DAYS`=90, Zoom/Pan/Klick+Tastatur/Suche clientseitig, H/D-Toggle 🌗,
   Layout- + Schema-Select, Export als `<a download>` mit layout+scheme+paper im href),
-  **Bericht** (UC2), **Editor** (UC8), **Versionsvergleich** (W3);
-  deaktiviert: Pseudonymisieren (W6), Einstellungen (W8).
+  **Bericht** (UC2), **Editor** (UC8), **Versionsvergleich** (W3), **Erstellen** (PDF-Import,
+  Assistent, Geschäftsverteilungsplan), **Freigabe**, **Pseudonymisieren**, **Einstellungen**.
+  Diese Übersicht ist ein Kurzbild; maßgeblich sind Code und Handbuch.
 
 ## 4. Entscheidungen
 
-`docs/entscheidungen.md` D-1 … D-27 (Auszug): D-3 Originaldaten nie im Repo; D-6 PDF/A-3b geplant
-(W6); D-12 public + runtipi direkt →foxhole; D-13 serverseitiges SVG; D-19 Sunburst+Radial;
-D-21 Export immer mit gewähltem Layout; D-22 PDF fit-to-page vollflächig; D-23 Sunburst-Labels
-entlang der Längsseite (kam über PR #16 von außen); D-24 Schema „typen“; D-25 UC8 Editor;
-D-26 Versionsvergleich; D-27 „ebenen“ nach Typ-Rang + WCAG-Kontrast-Test.
+Alle Entscheidungen stehen in `docs/entscheidungen.md` (fortlaufend, nächste Nummer = höchste + 1).
+Stehende Grundlagen: D-3 Originaldaten nie im Repo; D-12 public + Runtipi direkt → `foxhole`;
+D-13 serverseitiges SVG; D-92 Versionierung nach SemVer (Version setzt nur der Maintainer).
 
 ## 5. Offene Punkte / nächste Wellen
 
-- **W4 (UC 3) serverseitige Volltextsuche + Erreichbarkeitsfinder (contact/address, Stellvertretungs-Ketten): startet erst auf ausdrückliches Go von Kai.**
-- W5 (UC 4): Kennzahlen (Einheiten pro Ebene, Ø Referate/Abteilung, Vakanzquote, Tiefe/Breite) + CSV/Excel-Export + im Report.
-- W6 (UC 5): PDF/A-3b mit eingebetteter Quelldatei + Pseudonymisierung als wiederverwendbarer Schritt (Tab „Pseudonymisieren“ schon angelegt, disabled).
-- W7 (UC 6): versionierter API-Vertrag `/api/v1/...`.
-- W8 (UC 7): einfache Benutzerverwaltung mit Rollen unter Einstellungen + Freigabeprozess (Status Entwurf → in Prüfung → freigegeben); genaue Rollen noch offen (Vorschlag in docs/01-anforderungen.md W8).
-- Treemap-Layout noch offen (UC 1a erwähnt).
-- fox_netmap: NDP-Warnung ohne `iproute2` außerhalb des Images — **bewusst ignoriert** (Entscheidung Kai 2026-11-28).
+Nicht hier pflegen. Was offen ist und welche Welle läuft, steht nur in
+[`STAND.md`](STAND.md) (Abschnitte „Laufende Welle“ und „Offen“); erledigte Wellen im Wellen-Log
+dort und in [`ARCHIV.md`](ARCHIV.md). Eine eigene Liste an dieser Stelle war veraltet und führte
+längst erledigte Wellen (Suche, Kennzahlen/CSV, PDF/A, API v1, Freigabe, Treemap) als offen (D-93).
+
+Stehende Notiz: fox_netmap: NDP-Warnung ohne `iproute2` außerhalb des Images wird **bewusst
+ignoriert** (Entscheidung Kai 2026-11-28).
 
 ## 6. Sandbox-Quirks (wichtig)
 
@@ -83,7 +83,7 @@ D-26 Versionsvergleich; D-27 „ebenen“ nach Typ-Rang + WCAG-Kontrast-Test.
   löschen). `search_replace`: `content` ist eine JSON-Liste von Blöcken; `\uXXXX` wird literal
   übergeben — echte UTF-8-Zeichen schreiben. Python-heredoc-Replaces schlagen still — danach
   immer `grep`/assert prüfen. `uv run --with pymupdf` für PDF-Messungen (pymupdf ist keine Projekt-Dependency).
-- Tests: `uv run pytest` (letzter Stand 91 passed + 1 skipped), UI: `node tests/ui_dom_check.mjs`,
+- Tests: `uv run pytest` (aktuelle Zahlen liefert das Gate), UI: `node tests/ui_dom_check.mjs`,
   Gate: `bash scripts/gate.sh`.
 
 ## 7. Schnell-Referenz Kommandos

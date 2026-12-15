@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Doku
+
+- Kampagnenstand und Chat-Übergabe nachgeführt (W47, D-93): `STAND.md` auf v1.2.0, W46 erledigt; `HANDOVER.md` verweist für offene Punkte und Entscheidungen nur noch auf `STAND.md` und `docs/entscheidungen.md`, statt eine veraltete Liste zu führen
+
 ## [1.2.0] — 2026-12-12
 
 ### W46: Geschäftsverteilungsplan bearbeiten, Oberfläche (D-91)
