@@ -1060,3 +1060,13 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Maskierung:** Wiki: `& < > [ ] { } | ! ' ~ =` als Zeichenreferenz, `__` (Zauberwörter), `:` direkt vor Text (freie Links wie `http://`, `mailto:`) und Zeichen am Zeilenanfang (`* # : ; -` und Leerzeichen); „Version: 1“ bleibt lesbar. Markdown: Backslash vor Satzzeichen mit Markup-Wirkung sowie Aufzählungszeichen am Anfang. Tests prüfen mit echten Parsern (mwparserfromhell, markdown-it), dass feindliche Namen keine Links, Vorlagen, Signaturen, HTML oder Tabellen erzeugen
 - **Datenschutz:** `pseudo=1` pseudonymisiert Organigramm und Bericht wie die übrigen Exporte (auch Verantwortliche in Matrix-Zellen und Aufgabentexte im GVPL)
 - **Grenzen:** nur Export, kein Einlesen; keine MediaWiki-XML-Datei für den Seitenimport (bräuchte Administratorrechte im Wiki); in einer echten BlueSpice-Instanz noch nicht ausprobiert
+
+## D-98: Mandantenfähigkeit, Konzept (2026-12-18, Kai: „Beides sollte möglich sein“, „Ein besonderes Augenmerk wird die Trennung zwischen den Mandanten sein“, „go!“)
+
+- **Anlass:** Betrieb bei einem IT-Dienstleister für viele Behörden (Bund 192, Kommunen über 11.000) neben dem Selbstbetrieb. Eine übergreifende Sicht über Behörden ist nicht nötig
+- **Entscheidung:** Mandantenfähigkeit in der App mit drei Betriebsformen aus einem Image: A Selbstbetrieb (Standard, wie heute), B viele Mandanten je Container, C eigener Container bei höherem Schutzbedarf. Trennung über Verzeichnis und Datenbank je Mandant, keine gemeinsame Tabelle mit Mandantenspalte; Mandant aus der Adresse, einmal je Anfrage
+- **Verwaltung:** Behördenadministrator in der Weboberfläche, Betreiber nur per Kommandozeile ohne Zugriff auf Inhalte; eine Betreiber-Oberfläche wäre eine eigene Entscheidung
+- **Anmeldung:** OpenID Connect als Hauptweg, LDAP als Zusatz für den Selbstbetrieb, lokale Konten als Notfallzugang, jeweils an den Mandanten gebunden
+- **Nachweise:** Isolationstests über alle Endpunkte in der CI, Guard-Tests, Bedrohungsmodell, Zuordnung zu den Prüfgrundlagen in `docs/10-mandantenfaehigkeit.md`
+- **Umfang dieser Welle:** nur das Konzept, kein Code. Umsetzung in fünf weiteren Schritten, jeweils nach Go
+- **Nachtrag (2026-12-18, Kai zu den offenen Fragen):** Anmeldung lokal, per OpenID Connect, OAuth 2.0, SAML und AD/LDAP, ohne Rangfolge; Bürgerkonten wie BundID und DeutschlandID bleiben außen vor. Kein Schlüssel je Mandant außerhalb des Betreibers, erst auf Wunsch einer Behörde. Prüfgrundlage Grundschutz++, C5 als Ergänzung, Edition 2023 als Rückfall. Restrisiken trägt jede Behörde selbst, ihre Leitung akzeptiert sie förmlich und dokumentiert; der Dienstleister legt seine Verantwortungsabgrenzung offen und nimmt seine eigenen Restrisiken getrennt an

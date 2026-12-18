@@ -1,14 +1,14 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-18, `main` `50d5c75` = **v1.2.4** (Tag, Release mit SBOM CycloneDX/SPDX und
+Stand: 2026-12-18, `main` `2dffb37` (seit v1.2.4 dazu W51). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
 Trivy-Bericht; Versionierung nach SemVer, D-92). Image-Digest und Runtipi-Store `foxhole` trägt der
 Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidungen:
-`docs/entscheidungen.md` (bis D-97).
+`docs/entscheidungen.md` (bis D-98).
 
 ## Laufende Welle
 
-- **W51 Text-Export: Organigramm und Bericht als Wiki-Text (BlueSpice) und Markdown (D-97)**,
-  Draft-PR.
+- **W52 Mandantenfähigkeit, Konzept (D-98)**, Draft-PR. Nur Dokument `docs/10-mandantenfaehigkeit.md`;
+  Umsetzung in fünf weiteren Schritten, jeweils nach Go von Kai.
 
 ## Offen
 
@@ -52,4 +52,5 @@ Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidun
 | W48   | Fix KIRAS-Export mit allen Einheiten (D-94)                 | erledigt, #130 (Commit-Titel versehentlich wie W47) | `tests/test_kiras_export.py`, Rundlauf          |
 | W49   | Doku Dateiformate JSON, TTL, KIRAS (D-95)                   | erledigt, #131                                      | `tests/test_dateiformate_doku.py`               |
 | W50   | Fix externe Organisationen an Beziehungen im Export (D-96)  | erledigt, #132, v1.2.4                              | `tests/test_externe_beziehungen.py`             |
-| W51   | Text-Export Wiki-Text und Markdown (D-97)                   | Draft-PR                                            | `tests/test_textexport.py`, UI-DOM              |
+| W51   | Text-Export Wiki-Text und Markdown (D-97)                   | erledigt, #134                                      | `tests/test_textexport.py`, UI-DOM              |
+| W52   | Mandantenfähigkeit, Konzept (D-98)                          | Draft-PR                                            | `docs/10-mandantenfaehigkeit.md`                |
