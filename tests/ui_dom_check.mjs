@@ -649,6 +649,20 @@ check("Export-SVG-Link traegt gewaehltes Layout", (expSvg.getAttribute("href") |
   check("KIRAS-Export: Link mit download und format=kiras", !!k && k.hasAttribute("download") && (k.getAttribute("href") || "").endsWith("/export?format=kiras"));
   check("KIRAS-Export: Hinweis verknuepft und mit Aufgaben neutral", !!hint && k.getAttribute("aria-describedby") === "export-kiras-hint" && hint.textContent === "Geschäftsverteilungsplan für KIRAS (JSON)");
 }
+// D-97: Organigramm als Text (Wiki-Text fuer BlueSpice, Markdown), Details nur auf Wunsch
+{
+  const wk = doc.querySelector("#export-pop #export-wiki");
+  const md = doc.querySelector("#export-pop #export-md");
+  check("Text-Export: Wiki-Text und Markdown mit download, Hinweis verknuepft", !!wk && !!md && wk.hasAttribute("download") && md.hasAttribute("download") && (wk.getAttribute("href") || "").endsWith("/export?format=wiki") && (md.getAttribute("href") || "").endsWith("/export?format=md") && wk.getAttribute("aria-describedby") === "export-text-hint" && doc.querySelector("#export-text-hint").textContent.includes("BlueSpice"));
+  const box = doc.querySelector("#export-details");
+  check("Text-Export: Kontakt und Bemerkungen beschriftet, standardmaessig aus", !!box && !box.checked && box.closest("label").textContent.includes("Kontakt und Bemerkungen"));
+  box.checked = true;
+  box.dispatchEvent(new w.Event("change", { bubbles: true }));
+  check("Text-Export: Haken haengt details=1 an, nur an die Text-Exporte", (wk.getAttribute("href") || "").endsWith("format=wiki&details=1") && (md.getAttribute("href") || "").endsWith("format=md&details=1") && !(doc.querySelector("#export-json").getAttribute("href") || "").includes("details"));
+  box.checked = false;
+  box.dispatchEvent(new w.Event("change", { bubbles: true }));
+  check("Text-Export: ohne Haken wieder ohne details", (wk.getAttribute("href") || "").endsWith("/export?format=wiki"));
+}
 check("Export-PDF-Link enthaelt Papier+Schema", (expPdf.getAttribute("href") || "").includes("paper=A0") && (expPdf.getAttribute("href") || "").includes("scheme=aus"));
 doc.querySelector("#paper-select").value = "A4";
 doc.querySelector("#paper-select").dispatchEvent(new w.Event("change", { bubbles: true }));
@@ -735,6 +749,8 @@ check("Einheiten je Ebene als Balken mit Zahl", doc.querySelectorAll("#metrics-l
 check("Kennzahlen im Bericht gerendert", !doc.querySelector("#metrics-box").hidden && doc.querySelectorAll("#metrics-body tr").length >= 8);
 check("CSV/Excel-Export-Link im Bericht", (doc.querySelector("#metrics-csv").getAttribute("href") || "").includes("/metrics.csv"));
 check("CSV-Button ehrlich beschriftet (CSV für Excel, W10/R4)", doc.querySelector("#metrics-csv").textContent.includes("CSV (für Excel)"));
+// D-97: Bericht als Wiki-Text und Markdown
+check("Bericht-Export als Wiki-Text und Markdown verlinkt, Gruppe beschriftet", (doc.querySelector("#bericht-wiki").getAttribute("href") || "").endsWith("/report/export?format=wiki") && (doc.querySelector("#bericht-md").getAttribute("href") || "").endsWith("/report/export?format=md") && doc.querySelector("#bericht-wiki").closest("[role=group]").getAttribute("aria-labelledby") === "bericht-export-label");
 check("Kennzahlen zeigen D-30-Ebenennamen (W10/R4)", [...doc.querySelectorAll("#metrics-body tr")].some((tr) => tr.textContent.includes("Leitung")));
 // Ebene und Typ getrennt benannt (vorher "Abteilung 7" neben "Abteilungen 6")
 check("Kennzahlen: Ebene und Typ eindeutig benannt", [...doc.querySelectorAll("#metrics-body tr")].some((tr) => tr.textContent.startsWith("Einheiten auf Ebene Abteilung")) && [...doc.querySelectorAll("#metrics-body tr")].some((tr) => tr.textContent.startsWith("Einheiten vom Typ Abteilung")));
@@ -760,7 +776,8 @@ pseudoTab.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
 await sleep(30);
 check("Pseudonym-Section sichtbar", doc.querySelector("#tab-pseudonym").hidden === false);
 check("Pseudonym-Tab zeigt die geltende Regel (Vorlage + Klartext-Ebene)", doc.querySelector("#pseudo-rule").textContent.includes("„pseudonymisiert 1“, „pseudonymisiert 2“") && doc.querySelector("#pseudo-rule").textContent.includes("bis Abteilungsleitung"));
-check("Pseudo-Exportlinks mit ?pseudo=1", ["pseudo-file", "pseudo-svg", "pseudo-pdf"].every((id) => (doc.querySelector("#" + id).getAttribute("href") || "").includes("pseudo=1")));
+check("Pseudo-Exportlinks mit ?pseudo=1", ["pseudo-file", "pseudo-svg", "pseudo-pdf", "pseudo-wiki", "pseudo-md"].every((id) => (doc.querySelector("#" + id).getAttribute("href") || "").includes("pseudo=1")));
+check("Pseudo-Textexport (D-97): Wiki-Text und Markdown pseudonymisiert", /\/export\?format=wiki&pseudo=1$/.test(doc.querySelector("#pseudo-wiki").getAttribute("href") || "") && /\/export\?format=md&pseudo=1$/.test(doc.querySelector("#pseudo-md").getAttribute("href") || ""));
 doc.querySelector("#pseudo-create").click();
 await sleep(50);
 check("Pseudo-Create postet /pseudonymize", calls.some((c) => c.url.includes("/pseudonymize") && c.method === "POST"));

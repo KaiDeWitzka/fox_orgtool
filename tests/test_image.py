@@ -32,7 +32,8 @@ def test_runtime_stufe_zieht_gefixte_systempakete() -> None:
     Basis-Image sie noch alt mitbringt (kein apt-get upgrade, siehe Kommentar im Dockerfile)."""
     runtime = DOCKERFILE.split(" AS runtime", 1)[1]
     install = runtime.split("install -y --no-install-recommends", 1)[1].split("&&", 1)[0]
-    for pkg in ("libc6", "libc-bin", "libzstd1", "libssl3t64", "openssl"):
+    # shadow-utils (login.defs, passwd): CVE-2026-150246 HIGH, Fix 1:4.17.5-0+deb13u1
+    for pkg in ("libc6", "libc-bin", "libzstd1", "libssl3t64", "openssl", "login.defs", "passwd"):
         assert re.search(rf"^\s+{re.escape(pkg)} \\$", install, flags=re.M), pkg
 
 
