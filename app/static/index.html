@@ -686,6 +686,7 @@
               <select id="dienst-art">
                 <option value="oidc">OpenID Connect</option>
                 <option value="oauth2">OAuth 2.0</option>
+                <option value="saml">SAML 2.0</option>
               </select>
             </label>
             <label><span data-i18n="dienst_name">Name auf der Anmeldeseite</span> <input type="text" id="dienst-name" maxlength="80" /></label>
@@ -693,15 +694,20 @@
             <label class="dienst-oauth2"><span data-i18n="dienst_authorize">Autorisierungs-URL</span> <input type="text" inputmode="url" spellcheck="false" id="dienst-authorize" /></label>
             <label class="dienst-oauth2"><span data-i18n="dienst_token">Token-URL</span> <input type="text" inputmode="url" spellcheck="false" id="dienst-token" /></label>
             <label class="dienst-oauth2"><span data-i18n="dienst_userinfo">Benutzerinfo-URL</span> <input type="text" inputmode="url" spellcheck="false" id="dienst-userinfo" /></label>
-            <label><span data-i18n="dienst_client_id">Client-ID</span> <input type="text" id="dienst-client-id" autocomplete="off" /></label>
-            <label><span data-i18n="dienst_client_secret">Client-Secret</span> <input type="password" id="dienst-client-secret" autocomplete="new-password" /></label>
-            <label><span data-i18n="dienst_client_auth">Übergabe des Secrets</span>
+            <label class="dienst-saml"><span data-i18n="dienst_saml_sso">SSO-Adresse des Anmeldedienstes (HTTP-Redirect)</span> <input type="text" inputmode="url" spellcheck="false" id="dienst-saml-sso" /></label>
+            <label class="dienst-saml"><span data-i18n="dienst_saml_idp">Entity-ID des Anmeldedienstes</span> <input type="text" spellcheck="false" id="dienst-saml-idp" /></label>
+            <label class="dienst-saml"><span data-i18n="dienst_saml_sp">Entity-ID dieses Tools (leer: Adresse der Metadaten)</span> <input type="text" spellcheck="false" id="dienst-saml-sp" /></label>
+            <label class="dienst-saml"><span data-i18n="dienst_saml_zert">Signaturzertifikat des Anmeldedienstes (PEM)</span> <textarea id="dienst-saml-zert" spellcheck="false"></textarea></label>
+            <p class="hint dienst-saml"><a href="/api/anmeldung/saml/metadata" data-i18n="dienst_saml_meta">Metadaten dieses Tools (für den Anmeldedienst)</a></p>
+            <label class="dienst-client"><span data-i18n="dienst_client_id">Client-ID</span> <input type="text" id="dienst-client-id" autocomplete="off" /></label>
+            <label class="dienst-client"><span data-i18n="dienst_client_secret">Client-Secret</span> <input type="password" id="dienst-client-secret" autocomplete="new-password" /></label>
+            <label class="dienst-client"><span data-i18n="dienst_client_auth">Übergabe des Secrets</span>
               <select id="dienst-client-auth">
                 <option value="basic">HTTP Basic</option>
                 <option value="post">POST</option>
               </select>
             </label>
-            <label><span data-i18n="dienst_scopes">Scopes</span> <input type="text" id="dienst-scopes" /></label>
+            <label class="dienst-client"><span data-i18n="dienst_scopes">Scopes</span> <input type="text" id="dienst-scopes" /></label>
             <label><span data-i18n="dienst_claim_name">Feld für den Benutzernamen</span> <input type="text" id="dienst-claim-name" /></label>
             <label><span data-i18n="dienst_claim_gruppen">Feld für die Gruppen</span> <input type="text" id="dienst-claim-gruppen" /></label>
             <label><span data-i18n="dienst_g_admin">Gruppen mit Rolle Administration (eine je Zeile)</span> <textarea id="dienst-g-admin"></textarea></label>
@@ -714,6 +720,30 @@
             <button type="button" id="dienst-entfernen" class="btn" data-i18n="dienst_entfernen">Entfernen</button>
           </div>
           <p id="dienst-status" class="status" role="status" aria-live="polite"></p>
+        </fieldset>
+        <fieldset class="st-group" id="ldap-group" hidden>
+          <legend data-i18n="st_g_ldap">Verzeichnisdienst (AD/LDAP)</legend>
+          <p class="hint" data-i18n="ldap_hint">Anmeldung im normalen Anmeldeformular mit dem Konto aus dem Verzeichnis Ihrer Behörde. Gilt, wenn kein lokales Konto passt. Nur verschlüsselt (LDAPS oder StartTLS).</p>
+          <p class="hint" id="ldap-hosts" hidden></p>
+          <div class="dienst-grid">
+            <label class="check"><input type="checkbox" id="ldap-aktiv" /> <span data-i18n="dienst_aktiv">Eingeschaltet</span></label>
+            <label><span data-i18n="ldap_url">Adresse (ldaps://host:636)</span> <input type="text" inputmode="url" spellcheck="false" id="ldap-url" /></label>
+            <label class="check"><input type="checkbox" id="ldap-starttls" /> <span data-i18n="ldap_starttls">StartTLS (bei ldap://)</span></label>
+            <label><span data-i18n="ldap_bind_dn">DN des Dienstkontos (nur Leserechte)</span> <input type="text" spellcheck="false" id="ldap-bind-dn" /></label>
+            <label><span data-i18n="ldap_bind_pw">Passwort des Dienstkontos</span> <input type="password" id="ldap-bind-pw" autocomplete="new-password" /></label>
+            <label><span data-i18n="ldap_basis">Suchbasis (Basis-DN)</span> <input type="text" spellcheck="false" id="ldap-basis" /></label>
+            <label><span data-i18n="ldap_filter">Suchfilter, {name} = Anmeldename</span> <input type="text" spellcheck="false" id="ldap-filter" /></label>
+            <label><span data-i18n="ldap_attr_name">Attribut für den Benutzernamen</span> <input type="text" spellcheck="false" id="ldap-attr-name" /></label>
+            <label><span data-i18n="ldap_attr_gruppen">Attribut für die Gruppen</span> <input type="text" spellcheck="false" id="ldap-attr-gruppen" /></label>
+            <label><span data-i18n="ldap_g_admin">Gruppen mit Rolle Administration (DN oder CN, eine je Zeile)</span> <textarea id="ldap-g-admin"></textarea></label>
+            <label><span data-i18n="dienst_g_editor">Gruppen mit Rolle Bearbeiten</span> <textarea id="ldap-g-editor"></textarea></label>
+            <label><span data-i18n="dienst_g_view">Gruppen mit Rolle Lesen</span> <textarea id="ldap-g-view"></textarea></label>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="ldap-speichern" class="btn primary" data-i18n="st_save">Speichern</button>
+            <button type="button" id="ldap-entfernen" class="btn" data-i18n="dienst_entfernen">Entfernen</button>
+          </div>
+          <p id="ldap-status" class="status" role="status" aria-live="polite"></p>
         </fieldset>
         <fieldset class="st-group" id="protokoll-group" hidden>
           <legend data-i18n="st_g_protokoll">Nutzungsprotokoll</legend>

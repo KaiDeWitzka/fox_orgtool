@@ -19,6 +19,8 @@ dependencies = [
     "pdfminer-six>=20251230",
     "markdown-it-py>=4.3,<5",
     "pyjwt[crypto]>=2.10,<3",
+    "signxml>=4.0,<5",
+    "ldap3>=2.9,<3",
 ]
 
 [dependency-groups]
@@ -62,7 +64,7 @@ warn_unused_ignores = true
 strict_optional = true
 
 [[tool.mypy.overrides]]
-module = ["reportlab.*", "rdflib.*"]
+module = ["reportlab.*", "rdflib.*", "ldap3.*", "lxml.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

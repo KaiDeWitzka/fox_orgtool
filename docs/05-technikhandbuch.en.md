@@ -106,8 +106,8 @@ because writing requests require a matching `Origin` (CSRF protection).
 
 With `ORGT_MANDANTEN_MODUS=mehrere` one container serves several authorities, strictly separated
 (concept, German: [multi-tenancy](10-mandantenfaehigkeit.md)). Status: core, accounts and logs
-implemented, as are limits, backup and sign-in services via OpenID Connect and OAuth 2.0; SAML
-and AD/LDAP follow.
+implemented, as are limits, backup and sign-in services (OpenID Connect, OAuth 2.0, SAML) and
+AD/LDAP.
 
 - **The address determines the tenant:** each authority gets its own address, for example
   `amt-a.orgtool.example.org`. The tenant is taken from the `Host` header only;
@@ -164,8 +164,9 @@ and AD/LDAP follow.
 - **Reachable without sign-in:** `/api/health`, `/api/v1/health`, the login page, static files as
   well as `/branding.css` and `/branding/logo` (for the coloured login page, without org chart
   data), `/einrichten` and `/api/einrichten` (one-time link), `/api/anmeldung/start` and
-  `/api/anmeldung/rueckruf` (sign-in service) and `/api/anmeldedienst/oeffentlich` (only enabled
-  yes/no and display name).
+  `/api/anmeldung/rueckruf` (sign-in service), `/api/anmeldung/saml` and
+  `/api/anmeldung/saml/metadata` (SAML) and `/api/anmeldedienst/oeffentlich` (only enabled yes/no
+  and display name).
 
 ### Sign-in service (OpenID Connect, OAuth 2.0)
 
@@ -195,7 +196,35 @@ The authority's administrator sets up the sign-in service in the **Settings** ta
   `python -m app mandant anmeldedienst-hosts amt-a --host anmeldung.example.org`. Without approval
   no service can be set up; the addresses from discovery must be approved as well. `https` only,
   no redirects, 10-second timeout, responses up to 1 MB.
-- **Not planned:** citizen accounts such as BundID. SAML and AD/LDAP follow in a separate wave.
+- **SAML 2.0:** request via HTTP redirect, response via HTTP POST to `/api/anmeldung/saml`
+  (assertion consumer service); the tool's metadata at `/api/anmeldung/saml/metadata`. Enter the
+  sign-in service's SSO address, entity ID and signing certificate (PEM); without an entry, the
+  tool's entity ID is the metadata address. `signxml` checks the signature (response or
+  assertion); only the signed part is read (against signature wrapping), exactly one assertion.
+  Status, issuer, `NotBefore`/`NotOnOrAfter`, `Audience`, `Recipient` and `InResponseTo` (own,
+  single-use request) are checked. XML without DTD and entities. User name from an attribute or
+  `NameID`, groups from an attribute. Encrypted assertions are not supported. **SAML needs
+  HTTPS:** the cookie binding the sign-in to the browser must come along with the service's POST
+  (`SameSite=None; Secure`).
+- **Not planned:** citizen accounts such as BundID.
+
+### Directory service (AD/LDAP)
+
+In the **Settings** tab (`GET/PUT/DELETE /api/verzeichnis`, `admin` only; stored in
+`verzeichnis.json`, `0600`). Sign-in in the normal sign-in form when no local account matches
+(Basic Auth stays local).
+
+- Encrypted only: `ldaps://` or `ldap://` with StartTLS; the certificate is always verified
+  (system certificates of the image).
+- Flow: bind with the service account (read-only), search the user with the filter (default
+  `(sAMAccountName={name})`, the name is escaped for LDAP), exactly one hit, then bind as the user.
+  Empty passwords are rejected beforehand (no anonymous bind).
+- Groups from `memberOf`; entered as DN or CN, case-insensitive. Highest role wins, no group means
+  no access. The role is kept in the session; switching off or removing ends these sessions.
+- The password passes through the tool's server here (unlike OpenID Connect and SAML); it is
+  neither stored nor logged.
+- In mode `mehrere` the same host approval applies as for the sign-in service
+  (`mandant anmeldedienst-hosts`).
 
 ## 5. Data and retention
 

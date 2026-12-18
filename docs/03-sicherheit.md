@@ -90,6 +90,13 @@ Bezug IT-Grundschutz: APP.3.1 (Webanwendungen), APP.3.2 (Webserver), ORP.4
   frei; nur `https`, keine Weiterleitungen. Im Modus `einzeln` entscheidet der Administrator, der
   dort zugleich Betreiber ist. Abmelden beim Anmeldedienst selbst (Single Logout) ist nicht
   umgesetzt: Die Sitzung im Tool endet, die beim Dienst nicht
+- SAML (W57): Signaturprüfung mit `signxml`, gelesen wird nur der signierte Teil, genau eine
+  Assertion (gegen Signature Wrapping), XML ohne DTD/Entitäten, `InResponseTo` einmalig. Die
+  Antwort kommt per POST von außen; der CSRF-Schutz nimmt nur diesen einen Pfad aus, die Bindung
+  an den Browser übernimmt das state-Cookie mit `SameSite=None; Secure`. Verschlüsselte Assertions
+  und signierte Anfragen sind nicht umgesetzt
+- AD/LDAP (W57): nur LDAPS oder StartTLS mit Zertifikatsprüfung, Filter-Eingaben maskiert, leere
+  Passwörter abgelehnt (keine anonyme Bindung), Dienstkonto nur mit Leserechten empfohlen
 - Betreiber- und Nutzungsprotokoll (W54) sind mit einer Hash-Kette gegen das Ändern einzelner
   Zeilen geschützt, nicht gegen das Neuschreiben der ganzen Datei durch jemanden mit Zugriff auf
   das Daten-Volume. Revisionssicher erst nach Abzug in ein anderes System (Technikhandbuch,

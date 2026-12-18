@@ -7,15 +7,17 @@ Schrift- oder Symboldienste). Die Python-Abhängigkeiten stehen mit Version und 
 
 ## Python-Laufzeitabhängigkeiten
 
-| Paket                        | Lizenz                               | Zweck                                    |
-| ---------------------------- | ------------------------------------ | ---------------------------------------- |
-| fastapi                      | MIT                                  | Web-Framework / REST-API                 |
-| uvicorn                      | MIT (BSD für Teile)                  | ASGI-Server                              |
-| pydantic / pydantic-settings | MIT                                  | Validierung / Konfiguration              |
-| python-multipart             | Apache-2.0                           | Datei-Upload (multipart)                 |
-| rdflib                       | BSD-3-Clause                         | TTL/RDF-Parser                           |
-| reportlab                    | BSD-style (ReportLab License)        | PDF-Export                               |
-| PyJWT (mit cryptography)     | MIT (cryptography: Apache-2.0 / BSD) | Prüfung der ID-Token des Anmeldedienstes |
+| Paket                        | Lizenz                               | Zweck                                                                  |
+| ---------------------------- | ------------------------------------ | ---------------------------------------------------------------------- |
+| fastapi                      | MIT                                  | Web-Framework / REST-API                                               |
+| uvicorn                      | MIT (BSD für Teile)                  | ASGI-Server                                                            |
+| pydantic / pydantic-settings | MIT                                  | Validierung / Konfiguration                                            |
+| python-multipart             | Apache-2.0                           | Datei-Upload (multipart)                                               |
+| rdflib                       | BSD-3-Clause                         | TTL/RDF-Parser                                                         |
+| reportlab                    | BSD-style (ReportLab License)        | PDF-Export                                                             |
+| PyJWT (mit cryptography)     | MIT (cryptography: Apache-2.0 / BSD) | Prüfung der ID-Token des Anmeldedienstes                               |
+| signxml (mit lxml)           | Apache-2.0 (lxml: BSD-3-Clause)      | Prüfung der SAML-Signaturen                                            |
+| ldap3 (mit pyasn1)           | LGPL-3.0 (pyasn1: BSD-2-Clause)      | Anmeldung am AD/LDAP; unverändert als eigenständige Bibliothek genutzt |
 
 ## Schriften (im Image)
 

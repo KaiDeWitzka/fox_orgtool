@@ -45,7 +45,7 @@ from .logsetup import get_logger
 log = get_logger("anmeldedienst")
 
 DATEI = "anmeldedienst.json"
-ARTEN = ("oidc", "oauth2")
+ARTEN = ("oidc", "oauth2", "saml")
 ROLLEN = ("view", "editor", "admin")  # aufsteigend
 ALGORITHMEN = ["RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512"]
 FELD_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")  # Claim-Namen, Punkt fuer verschachtelte Felder
@@ -72,6 +72,11 @@ STANDARD: dict[str, Any] = {
     "claim_gruppen": "groups",
     "rollen": {"admin": [], "editor": [], "view": []},
     "lokal_nur_admins": False,
+    # SAML 2.0 (D-103, app/saml.py)
+    "saml_sso_url": "",
+    "saml_idp_entity_id": "",
+    "saml_zertifikat": "",
+    "saml_sp_entity_id": "",
 }
 
 
@@ -129,9 +134,19 @@ def _pruefe_felder(conf: dict[str, Any]) -> None:
     for k in ("aktiv", "lokal_nur_admins"):
         if not isinstance(conf[k], bool):
             raise DienstFehler(f"{k}: true oder false")
-    for k in ("name", "issuer", "authorize_url", "token_url", "userinfo_url", "client_id", "client_secret", "scopes"):
+    texte = ("name", "issuer", "authorize_url", "token_url", "userinfo_url", "client_id", "client_secret", "scopes")
+    for k in (*texte, "saml_sso_url", "saml_idp_entity_id", "saml_sp_entity_id"):
         if not isinstance(conf[k], str) or len(conf[k]) > 500:
             raise DienstFehler(f"{k}: Text bis 500 Zeichen")
+    if not isinstance(conf["saml_zertifikat"], str) or len(conf["saml_zertifikat"]) > 20000:
+        raise DienstFehler("saml_zertifikat: PEM-Text")
+    if conf["saml_zertifikat"]:
+        from cryptography import x509
+
+        try:
+            x509.load_pem_x509_certificate(conf["saml_zertifikat"].encode())
+        except ValueError as exc:
+            raise DienstFehler("saml_zertifikat: kein gueltiges PEM-Zertifikat") from exc
     if conf["art"] not in ARTEN:
         raise DienstFehler(f"art: einer von {ARTEN}")
     if conf["client_auth"] not in ("basic", "post"):
@@ -173,15 +188,17 @@ def pruefen(neu: dict[str, Any], alt: dict[str, Any], erlaubt: list[str] | None)
     _pruefe_felder(conf)
     conf["rollen"] = _pruefe_rollen(conf["rollen"])
     if conf["aktiv"]:
-        if not conf["client_id"]:
-            raise DienstFehler("client_id fehlt")
         if not any(conf["rollen"][r] for r in ROLLEN):
             raise DienstFehler("mindestens eine Gruppe einer Rolle zuordnen")
-        felder = ["issuer"] if conf["art"] == "oidc" else ["authorize_url", "token_url", "userinfo_url"]
+        felder = {
+            "oidc": ["client_id", "issuer"],
+            "oauth2": ["client_id", "authorize_url", "token_url", "userinfo_url"],
+            "saml": ["saml_sso_url", "saml_idp_entity_id", "saml_zertifikat"],
+        }[conf["art"]]
         for k in felder:
             if not conf[k]:
                 raise DienstFehler(f"{k} fehlt")
-    for k in ("issuer", "authorize_url", "token_url", "userinfo_url"):
+    for k in ("issuer", "authorize_url", "token_url", "userinfo_url", "saml_sso_url"):
         if conf[k]:
             _https_host(conf[k], k, erlaubt)
     return conf
@@ -273,6 +290,8 @@ def start(conf: dict[str, Any], kennung: str, rueckruf: str, erlaubt: list[str] 
     """(Weiterleitungsadresse, state). Legt state, nonce und PKCE-Schluessel serverseitig ab."""
     if not conf.get("aktiv"):
         raise DienstFehler("kein Anmeldedienst eingerichtet", "aus")
+    if conf["art"] == "saml":
+        return _start_saml(conf, kennung, rueckruf, erlaubt)
     if conf["art"] == "oidc":
         authorize = _discovery(conf, erlaubt)["authorization_endpoint"]
     else:
@@ -307,6 +326,51 @@ def start(conf: dict[str, Any], kennung: str, rueckruf: str, erlaubt: list[str] 
     return authorize + trenner + urllib.parse.urlencode(params), state
 
 
+def sp_entity_id(conf: dict[str, Any], rueckruf: str) -> str:
+    """Entity-ID des Tools: eingetragen oder die Adresse der Metadaten."""
+    return conf.get("saml_sp_entity_id") or rueckruf.rsplit("/", 1)[0] + "/saml/metadata"
+
+
+def _start_saml(conf: dict[str, Any], kennung: str, acs: str, erlaubt: list[str] | None) -> tuple[str, str]:
+    from . import saml
+
+    _https_host(conf["saml_sso_url"], "saml_sso_url", erlaubt)
+    state = secrets.token_urlsafe(32)
+    url, anfrage_id = saml.anfrage_url(conf["saml_sso_url"], sp_entity_id(conf, acs), acs, state)
+    jetzt = time.time()
+    with _states_lock:
+        for s in [s for s, v in _states.items() if v["bis"] <= jetzt]:
+            del _states[s]
+        if len(_states) >= MAX_STATES:
+            raise DienstFehler("zu viele offene Anmeldungen, bitte spaeter erneut", "voll")
+        _states[state] = {"mandant": kennung, "saml_id": anfrage_id, "rueckruf": acs, "bis": jetzt + STATE_TTL}
+    return url, state
+
+
+def rueckruf_saml(
+    conf: dict[str, Any], kennung: str, state: str, cookie_state: str | None, antwort: str
+) -> tuple[str, str]:
+    """(Benutzername, Rolle) aus der SAML-Antwort; state = RelayState."""
+    from . import saml
+
+    with _states_lock:
+        eintrag = _states.pop(state, None) if state else None
+    if eintrag is None or eintrag["bis"] <= time.time() or "saml_id" not in eintrag:
+        raise DienstFehler("Anmeldung abgelaufen oder unbekannt", "state")
+    if eintrag["mandant"] != kennung or not cookie_state or not secrets.compare_digest(cookie_state, state):
+        raise DienstFehler("Anmeldung gehoert nicht zu dieser Sitzung", "state")
+    if not conf.get("aktiv") or conf["art"] != "saml":
+        raise DienstFehler("kein SAML-Anmeldedienst eingerichtet", "aus")
+    acs = eintrag["rueckruf"]
+    name, gruppen = saml.antwort_pruefen(antwort, conf, sp_entity_id(conf, acs), acs, eintrag["saml_id"])
+    if not NAME_RE.fullmatch(name):
+        raise DienstFehler("Benutzername fehlt oder ist ungueltig", "name")
+    rolle = rolle_aus_gruppen(conf, gruppen)
+    if rolle is None:
+        raise DienstFehler("keine Gruppe mit Zugang", "rolle")
+    return name, rolle
+
+
 def _feld(daten: dict[str, Any], name: str) -> Any:
     """Feld aus den Benutzerdaten; Punkt fuer verschachtelte Felder (realm_access.roles)."""
     wert: Any = daten
@@ -331,7 +395,7 @@ def rueckruf(
     """(Benutzername, Rolle) nach erfolgreicher Anmeldung, sonst DienstFehler."""
     with _states_lock:
         eintrag = _states.pop(state, None) if state else None
-    if eintrag is None or eintrag["bis"] <= time.time():
+    if eintrag is None or eintrag["bis"] <= time.time() or "saml_id" in eintrag:
         raise DienstFehler("Anmeldung abgelaufen oder unbekannt", "state")
     if eintrag["mandant"] != kennung or not cookie_state or not secrets.compare_digest(cookie_state, state):
         raise DienstFehler("Anmeldung gehoert nicht zu dieser Sitzung", "state")

@@ -42,6 +42,10 @@ der Anmeldeseite **Mit … anmelden**. Sie melden sich dann dort mit Ihrem diens
 welche Rolle Sie im Tool haben, ergibt sich aus Ihren Gruppen. Erscheint „keinen Zugang“, fehlt
 Ihnen die passende Gruppe: Wenden Sie sich an Ihre Verwaltung.
 
+**Konto aus dem Verzeichnis Ihrer Behörde (AD/LDAP):** Hat Ihre Verwaltung den Verzeichnisdienst
+eingerichtet, melden Sie sich im normalen Anmeldeformular mit Ihrem Windows- bzw.
+Verzeichnis-Konto an.
+
 **Erster Zugang über einen Einmal-Link:** Betreibt ein Dienstleister das Tool für mehrere
 Behörden, bekommt die Verwaltung Ihrer Behörde einen Link, der auf `/einrichten#…` endet. Öffnen
 Sie ihn, legen Sie ein Passwort mit mindestens 12 Zeichen fest und melden Sie sich danach an. Der
@@ -430,11 +434,14 @@ Die **Einstellungen** darf nur die Verwaltung ändern. **Speichern** übernimmt 
   auf Kontrast geprüft; die Prüftabelle zeigt, was fehlt.
 - **Benutzer & Rollen:** Kennungen anlegen und löschen und ihre Rolle festlegen. Die letzte
   Verwaltungskennung lässt sich nicht löschen.
-- **Anmeldedienst:** Anmeldung über den Anmeldedienst Ihrer Behörde (OpenID Connect oder OAuth
-  2.0) einrichten: Adresse, Client-ID und Secret, die Felder für Benutzername und Gruppen und
+- **Anmeldedienst:** Anmeldung über den Anmeldedienst Ihrer Behörde (OpenID Connect, OAuth 2.0
+  oder SAML 2.0) einrichten: Adresse, Client-ID und Secret, die Felder für Benutzername und Gruppen und
   welche Gruppen welche Rolle bekommen. Die angezeigte Rückruf-Adresse tragen Sie beim
   Anmeldedienst ein. Lokale Konten bleiben als Notfallzugang; auf Wunsch nur noch für die
   Verwaltung. Bei mehreren Behörden muss der Betreiber die Adresse des Dienstes vorher freigeben.
+- **Verzeichnisdienst (AD/LDAP):** Adresse des Verzeichnisses (nur verschlüsselt), Dienstkonto
+  mit Leserechten, Suchbasis und Suchfilter sowie welche Gruppen welche Rolle bekommen (als DN
+  oder nur der Name der Gruppe). Gilt, wenn kein lokales Konto passt.
 - **Nutzungsprotokoll:** die letzten Anmeldungen und Änderungen in Ihrer Behörde mit Zeit,
   Kennung und Aktion, darunter **Protokoll herunterladen** für alle aufbewahrten Einträge. Die
   Statuszeile zeigt, ob das Protokoll unversehrt ist. Meldet sie eine gebrochene Kette, wurde die

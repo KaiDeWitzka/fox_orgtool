@@ -38,6 +38,10 @@ async def _csrf_origin_middleware(request: Request, call_next: _CallNext) -> Res
     Ohne Origin/Referer (curl, API-Clients) bleibt der Request erlaubt; Browser senden
     bei Formularen/CSRF immer einen Origin-Header.
     """
+    # SAML-Antwort kommt per Formular vom Anmeldedienst (andere Herkunft); geschuetzt durch die
+    # signierte Antwort, die einmalige Anfrage-ID und das an den Browser gebundene state-Cookie (D-103)
+    if request.method == "POST" and request.url.path == "/api/anmeldung/saml":
+        return await call_next(request)
     if request.method in ("POST", "PUT", "PATCH", "DELETE"):
         has_credentials = bool(request.headers.get("authorization")) or bool(request.cookies)
         if has_credentials:
@@ -95,7 +99,9 @@ def _lifespan(mandanten: Mandanten) -> Callable[[FastAPI], AbstractAsyncContextM
 
 # schreibende Endpunkte, die nichts speichern (Pruefen, Vorschau): nicht ins Nutzungsprotokoll
 OHNE_PROTOKOLL_ENDUNGEN = ("/check", "/format", "/vorschau", "/analyse")
-OHNE_PROTOKOLL = frozenset({"/api/login", "/api/logout", "/api/einrichten"})  # protokollieren selbst
+OHNE_PROTOKOLL = frozenset(
+    {"/api/login", "/api/logout", "/api/einrichten", "/api/anmeldung/saml"}
+)  # protokollieren selbst
 
 
 async def _nutzungsprotokoll_middleware(request: Request, call_next: _CallNext) -> Response:

@@ -53,6 +53,10 @@
   um die Rolle zu bestimmen. Gespeichert werden sie nicht, außer Benutzername und Rolle im
   Nutzungsprotokoll; die Sitzung hält Name und Rolle im Arbeitsspeicher. Der Anmeldedienst gehört
   der Behörde; Anfragen gehen nur dorthin und nur, wenn er eingerichtet ist
+- SAML und AD/LDAP (W57, D-103): wie beim Anmeldedienst nur Benutzername und Gruppen, um die Rolle
+  zu bestimmen; gespeichert nur Benutzername und Rolle im Nutzungsprotokoll. Bei AD/LDAP läuft das
+  Passwort durch den Server des Tools zum Verzeichnis der Behörde; es wird weder gespeichert noch
+  protokolliert
 - Datenlöschung: `DELETE /api/documents/{uuid}` entfernt DB-Eintrag und Originaldatei;
   Backups des Daten-Volumes liegen in der Verantwortung des Betreibers (siehe
   [Technikhandbuch](05-technikhandbuch.md), Abschnitt 6)

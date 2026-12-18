@@ -40,6 +40,9 @@ login page shows **Sign in with …**. You then sign in there with your work acc
 the tool follows from your groups. If you see "no access", you lack the matching group: contact
 your administration.
 
+**Account from your authority's directory (AD/LDAP):** if your administration has set up the
+directory service, sign in in the normal sign-in form with your Windows or directory account.
+
 **First access via a one-time link:** if a service provider runs the tool for several
 authorities, your authority's administration receives a link ending in `/einrichten#…`. Open it,
 set a password of at least 12 characters and then sign in. The link is valid for 72 hours and
@@ -415,11 +418,14 @@ Only administrators may change the **Settings**. **Save** applies all groups.
   it is applied; the check table shows what is missing.
 - **Users & roles:** create and delete accounts and set their role. The last administrator account
   cannot be deleted.
-- **Sign-in service:** set up sign-in via your authority's sign-in service (OpenID Connect or
-  OAuth 2.0): address, client ID and secret, the fields for user name and groups and which groups
+- **Sign-in service:** set up sign-in via your authority's sign-in service (OpenID Connect, OAuth
+  2.0 or SAML 2.0): address, client ID and secret, the fields for user name and groups and which groups
   get which role. Register the callback address shown at the sign-in service. Local accounts
   remain as emergency access, optionally for administrators only. With several authorities, the
   operator must approve the service's address first.
+- **Directory service (AD/LDAP):** address of the directory (encrypted only), service account with
+  read rights, search base and search filter and which groups get which role (as DN or just the
+  group name). Applies when no local account matches.
 - **Usage log:** the latest sign-ins and changes in your authority with time, account and action,
   and **Download log** for all retained entries below. The status line shows whether the log is
   intact. If it reports a broken chain, the file was changed: inform information security. The log

@@ -152,6 +152,12 @@ const makeWin = (url) => {
       w.__dienstBody = JSON.parse(opts.body);
       return json({ ...w.__dienstBody, client_secret: { configured: true }, rueckruf_url: "https://a.example.org/api/anmeldung/rueckruf", erlaubte_hosts: ["idp.example.org"] });
     }
+    if (u === "/api/verzeichnis" && (!opts.method || opts.method === "GET"))
+      return json({ aktiv: false, url: "ldaps://ad.example.org:636", starttls: false, bind_dn: "cn=svc,dc=example,dc=org", bind_passwort: { configured: true }, basis_dn: "dc=example,dc=org", filter: "(sAMAccountName={name})", attr_name: "sAMAccountName", attr_gruppen: "memberOf", rollen: { admin: [], editor: ["cn=Redaktion,ou=Gruppen,dc=example,dc=org"], view: [] }, erlaubte_hosts: ["ad.example.org"] });
+    if (u === "/api/verzeichnis" && opts.method === "PUT") {
+      w.__ldapBody = JSON.parse(opts.body);
+      return json({ ...w.__ldapBody, bind_passwort: { configured: true }, erlaubte_hosts: ["ad.example.org"] });
+    }
     if (u === "/api/protokoll")
       return json({
         unversehrt: true,
@@ -828,7 +834,7 @@ doc.querySelector("#user-add").click();
 await sleep(40);
 check("User anlegen postet /api/users", calls.some((c) => c.url === "/api/users" && c.method === "POST"));
 // --- Einstellungen-Formular (D-38, Vorbild fox_netmap) ---
-check("Settings-Formular mit 4 gruppierten Fieldsets (inkl. Pseudonymisieren, Erscheinungsbild) + Benutzer-Gruppe", doc.querySelectorAll("#settings-form .st-group").length === 4 && !!doc.querySelector("#settings-form #st-pseudonym") && !!doc.querySelector("#settings-form #st-branding") && doc.querySelectorAll('#tab-einstellungen > .st-group').length === 3);
+check("Settings-Formular mit 4 gruppierten Fieldsets (inkl. Pseudonymisieren, Erscheinungsbild) + Benutzer-Gruppe", doc.querySelectorAll("#settings-form .st-group").length === 4 && !!doc.querySelector("#settings-form #st-pseudonym") && !!doc.querySelector("#settings-form #st-branding") && doc.querySelectorAll('#tab-einstellungen > .st-group').length === 4);
 // --- Nutzungsprotokoll (D-100) ---
 {
   const rows = [...doc.querySelectorAll("#protokoll-body tr")];
@@ -849,6 +855,21 @@ check("Settings-Formular mit 4 gruppierten Fieldsets (inkl. Pseudonymisieren, Er
   await sleep(40);
   const db = w.__dienstBody || {};
   check("Anmeldedienst: Speichern schickt Gruppen als Listen, ohne Secret wenn leer", JSON.stringify(db.rollen) === JSON.stringify({ admin: ["orga-admin"], editor: ["redaktion"], view: ["alle", "gaeste"] }) && !("client_secret" in db) && db.lokal_nur_admins === true);
+  // SAML (D-103)
+  doc.querySelector("#dienst-art").value = "saml";
+  doc.querySelector("#dienst-art").dispatchEvent(new w.Event("change"));
+  check("SAML: Felder sichtbar, Client-Felder versteckt, Rückruf zeigt ACS", doc.querySelector("#dienst-saml-zert").closest("label").hidden === false && doc.querySelector("#dienst-client-id").closest("label").hidden === true && doc.querySelector("#dienst-rueckruf").textContent === "https://a.example.org/api/anmeldung/saml");
+  doc.querySelector("#dienst-art").value = "oidc";
+  doc.querySelector("#dienst-art").dispatchEvent(new w.Event("change"));
+  check("SAML: zurück auf OIDC zeigt wieder den Rückruf", doc.querySelector("#dienst-rueckruf").textContent === "https://a.example.org/api/anmeldung/rueckruf");
+  // AD/LDAP (D-103)
+  check("LDAP: Gruppe sichtbar, Werte geladen, Passwort nie im Feld", doc.querySelector("#ldap-group").hidden === false && doc.querySelector("#ldap-url").value === "ldaps://ad.example.org:636" && doc.querySelector("#ldap-bind-pw").value === "" && doc.querySelector("#ldap-bind-pw").placeholder !== "" && doc.querySelector("#ldap-hosts").textContent === "Vom Betreiber freigegebene Adressen: ad.example.org");
+  doc.querySelector("#ldap-aktiv").checked = true;
+  doc.querySelector("#ldap-g-admin").value = "Domänen-Admins\n";
+  doc.querySelector("#ldap-speichern").click();
+  await sleep(40);
+  const lb = w.__ldapBody || {};
+  check("LDAP: Speichern schickt Gruppen als Listen, ohne Passwort wenn leer", lb.aktiv === true && JSON.stringify(lb.rollen.admin) === JSON.stringify(["Domänen-Admins"]) && !("bind_passwort" in lb) && lb.filter === "(sAMAccountName={name})");
   // Obergrenzen des Betreibers (D-101)
   check("Obergrenzen: Eingabefelder begrenzt, Hinweis sichtbar", doc.querySelector("#st-max-upload-mb").max === "30" && doc.querySelector("#st-max-documents").max === "50" && doc.querySelector("#st-max-files").max === "20" && doc.querySelector("#st-obergrenzen").hidden === false && doc.querySelector("#st-obergrenzen").textContent.includes("30 MB"));
 }
