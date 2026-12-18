@@ -1,10 +1,9 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-15, `main` `74b7696`. Letztes Release **v1.2.0** (`8b38362`; Tag, Release mit SBOM CycloneDX/SPDX und
-Trivy-Bericht; Versionierung nach SemVer, D-92). Enthält W39–W46 (Geschäftsverteilungsplan,
-KIRAS). Image-Digest und Runtipi-Store `foxhole` trägt der Maintainer nach. Vorher: v1.1.4
-(`5b506d5`, foxhole#113). Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidungen:
-`docs/entscheidungen.md` (bis D-93).
+Stand: 2026-12-18, `main` `2dffb37` (seit v1.2.4 dazu W51). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
+Trivy-Bericht; Versionierung nach SemVer, D-92). Image-Digest und Runtipi-Store `foxhole` trägt der
+Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidungen:
+`docs/entscheidungen.md` (bis D-98).
 
 ## Laufende Welle
 
@@ -53,4 +52,5 @@ KIRAS). Image-Digest und Runtipi-Store `foxhole` trägt der Maintainer nach. Vor
 | W48   | Fix KIRAS-Export mit allen Einheiten (D-94)                 | erledigt, #130 (Commit-Titel versehentlich wie W47) | `tests/test_kiras_export.py`, Rundlauf          |
 | W49   | Doku Dateiformate JSON, TTL, KIRAS (D-95)                   | erledigt, #131                                      | `tests/test_dateiformate_doku.py`               |
 | W50   | Fix externe Organisationen an Beziehungen im Export (D-96)  | erledigt, #132, v1.2.4                              | `tests/test_externe_beziehungen.py`             |
+| W51   | Text-Export Wiki-Text und Markdown (D-97)                   | erledigt, #134                                      | `tests/test_textexport.py`, UI-DOM              |
 | W52   | Mandantenfähigkeit, Konzept (D-98)                          | Draft-PR                                            | `docs/10-mandantenfaehigkeit.md`                |

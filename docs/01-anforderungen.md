@@ -227,9 +227,14 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Pflege in der Datei (JSON/TTL), im Assistenten und direkt in der Karte
 - Anzeige in Karte, SVG und PDF; Pseudonymisierung der Verantwortlichen
 
+## Welle 51 (W51) — Text-Export für Wiki und Markdown (D-97)
+
+- Organigramm und Bericht als Wiki-Text (BlueSpice/MediaWiki) und Markdown exportieren
+- Kontakt und Bemerkungen nur auf Wunsch, pseudonymisierter Export möglich
+
 ## Welle 52 (W52) — Mandantenfähigkeit, Konzept (D-98)
 
 - Mehrere Behörden in einem Betrieb beim Dienstleister, daneben weiter Selbstbetrieb
 - Strikte Trennung der Mandanten, prüfbar für Informationssicherheit und Datenschutz
-- Anmeldung über den Anmeldedienst der Behörde (OpenID Connect, LDAP)
+- Anmeldung über den Anmeldedienst der Behörde (lokal, OpenID Connect, OAuth 2.0, SAML, AD/LDAP)
 - Konzept und Umsetzungsschritte: `docs/10-mandantenfaehigkeit.md`

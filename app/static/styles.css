@@ -2562,3 +2562,12 @@ th {
   font-size: 0.875rem;
   min-height: 1.75rem; /* Zielgroesse bleibt bedienbar (WCAG 2.5.5 als Richtwert) */
 }
+
+/* D-97: Export-Knoepfe im Kopf des Berichts nebeneinander, rechts */
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
