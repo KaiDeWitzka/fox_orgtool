@@ -1098,3 +1098,12 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Sicherung** `mandant sicherung <kennung> --ziel` im laufenden Betrieb: Schnappschuss (Datenbank über die Backup-API von SQLite), `manifest.json` mit Kennung und SHA-256 je Datei, Archiv `0600`, nie ins Datenverzeichnis, nie überschreiben
 - **Wiederherstellung** nur in denselben, gesperrten Mandanten; Pfade, Dateitypen und Prüfsummen werden vor dem Austausch des Verzeichnisses geprüft. Danach steigt `generation` im Register
 - **Fehler gefunden und behoben:** Wurde ein Mandant gelöscht und mit derselben Kennung neu angelegt, ohne dass dazwischen eine Anfrage kam, nutzte ein laufender Prozess die alte, geöffnete Datenbank weiter (W54). Jetzt hat jeder Registereintrag eine eindeutige `instanz`; ändern sich `instanz` oder `generation`, wird die Datenbank neu geöffnet. Regressionstest `test_geloescht_und_neu_angelegt_ohne_anfrage_dazwischen`
+
+## D-102: W56 — Anmeldedienste OpenID Connect und OAuth 2.0 (2026-12-18, Kai: „Go!“)
+
+- **Umfang:** erster Teil von Schritt 5 aus `docs/10-mandantenfaehigkeit.md`; SAML und AD/LDAP folgen in einer eigenen Welle
+- **Ablauf:** Authorization Code Flow mit PKCE; `state` serverseitig mit Mandant (10 Minuten, einmal) und als Cookie am Browser (gegen Login-CSRF); OIDC: Discovery, ID-Token mit JWKS geprüft, nur asymmetrische Verfahren, `iss`/`aud`/`exp`/`iat`/`sub`/`nonce`; OAuth 2.0: Benutzerinfo-Endpunkt
+- **Rollen** aus Gruppen, höchste gewinnt, ohne Gruppe kein Zugang; die Rolle steht in der Sitzung, die Sitzung endet, sobald der Dienst aus- oder entfernt wird. Lokale Konten bleiben als Notfallzugang, auf Wunsch nur noch für Administratoren (nur Anmeldeseite, Basic Auth bleibt)
+- **SSRF:** Im Modus `mehrere` gibt der Betreiber die Hosts je Mandant frei (`mandant anmeldedienst-hosts`); alle URLs, auch die aus der Discovery, werden bei jedem Aufruf dagegen geprüft. Nur `https`, keine Weiterleitungen, Zeit- und Größenlimit
+- **Abhängigkeit:** PyJWT (MIT) für die Token-Prüfung; `cryptography` war schon im Lockfile. HTTP über die Standardbibliothek
+- **Nicht umgesetzt:** Single Logout beim Anmeldedienst; Bürgerkonten (BundID) bewusst nicht (Kai)

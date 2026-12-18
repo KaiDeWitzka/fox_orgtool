@@ -106,7 +106,8 @@ because writing requests require a matching `Origin` (CSRF protection).
 
 With `ORGT_MANDANTEN_MODUS=mehrere` one container serves several authorities, strictly separated
 (concept, German: [multi-tenancy](10-mandantenfaehigkeit.md)). Status: core, accounts and logs
-implemented, as are per-tenant limits and backup; identity providers follow.
+implemented, as are limits, backup and sign-in services via OpenID Connect and OAuth 2.0; SAML
+and AD/LDAP follow.
 
 - **The address determines the tenant:** each authority gets its own address, for example
   `amt-a.orgtool.example.org`. The tenant is taken from the `Host` header only;
@@ -162,7 +163,39 @@ implemented, as are per-tenant limits and backup; identity providers follow.
   minutes, sign-in is locked for 15 minutes.
 - **Reachable without sign-in:** `/api/health`, `/api/v1/health`, the login page, static files as
   well as `/branding.css` and `/branding/logo` (for the coloured login page, without org chart
-  data).
+  data), `/einrichten` and `/api/einrichten` (one-time link), `/api/anmeldung/start` and
+  `/api/anmeldung/rueckruf` (sign-in service) and `/api/anmeldedienst/oeffentlich` (only enabled
+  yes/no and display name).
+
+### Sign-in service (OpenID Connect, OAuth 2.0)
+
+The authority's administrator sets up the sign-in service in the **Settings** tab
+(`GET/PUT/DELETE /api/anmeldedienst`, `admin` only). The configuration is stored in
+`anmeldedienst.json` (`0600`) in the data or tenant directory; the client secret is never returned.
+
+- **Flow:** authorization code flow with PKCE (`S256`). `state` is stored on the server together
+  with the tenant (10 minutes, single use) and also bound to the browser as cookie
+  `orgtool_anmeldung` (path `/api/anmeldung`). Callback address:
+  `https://<address>/api/anmeldung/rueckruf`; it is shown in the settings and registered at the
+  sign-in service.
+- **OpenID Connect:** discovery via `<issuer>/.well-known/openid-configuration`, ID token checked
+  with the key from `jwks_uri` (asymmetric algorithms RS/PS/ES only, `iss`, `aud`, `exp`, `iat`,
+  `sub`, `nonce`). If the group field is missing in the ID token, the user info endpoint is asked.
+  Discovery and keys are cached for one hour.
+- **OAuth 2.0:** authorisation, token and user info URLs are entered; user name and groups come
+  from the user info endpoint. Nested fields with a dot, for example `realm_access.roles`.
+- **Roles:** groups per role; the highest matching role applies, no matching group means no
+  access. The role is kept in the session. If the service is switched off or removed, these
+  sessions end immediately.
+- **Local accounts:** remain as emergency access. With "local sign-in for administrators only" the
+  login page rejects other local accounts (Basic Auth for scripts stays).
+- **Approved addresses (mode `mehrere`):** the server sends requests to the sign-in service. So
+  that an authority's administrator cannot point it at arbitrary, even internal addresses, the
+  operator approves the hosts per tenant:
+  `python -m app mandant anmeldedienst-hosts amt-a --host anmeldung.example.org`. Without approval
+  no service can be set up; the addresses from discovery must be approved as well. `https` only,
+  no redirects, 10-second timeout, responses up to 1 MB.
+- **Not planned:** citizen accounts such as BundID. SAML and AD/LDAP follow in a separate wave.
 
 ## 5. Data and retention
 
@@ -394,6 +427,7 @@ python -m app mandant uebernehmen amt-a --host amt-a.example.org  # data from mo
 python -m app mandant protokoll [--pruefen]                   # operator log
 python -m app mandant limits amt-a --speicher-mb 500 --anfragen-pro-minute 600  # limits
 python -m app mandant limits --standard --max-dokumente 50    # default for all tenants
+python -m app mandant anmeldedienst-hosts amt-a --host anmeldung.example.org  # approval
 python -m app mandant sicherung amt-a --ziel /backup/amt-a.tar.gz
 python -m app mandant wiederherstellen amt-a --quelle /backup/amt-a.tar.gz --bestaetigen amt-a
 ```

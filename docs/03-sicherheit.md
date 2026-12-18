@@ -85,6 +85,11 @@ Bezug IT-Grundschutz: APP.3.1 (Webanwendungen), APP.3.2 (Webserver), ORP.4
 
 - Basic-Auth ohne TLS ist nur hinter einem TLS-terminierenden Reverse-Proxy sicher —
   lokal/loopback ist der Default ohne Auth vorgesehen
+- Anmeldedienst (W56): Der Server fragt den Anmeldedienst der Behörde an. Gegen Missbrauch für
+  Anfragen ins interne Netz (SSRF) gibt im Modus `mehrere` der Betreiber die Hosts je Mandant
+  frei; nur `https`, keine Weiterleitungen. Im Modus `einzeln` entscheidet der Administrator, der
+  dort zugleich Betreiber ist. Abmelden beim Anmeldedienst selbst (Single Logout) ist nicht
+  umgesetzt: Die Sitzung im Tool endet, die beim Dienst nicht
 - Betreiber- und Nutzungsprotokoll (W54) sind mit einer Hash-Kette gegen das Ändern einzelner
   Zeilen geschützt, nicht gegen das Neuschreiben der ganzen Datei durch jemanden mit Zugriff auf
   das Daten-Volume. Revisionssicher erst nach Abzug in ein anderes System (Technikhandbuch,

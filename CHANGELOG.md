@@ -4,6 +4,9 @@
 
 ### Neu
 
+- Anmeldung über den Anmeldedienst der Behörde (W56, D-102): OpenID Connect und OAuth 2.0 mit PKCE, Rollen aus Gruppen, Knopf „Mit … anmelden“ auf der Anmeldeseite, Einrichtung im Tab **Einstellungen** (`/api/anmeldedienst`), lokale Konten als Notfallzugang (auf Wunsch nur für Administratoren). Im Modus `mehrere` gibt der Betreiber die Hosts frei: `python -m app mandant anmeldedienst-hosts`
+- Abhängigkeit PyJWT für die Prüfung der ID-Token
+- Tests: `tests/test_anmeldedienst.py` (nachgebildeter Anmeldedienst mit eigenem Schlüssel), UI-DOM (Einstellungen Anmeldedienst)
 - Mandantenfähigkeit, Limits und Sicherung (W55, D-101): `python -m app mandant limits` setzt Obergrenzen je Mandant oder als Standard (Höchstzahl der Stände, Uploadgröße, Speicherplatz, API-Anfragen je Minute), wirksam ohne Neustart; der Tab Einstellungen zeigt sie. `mandant sicherung` und `mandant wiederherstellen` sichern einen Mandanten im laufenden Betrieb als Archiv mit Prüfsummen und spielen es nur in denselben, gesperrten Mandanten zurück
 - Tests: `tests/test_mandanten_limits.py`, UI-DOM (Obergrenzen)
 

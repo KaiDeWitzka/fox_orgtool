@@ -1,14 +1,14 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-18, `main` `5c3b245` (seit v1.2.4 dazu W51–W54). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
+Stand: 2026-12-18, `main` `397ba52` (seit v1.2.4 dazu W51–W55). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
 Trivy-Bericht; Versionierung nach SemVer, D-92). Image-Digest und Runtipi-Store `foxhole` trägt der
 Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidungen:
-`docs/entscheidungen.md` (bis D-101).
+`docs/entscheidungen.md` (bis D-102).
 
 ## Laufende Welle
 
-- **W55 Limits und Sicherung (D-101)**, Draft-PR. Danach Schritt 5 (Anmeldedienste) aus
-  `docs/10-mandantenfaehigkeit.md`, nur nach Go von Kai.
+- **W56 Anmeldedienste OpenID Connect und OAuth 2.0 (D-102)**, Draft-PR. Danach SAML und
+  AD/LDAP, nur nach Go von Kai.
 
 ## Offen
 
@@ -56,4 +56,5 @@ Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidun
 | W52   | Mandantenfähigkeit, Konzept (D-98)                          | erledigt, #135                                      | `docs/10-mandantenfaehigkeit.md`                |
 | W53   | Mandantenfähigkeit, Kern (D-99)                             | erledigt, #137                                      | `tests/test_mandanten.py`                       |
 | W54   | Mandantenfähigkeit, Konten und Protokolle (D-100)           | erledigt, #138                                      | `tests/test_mandanten_konten.py`, UI-DOM        |
-| W55   | Mandantenfähigkeit, Limits und Sicherung (D-101)            | Draft-PR                                            | `tests/test_mandanten_limits.py`, UI-DOM        |
+| W55   | Mandantenfähigkeit, Limits und Sicherung (D-101)            | erledigt, #139                                      | `tests/test_mandanten_limits.py`, UI-DOM        |
+| W56   | Anmeldedienste OpenID Connect und OAuth 2.0 (D-102)         | Draft-PR                                            | `tests/test_anmeldedienst.py`, UI-DOM           |

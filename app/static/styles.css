@@ -612,6 +612,7 @@ td .btn {
 .st-group input[type="text"],
 .st-group input[type="number"],
 .st-group input[type="password"],
+.st-group textarea,
 .st-group select {
   background: var(--bg);
   color: var(--fg);
@@ -2570,4 +2571,36 @@ th {
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+}
+
+/* Anmeldedienst auf der Anmeldeseite (D-102) */
+.login-oder {
+  margin: 4px 0;
+  text-align: center;
+  color: var(--mut);
+}
+#login-dienst .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+}
+/* Anmeldedienst in den Einstellungen */
+.dienst-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px 16px;
+}
+.dienst-grid textarea {
+  min-height: 4.5em;
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+.dienst-grid [hidden] {
+  display: none;
+}
+.dienst-rueckruf {
+  overflow-wrap: anywhere;
 }

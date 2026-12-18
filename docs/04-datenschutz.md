@@ -48,6 +48,11 @@
   so lange wie die Stände (`ORGT_RETENTION_DAYS`), dann werden ganze Monatsdateien gelöscht. Im
   Modus mit mehreren Behörden hat jede Behörde ihr eigenes Protokoll; der Betreiber führt ein
   getrenntes Betreiberprotokoll ohne personenbezogene Inhalte
+- Anmeldedienst (W56, D-102): Bei der Anmeldung über den Anmeldedienst der Behörde verarbeitet
+  das Tool den Benutzernamen und die Gruppen aus dem ID-Token bzw. vom Benutzerinfo-Endpunkt, nur
+  um die Rolle zu bestimmen. Gespeichert werden sie nicht, außer Benutzername und Rolle im
+  Nutzungsprotokoll; die Sitzung hält Name und Rolle im Arbeitsspeicher. Der Anmeldedienst gehört
+  der Behörde; Anfragen gehen nur dorthin und nur, wenn er eingerichtet ist
 - Datenlöschung: `DELETE /api/documents/{uuid}` entfernt DB-Eintrag und Originaldatei;
   Backups des Daten-Volumes liegen in der Verantwortung des Betreibers (siehe
   [Technikhandbuch](05-technikhandbuch.md), Abschnitt 6)

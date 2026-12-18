@@ -255,3 +255,8 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 
 - Obergrenzen des Betreibers je Mandant und als Standard: Stände, Uploadgröße, Speicher, Anfragen je Minute
 - Sicherung und Wiederherstellung je Mandant mit Prüfsummen
+
+## Welle 56 (W56) — Anmeldedienste OpenID Connect und OAuth 2.0 (D-102)
+
+- Anmeldung über den Anmeldedienst der Behörde, Rollen aus Gruppen
+- Einrichtung im Tab Einstellungen, Freigabe der Hosts durch den Betreiber

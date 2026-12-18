@@ -3849,6 +3849,9 @@
     wireBranding();
     $("#settings-form").addEventListener("submit", saveSettings);
     $("#user-add").addEventListener("click", addUser);
+    $("#dienst-speichern").addEventListener("click", saveDienst);
+    $("#dienst-entfernen").addEventListener("click", removeDienst);
+    $("#dienst-art").addEventListener("change", dienstArtAnzeigen);
   }
 
   async function loadSettings() {
@@ -3993,7 +3996,95 @@
       status.className = "status err";
       status.textContent = String(err.message || err);
     }
+    await loadDienst();
     await loadProtokoll();
+  }
+
+  // Anmeldedienst der Behoerde (D-102), nur fuer Administratoren
+  const DIENST_TEXT = [
+    ["#dienst-name", "name"],
+    ["#dienst-issuer", "issuer"],
+    ["#dienst-authorize", "authorize_url"],
+    ["#dienst-token", "token_url"],
+    ["#dienst-userinfo", "userinfo_url"],
+    ["#dienst-client-id", "client_id"],
+    ["#dienst-scopes", "scopes"],
+    ["#dienst-claim-name", "claim_name"],
+    ["#dienst-claim-gruppen", "claim_gruppen"],
+    ["#dienst-art", "art"],
+    ["#dienst-client-auth", "client_auth"],
+  ];
+  const DIENST_ROLLEN = ["admin", "editor", "view"];
+
+  function dienstArtAnzeigen() {
+    const art = $("#dienst-art").value;
+    document.querySelectorAll(".dienst-oidc").forEach((el) => { el.hidden = art !== "oidc"; });
+    document.querySelectorAll(".dienst-oauth2").forEach((el) => { el.hidden = art !== "oauth2"; });
+  }
+
+  function dienstAnzeigen(d) {
+    for (const [id, key] of DIENST_TEXT) $(id).value = d[key] || "";
+    $("#dienst-aktiv").checked = !!d.aktiv;
+    $("#dienst-lokal-nur-admins").checked = !!d.lokal_nur_admins;
+    for (const r of DIENST_ROLLEN) $(`#dienst-g-${r}`).value = ((d.rollen || {})[r] || []).join("\n");
+    const secret = $("#dienst-client-secret");
+    secret.value = "";
+    secret.placeholder = d.client_secret && d.client_secret.configured ? t("dienst_secret_gesetzt") : "";
+    $("#dienst-rueckruf").textContent = d.rueckruf_url || "";
+    const hosts = $("#dienst-hosts");
+    hosts.hidden = !Array.isArray(d.erlaubte_hosts);
+    if (Array.isArray(d.erlaubte_hosts)) {
+      hosts.textContent = d.erlaubte_hosts.length
+        ? t("dienst_hosts").replace("{hosts}", d.erlaubte_hosts.join(", "))
+        : t("dienst_hosts_keine");
+    }
+    dienstArtAnzeigen();
+  }
+
+  async function loadDienst() {
+    const group = $("#dienst-group");
+    try {
+      dienstAnzeigen(await apiJson("/api/anmeldedienst"));
+      group.hidden = false;
+    } catch {
+      group.hidden = true;
+    }
+  }
+
+  async function saveDienst() {
+    const status = $("#dienst-status");
+    const body = { aktiv: $("#dienst-aktiv").checked, lokal_nur_admins: $("#dienst-lokal-nur-admins").checked, rollen: {} };
+    for (const [id, key] of DIENST_TEXT) body[key] = $(id).value.trim();
+    for (const r of DIENST_ROLLEN) {
+      body.rollen[r] = $(`#dienst-g-${r}`).value.split("\n").map((g) => g.trim()).filter(Boolean);
+    }
+    const secret = $("#dienst-client-secret").value;
+    if (secret) body.client_secret = secret; // leer: bisheriges Secret bleibt
+    try {
+      dienstAnzeigen(await apiJson("/api/anmeldedienst", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }));
+      status.className = "status ok";
+      status.textContent = t("st_saved");
+    } catch (err) {
+      status.className = "status err";
+      status.textContent = String(err.message || err);
+    }
+  }
+
+  async function removeDienst() {
+    const status = $("#dienst-status");
+    if (!confirm(t("dienst_entfernen_frage"))) return;
+    try {
+      dienstAnzeigen(await apiJson("/api/anmeldedienst", { method: "DELETE" }));
+      status.className = "status ok";
+      status.textContent = t("dienst_entfernt");
+    } catch (err) {
+      status.className = "status err";
+      status.textContent = String(err.message || err);
+    }
   }
 
   // Nutzungsprotokoll des eigenen Mandanten (D-100), nur fuer Administratoren
