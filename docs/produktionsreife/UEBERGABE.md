@@ -656,6 +656,20 @@ Vorlage (vollständig, so übernehmen):
 - **Sicherheit und Datenschutz:** BSI-Grundschutz und DSGVO beachten; Barrierefreiheit nach
   BITV 2.0 / WCAG 2.1 AA (z. B. Kontrast als Test). Design-Guides (emilkowalski/skills,
   pbakaus/impeccable) gelten nur für UI/Animation.
+- **BSI Stand der Technik:** Maßgebliche Quelle für die BSI-Anforderungen ist die
+  Stand-der-Technik-Bibliothek des BSI (<https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek>,
+  maschinenlesbar als OSCAL-JSON, Lizenz CC BY-SA 4.0). Genutzt werden die aufgelösten Kataloge im
+  `control_layer/`, für Software-Projekte vor allem:
+  - **Grundschutz++** (Praktiken Entwicklung, Konfiguration, Änderungen und Tests, Berechtigung,
+    Architektur, Detektion),
+  - **Lieferkettensicherheit** (SBOM, Abhängigkeiten, Build und Bereitstellung),
+  - **Webserver** und **Mindeststandard TLS** (Entwurf), sobald das Projekt einen Webdienst
+    ausliefert.
+
+  Im Review (`review.md`), im Scan-Bericht und bei Release-Informationen werden Anforderungen mit
+  Katalog, Titel und Control-ID zitiert; der Katalogstand (`metadata.version`) wird mit vermerkt.
+  Kataloge nicht ins Repo kopieren (ShareAlike) und nicht aus dem App-Code abrufen; als Referenz
+  lesen oder nur in CI- und Entwicklungswerkzeugen verwenden.
 - **Lieferung:** Code als Docker-Container mit allen Abhängigkeiten im Repo; gehärtetes Image aktuell
   halten (Digest-Pins, siehe 9.5 Punkt 6).
 - **Runtipi-Flow:** `<projekt-repo>` → `<runtipi-store-repo>` (z. B. `foxhole`) direkt.

@@ -21,6 +21,9 @@
 - BSI-Grundschutz + DSGVO + BITV 2.0 / WCAG 2.1 AA; Design-Guides (emilkowalski/skills,
   pbakaus/impeccable) nur für UI/Animation. Bei jedem Merge Doku + CHANGELOG aktualisieren;
   gehärtetes Image aktuell halten.
+- BSI-Anforderungen aus der Stand-der-Technik-Bibliothek
+  (<https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek>: Grundschutz++,
+  Lieferkettensicherheit, Webserver, Mindeststandard TLS), Zitierweise siehe `UEBERGABE.md` 11.
 
 ## 3. Architektur-Kurzmap
 
