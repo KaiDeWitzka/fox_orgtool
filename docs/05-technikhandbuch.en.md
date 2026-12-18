@@ -78,6 +78,7 @@ All settings are environment variables with the prefix `ORGT_`. Template: `.env.
 | `ORGT_AUTH_USER`              | `admin`      | name of the first admin account                                                    | no                    |
 | `ORGT_AUTH_PASS`              | empty        | password of that account (secret, never commit)                                    | no                    |
 | `ORGT_FORWARDED_ALLOW_IPS`    | empty        | IPs of an upstream proxy whose `X-Forwarded-*` headers are trusted                 | no                    |
+| `ORGT_MANDANTEN_MODUS`        | `einzeln`    | `einzeln` (one authority) or `mehrere` (tenants by address, see below)             | no                    |
 | `ORGT_LANG`                   | `de`         | interface language (`de`, `en`)                                                    | yes                   |
 | `ORGT_THEME`                  | `auto`       | colour theme (`auto`, `hell`, `dunkel`)                                            | yes                   |
 | `ORGT_MAX_UPLOAD_MB`          | `25`         | size per file in MB, at most 64                                                    | yes                   |
@@ -100,6 +101,27 @@ own values go into `.env`. A test keeps the Compose file in line with `app/confi
 **Behind a reverse proxy:** terminate TLS at the proxy, make the app reachable internally only and
 set `ORGT_FORWARDED_ALLOW_IPS` to the proxy's IP. The proxy must pass the `Host` header unchanged,
 because writing requests require a matching `Origin` (CSRF protection).
+
+### Several authorities (tenants)
+
+With `ORGT_MANDANTEN_MODUS=mehrere` one container serves several authorities, strictly separated
+(concept, German: [multi-tenancy](10-mandantenfaehigkeit.md)). Status: core implemented; operator
+and usage logs, per-tenant limits and identity providers follow.
+
+- **The address determines the tenant:** each authority gets its own address, for example
+  `amt-a.orgtool.example.org`. The tenant is taken from the `Host` header only;
+  `X-Forwarded-Host` does not count. The reverse proxy must therefore pass `Host` unchanged.
+  Unknown or locked addresses get 404.
+- **Data per tenant:** `ORGT_DATA_DIR/mandanten/<id>/` with its own database, uploads, pseudonym
+  mappings, branding and users (mode `0700`). The register `ORGT_DATA_DIR/mandanten.json` (`0600`)
+  holds only id, addresses and status.
+- **Sign-in:** each tenant has its own users and sessions. A session or Basic Auth credentials
+  only work on their own address. `ORGT_AUTH_USER`/`ORGT_AUTH_PASS` apply to no tenant in mode
+  `mehrere`. The mode refuses to start without `ORGT_AUTH_ENABLED=true`.
+- **Settings** in the tab apply per tenant; the environment only provides the start values.
+- **Administration** via the command line (section 11). Register changes take effect without a
+  restart.
+- **Health check:** `/api/health` answers on every address.
 
 ## 4. Users, roles and sign-in
 
@@ -330,6 +352,22 @@ python -m app parse FILE [--svg out.svg] [--pdf out.pdf] \
 
 `parse` works without a server and without a database, for example for batch processing. In the
 container: `docker compose exec orgtool python -m app …`.
+
+Tenants (operator only, mode `mehrere`):
+
+```bash
+python -m app mandant liste                                   # id, status, addresses
+python -m app mandant anlegen amt-a --host amt-a.example.org  # new tenant, first administrator
+python -m app mandant sperren amt-a                           # address answers with 404
+python -m app mandant entsperren amt-a
+python -m app mandant uebernehmen amt-a --host amt-a.example.org  # data from mode einzeln
+```
+
+`anlegen` creates the administrator `ORGT_AUTH_USER` with a random password; the password is only
+in `mandanten/<id>/initial-admin-password.txt` (`0600`), not in the output. `uebernehmen` moves
+database, uploads, pseudonym mappings, branding and users from the data directory into the new
+tenant; stop the container first and start it afterwards with `ORGT_MANDANTEN_MODUS=mehrere`. An
+address is entered without a port.
 
 ## 12. Security and data protection in operation
 

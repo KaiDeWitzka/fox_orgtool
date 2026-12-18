@@ -15,7 +15,16 @@ from pathlib import Path
 from conftest import MINI_JSON, make_client
 
 APP_FIELDS = {"lang", "theme", "max_upload_mb", "max_files_per_request", "retention_days", "max_documents"}
-CONTAINER_FIELDS = {"data_dir", "host", "port", "auth_enabled", "auth_user", "auth_pass", "forwarded_allow_ips"}
+CONTAINER_FIELDS = {
+    "data_dir",
+    "host",
+    "port",
+    "auth_enabled",
+    "auth_user",
+    "auth_pass",
+    "forwarded_allow_ips",
+    "mandanten_modus",
+}
 
 
 def _basic(user: str, pw: str) -> dict[str, str]:

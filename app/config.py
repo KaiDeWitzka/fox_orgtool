@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     pseudonym_vorlage: str = "Person {n}"  # Ausgabeform der Pseudonyme, {n} = laufende Nummer
     pseudonym_klartext_bis: str = "keine"  # Leitungsposten bis zu dieser Ebene im Klartext
     forwarded_allow_ips: str = ""
+    # D-99: "einzeln" (ein Mandant, wie bisher) oder "mehrere" (Mandantenregister, Verzeichnis je Mandant)
+    mandanten_modus: str = "einzeln"
 
 
 @lru_cache

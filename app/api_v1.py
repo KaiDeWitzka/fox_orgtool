@@ -11,13 +11,10 @@ editor (require_role in den v0-Handlern); alle uebrigen Schreibzugriffe bleiben 
 Auth (Session/Basic)/CSRF/Security-Header der Haupt-App gelten auch fuer das Mount.
 """
 
-import sqlite3
-
 from fastapi import APIRouter, FastAPI
 from fastapi.routing import APIRoute
 
 from . import __version__, api
-from .config import Settings
 
 # W10/R7 (D-40): explizite read-only-Allowlist — v1 bietet GENAU diese GET-Pfade
 V1_READONLY_PATHS = frozenset(
@@ -51,7 +48,7 @@ V1_WRITE_PATHS = frozenset(
 )
 
 
-def create_v1_app(settings: Settings, conn: sqlite3.Connection) -> FastAPI:
+def create_v1_app() -> FastAPI:
     app = FastAPI(
         title="fox_orgtool API v1",
         version=__version__,
@@ -59,8 +56,7 @@ def create_v1_app(settings: Settings, conn: sqlite3.Connection) -> FastAPI:
         redoc_url=None,
         openapi_url="/openapi.json",  # wird ueber das Mount zu /api/v1/openapi.json
     )
-    app.state.settings = settings
-    app.state.conn = conn
+    # Settings und Datenbank kommen je Anfrage vom Mandanten (D-99), nie aus app.state
     router_v1 = APIRouter()
     for route in api.router.routes:
         if not isinstance(route, APIRoute):

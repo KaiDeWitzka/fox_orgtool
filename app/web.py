@@ -1,7 +1,7 @@
 """FastAPI-App-Factory: Seiten, statische Dateien, Security-Header, Auth, API."""
 
 from collections.abc import AsyncIterator, Awaitable, Callable
-from contextlib import asynccontextmanager
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -9,11 +9,12 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import api, api_v1, branding, db, pseudonym
+from . import api, api_v1, branding
 from .auth import auth_middleware
 from .auth import router as auth_router
 from .config import Settings
 from .logsetup import get_logger
+from .mandanten import Mandanten, aufraeumen
 from .security import STATIC_HEADERS
 from .users import ensure_default_user
 
@@ -48,42 +49,65 @@ async def _csrf_origin_middleware(request: Request, call_next: _CallNext) -> Res
     return await call_next(request)
 
 
+# ohne Mandant erreichbar: enthaelt keine Daten (Container-Healthcheck fragt 127.0.0.1)
+OHNE_MANDANT = frozenset({"/api/health", "/api/v1/health"})
+
+
+def mandant_middleware(mandanten: Mandanten) -> Callable[[Request, _CallNext], Awaitable[Response]]:
+    """D-99: ermittelt den Mandanten einmal je Anfrage aus dem Host-Header.
+
+    Nur `Host` zaehlt, nie `X-Forwarded-Host`. Mehrere Host-Header, unbekannte oder gesperrte
+    Adressen: 404 ohne Hinweis, ob es den Mandanten gibt."""
+
+    async def middleware(request: Request, call_next: _CallNext) -> Response:
+        if request.url.path in OHNE_MANDANT:
+            return await call_next(request)
+        hosts = request.headers.getlist("host")
+        mandant = mandanten.fuer_host(hosts[0]) if len(hosts) == 1 else None
+        if mandant is None:
+            return JSONResponse({"detail": "nicht gefunden"}, status_code=404)
+        request.state.mandant = mandant
+        return await call_next(request)
+
+    return middleware
+
+
+def _lifespan(mandanten: Mandanten) -> Callable[[FastAPI], AbstractAsyncContextManager[None]]:
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        # W10/R9 Auto-Loeschung, R11 Mapping-Pflege beim Start; im Modus "mehrere" beim Oeffnen
+        # eines Mandanten (mandanten.Mandanten._oeffne)
+        for m in mandanten.geoeffnete():
+            aufraeumen(m)
+        yield
+        mandanten.schliessen()
+
+    return lifespan
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     from .config import get_settings
 
     settings = settings or get_settings()
-    Path(settings.data_dir).mkdir(parents=True, exist_ok=True)
-    conn = db.connect(settings.data_dir)
-    # Laufzeit-Einstellungen aus dem Daten-Volume ueber die Umgebung legen (D-38)
-    from .config import apply_stored_settings
+    mandanten = Mandanten(settings)  # D-99: Mandant je Anfrage; "einzeln" = bisheriges Verhalten
 
-    settings = apply_stored_settings(conn, settings)
-
-    @asynccontextmanager
-    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-        api.cleanup_storage_conn(conn, settings)  # W10/R9: Auto-Loeschung (Retention/Cap) beim Start
-        # R11 (Review zu W12): Mapping-Rechte reparieren + verwaiste Mappings entfernen (DSGVO, D-45)
-        pseudonym.repair_mapping_permissions(settings.data_dir)
-        orphaned = pseudonym.cleanup_orphan_mappings(settings.data_dir, {r["uuid"] for r in db.list_documents(conn)})
-        if orphaned:
-            logger.info("Verwaiste Pseudonym-Mappings entfernt: %d", len(orphaned))
-        yield
-        conn.close()
-
-    ensure_default_user(settings.data_dir, settings)  # Login-Pflicht: erster Start legt admin an
+    if not mandanten.mehrere:
+        # Login-Pflicht: erster Start legt admin an. Im Modus "mehrere" legt die Kommandozeile den
+        # ersten Administrator je Mandant an; der Env-Admin gilt dort nirgends.
+        ensure_default_user(settings.data_dir, settings)
 
     app = FastAPI(
         title="fox_orgtool",
         docs_url=None,
         redoc_url=None,
         openapi_url="/api/openapi.json",
-        lifespan=lifespan,
+        lifespan=_lifespan(mandanten),
     )
-    app.state.settings = settings
-    app.state.conn = conn
+    app.state.mandanten = mandanten
 
     app.middleware("http")(auth_middleware(settings))
     app.middleware("http")(_csrf_origin_middleware)
+    app.middleware("http")(mandant_middleware(mandanten))  # vor Auth und CSRF: aeusserer Ring
 
     @app.middleware("http")
     async def headers_middleware(request: Request, call_next: _CallNext) -> Response:
@@ -94,7 +118,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(api.router, prefix="/api")
     app.include_router(auth_router)  # /api/login, /api/logout (Login-Pflicht)
-    app.mount("/api/v1", api_v1.create_v1_app(settings, conn))  # versionierter Vertrag (UC6 / W7)
+    app.mount("/api/v1", api_v1.create_v1_app())  # versionierter Vertrag (UC6 / W7)
 
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:

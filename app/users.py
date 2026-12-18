@@ -70,8 +70,11 @@ def save_users(data_dir: str | Path, users: dict[str, dict[str, str]]) -> None:
 _DUMMY_SALT = bytes(16)  # fest, damit unbekannte User dieselbe PBKDF2-Zeit brauchen
 
 
-def verify_user(data_dir: str | Path, settings: Settings, user: str, password: str) -> str | None:
-    """Rolle des Users oder None. Store gewinnt; ohne Store Env-Fallback (admin)."""
+def verify_user(
+    data_dir: str | Path, settings: Settings, user: str, password: str, *, env_admin: bool = True
+) -> str | None:
+    """Rolle des Users oder None. Store gewinnt; ohne Store Env-Fallback (admin), aber nur mit
+    env_admin (Modus einzeln). Im Modus mehrere gilt der Env-Admin in keinem Mandanten (D-99)."""
     users = load_users(data_dir)
     if users:
         rec = users.get(user)
@@ -85,7 +88,8 @@ def verify_user(data_dir: str | Path, settings: Settings, user: str, password: s
             hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), _DUMMY_SALT, PBKDF2_ITER)
         return None
     if (
-        hmac.compare_digest(user, settings.auth_user)
+        env_admin
+        and hmac.compare_digest(user, settings.auth_user)
         and bool(settings.auth_pass)
         and hmac.compare_digest(password, settings.auth_pass)
     ):

@@ -10,7 +10,7 @@ import sqlite3
 import unicodedata
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 from urllib.parse import quote
 
 from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
@@ -24,6 +24,7 @@ from .config import Settings
 from .gvpl import gvpl_view
 from .layout import make_layout
 from .logsetup import get_logger
+from .mandanten import Mandant, mandant_der_anfrage
 from .metrics import compute_metrics, metrics_csv
 from .models import OrgDocument
 from .parsers import ParseError, parse_document, slugify
@@ -62,12 +63,16 @@ PAPERS = {"A0", "A1", "A2", "A3", "A4"}
 SCHEMES = {"aus", "ebenen", "zweige", "typen"}  # app/colors.py
 
 
+def get_mandant(request: Request) -> Mandant:
+    return mandant_der_anfrage(request)
+
+
 def get_settings(request: Request) -> Settings:
-    return cast(Settings, request.app.state.settings)
+    return get_mandant(request).settings
 
 
 def get_conn(request: Request) -> sqlite3.Connection:
-    return cast(sqlite3.Connection, request.app.state.conn)
+    return get_mandant(request).conn
 
 
 def _summary(
@@ -178,7 +183,7 @@ def _load_doc(request: Request, uuid: str) -> tuple[dict[str, Any], OrgDocument]
     row = db.get_document(get_conn(request), uuid)
     if row is None:
         raise HTTPException(status_code=404, detail="Dokument nicht gefunden")
-    settings: Settings = request.app.state.settings
+    settings = get_settings(request)
     raw = storage.load_raw(settings.data_dir, row["storage_path"])
     try:
         doc = parse_document(row["filename"], raw)
@@ -767,7 +772,7 @@ def get_document(request: Request, uuid: str) -> dict[str, Any]:
 def _mapping_or_404(request: Request, row: dict[str, Any]) -> dict[str, str]:
     """Mapping laden; nur die gespeicherte DB-UUID (nie der rohe URL-Pfad) landet im Pfad
     (CodeQL py/path-injection); mapping_path() prueft zusaetzlich gegen Allowlist."""
-    settings: Settings = request.app.state.settings
+    settings = get_settings(request)
     try:
         return load_mapping(settings.data_dir, row["uuid"])
     except ValueError:
@@ -782,7 +787,7 @@ def _need_matrix(doc: OrgDocument, layout: str) -> None:
 
 def _pseudo_opts(request: Request, doc: OrgDocument) -> PseudoOptions:
     """Vorlage und Klartext-Ebene aus den Einstellungen (D-74)."""
-    settings: Settings = request.app.state.settings
+    settings = get_settings(request)
     return options_for(doc, settings.pseudonym_vorlage, settings.pseudonym_klartext_bis)
 
 
@@ -792,7 +797,7 @@ def _pseudo_raw(request: Request, row: dict[str, Any], doc: OrgDocument) -> tupl
     if row["format"] == "pdf":
         # W14: PDF-Text-Pseudonymisierung erst mit W13 (UC 9, PDF2JSON) sinnvoll
         raise HTTPException(status_code=409, detail="Pseudonymisieren von PDF erst nach W13 (UC 9)")
-    settings: Settings = request.app.state.settings
+    settings = get_settings(request)
     mapping = _mapping_or_404(request, row)
     opts = _pseudo_opts(request, doc)
     pseudonymize_document(doc, mapping, opts)  # Mapping um alle Personen des Dokuments erweitern
@@ -808,7 +813,7 @@ def _pseudo_raw(request: Request, row: dict[str, Any], doc: OrgDocument) -> tupl
 
 def _pseudonymize(request: Request, row: dict[str, Any], doc: OrgDocument) -> OrgDocument:
     """Pseudonymisiert das Dokument mit dem serverseitigen Mapping (Daten-Volume, nie Repo)."""
-    settings: Settings = request.app.state.settings
+    settings = get_settings(request)
     mapping = _mapping_or_404(request, row)
     pdoc = pseudonymize_document(doc, mapping, _pseudo_opts(request, doc))
     try:
@@ -886,7 +891,7 @@ def get_pdf(
     _need_matrix(doc, layout)
     if pseudo:
         doc = _pseudonymize(request, row, doc)
-    settings: Settings = request.app.state.settings
+    settings = get_settings(request)
     pdf = render_pdf(
         doc,
         paper=paper.upper(),
@@ -1010,7 +1015,7 @@ def get_gvpl(
 @router.get("/documents/{uuid}/file")
 def get_file(request: Request, uuid: str, pseudo: bool = Query(False)) -> Response:
     row, doc = _load_doc(request, uuid)
-    settings: Settings = request.app.state.settings
+    settings = get_settings(request)
     raw = storage.load_raw(settings.data_dir, row["storage_path"])
     fname = row["filename"]
     if pseudo:

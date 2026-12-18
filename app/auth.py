@@ -17,6 +17,8 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from .config import Settings
+from .mandanten import Mandant
+from .mandanten import mandant_der_anfrage as get_mandant
 from .security import LoginThrottle
 from .users import load_users, verify_user
 
@@ -27,7 +29,7 @@ router = APIRouter()
 SESSION_COOKIE = "orgtool_session"
 SESSION_TTL = 12 * 3600
 MAX_SESSIONS = 200
-SESSIONS: dict[str, tuple[str, float]] = {}  # token -> (username, expires)
+SESSIONS: dict[str, tuple[str, str, float]] = {}  # token -> (mandant, username, expires); D-99
 _sessions_lock = threading.Lock()
 _last_prune = 0.0
 _PRUNE_EVERY = 60.0
@@ -49,21 +51,22 @@ PUBLIC_PATHS = (
 
 def _prune_sessions(now: float) -> None:
     with _sessions_lock:
-        for token in [t for t, (_, exp) in SESSIONS.items() if exp <= now]:
+        for token in [t for t, (_m, _u, exp) in SESSIONS.items() if exp <= now]:
             del SESSIONS[token]
         if len(SESSIONS) > MAX_SESSIONS:
-            for token, _ in sorted(SESSIONS.items(), key=lambda kv: kv[1][1])[: len(SESSIONS) - MAX_SESSIONS]:
+            for token, _ in sorted(SESSIONS.items(), key=lambda kv: kv[1][2])[: len(SESSIONS) - MAX_SESSIONS]:
                 del SESSIONS[token]
 
 
-def create_session(username: str) -> str:
+def create_session(username: str, mandant: str) -> str:
     now = time.time()
     token = secrets.token_urlsafe(32)
     with _sessions_lock:
-        # W27/D-71: eine Kennung = eine aktive Sitzung; neue Anmeldung beendet alle alten Sessions derselben Kennung
-        for old in [t for t, (u, _exp) in SESSIONS.items() if u == username]:
+        # W27/D-71: eine Kennung = eine aktive Sitzung; neue Anmeldung beendet alle alten Sessions
+        # derselben Kennung - nur im eigenen Mandanten (D-99: admin in A beendet nie admin in B)
+        for old in [t for t, (m, u, _exp) in SESSIONS.items() if u == username and m == mandant]:
             del SESSIONS[old]
-        SESSIONS[token] = (username, now + SESSION_TTL)
+        SESSIONS[token] = (mandant, username, now + SESSION_TTL)
     global _last_prune
     if now - _last_prune > _PRUNE_EVERY:
         _last_prune = now
@@ -71,18 +74,20 @@ def create_session(username: str) -> str:
     return token
 
 
-def is_valid_session(token: str | None) -> str | None:
-    """Username bei gueltiger Session, sonst None."""
+def is_valid_session(token: str | None, mandant: str) -> str | None:
+    """Username bei gueltiger Session dieses Mandanten, sonst None (D-99: Sitzung an Mandant gebunden)."""
     if not token:
         return None
     entry = SESSIONS.get(token)
     if entry is None:
         return None
-    if entry[1] <= time.time():
+    if entry[2] <= time.time():
         with _sessions_lock:
             SESSIONS.pop(token, None)
         return None
-    return entry[0]
+    if entry[0] != mandant:
+        return None
+    return entry[1]
 
 
 def destroy_session(token: str | None) -> None:
@@ -91,15 +96,21 @@ def destroy_session(token: str | None) -> None:
             SESSIONS.pop(token, None)
 
 
-def _role_of(settings: Settings, user: str) -> str | None:
-    """Rolle aus dem User-Store; ohne Store Env-Fallback (admin)."""
+def _role_of(mandant: Mandant, user: str) -> str | None:
+    """Rolle aus dem User-Store des Mandanten; ohne Store Env-Fallback (admin), nur im Modus einzeln."""
+    settings = mandant.settings
     users = load_users(settings.data_dir)
     if users:
         rec = users.get(user)
         return rec["role"] if rec else None
-    if user == settings.auth_user and settings.auth_pass:
+    if mandant.env_admin and user == settings.auth_user and settings.auth_pass:
         return "admin"
     return None
+
+
+def _throttle_key(mandant: Mandant, user: str) -> str:
+    """Drosselung je Mandant und Benutzer (D-99); im Modus einzeln wie bisher nur der Name."""
+    return user if mandant.env_admin else f"{mandant.kennung}/{user}"
 
 
 def _parse_basic(header: str) -> tuple[str, str] | None:
@@ -120,16 +131,18 @@ class LoginRequest(BaseModel):
 
 @router.post("/api/login")
 def login(body: LoginRequest, request: Request) -> Response:
-    settings = request.app.state.settings
+    mandant = get_mandant(request)
+    settings = mandant.settings
     ip = request.client.host if request.client else "?"
-    if throttle.is_locked(ip, body.username):
+    key = _throttle_key(mandant, body.username)
+    if throttle.is_locked(ip, key):
         return JSONResponse({"detail": "zu viele fehlgeschlagene Versuche, spaeter erneut"}, status_code=429)
-    role = verify_user(settings.data_dir, settings, body.username, body.password)
+    role = verify_user(settings.data_dir, settings, body.username, body.password, env_admin=mandant.env_admin)
     if not role:
-        throttle.register_failure(ip, body.username)
+        throttle.register_failure(ip, key)
         return JSONResponse({"detail": "anmeldung fehlgeschlagen"}, status_code=401)
-    throttle.register_success(ip, body.username)
-    token = create_session(body.username)
+    throttle.register_success(ip, key)
+    token = create_session(body.username, mandant.kennung)
     resp = JSONResponse({"ok": True, "user": body.username, "role": role})
     secure = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
     resp.set_cookie(SESSION_COOKIE, token, max_age=SESSION_TTL, httponly=True, samesite="lax", secure=secure, path="/")
@@ -153,12 +166,13 @@ def auth_middleware(settings: Settings):
             return await call_next(request)
         ip = request.client.host if request.client else "?"
         user = "?"
-        # 1) Session-Cookie (Web-UI nach Login)
-        session_user = is_valid_session(request.cookies.get(SESSION_COOKIE))
+        mandant = get_mandant(request)
+        # 1) Session-Cookie (Web-UI nach Login), nur fuer den eigenen Mandanten gueltig
+        session_user = is_valid_session(request.cookies.get(SESSION_COOKIE), mandant.kennung)
         if session_user:
-            role = _role_of(settings, session_user)
+            role = _role_of(mandant, session_user)
             if role:
-                throttle.register_success(ip, session_user)
+                throttle.register_success(ip, _throttle_key(mandant, session_user))
                 request.state.user = session_user
                 request.state.role = role
                 return await call_next(request)
@@ -171,13 +185,14 @@ def auth_middleware(settings: Settings):
                 user = "?"
         parsed = _parse_basic(header)
         if parsed:
-            role = verify_user(settings.data_dir, settings, parsed[0], parsed[1])
+            ms = mandant.settings
+            role = verify_user(ms.data_dir, ms, parsed[0], parsed[1], env_admin=mandant.env_admin)
             if role:
-                throttle.register_success(ip, parsed[0])
+                throttle.register_success(ip, _throttle_key(mandant, parsed[0]))
                 request.state.user = parsed[0]
                 request.state.role = role
                 return await call_next(request)
-        throttle.register_failure(ip, user)
+        throttle.register_failure(ip, _throttle_key(mandant, user))
         if path.startswith("/api/"):
             return JSONResponse({"detail": "anmeldung erforderlich"}, status_code=401)
         return RedirectResponse("/login", status_code=303)

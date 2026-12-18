@@ -1,14 +1,14 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-18, `main` `2dffb37` (seit v1.2.4 dazu W51). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
+Stand: 2026-12-18, `main` `fdca254` (seit v1.2.4 dazu W51, W52). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
 Trivy-Bericht; Versionierung nach SemVer, D-92). Image-Digest und Runtipi-Store `foxhole` trägt der
 Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidungen:
-`docs/entscheidungen.md` (bis D-98).
+`docs/entscheidungen.md` (bis D-99).
 
 ## Laufende Welle
 
-- **W52 Mandantenfähigkeit, Konzept (D-98)**, Draft-PR. Nur Dokument `docs/10-mandantenfaehigkeit.md`;
-  Umsetzung in fünf weiteren Schritten, jeweils nach Go von Kai.
+- **W53 Mandantenfähigkeit, Kern (D-99)**, Draft-PR. Danach Schritt 3 (Konten und Verwaltung)
+  aus `docs/10-mandantenfaehigkeit.md`, nur nach Go von Kai.
 
 ## Offen
 
@@ -53,4 +53,5 @@ Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidun
 | W49   | Doku Dateiformate JSON, TTL, KIRAS (D-95)                   | erledigt, #131                                      | `tests/test_dateiformate_doku.py`               |
 | W50   | Fix externe Organisationen an Beziehungen im Export (D-96)  | erledigt, #132, v1.2.4                              | `tests/test_externe_beziehungen.py`             |
 | W51   | Text-Export Wiki-Text und Markdown (D-97)                   | erledigt, #134                                      | `tests/test_textexport.py`, UI-DOM              |
-| W52   | Mandantenfähigkeit, Konzept (D-98)                          | Draft-PR                                            | `docs/10-mandantenfaehigkeit.md`                |
+| W52   | Mandantenfähigkeit, Konzept (D-98)                          | erledigt, #135                                      | `docs/10-mandantenfaehigkeit.md`                |
+| W53   | Mandantenfähigkeit, Kern (D-99)                             | Draft-PR                                            | `tests/test_mandanten.py`                       |

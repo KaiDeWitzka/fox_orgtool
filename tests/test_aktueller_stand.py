@@ -33,7 +33,7 @@ def _uuids(client) -> set[str]:
 
 def _age(client, uuid: str, days: int) -> None:
     """Upload-Zeitpunkt zuruecksetzen (Retention-Test ohne Warten)."""
-    conn = client.app.state.conn
+    conn = client.app.state.mandanten.fuer_host(None).conn
     ts = (datetime.now(UTC) - timedelta(days=days)).isoformat(timespec="microseconds")
     with db._lock:
         conn.execute("UPDATE documents SET uploaded_at = ? WHERE uuid = ?", (ts, uuid))
@@ -109,7 +109,9 @@ def test_vorschau_zaehlt_wie_die_loeschung(tmp_path) -> None:
     assert c.patch("/api/settings", json={"max_documents": 1}).status_code == 200
     from app.api import cleanup_storage_conn
 
-    deleted = cleanup_storage_conn(c.app.state.conn, c.app.state.settings)
+    deleted = cleanup_storage_conn(
+        c.app.state.mandanten.fuer_host(None).conn, c.app.state.mandanten.fuer_host(None).settings
+    )
     assert len(deleted) == would
     assert _uuids(c) == before - set(deleted) and frei in _uuids(c)
 
