@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Sicherheit
+
+- Image: `login.defs` und `passwd` (shadow-utils) werden in der korrigierten Version 1:4.17.5-0+deb13u1 installiert, weil das Basis-Image noch 1:4.17.4-2 mit CVE-2026-150246 (HIGH) mitbringt. Das Trivy-Gate der CI hatte den Fund am 2026-12-18 gemeldet; Regressionstest in `tests/test_image.py`
+
 ### Neu
 
 - Organigramm und Bericht als Text exportieren (W51, D-97): **Wiki-Text** für BlueSpice und andere MediaWiki-Wikis (Wiki des Bundes) und **Markdown** für andere Werkzeuge. Das Organigramm enthält Titel, Version, Freigabestatus, die Gliederung als verschachtelte Liste mit Kürzel, Typ und Posten, die Beziehungen, die Matrix als Tabelle mit Aufgaben und den Geschäftsverteilungsplan; auf Wunsch (`details=1`, Haken im Menü) auch Zweck, Kontakt, Anschrift und Bemerkungen. Der Bericht enthält die Kennzahlen als Tabelle und die Befunde nach Warnungen und Hinweisen. Alle Texte werden maskiert, damit Namen keine Links, Vorlagen, Signaturen oder HTML erzeugen. Pseudonymisiert im Bereich **Pseudonymisieren**; über `/api` und `/api/v1` (`…/export?format=wiki|md`, `…/report/export?format=wiki|md`)
