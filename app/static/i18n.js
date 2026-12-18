@@ -554,6 +554,11 @@ const I18N = {
     wiz_cells_title: "Aufgaben in den Zellen (optional)",
     wiz_cells_hint: "Je Zelle eine Aufgabe und die verantwortliche Person. Leere Zellen bleiben leer.",
     wiz_cells_empty: "Wählen Sie zuerst Zeilen und Spalten.",
+    export_wiki: "Wiki-Text",
+    export_md: "Markdown",
+    export_text_hint: "Gliederung als Text: Wiki-Text für BlueSpice und MediaWiki, Markdown für andere Werkzeuge.",
+    export_details: "mit Kontakt und Bemerkungen",
+    bericht_export: "Bericht exportieren",
   },
   en: {
     skip: "Skip to content",
@@ -1107,6 +1112,11 @@ const I18N = {
     wiz_cells_title: "Tasks in the cells (optional)",
     wiz_cells_hint: "One task and the responsible person per cell. Empty cells stay empty.",
     wiz_cells_empty: "Choose rows and columns first.",
+    export_wiki: "Wiki text",
+    export_md: "Markdown",
+    export_text_hint: "Structure as text: wiki text for BlueSpice and MediaWiki, Markdown for other tools.",
+    export_details: "with contact details and remarks",
+    bericht_export: "Export report",
   },
 };
 

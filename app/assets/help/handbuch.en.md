@@ -205,7 +205,7 @@ a matrix in the file is explained in the technical manual.
 
 ## 10. Exporting and printing
 
-![The open Export menu with paper size and the buttons PDF, SVG, JSON and TTL](screenshots/export.en.png)
+![The open Export menu with paper size and the buttons PDF, SVG, JSON, TTL, KIRAS, Wiki text and Markdown](screenshots/export.en.png)
 
 The **Export** menu at the top right offers:
 
@@ -230,6 +230,20 @@ The **Export** menu at the top right offers:
   time of export, so KIRAS also picks up a second file from the same day. KIRAS leaves out texts
   containing "des Referats" when comparing.
 
+- **Wiki text** and **Markdown:** the org chart as structured text, for example for a wiki page,
+  a memo or an e-mail. It contains title, version and approval status, the structure as a nested
+  list with abbreviation, type and posts (role, person, deputy), the relations, for a matrix
+  organisation the grid as a table with the tasks and, if present, the allocation of
+  responsibilities. Ticking **with contact details and remarks** adds purpose, contact details,
+  address and remarks. Colours and arrangement are not part of the text; PDF and SVG cover them.
+  - **Wiki text** is meant for **BlueSpice** and other MediaWiki wikis: open the wiki page in
+    source editing, paste the content of the file and save. List and tables then appear formatted
+    as usual.
+  - **Markdown** suits other tools, for example GitLab, Obsidian or a diff tool that compares two
+    versions line by line.
+
+  A text export cannot be read back in; use JSON and TTL for further editing.
+
 Pseudonymised exports are in the **Pseudonymize** area (section 15).
 
 ## 11. Report and key figures
@@ -241,6 +255,8 @@ The **Report** checks the current org chart for gaps and contradictions.
 - **Key figures** at the top: units and depth, posts and vacant posts, divisions per directorate,
   vacancy rate, width. **All key figures as a table** expands the full list; **Export key figures
   as CSV (for Excel)** downloads it as a table.
+- **Export report** downloads the whole report as **Wiki text** (for BlueSpice) or **Markdown**:
+  key figures as a table, followed by the findings grouped into warnings and notes.
 - **Findings** on the left, first **warnings** (should be fixed), then **notes** (for
   information), with a filter. Examples: division without a head, duplicate head roles, vacant
   posts, units without posts, duplicate IDs, relations pointing nowhere, unknown types,
@@ -344,8 +360,8 @@ people.
 1. **Choose org chart:** the current org chart applies.
 2. **View pseudonymised version:** **Load into history and view** creates a copy and shows it in
    the map.
-3. **Export:** download the source file, SVG or PDF pseudonymised straight away, without an entry
-   in the history.
+3. **Export:** download the source file, SVG, PDF, Wiki text or Markdown pseudonymised straight
+   away, without an entry in the history.
 
 The same person always gets the same pseudonym in the same org chart ("Person 1", "Person 2" …),
 also in deputies, remarks, e-mail addresses and for the responsible persons in matrix cells. A pseudonymised PDF only contains the pseudonymised

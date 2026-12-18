@@ -95,22 +95,31 @@ def _fmt_de(value: float, digits: int) -> str:
     return f"{value:.{digits}f}".replace(".", ",")
 
 
+def metrics_rows(metrics: dict[str, Any]) -> list[tuple[str, str]]:
+    """Kennzahlen als (Bezeichnung, Wert)-Zeilen; gemeinsame Quelle fuer CSV und Textexport (D-97)."""
+    rows: list[tuple[str, str]] = [
+        ("Einheiten gesamt", str(metrics["unit_count"])),
+        ("Posten gesamt", str(metrics["position_count"])),
+        ("Tiefe (Ebenen)", str(metrics["tiefe"])),
+        ("Breite (max. Einheiten pro Ebene)", str(metrics["breite"])),
+    ]
+    for row in metrics["pro_ebene"]:
+        label = row.get("name") or f"Ebene {row['ebene']}"
+        rows.append((f"Einheiten in Ebene {row['ebene']} ({label})", str(row["einheiten"])))
+    # Ebene (oben) und Typ (hier) sind verschieden: auf Abteilungsebene stehen auch andere Typen
+    rows.append(("Einheiten vom Typ Abteilung", "-" if metrics["abteilungen"] is None else str(metrics["abteilungen"])))
+    rows.append(("Einheiten vom Typ Referat", "-" if metrics["referate"] is None else str(metrics["referate"])))
+    rpa = metrics["referate_pro_abteilung"]
+    rows.append(("Ø Referate pro Abteilung", _fmt_de(rpa, 2) if rpa is not None else "-"))
+    rows.append(("Vakante Posten (N.N./unbesetzt)", str(metrics["posten_vakant"])))
+    rows.append(("Vakanzquote", _fmt_de(metrics["vakanz_quote"] * 100, 1) + " %"))
+    return rows
+
+
 def metrics_csv(metrics: dict[str, Any], sep: str = ";") -> str:
     out = io.StringIO()
     w = csv.writer(out, delimiter=sep, lineterminator="\r\n")
     w.writerow(["Kennzahl", "Wert"])
-    w.writerow(["Einheiten gesamt", metrics["unit_count"]])
-    w.writerow(["Posten gesamt", metrics["position_count"]])
-    w.writerow(["Tiefe (Ebenen)", metrics["tiefe"]])
-    w.writerow(["Breite (max. Einheiten pro Ebene)", metrics["breite"]])
-    for row in metrics["pro_ebene"]:
-        label = row.get("name") or f"Ebene {row['ebene']}"
-        w.writerow([f"Einheiten in Ebene {row['ebene']} ({label})", row["einheiten"]])
-    # Ebene (oben) und Typ (hier) sind verschieden: auf Abteilungsebene stehen auch andere Typen
-    w.writerow(["Einheiten vom Typ Abteilung", "-" if metrics["abteilungen"] is None else metrics["abteilungen"]])
-    w.writerow(["Einheiten vom Typ Referat", "-" if metrics["referate"] is None else metrics["referate"]])
-    rpa = metrics["referate_pro_abteilung"]
-    w.writerow(["Ø Referate pro Abteilung", _fmt_de(rpa, 2) if rpa is not None else "-"])
-    w.writerow(["Vakante Posten (N.N./unbesetzt)", metrics["posten_vakant"]])
-    w.writerow(["Vakanzquote", _fmt_de(metrics["vakanz_quote"] * 100, 1) + " %"])
-    return "﻿" + out.getvalue()
+    for label, value in metrics_rows(metrics):
+        w.writerow([label, value])
+    return "\ufeff" + out.getvalue()

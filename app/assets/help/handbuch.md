@@ -216,7 +216,7 @@ eine Matrix in der Datei beschreibt, steht im Technikhandbuch.
 
 ## 10. Exportieren und drucken
 
-![Das geöffnete Menü Exportieren mit Papierformat und den Knöpfen PDF, SVG, JSON und TTL](screenshots/export.de.png)
+![Das geöffnete Menü Exportieren mit Papierformat und den Knöpfen PDF, SVG, JSON, TTL, KIRAS, Wiki-Text und Markdown](screenshots/export.de.png)
 
 Das Menü **Exportieren** oben rechts bietet:
 
@@ -240,6 +240,20 @@ Das Menü **Exportieren** oben rechts bietet:
   Organisationen als Referat unter der obersten Einheit zurück, weil KIRAS nur Abteilung und
   Unterabteilung kennt. Jede Datei trägt die Uhrzeit des Exports, so übernimmt KIRAS auch eine
   zweite Datei vom selben Tag. Texte, die „des Referats“ enthalten, lässt KIRAS beim Vergleich aus.
+- **Wiki-Text** und **Markdown:** das Organigramm als gegliederter Text, etwa für eine Wiki-Seite,
+  einen Vermerk oder eine E-Mail. Enthalten sind Titel, Version und Freigabestatus, die Gliederung
+  als verschachtelte Liste mit Kürzel, Typ und Posten (Rolle, Person, Vertretung), die
+  Beziehungen, bei einer Matrix-Organisation das Raster als Tabelle mit den Aufgaben und, falls
+  vorhanden, der Geschäftsverteilungsplan. Mit dem Haken **mit Kontakt und Bemerkungen** kommen
+  Zweck, Kontaktdaten, Anschrift und Bemerkungen hinzu. Farben und Anordnung enthält der Text
+  nicht; dafür gibt es PDF und SVG.
+  - **Wiki-Text** ist für **BlueSpice** und andere MediaWiki-Wikis gedacht: Öffnen Sie die
+    Wiki-Seite im Quelltext-Bearbeiten, fügen Sie den Inhalt der Datei ein und speichern Sie. Liste
+    und Tabellen erscheinen dann wie gewohnt formatiert.
+  - **Markdown** passt für andere Werkzeuge, etwa GitLab, Obsidian oder ein Diff-Werkzeug, das zwei
+    Stände zeilenweise vergleicht.
+
+  Ein Text-Export lässt sich nicht wieder einlesen; zum Weiterbearbeiten dienen JSON und TTL.
 
 Pseudonymisierte Exporte finden Sie im Bereich **Pseudonymisieren** (Abschnitt 15).
 
@@ -252,6 +266,8 @@ Der **Bericht** prüft das aktuelle Organigramm auf Lücken und Widersprüche.
 - **Kennzahlen** oben: Einheiten und Tiefe, Posten und unbesetzte Posten, Referate je Abteilung,
   Vakanzquote, Breite. **Alle Kennzahlen als Tabelle** klappt die vollständige Liste auf;
   **Kennzahlen als CSV (für Excel) exportieren** lädt sie als Tabelle herunter.
+- **Bericht exportieren** lädt den ganzen Bericht als **Wiki-Text** (für BlueSpice) oder
+  **Markdown** herunter: Kennzahlen als Tabelle, darunter die Befunde nach Warnungen und Hinweisen.
 - **Befunde** links, erst **Warnungen** (sollten behoben werden), dann **Hinweise** (zur
   Kenntnis), filterbar. Beispiele: Referat ohne Leitung, doppelte Leitungsrollen, unbesetzte
   Posten, Einheiten ohne Posten, doppelte IDs, Beziehungen ins Leere, unbekannte Typen,
@@ -358,8 +374,8 @@ Pseudonymisieren ersetzt Personennamen, bevor ein Organigramm den Kreis der Bere
 1. **Organigramm wählen:** Es gilt das aktuelle Organigramm.
 2. **Pseudonymisierte Fassung ansehen:** **In den Verlauf laden und ansehen** legt eine Kopie an
    und zeigt sie in der Karte.
-3. **Exportieren:** Quelldatei, SVG oder PDF direkt pseudonymisiert herunterladen, ohne Eintrag im
-   Verlauf.
+3. **Exportieren:** Quelldatei, SVG, PDF, Wiki-Text oder Markdown direkt pseudonymisiert
+   herunterladen, ohne Eintrag im Verlauf.
 
 Dieselbe Person bekommt im selben Organigramm immer dasselbe Pseudonym („Person 1“, „Person 2“ …),
 auch in Vertretungen, Bemerkungen, E-Mail-Adressen und bei den Verantwortlichen in Matrix-Zellen. Ein pseudonymisiertes PDF enthält nur die
