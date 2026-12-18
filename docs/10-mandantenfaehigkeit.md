@@ -15,8 +15,10 @@ Kurzfassung:
   Sicherung und Löschung je Mandant.
 - **Zwei Verwaltungsebenen:** Behördenadministrator in der Weboberfläche, Betreiber nur über ein
   Kommandozeilenwerkzeug, ohne Zugriff auf Inhalte.
-- **Anmeldung** künftig auch über den Anmeldedienst der Behörde (OpenID Connect als Hauptweg, LDAP
-  für den Selbstbetrieb), lokale Konten als Notfallzugang.
+- **Anmeldung** wahlweise lokal, per OpenID Connect, OAuth 2.0, SAML oder AD/LDAP, je Mandant
+  einstellbar und an den Mandanten gebunden. Bürgerkonten wie BundID bleiben außen vor.
+- **Prüfgrundlage** ist Grundschutz++, ergänzt um C5; wo Grundschutz++ nichts hergibt, gilt die
+  Edition 2023 des IT-Grundschutz-Kompendiums.
 - **Nachweise statt Zusicherungen:** Isolationstests in der CI, Bedrohungsmodell, Zuordnung zu den
   Prüfgrundlagen, Checkliste für einen Penetrationstest.
 
@@ -174,9 +176,10 @@ nötig sein kann. Dafür gibt es Form C.
 ### 6.8 Verschlüsselung
 
 - Grundschutz: Verschlüsselung des Datenträgers durch den Betreiber, TLS am Reverse-Proxy.
-- Optional später: ein Schlüssel je Mandant, der nicht beim Betreiber liegt. Erst das würde
-  technisch verhindern, dass ein Administrator mit Serverzugang Inhalte liest. Das ist aufwendig
-  (Schlüsselverwaltung, Verlust heißt Datenverlust) und eine eigene Entscheidung.
+- Kein Schlüssel je Mandant außerhalb des Betreibers (Entscheidung Kai, 2026-12-18). Er käme erst,
+  wenn eine Behörde ihn ausdrücklich wünscht. Erst so ein Schlüssel würde technisch verhindern,
+  dass ein Administrator mit Serverzugang Inhalte liest; er ist aufwendig (Schlüsselverwaltung,
+  Verlust heißt Datenverlust).
 
 ## 7. Rollen und Verwaltung
 
@@ -201,33 +204,44 @@ nötig sein kann. Dafür gibt es Form C.
   Zugriff auf Inhalte; eigene Welle und eigene Entscheidung.
 - In Form A ist der Behördenadministrator zugleich Betreiber. Für ihn ändert sich nichts.
 
-## 8. Anmeldung: lokale Konten, OpenID Connect, LDAP
+## 8. Anmeldung
 
-Heute gibt es nur lokale Konten. Vorgesehen:
+Heute gibt es nur lokale Konten. Vorgesehen sind fünf Wege, ohne Rangfolge (Entscheidung Kai,
+2026-12-18). Jeder Mandant wählt einen oder mehrere.
 
-| Weg            | Einsatz                                  | Bewertung                                                                                                 |
-| -------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| OpenID Connect | Hauptweg, vor allem Form B               | orgtool sieht kein Passwort; Zwei-Faktor und Kontosperre regelt die Behörde; je Mandant ein Anmeldedienst |
-| LDAP / AD      | Zusatz, vor allem Form A im eigenen Netz | einfach im eigenen Netz; orgtool sieht das Passwort beim Prüfen; beim Dienstleister unhandlich            |
-| lokale Konten  | Notfallzugang, kleine Installationen     | bleibt; nach Einführung eines Anmeldedienstes nur noch für ausgewählte Konten                             |
-| SAML           | nur bei Bedarf                           | erst prüfen, welche Behörden es brauchen                                                                  |
+| Weg            | Typischer Einsatz                                       | Hinweise                                                                                                                                                    |
+| -------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| lokal          | Notfallzugang, kleine Installationen                    | wie heute; nach Einrichtung eines Anmeldedienstes nur noch für ausgewählte Konten                                                                           |
+| OpenID Connect | IAM-Systeme wie Keycloak                                | orgtool sieht kein Passwort; Zwei-Faktor und Kontosperre regelt die Behörde                                                                                 |
+| OAuth 2.0      | Anbieter ohne OpenID Connect                            | OAuth 2.0 regelt Berechtigungen, nicht die Identität; die Identität kommt aus einem Benutzerinfo-Endpunkt des Anbieters, dessen Felder der Mandant zuordnet |
+| SAML           | ältere oder föderierte Anmeldedienste                   | Assertions signiert, Zielgruppe und Gültigkeit geprüft                                                                                                      |
+| AD / LDAP      | Verzeichnisdienst im Netz der Behörde, vor allem Form A | orgtool sieht das Passwort beim Prüfen; beim Dienstleister braucht es eine Netzverbindung zum Verzeichnis                                                   |
 
-Regeln:
+Nicht vorgesehen sind Bürgerkonten wie BundID oder DeutschlandID. Sie dienen der Anmeldung von
+Bürgerinnen und Bürgern, nicht von Beschäftigten (Entscheidung Kai, 2026-12-18).
 
-- **Mandantenbindung:** Je Mandant sind Aussteller (`iss`), Client-Kennung und Zielgruppe (`aud`)
-  fest hinterlegt. Ein Token wird nur angenommen, wenn diese Werte zum Mandanten der Anfrage
-  passen. Dazu `state`, `nonce` und PKCE.
-- **Rollen aus Gruppen:** Der Behördenadministrator ordnet Gruppen des Verzeichnisses den Rollen
-  `view`, `editor`, `admin` zu. Ohne passende Gruppe kein Zugang.
+Regeln für alle Wege:
+
+- **Mandantenbindung:** Je Mandant sind Anbieter, Client-Kennung und Zielgruppe fest hinterlegt
+  (bei OpenID Connect `iss` und `aud`, bei SAML Entity-ID und Audience). Eine Anmeldung wird nur
+  angenommen, wenn diese Werte zum Mandanten der Anfrage passen. Bei OpenID Connect und OAuth 2.0
+  dazu `state` und PKCE, bei OpenID Connect zusätzlich `nonce`.
+- **Rollen aus Gruppen:** Der Behördenadministrator ordnet Gruppen des Anmeldedienstes oder
+  Verzeichnisses den Rollen `view`, `editor`, `admin` zu. Ohne passende Gruppe kein Zugang.
 - **LDAP nur verschlüsselt** (LDAPS oder StartTLS mit Zertifikatsprüfung), Dienstkonto nur mit
   Leserechten, Prüfung des Passworts per Bind als der Benutzer.
-- **Geheimnisse** (Client-Secret, Dienstkonto-Passwort) je Mandant, nie im Protokoll, in der
-  Oberfläche nur als „gesetzt“ sichtbar.
+- **Notfallzugang:** Mindestens ein lokales Konto je Mandant bleibt, damit ein Ausfall des
+  Anmeldedienstes die Behörde nicht aussperrt (Grundschutz++ BER.3.18).
+- **Zwei-Faktor:** für weitreichende Berechtigungen (Behördenadministrator) vorgesehen
+  (Grundschutz++ BER.5.9); bei Anmeldediensten leistet das der Dienst der Behörde, bei lokalen
+  Konten das orgtool selbst.
+- **Geheimnisse** (Client-Secret, Dienstkonto-Passwort, Signaturschlüssel) je Mandant, nie im
+  Protokoll, in der Oberfläche nur als „gesetzt“ sichtbar.
 - **Keine Anfragen an Dritte:** Die Verbindung geht an den Anmeldedienst der Behörde selbst, nicht
-  an Fremde, und ist nur aktiv, wenn der Mandant sie einrichtet. Tests nutzen einen nachgebildeten
-  Anmeldedienst, keine echte Gegenstelle.
-- Offen: Welche Anmeldedienste Bund und Kommunen tatsächlich einsetzen. Das entscheidet die
-  Reihenfolge.
+  an Fremde, und ist nur aktiv, wenn der Mandant sie einrichtet. Tests nutzen nachgebildete
+  Anmeldedienste, keine echte Gegenstelle.
+- Für Keycloak gibt es in der Grundschutz++-Bibliothek des BSI eine eigene Komponentendefinition.
+  Behörden, die Keycloak nutzen, können ihre Seite damit prüfen.
 
 ## 9. Nachweise
 
@@ -242,8 +256,7 @@ Regeln:
 - **Protokoll-Test:** keine Personennamen und Inhalte in den Protokollen.
 - **Dieses Dokument** mit Bedrohungsmodell und Zuordnungstabelle, gepflegt bei jeder Änderung.
 - **Checkliste für einen Penetrationstest** (Umsetzungsschritt 6).
-- **Restrisiken** (Abschnitt 10) zur Annahme durch jede beteiligte Behörde, wie es die
-  Orientierungshilfe des LDA Bayern vorsieht.
+- **Restrisiken** (Abschnitt 10) als Grundlage für die Entscheidung jeder beteiligten Behörde.
 
 ## 10. Restrisiken und Grenzen
 
@@ -259,32 +272,80 @@ Regeln:
 - **Runtipi** ist für Form A gedacht. Form B setzt einen Betrieb mit eigenem Reverse-Proxy und
   eigenen Adressen voraus.
 
+### 10.1 Wer Restrisiken annimmt
+
+Der Dienstleister nimmt Restrisiken nicht für die Behörden an (Festlegung Kai, 2026-12-18):
+
+- **Jede Behörde trägt ihr eigenes Restrisiko.** Ihre Leitung akzeptiert es förmlich, vorbereitet
+  und dokumentiert durch den Informationssicherheitsbeauftragten (BSI-Standard 200-3;
+  Grundschutz++ UMS.1.2). Eine Auslagerung überträgt Risiken nur teilweise, nämlich soweit sie
+  vertraglich beim Dienstleister liegen.
+- **Form der Akzeptanz:** Datum, benannte Entscheiderin oder benannter Entscheider, Begründung,
+  Gültigkeitsdauer, Bezug auf das einzelne Risiko; Wiedervorlage zu einem festen Termin. Eine
+  Akzeptanz ersetzt keine erforderliche Schutzmaßnahme, rechtliche Mindestanforderungen sind zu
+  erfüllen.
+- **Grundlage der Entscheidung:** dieses Dokument mit den Restrisiken oben, die
+  Verantwortungsabgrenzung des Dienstleisters und, bei einem Cloud-Dienst, sein C5-Prüfbericht.
+  Ihn auszuwerten ist Sache der Behörde. Bundesbehörden fordern C5 nach dem Mindeststandard zur
+  Nutzung externer Cloud-Dienste ein.
+- **Aufgabe des Dienstleisters:** offenlegen, was er abdeckt und was bei der Behörde bleibt,
+  Sicherheitsvorfälle melden, seine eigenen Restrisiken gegenüber seiner eigenen Leitung annehmen.
+  Das ist ein getrennter Vorgang.
+- **Beitrag des orgtool:** Es liefert die technischen Nachweise (Abschnitt 9) und eine Vorlage der
+  Restrisiken, die eine Behörde in ihre Entscheidung übernehmen kann (Umsetzungsschritt 6).
+
 ## 11. Zuordnung zu den Prüfgrundlagen
 
-Die Tabelle ordnet Anforderungen den Maßnahmen dieses Konzepts zu. Die Anforderungen sind in
-eigenen Worten zusammengefasst; maßgeblich ist der Originaltext. Wo der Abgleich mit einzelnen
-Anforderungen noch aussteht, steht das in der Spalte „Stand“.
+Prüfgrundlage ist **Grundschutz++** (Entscheidung Kai, 2026-12-18), ergänzt um **C5**. Wo sich
+in Grundschutz++ keine passende Anforderung findet, gilt als Rückfall die **Edition 2023** des
+IT-Grundschutz-Kompendiums. Datenschutzrechtlich kommen DSGVO, die Orientierungshilfe des LDA
+Bayern und das Standard-Datenschutzmodell hinzu.
 
-| Quelle                                                         | Anforderung (sinngemäß)                                                                                                         | Maßnahme                      | Nachweis                          | Stand                                     |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | --------------------------------- | ----------------------------------------- |
-| LDA Bayern, OH Mandantenfähigkeit (2012)                       | Abgeschlossenheit: Verarbeitung eines Mandanten greift nicht auf Daten anderer zu; jeder Datensatz gehört genau einem Mandanten | 6.1, 6.2                      | Isolationstests                   | zugeordnet                                |
-| LDA Bayern, OH Mandantenfähigkeit                              | eigenes Berechtigungssystem und eigene Rollen je Mandant                                                                        | 6.4, 7, 8                     | Isolationstests, Guard-Tests      | zugeordnet                                |
-| LDA Bayern, OH Mandantenfähigkeit                              | eigene Einstellungen zur Protokollierung, getrennte Verwaltungsprotokolle                                                       | 6.5                           | Protokoll-Test                    | zugeordnet                                |
-| LDA Bayern, OH Mandantenfähigkeit                              | mandantenübergreifende Verwaltung nur für Einrichtung und Löschung, manipulationssichere Protokolle, enge Rollen                | 7, 6.5                        | Betreiberprotokoll, Rollentabelle | zugeordnet                                |
-| LDA Bayern, OH Mandantenfähigkeit                              | Übermittlungen zwischen Mandanten nur geregelt und protokolliert                                                                | keine Übermittlung vorgesehen | Isolationstests                   | zugeordnet                                |
-| LDA Bayern, OH Mandantenfähigkeit                              | Risikoanalyse vor Einführung, Nachweis der Trennung, Annahme der Restrisiken durch jede Stelle                                  | 5, 9, 10                      | dieses Dokument                   | zugeordnet                                |
-| LDA Bayern, OH Mandantenfähigkeit                              | gemeinsames Datenschutz- und Sicherheitsmanagement, Vorfallsprozess                                                             | organisatorisch, Betreiber    | Betriebsdoku                      | offen (Betreiber)                         |
-| BSI C5, OPS-24                                                 | Daten der Kunden bei Speicherung und Verarbeitung getrennt, nach dokumentiertem, risikobasiertem Konzept                        | 6.2, 6.4, dieses Dokument     | Isolationstests                   | zugeordnet (Fassung 2020); C5:2026 prüfen |
-| SDM, Baustein 50 „Trennen“ (V1.0)                              | Trennung der Verarbeitungen verschiedener Verantwortlicher entsprechend dem Risiko                                              | 3, 6                          | Isolationstests                   | Abgleich der Einzelmaßnahmen offen        |
-| IT-Grundschutz, Edition 2023: OPS.2.3 Nutzung von Outsourcing  | Anforderungen an die Behörde als Kundin eines Dienstleisters                                                                    | 3, 7, 10                      | Betriebsdoku                      | Abgleich der Einzelanforderungen offen    |
-| IT-Grundschutz, Edition 2023: OPS.3.2 Anbieten von Outsourcing | Anforderungen an den Dienstleister                                                                                              | 6, 7                          | Isolationstests, Betriebsdoku     | Abgleich der Einzelanforderungen offen    |
-| DSGVO Art. 32                                                  | Vertraulichkeit und Integrität, regelmäßige Überprüfung der Wirksamkeit                                                         | 6, 9                          | CI, Penetrationstest              | zugeordnet                                |
-| DSGVO Art. 28                                                  | Auftragsverarbeitung beim Dienstleister mit Vertrag                                                                             | 7, 10                         | Vertrag (außerhalb der App)       | Betreiber                                 |
+Die Anforderungen sind in eigenen Worten zusammengefasst, maßgeblich ist der Originaltext. Die
+Grundschutz++-Kennungen stammen aus dem Anwenderkatalog der Stand-der-Technik-Bibliothek des BSI
+(Stand 2026-12-18). Der Katalog wird laufend veröffentlicht; die Kennungen können sich ändern,
+eindeutig ist die UUID je Anforderung im Katalog. Die Spalte „Stufe“ gibt die Sicherheitsstufe aus
+dem Katalog an (normal-SdT oder erhöht).
 
-Hinweis zu den Fassungen: Das IT-Grundschutz-Kompendium Edition 2023 ist die zuletzt erschienene
-Fassung; das BSI führt Grundschutz++ (BSI-Standard 300-1) seit 2026 schrittweise mit
-Übergangsfrist ein. Die Bausteinnamen OPS.2.1 und OPS.3.1 gehören zur Edition 2022. Die Zuordnung
-zu Grundschutz++ folgt, wenn feststeht, nach welcher Fassung geprüft wird.
+### 11.1 Grundschutz++
+
+| Kennung    | Titel                                | Stufe      | Anforderung (sinngemäß)                                                                    | Maßnahme  | Nachweis                            |
+| ---------- | ------------------------------------ | ---------- | ------------------------------------------------------------------------------------------ | --------- | ----------------------------------- |
+| KONF.6.6.1 | Mandantenfähigkeit                   | normal-SdT | eine Anwendung für mehrere Mandanten hat je Mandant eine eigene Berechtigungskonfiguration | 6.4, 7, 8 | Isolationstests, Guard-Tests        |
+| KONF.15.1  | Begrenzung des Speicherplatzes       | erhöht     | Speicherplatz je Konto oder Mandant begrenzen                                              | 6.7       | Test der Limits                     |
+| BES.4.5.2  | Mandantentrennung                    | erhöht     | Behörde vereinbart beim Outsourcing eine festgelegte Mandantentrennung                     | 3, 6      | dieses Dokument (Vertragsgrundlage) |
+| BES.7.4.11 | Dokumentierte Mandantentrennung      | erhöht     | Behörde dokumentiert die beim Dienstleister umgesetzte Mandantentrennung                   | 6, 11     | dieses Dokument                     |
+| BES.6.2    | Löschung von Daten                   | normal-SdT | Löschung aller Daten beim Dienstleister für den Fall der Kündigung vereinbaren             | 6.6       | Löschnachweis im Betreiberprotokoll |
+| DET.3.1    | Protokollierung in Anwendungen       | normal-SdT | sicherheitsrelevante Ereignisse in der Anwendung protokollieren                            | 6.5       | Protokoll-Test                      |
+| PERS.2.3   | Rollentrennung                       | normal-SdT | unvereinbare Aufgaben auf getrennte Rollen verteilen                                       | 7         | Rollentabelle                       |
+| KONF.4.1   | Anbindung an Verzeichnisdienst       | normal-SdT | IT-Systeme an einen Verzeichnisdienst anbinden                                             | 8         | Tests mit nachgebildetem Dienst     |
+| BER.3.18   | Notfallzugang                        | erhöht     | Notfallzugangskonten einrichten                                                            | 8         | lokales Konto bleibt                |
+| BER.5.9    | Mehr-Faktor für weitreichende Rechte | normal-SdT | Mehr-Faktor-Authentisierung für weitreichende Berechtigungen                               | 8         | offen (Umsetzungsschritt 3/5)       |
+| TEST.3.1   | Sicherheitstest                      | normal-SdT | vor wesentlichen Änderungen die Einhaltung der Sicherheitsanforderungen testen             | 9         | Isolationstests in der CI           |
+| DET.5.4    | Regelmäßige Penetrationstests        | erhöht     | Abwehrfähigkeit regelmäßig durch Penetrationstests prüfen                                  | 9         | Checkliste (Umsetzungsschritt 6)    |
+| UMS.1.2    | Bewertung des Restrisikos            | normal-SdT | das Restrisiko aus nicht umgesetzten Anforderungen festlegen                               | 10        | Vorlage Restrisiken                 |
+
+Gesucht wurde im Katalog nach Mandant, Trennung, Verzeichnisdienst, Notfallzugang,
+Mehr-Faktor, Protokollierung, Löschung, Penetrationstest und Restrisiko. Weitere passende
+Anforderungen (etwa zu Sitzungen oder zur Protokollierung administrativer Zugriffe) fanden sich
+dabei nicht; dort gilt der Rückfall auf die Edition 2023.
+
+### 11.2 Ergänzende Grundlagen
+
+| Quelle                                        | Anforderung (sinngemäß)                                                                                                         | Maßnahme                      | Nachweis                          | Stand                                     |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | --------------------------------- | ----------------------------------------- |
+| BSI C5, OPS-24                                | Daten der Kunden bei Speicherung und Verarbeitung getrennt, nach dokumentiertem, risikobasiertem Konzept                        | 6.2, 6.4, dieses Dokument     | Isolationstests                   | zugeordnet (Fassung 2020); C5:2026 prüfen |
+| LDA Bayern, OH Mandantenfähigkeit (2012)      | Abgeschlossenheit: Verarbeitung eines Mandanten greift nicht auf Daten anderer zu; jeder Datensatz gehört genau einem Mandanten | 6.1, 6.2                      | Isolationstests                   | zugeordnet                                |
+| LDA Bayern, OH Mandantenfähigkeit             | eigenes Berechtigungssystem und eigene Rollen je Mandant                                                                        | 6.4, 7, 8                     | Isolationstests, Guard-Tests      | zugeordnet                                |
+| LDA Bayern, OH Mandantenfähigkeit             | eigene Einstellungen zur Protokollierung, getrennte Verwaltungsprotokolle                                                       | 6.5                           | Protokoll-Test                    | zugeordnet                                |
+| LDA Bayern, OH Mandantenfähigkeit             | mandantenübergreifende Verwaltung nur für Einrichtung und Löschung, manipulationssichere Protokolle, enge Rollen                | 7, 6.5                        | Betreiberprotokoll, Rollentabelle | zugeordnet                                |
+| LDA Bayern, OH Mandantenfähigkeit             | Übermittlungen zwischen Mandanten nur geregelt und protokolliert                                                                | keine Übermittlung vorgesehen | Isolationstests                   | zugeordnet                                |
+| LDA Bayern, OH Mandantenfähigkeit             | Risikoanalyse vor Einführung, Nachweis der Trennung, Annahme der Restrisiken durch jede Stelle                                  | 5, 9, 10                      | dieses Dokument                   | zugeordnet                                |
+| LDA Bayern, OH Mandantenfähigkeit             | gemeinsames Datenschutz- und Sicherheitsmanagement, Vorfallsprozess                                                             | organisatorisch, Betreiber    | Betriebsdoku                      | offen (Betreiber)                         |
+| SDM, Baustein 50 „Trennen“ (V1.0)             | Trennung der Verarbeitungen verschiedener Verantwortlicher entsprechend dem Risiko                                              | 3, 6                          | Isolationstests                   | Abgleich der Einzelmaßnahmen offen        |
+| DSGVO Art. 32                                 | Vertraulichkeit und Integrität, regelmäßige Überprüfung der Wirksamkeit                                                         | 6, 9                          | CI, Penetrationstest              | zugeordnet                                |
+| DSGVO Art. 28                                 | Auftragsverarbeitung beim Dienstleister mit Vertrag                                                                             | 7, 10                         | Vertrag (außerhalb der App)       | Betreiber                                 |
+| Edition 2023: OPS.2.3, OPS.3.2 (nur Rückfall) | Nutzung und Anbieten von Outsourcing                                                                                            | 3, 6, 7, 10                   | Betriebsdoku                      | nur wo Grundschutz++ nichts hergibt       |
 
 ## 12. Umsetzung in Schritten
 
@@ -298,16 +359,20 @@ Wellennummern werden erst beim Start vergeben.
    für den Betreiber, Betreiberprotokoll, Nutzungsprotokoll.
 4. **Einstellungen und Limits:** Obergrenzen des Betreibers, Einstellungen je Mandant, Drosselung
    und Speicherlimits je Mandant, Sicherung und Löschung.
-5. **Anmeldedienste:** OpenID Connect, danach LDAP; Gruppen auf Rollen.
+5. **Anmeldedienste:** OpenID Connect, OAuth 2.0, SAML und AD/LDAP, Gruppen auf Rollen,
+   Zwei-Faktor für lokale Administratorkonten. Kann auf zwei Wellen verteilt werden.
 6. **Betrieb und Prüfung:** Technikhandbuch (Reverse-Proxy, Adressen, Sicherung), Prüfliste für die
-   Proxy-Konfiguration, Checkliste für einen Penetrationstest, Review dieses Dokuments.
+   Proxy-Konfiguration, Checkliste für einen Penetrationstest, Vorlage der Restrisiken für die
+   Behörden, Review dieses Dokuments.
 
-## 13. Offene Fragen
+## 13. Offene Punkte
 
-- Welche Anmeldedienste setzen Bund und Kommunen ein (OpenID Connect, SAML, nur AD)?
-- Soll es einen Schlüssel je Mandant außerhalb des Betreibers geben (6.8)?
-- Nach welcher Fassung wird geprüft: Edition 2023, Grundschutz++, C5:2026?
-- Wer nimmt beim Dienstleister die Restrisiken für die Behörden an, und in welcher Form?
+Die Fragen aus der ersten Fassung hat Kai am 2026-12-18 beantwortet (Abschnitte 6.8, 8, 10.1, 11).
+Offen bleiben:
+
+- Abgleich mit den Einzelmaßnahmen von SDM Baustein 50 und mit C5:2026.
+- Bei OAuth 2.0 ohne OpenID Connect gibt es kein einheitliches Format für die Identität. Welche
+  Anbieter das betrifft, klärt sich mit der ersten Behörde, die diesen Weg braucht.
 
 ## Quellen
 
@@ -315,7 +380,9 @@ Wellennummern werden erst beim Start vergeben.
   <https://www.lda.bayern.de/media/oh_mandantenfaehigkeit.pdf>
 - Standard-Datenschutzmodell, Baustein 50 „Trennen“, Version 1.0 vom 06.10.2020,
   <https://www.informationsfreiheit-mv.de/static/DS/Dateien/Datenschutzmodell/Bausteine/SDM-V2.0_Trennen_V1.0.pdf>
+- BSI Grundschutz++, Anwenderkatalog in der Stand-der-Technik-Bibliothek,
+  <https://github.com/BSI-Bund/Stand-der-Technik-Bibliothek> (Stand 2026-12-18)
+- BSI-Standard 200-3 (Risikoanalyse, Risikoakzeptanz)
 - BSI C5, Kriterium OPS-24 (Separation of Datasets in the Cloud Infrastructure)
-- BSI IT-Grundschutz-Kompendium Edition 2023, Bausteine OPS.2.3 und OPS.3.2; Grundschutz++
-  (BSI-Standard 300-1)
+- BSI IT-Grundschutz-Kompendium Edition 2023, Bausteine OPS.2.3 und OPS.3.2 (Rückfall)
 - DSGVO Art. 28 und 32
