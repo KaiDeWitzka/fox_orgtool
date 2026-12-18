@@ -1116,3 +1116,11 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **AD/LDAP** als eigener Verzeichnisdienst neben dem Anmeldedienst (`/api/verzeichnis`): Anmeldung im normalen Formular, wenn kein lokales Konto passt. Nur LDAPS/StartTLS mit Zertifikatsprüfung, Dienstkonto sucht, Benutzer bindet, Filter maskiert, leere Passwörter abgelehnt, Gruppen als DN oder CN. `ldap3` (LGPL-3.0) unverändert als Bibliothek
 - **Sitzungen** tragen jetzt die Herkunft (`lokal`, `dienst`, `verzeichnis`); eine Rolle aus Anmeldedienst oder Verzeichnis gilt nur, solange die jeweilige Quelle eingeschaltet ist. „Eine Sitzung je Kennung“ (D-71) gilt je Herkunft
 - **Nicht umgesetzt:** verschlüsselte Assertions, signierte AuthnRequests, Single Logout; Basic Auth gegen LDAP
+
+## D-104: W58 — Zwei-Faktor-Anmeldung, Betrieb und Prüfung der Mandantentrennung (2026-12-18, Kai: „Go“)
+
+- **Umfang:** Schritt 6 und der letzte offene Punkt aus Schritt 5 in `docs/10-mandantenfaehigkeit.md`; damit sind alle Schritte des Konzepts umgesetzt
+- **Zwei-Faktor (TOTP, RFC 6238)** für lokale Konten, eigene Umsetzung mit der Standardbibliothek (HMAC-SHA1, 6 Stellen, 30 Sekunden, ±1 Zeitschritt, jeder Code einmal), kompatibel mit gängigen Authenticator-Apps. Je Konto freiwillig, für Administratoren empfohlen; keine Pflicht. Basic Auth für Konten mit Zwei-Faktor gesperrt. Zurücksetzen durch einen anderen Administrator oder über einen Einmal-Link des Betreibers. Kein QR-Code (keine zusätzliche Abhängigkeit): Schlüssel zum Abtippen und `otpauth://`-Link
+- **Fehler gefunden und behoben:** `ensure_default_user` schrieb den Env-Administrator bei jedem Start mit `ORGT_AUTH_PASS` neu und hätte dabei weitere Felder des Kontos verworfen; jetzt bleiben sie erhalten. Regressionstest `test_neustart_mit_env_passwort_behaelt_zwei_faktor`
+- **Betrieb und Prüfung:** neue Seite `docs/11-pruefung-mandantentrennung.md` mit Prüfliste für den Reverse-Proxy (mit Beispiel für nginx), Prüfkatalog für einen Penetrationstest (T1–T20) und Vorlage für die Annahme der Restrisiken je Behörde (R1–R9, Felder nach BSI-Standard 200-3)
+- **Konzept nachgeführt:** Status, Schritte 5 und 6, Zuordnung zu Grundschutz++ (BER.5.9, DET.5.4, UMS.1.2)

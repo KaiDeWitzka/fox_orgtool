@@ -46,15 +46,20 @@ def load_users(data_dir: str | Path) -> dict[str, dict[str, str]]:
         users = data.get("users", {})
         if not isinstance(users, dict):
             return {}
-        return {
-            str(name): {
+        out: dict[str, dict[str, str]] = {}
+        for name, rec in users.items():
+            if not isinstance(rec, dict):
+                continue
+            out[str(name)] = {
                 "salt": str(rec.get("salt", "")),
                 "hash": str(rec.get("hash", "")),
                 "role": str(rec.get("role", "view")) if str(rec.get("role", "")) in RANK else "view",
             }
-            for name, rec in users.items()
-            if isinstance(rec, dict)
-        }
+            # D-104: Zwei-Faktor (TOTP) - Geheimnis und zuletzt benutzter Zeitschritt
+            if rec.get("totp"):
+                out[str(name)]["totp"] = str(rec["totp"])
+                out[str(name)]["totp_schritt"] = str(rec.get("totp_schritt", "0"))
+        return out
     return {}
 
 
@@ -113,7 +118,8 @@ def ensure_default_user(data_dir: str | Path, settings: Settings) -> None:
         salt_hex, digest = hash_password(settings.auth_pass)
         rec = users.get(settings.auth_user)
         if not rec or rec.get("hash") != digest or rec.get("role") != "admin":
-            users[settings.auth_user] = {"salt": salt_hex, "hash": digest, "role": "admin"}
+            # weitere Felder (Zwei-Faktor, D-104) bleiben bei jedem Start erhalten
+            users[settings.auth_user] = {**(rec or {}), "salt": salt_hex, "hash": digest, "role": "admin"}
             save_users(data_dir, users)
         with suppress(FileNotFoundError):
             os.remove(Path(data_dir) / INITIAL_PASSWORD_FILE)
@@ -136,4 +142,6 @@ def ensure_default_user(data_dir: str | Path, settings: Settings) -> None:
 
 def public_user_list(users: dict[str, dict[str, str]]) -> list[dict[str, Any]]:
     """Nie Hashes/Salts nach aussen."""
-    return [{"name": name, "role": rec["role"]} for name, rec in sorted(users.items())]
+    return [
+        {"name": name, "role": rec["role"], "zwei_faktor": bool(rec.get("totp"))} for name, rec in sorted(users.items())
+    ]

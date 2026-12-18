@@ -73,7 +73,8 @@ Pseudonymisierung, Freigabeprozess mit Rollen) sind in
 - [Sicherheit](docs/03-sicherheit.md) · [Datenschutz](docs/04-datenschutz.md)
 - [Architektur](docs/06-architektur.md) · [Entscheidungen](docs/entscheidungen.md)
 - [Organisationsmodell der Verwaltung](docs/08-organisationsmodell.md) · [Dateiformate JSON, TTL und KIRAS](docs/09-dateiformate.md)
-- [Mandantenfähigkeit (Konzept)](docs/10-mandantenfaehigkeit.md): mehrere Behörden in einem Betrieb, Trennung der Mandanten
+- [Mandantenfähigkeit](docs/10-mandantenfaehigkeit.md): mehrere Behörden in einem Betrieb, Trennung der Mandanten
+- [Prüfung der Mandantentrennung](docs/11-pruefung-mandantentrennung.md): Proxy-Prüfliste, Penetrationstest, Restrisiken
 - [Mitmachen (Contributing)](CONTRIBUTING.md) · [Security Policy](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 ## Lizenz

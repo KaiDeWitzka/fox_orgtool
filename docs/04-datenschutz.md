@@ -57,6 +57,9 @@
   zu bestimmen; gespeichert nur Benutzername und Rolle im Nutzungsprotokoll. Bei AD/LDAP läuft das
   Passwort durch den Server des Tools zum Verzeichnis der Behörde; es wird weder gespeichert noch
   protokolliert
+- Zwei-Faktor-Anmeldung (W58, D-104): Je Konto werden der Schlüssel der Authenticator-App und der
+  zuletzt benutzte Zeitschritt in `users.json` (`0600`) gespeichert, nichts über das Gerät. Beim
+  Löschen des Kontos oder Zurücksetzen werden beide entfernt
 - Datenlöschung: `DELETE /api/documents/{uuid}` entfernt DB-Eintrag und Originaldatei;
   Backups des Daten-Volumes liegen in der Verantwortung des Betreibers (siehe
   [Technikhandbuch](05-technikhandbuch.md), Abschnitt 6)

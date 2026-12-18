@@ -675,6 +675,24 @@
           </div>
           </div>
         </fieldset>
+        <fieldset class="st-group" id="zf-group" hidden>
+          <legend data-i18n="st_g_zf">Zwei-Faktor-Anmeldung (Ihr Konto)</legend>
+          <p class="hint" data-i18n="zf_hint">Zusätzlich zum Passwort ein Code aus einer Authenticator-App. Für Administratoren dringend empfohlen. Danach funktioniert für dieses Konto keine Anmeldung per Basic Auth mehr.</p>
+          <div id="zf-einrichten" hidden>
+            <p data-i18n="zf_schritt1">Tragen Sie diesen Schlüssel in Ihrer Authenticator-App ein (zeitbasiert, 6 Stellen, 30 Sekunden):</p>
+            <p><code id="zf-geheimnis" class="dienst-rueckruf"></code></p>
+            <p class="hint"><a id="zf-uri" href="#" data-i18n="zf_uri">Auf dem Smartphone: direkt in der App öffnen</a></p>
+          </div>
+          <div class="dienst-grid" id="zf-code-box" hidden>
+            <label><span data-i18n="login_code">Code aus der Authenticator-App</span> <input type="text" id="zf-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" /></label>
+          </div>
+          <p id="zf-status" class="status" role="status" aria-live="polite"></p>
+          <div class="btn-row">
+            <button type="button" id="zf-start" class="btn primary" data-i18n="zf_start" hidden>Einrichten</button>
+            <button type="button" id="zf-bestaetigen" class="btn primary" data-i18n="zf_bestaetigen" hidden>Bestätigen</button>
+            <button type="button" id="zf-aus" class="btn" data-i18n="zf_aus" hidden>Abschalten</button>
+          </div>
+        </fieldset>
         <fieldset class="st-group" id="dienst-group" hidden>
           <legend data-i18n="st_g_dienst">Anmeldedienst</legend>
           <p class="hint" data-i18n="dienst_hint">Anmeldung über den Anmeldedienst Ihrer Behörde (OpenID Connect oder OAuth 2.0). Die Rolle ergibt sich aus den Gruppen. Lokale Konten bleiben als Notfallzugang.</p>

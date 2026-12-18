@@ -35,6 +35,10 @@ A few terms come up again and again:
 You have to sign in again after 12 hours and after the server has been restarted. **Log out** is
 at the bottom of the sidebar.
 
+**Two-factor sign-in:** if you have set up two-factor sign-in for your account, the login page
+asks for the six-digit code from your authenticator app after the password. Each code works only
+once; if it has expired, enter the next one.
+
 **Your authority's sign-in service:** if your administration has set up a sign-in service, the
 login page shows **Sign in with …**. You then sign in there with your work account; your role in
 the tool follows from your groups. If you see "no access", you lack the matching group: contact
@@ -416,8 +420,13 @@ Only administrators may change the **Settings**. **Save** applies all groups.
 - **Appearance:** import a branding profile in your organisation's colours, upload a logo and
   decide whether the map and the exports are coloured. Every profile is checked for contrast before
   it is applied; the check table shows what is missing.
+- **Two-factor sign-in (your account):** for all local accounts. **Set up** shows a key (on a
+  smartphone also as a link straight into the app); enter it in your authenticator app and confirm
+  with the current code. Switching it off needs a valid code. Strongly recommended for
+  administrators. Afterwards Basic Auth no longer works for this account.
 - **Users & roles:** create and delete accounts and set their role. The last administrator account
-  cannot be deleted.
+  cannot be deleted. Accounts with two-factor sign-in show **Reset two-factor**, for example when a
+  smartphone was lost.
 - **Sign-in service:** set up sign-in via your authority's sign-in service (OpenID Connect, OAuth
   2.0 or SAML 2.0): address, client ID and secret, the fields for user name and groups and which groups
   get which role. Register the callback address shown at the sign-in service. Local accounts

@@ -513,7 +513,9 @@ def einrichtung_einloesen(data_dir: str | Path, token: str, passwort: str) -> st
     if benutzer not in users:
         return None
     salt, digest = hash_password(passwort)
-    users[benutzer] = {**users[benutzer], "salt": salt, "hash": digest}
+    # neuer Zugang ueber den Einmal-Link: auch die Zwei-Faktor-Anmeldung beginnt neu (verlorenes Geraet)
+    rest = {k: v for k, v in users[benutzer].items() if k not in ("totp", "totp_schritt")}
+    users[benutzer] = {**rest, "salt": salt, "hash": digest}
     save_users(data_dir, users)
     pfad.unlink(missing_ok=True)
     return benutzer

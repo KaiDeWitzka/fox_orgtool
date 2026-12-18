@@ -3853,6 +3853,9 @@
     $("#dienst-entfernen").addEventListener("click", removeDienst);
     $("#dienst-art").addEventListener("change", dienstArtAnzeigen);
     $("#ldap-speichern").addEventListener("click", saveLdap);
+    $("#zf-start").addEventListener("click", zfStart);
+    $("#zf-bestaetigen").addEventListener("click", () => zfCode("/api/zwei-faktor/bestaetigen"));
+    $("#zf-aus").addEventListener("click", () => zfCode("/api/zwei-faktor/aus"));
     $("#ldap-entfernen").addEventListener("click", removeLdap);
   }
 
@@ -3955,8 +3958,62 @@
     }
   }
 
+  // Zwei-Faktor-Anmeldung fuer das eigene lokale Konto (D-104), fuer alle Rollen
+  async function loadZweiFaktor() {
+    const group = $("#zf-group");
+    try {
+      const s = await apiJson("/api/zwei-faktor");
+      group.hidden = !s.moeglich;
+      if (!s.moeglich) return;
+      $("#zf-status").className = s.aktiv ? "status ok" : "status";
+      $("#zf-status").textContent = t(s.aktiv ? "zf_an" : "zf_aus_status");
+      $("#zf-einrichten").hidden = true;
+      $("#zf-code-box").hidden = !s.aktiv;
+      $("#zf-code").value = "";
+      $("#zf-start").hidden = s.aktiv;
+      $("#zf-bestaetigen").hidden = true;
+      $("#zf-aus").hidden = !s.aktiv;
+    } catch {
+      group.hidden = true;
+    }
+  }
+
+  async function zfStart() {
+    try {
+      const r = await apiJson("/api/zwei-faktor/start", { method: "POST" });
+      $("#zf-geheimnis").textContent = r.geheimnis;
+      $("#zf-uri").href = r.uri;
+      $("#zf-einrichten").hidden = false;
+      $("#zf-code-box").hidden = false;
+      $("#zf-start").hidden = true;
+      $("#zf-bestaetigen").hidden = false;
+      $("#zf-status").className = "status";
+      $("#zf-status").textContent = t("zf_schritt2");
+      $("#zf-code").focus();
+    } catch (err) {
+      $("#zf-status").className = "status err";
+      $("#zf-status").textContent = String(err.message || err);
+    }
+  }
+
+  async function zfCode(pfad) {
+    try {
+      await apiJson(pfad, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: $("#zf-code").value.replace(/\s/g, "") }),
+      });
+      await loadZweiFaktor();
+      if (state.role === "admin") loadEinstellungen(); // Kennzeichen in der Benutzerliste
+    } catch (err) {
+      $("#zf-status").className = "status err";
+      $("#zf-status").textContent = String(err.message || err);
+    }
+  }
+
   async function loadEinstellungen() {
     await loadSettings();
+    await loadZweiFaktor();
     const status = $("#einst-status");
     const body = $("#user-body");
     body.replaceChildren();
@@ -3973,8 +4030,27 @@
         const tdN = document.createElement("td");
         tdN.textContent = u.name;
         const tdR = document.createElement("td");
-        tdR.textContent = t("role_" + u.role);
+        tdR.textContent = t("role_" + u.role) + (u.zwei_faktor ? ` · ${t("zf_kurz")}` : "");
         const tdA = document.createElement("td");
+        if (u.zwei_faktor) {
+          const reset = document.createElement("button");
+          reset.type = "button";
+          reset.className = "btn";
+          reset.textContent = t("zf_zuruecksetzen");
+          reset.addEventListener("click", async () => {
+            if (!confirm(t("zf_zuruecksetzen_frage").replace("{name}", u.name))) return;
+            try {
+              await apiJson(`/api/users/${encodeURIComponent(u.name)}/zwei-faktor`, { method: "DELETE" });
+              status.className = "status ok";
+              status.textContent = t("zf_zurueckgesetzt");
+              loadEinstellungen();
+            } catch (err) {
+              status.className = "status err";
+              status.textContent = String(err.message || err);
+            }
+          });
+          tdA.appendChild(reset);
+        }
         const del = document.createElement("button");
         del.type = "button";
         del.className = "btn";

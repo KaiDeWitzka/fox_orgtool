@@ -265,3 +265,8 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 
 - SAML 2.0 als weitere Art des Anmeldedienstes, mit Metadaten des Tools
 - AD/LDAP: Anmeldung im normalen Formular mit dem Konto aus dem Verzeichnis der Behörde
+
+## Welle 58 (W58) — Zwei-Faktor-Anmeldung, Betrieb und Prüfung (D-104)
+
+- Zwei-Faktor-Anmeldung mit Authenticator-App für lokale Konten
+- Prüfliste Reverse-Proxy, Prüfkatalog Penetrationstest, Vorlage Restrisiken je Behörde

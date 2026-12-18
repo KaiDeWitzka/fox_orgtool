@@ -1,9 +1,9 @@
 # Mandantenfähigkeit: Konzept
 
-Status: **Kern** (W53, D-99), **Konten/Protokolle** (W54, D-100), **Limits/Sicherung** (W55,
-D-101) und **Anmeldedienste** (OpenID Connect/OAuth 2.0 W56, D-102; SAML und AD/LDAP W57, D-103)
-umgesetzt; offen sind Zwei-Faktor für lokale Administratorkonten sowie Betrieb und Prüfung
-(Abschnitt 12). Konzept: D-98.
+Status: **alle Schritte umgesetzt**: Kern (W53, D-99), Konten/Protokolle (W54, D-100),
+Limits/Sicherung (W55, D-101), Anmeldedienste (W56, D-102; W57, D-103), Zwei-Faktor sowie
+Betrieb und Prüfung (W58, D-104). Konzept: D-98. Prüfung im Betrieb:
+[Prüfung der Mandantentrennung](11-pruefung-mandantentrennung.md).
 Diese Seite beschreibt, wie das
 orgtool mehrere Behörden in einem Betrieb bedienen soll, ohne dass eine Behörde Daten einer anderen
 sehen oder verändern kann. Sie ist die Grundlage für die Umsetzungswellen und für die Prüfung durch
@@ -322,21 +322,21 @@ dem Katalog an (normal-SdT oder erhöht).
 
 ### 11.1 Grundschutz++
 
-| Kennung    | Titel                                | Stufe      | Anforderung (sinngemäß)                                                                    | Maßnahme  | Nachweis                            |
-| ---------- | ------------------------------------ | ---------- | ------------------------------------------------------------------------------------------ | --------- | ----------------------------------- |
-| KONF.6.6.1 | Mandantenfähigkeit                   | normal-SdT | eine Anwendung für mehrere Mandanten hat je Mandant eine eigene Berechtigungskonfiguration | 6.4, 7, 8 | Isolationstests, Guard-Tests        |
-| KONF.15.1  | Begrenzung des Speicherplatzes       | erhöht     | Speicherplatz je Konto oder Mandant begrenzen                                              | 6.7       | Test der Limits                     |
-| BES.4.5.2  | Mandantentrennung                    | erhöht     | Behörde vereinbart beim Outsourcing eine festgelegte Mandantentrennung                     | 3, 6      | dieses Dokument (Vertragsgrundlage) |
-| BES.7.4.11 | Dokumentierte Mandantentrennung      | erhöht     | Behörde dokumentiert die beim Dienstleister umgesetzte Mandantentrennung                   | 6, 11     | dieses Dokument                     |
-| BES.6.2    | Löschung von Daten                   | normal-SdT | Löschung aller Daten beim Dienstleister für den Fall der Kündigung vereinbaren             | 6.6       | Löschnachweis im Betreiberprotokoll |
-| DET.3.1    | Protokollierung in Anwendungen       | normal-SdT | sicherheitsrelevante Ereignisse in der Anwendung protokollieren                            | 6.5       | Protokoll-Test                      |
-| PERS.2.3   | Rollentrennung                       | normal-SdT | unvereinbare Aufgaben auf getrennte Rollen verteilen                                       | 7         | Rollentabelle                       |
-| KONF.4.1   | Anbindung an Verzeichnisdienst       | normal-SdT | IT-Systeme an einen Verzeichnisdienst anbinden                                             | 8         | Tests mit nachgebildetem Dienst     |
-| BER.3.18   | Notfallzugang                        | erhöht     | Notfallzugangskonten einrichten                                                            | 8         | lokales Konto bleibt                |
-| BER.5.9    | Mehr-Faktor für weitreichende Rechte | normal-SdT | Mehr-Faktor-Authentisierung für weitreichende Berechtigungen                               | 8         | offen (Umsetzungsschritt 3/5)       |
-| TEST.3.1   | Sicherheitstest                      | normal-SdT | vor wesentlichen Änderungen die Einhaltung der Sicherheitsanforderungen testen             | 9         | Isolationstests in der CI           |
-| DET.5.4    | Regelmäßige Penetrationstests        | erhöht     | Abwehrfähigkeit regelmäßig durch Penetrationstests prüfen                                  | 9         | Checkliste (Umsetzungsschritt 6)    |
-| UMS.1.2    | Bewertung des Restrisikos            | normal-SdT | das Restrisiko aus nicht umgesetzten Anforderungen festlegen                               | 10        | Vorlage Restrisiken                 |
+| Kennung    | Titel                                | Stufe      | Anforderung (sinngemäß)                                                                    | Maßnahme  | Nachweis                                                                                  |
+| ---------- | ------------------------------------ | ---------- | ------------------------------------------------------------------------------------------ | --------- | ----------------------------------------------------------------------------------------- |
+| KONF.6.6.1 | Mandantenfähigkeit                   | normal-SdT | eine Anwendung für mehrere Mandanten hat je Mandant eine eigene Berechtigungskonfiguration | 6.4, 7, 8 | Isolationstests, Guard-Tests                                                              |
+| KONF.15.1  | Begrenzung des Speicherplatzes       | erhöht     | Speicherplatz je Konto oder Mandant begrenzen                                              | 6.7       | Test der Limits                                                                           |
+| BES.4.5.2  | Mandantentrennung                    | erhöht     | Behörde vereinbart beim Outsourcing eine festgelegte Mandantentrennung                     | 3, 6      | dieses Dokument (Vertragsgrundlage)                                                       |
+| BES.7.4.11 | Dokumentierte Mandantentrennung      | erhöht     | Behörde dokumentiert die beim Dienstleister umgesetzte Mandantentrennung                   | 6, 11     | dieses Dokument                                                                           |
+| BES.6.2    | Löschung von Daten                   | normal-SdT | Löschung aller Daten beim Dienstleister für den Fall der Kündigung vereinbaren             | 6.6       | Löschnachweis im Betreiberprotokoll                                                       |
+| DET.3.1    | Protokollierung in Anwendungen       | normal-SdT | sicherheitsrelevante Ereignisse in der Anwendung protokollieren                            | 6.5       | Protokoll-Test                                                                            |
+| PERS.2.3   | Rollentrennung                       | normal-SdT | unvereinbare Aufgaben auf getrennte Rollen verteilen                                       | 7         | Rollentabelle                                                                             |
+| KONF.4.1   | Anbindung an Verzeichnisdienst       | normal-SdT | IT-Systeme an einen Verzeichnisdienst anbinden                                             | 8         | Tests mit nachgebildetem Dienst                                                           |
+| BER.3.18   | Notfallzugang                        | erhöht     | Notfallzugangskonten einrichten                                                            | 8         | lokales Konto bleibt                                                                      |
+| BER.5.9    | Mehr-Faktor für weitreichende Rechte | normal-SdT | Mehr-Faktor-Authentisierung für weitreichende Berechtigungen                               | 8         | Zwei-Faktor für lokale Konten (W58); bei Anmeldedienst/Verzeichnis der Dienst der Behörde |
+| TEST.3.1   | Sicherheitstest                      | normal-SdT | vor wesentlichen Änderungen die Einhaltung der Sicherheitsanforderungen testen             | 9         | Isolationstests in der CI                                                                 |
+| DET.5.4    | Regelmäßige Penetrationstests        | erhöht     | Abwehrfähigkeit regelmäßig durch Penetrationstests prüfen                                  | 9         | Prüfkatalog in `11-pruefung-mandantentrennung.md`                                         |
+| UMS.1.2    | Bewertung des Restrisikos            | normal-SdT | das Restrisiko aus nicht umgesetzten Anforderungen festlegen                               | 10        | Vorlage in `11-pruefung-mandantentrennung.md`                                             |
 
 Gesucht wurde im Katalog nach Mandant, Trennung, Verzeichnisdienst, Notfallzugang,
 Mehr-Faktor, Protokollierung, Löschung, Penetrationstest und Restrisiko. Weitere passende
@@ -382,10 +382,11 @@ Wellennummern werden erst beim Start vergeben.
    einer eindeutigen Kennung je Anlage und einer Generation und öffnet die Datenbank neu.
 5. **Anmeldedienste:** OpenID Connect und OAuth 2.0 (W56, D-102), SAML 2.0 und AD/LDAP (W57,
    D-103) erledigt, mit Gruppen auf Rollen, Freigabe der Hosts durch den Betreiber (gegen SSRF)
-   und „lokal nur Administratoren“. Offen: Zwei-Faktor für lokale Administratorkonten.
-6. **Betrieb und Prüfung:** Technikhandbuch (Reverse-Proxy, Adressen, Sicherung), Prüfliste für die
-   Proxy-Konfiguration, Checkliste für einen Penetrationstest, Vorlage der Restrisiken für die
-   Behörden, Review dieses Dokuments.
+   und „lokal nur Administratoren“. Zwei-Faktor für lokale Konten (W58, D-104).
+6. **Betrieb und Prüfung** (erledigt, W58, D-104): Technikhandbuch, Prüfliste für den
+   Reverse-Proxy, Prüfkatalog für einen Penetrationstest und Vorlage für die Annahme der
+   Restrisiken in [Prüfung der Mandantentrennung](11-pruefung-mandantentrennung.md); Review
+   dieses Dokuments (Zuordnungstabelle nachgeführt).
 
 ## 13. Offene Punkte
 

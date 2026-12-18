@@ -33,13 +33,26 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         username: document.getElementById("login-user").value,
-        password: document.getElementById("login-pass").value
+        password: document.getElementById("login-pass").value,
+        code: document.getElementById("login-code").value
       })
     });
     if (r.ok) {
       location.href = "/";
-    } else {
-      err.textContent = tr(r.status === 429 ? "login_locked" : r.status === 403 ? "login_nur_dienst" : "login_fail");
+      return;
     }
+    // Zwei-Faktor (D-104): Passwort stimmt, jetzt den Code abfragen
+    const d = await r.json().catch(() => ({}));
+    if (d.code === "zweiter_faktor" || d.code === "zweiter_faktor_falsch") {
+      const box = document.getElementById("login-code-box");
+      box.hidden = false;
+      const feld = document.getElementById("login-code");
+      feld.required = true;
+      feld.value = "";
+      feld.focus();
+      err.textContent = tr(d.code === "zweiter_faktor" ? "login_code_noetig" : "login_code_falsch");
+      return;
+    }
+    err.textContent = tr(r.status === 429 ? "login_locked" : r.status === 403 ? "login_nur_dienst" : "login_fail");
   });
 })();

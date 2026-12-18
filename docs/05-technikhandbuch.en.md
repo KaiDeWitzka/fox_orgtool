@@ -4,8 +4,10 @@ This manual is for the technical staff who install, run and look after fox_orgto
 the app is described in the [user manual](02-benutzerhandbuch.en.md). Further documents (German):
 [security](03-sicherheit.md), [data protection](04-datenschutz.md),
 [architecture](06-architektur.md), [organisation model and data format](08-organisationsmodell.md),
-[decisions](entscheidungen.md). Running several authorities in one container is only a concept so
-far: [multi-tenancy](10-mandantenfaehigkeit.md).
+[decisions](entscheidungen.md). Several authorities in one container (German):
+[multi-tenancy](10-mandantenfaehigkeit.md) (concept and status) and
+[checking tenant separation](11-pruefung-mandantentrennung.md) (proxy checklist, penetration test,
+residual risks).
 
 ## 1. Overview
 
@@ -105,9 +107,10 @@ because writing requests require a matching `Origin` (CSRF protection).
 ### Several authorities (tenants)
 
 With `ORGT_MANDANTEN_MODUS=mehrere` one container serves several authorities, strictly separated
-(concept, German: [multi-tenancy](10-mandantenfaehigkeit.md)). Status: core, accounts and logs
-implemented, as are limits, backup and sign-in services (OpenID Connect, OAuth 2.0, SAML) and
-AD/LDAP.
+(concept, German: [multi-tenancy](10-mandantenfaehigkeit.md)). All steps of the concept are
+implemented. Before going live, work through the
+[reverse proxy checklist](11-pruefung-mandantentrennung.md#1-prüfliste-für-den-reverse-proxy)
+(German).
 
 - **The address determines the tenant:** each authority gets its own address, for example
   `amt-a.orgtool.example.org`. The tenant is taken from the `Host` header only;
@@ -167,6 +170,24 @@ AD/LDAP.
   `/api/anmeldung/rueckruf` (sign-in service), `/api/anmeldung/saml` and
   `/api/anmeldung/saml/metadata` (SAML) and `/api/anmeldedienst/oeffentlich` (only enabled yes/no
   and display name).
+
+### Two-factor sign-in (local accounts)
+
+Every local account from user management can set up two-factor sign-in with an authenticator app
+in the **Settings** tab (TOTP per RFC 6238: HMAC-SHA1, 6 digits, 30 seconds, one time step of
+tolerance). Strongly recommended for administrators.
+
+- Set up: enter the key or the `otpauth://` link in the app, confirm with a code
+  (`POST /api/zwei-faktor/start`, `/bestaetigen`). Switching off needs a valid code (`/aus`).
+- Sign-in: after the password the login page asks for the code. Each code works only once; wrong
+  codes count as failed attempts (throttling).
+- Basic Auth is blocked for accounts with two-factor sign-in because it cannot send a code. Create
+  a separate account without administration rights for scripts.
+- Lost device: another administrator resets two-factor sign-in in the user list
+  (`DELETE /api/users/{name}/zwei-faktor`), or the operator issues a one-time link with
+  `mandant einladen`; redeeming it resets password and two-factor sign-in.
+- The key is stored in `users.json` (`0600`); accounts from a sign-in service or directory use
+  their service's two-factor sign-in.
 
 ### Sign-in service (OpenID Connect, OAuth 2.0)
 

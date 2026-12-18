@@ -15,6 +15,10 @@
     <input id="login-user" data-i18n-ph="login_user_ph" placeholder="Benutzer" autocomplete="username" required>
     <label for="login-pass" data-i18n="login_pass">Passwort</label>
     <input id="login-pass" type="password" data-i18n-ph="login_pass_ph" placeholder="Passwort" autocomplete="current-password" required>
+    <div id="login-code-box" hidden>
+      <label for="login-code" data-i18n="login_code">Code aus der Authenticator-App</label>
+      <input id="login-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]*">
+    </div>
     <button type="submit" class="btn primary" data-i18n="login_btn">Login</button>
     <p id="login-err" class="status err" role="alert"></p>
     <div id="login-dienst" hidden>

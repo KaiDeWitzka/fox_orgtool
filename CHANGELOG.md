@@ -4,6 +4,9 @@
 
 ### Neu
 
+- Zwei-Faktor-Anmeldung für lokale Konten (W58, D-104): Einrichten im Tab **Einstellungen** mit einer Authenticator-App (TOTP), Code-Abfrage auf der Anmeldeseite, Zurücksetzen durch einen Administrator; Basic Auth für solche Konten gesperrt
+- Neue Seite [Prüfung der Mandantentrennung](docs/11-pruefung-mandantentrennung.md): Prüfliste für den Reverse-Proxy, Prüfkatalog für einen Penetrationstest, Vorlage für die Annahme der Restrisiken
+- Tests: `tests/test_zwei_faktor.py` (RFC-6238-Testvektoren, Einmaligkeit, Ablauf über die API), UI-DOM
 - Anmeldung über SAML 2.0 und AD/LDAP (W57, D-103): SAML als weitere Art des Anmeldedienstes (Signaturprüfung mit `signxml`, Schutz gegen Signature Wrapping, Metadaten unter `/api/anmeldung/saml/metadata`, setzt HTTPS voraus); AD/LDAP als Verzeichnisdienst im Tab **Einstellungen** (`/api/verzeichnis`), Anmeldung im normalen Formular, nur LDAPS/StartTLS
 - Abhängigkeiten `signxml` (mit `lxml`) und `ldap3`
 - Tests: `tests/test_saml.py` (signierte Antworten, Wrapping, XXE, Wiedereinspielen), `tests/test_verzeichnis.py` (Verzeichnis im Speicher, Filter-Injection, leeres Passwort), UI-DOM
@@ -15,6 +18,7 @@
 
 ### Behoben
 
+- Env-Administrator: Beim Start mit `ORGT_AUTH_PASS` gingen weitere Felder des Kontos verloren; betraf die neue Zwei-Faktor-Anmeldung (W58, D-104)
 - Mandant gelöscht und mit derselben Kennung neu angelegt, ohne Anfrage dazwischen: Der laufende Prozess nutzte die alte Datenbank weiter (W55, D-101)
 - Mandantenfähigkeit, Konten und Protokolle (W54, D-100): Einmal-Link `/einrichten` für den ersten Administrator eines Mandanten (72 Stunden, einmal nutzbar) statt einer Datei mit Startpasswort; Betreiberprotokoll und Nutzungsprotokoll je Mandant mit Hash-Kette; Nutzungsprotokoll im Tab **Einstellungen** und über `GET /api/protokoll` (nur Administratoren, auch im Modus `einzeln`); `python -m app mandant einladen|adressen|loeschen|protokoll`; Sitzungscookie bei HTTPS mit Präfix `__Host-`
 - Tests: `tests/test_mandanten_konten.py`, UI-DOM (Nutzungsprotokoll)

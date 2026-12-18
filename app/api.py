@@ -7,6 +7,8 @@ Alle Antworten sind JSON; Fehler als {"detail": ...} mit passendem Statuscode.
 import json
 import re
 import sqlite3
+import threading
+import time
 import unicodedata
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -15,10 +17,22 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from . import __version__, anmeldedienst, branding, darstellung, db, editor, gvpl_edit, protokoll, storage, verzeichnis
+from . import (
+    __version__,
+    anmeldedienst,
+    branding,
+    darstellung,
+    db,
+    editor,
+    gvpl_edit,
+    protokoll,
+    storage,
+    totp,
+    verzeichnis,
+)
 from .compare import compare_documents, diff_marks
 from .config import Settings
 from .gvpl import gvpl_view
@@ -428,7 +442,8 @@ def upsert_user(request: Request, payload: UserIn) -> dict[str, object]:
         raise HTTPException(status_code=400, detail=f"ungueltige Rolle '{payload.role}' (erlaubt: {list(RANK)})")
     users = load_users(settings.data_dir)
     salt, digest = hash_password(payload.password)
-    users[name] = {"salt": salt, "hash": digest, "role": payload.role}
+    # Zwei-Faktor bleibt bei Passwort- oder Rollenaenderung erhalten (D-104)
+    users[name] = {**users.get(name, {}), "salt": salt, "hash": digest, "role": payload.role}
     # W9/R8: Aussperren verhindern — nach dem Upsert muss der Store mindestens einen admin
     # enthalten (erster Store-User ohne Admin wuerde den Env-Fallback-Admin aussperren;
     # letzter Admin darf sich nicht selbst herabstufen)
@@ -453,6 +468,91 @@ def delete_user_ep(request: Request, name: str) -> dict[str, object]:
     if rec["role"] == "admin" and sum(1 for r in users.values() if r["role"] == "admin") == 1:
         raise HTTPException(status_code=409, detail="letzter admin darf nicht geloescht werden")
     del users[name]
+    save_users(settings.data_dir, users)
+    return {"users": public_user_list(users)}
+
+
+# --- Zwei-Faktor-Anmeldung fuer lokale Konten (D-104) ----------------------------------------------
+
+_zf_offen: dict[tuple[str, str], tuple[str, float]] = {}  # (mandant, benutzer) -> (geheimnis, bis)
+_zf_lock = threading.Lock()
+ZF_TTL = 600
+
+
+class CodeIn(BaseModel):
+    code: str = Field(min_length=6, max_length=16)
+
+
+def _lokales_konto(request: Request) -> tuple[str, dict[str, dict[str, str]]]:
+    """Name und Benutzerspeicher, wenn die Anfrage von einem lokalen Konto im Speicher kommt."""
+    name = str(getattr(request.state, "user", "") or "")
+    users = load_users(get_settings(request).data_dir)
+    if getattr(request.state, "quelle", "lokal") != "lokal" or name not in users:
+        raise HTTPException(status_code=409, detail="Zwei-Faktor nur fuer lokale Konten aus der Benutzerverwaltung")
+    return name, users
+
+
+@router.get("/zwei-faktor")
+def zwei_faktor_status(request: Request) -> dict[str, bool]:
+    name = str(getattr(request.state, "user", "") or "")
+    users = load_users(get_settings(request).data_dir)
+    moeglich = getattr(request.state, "quelle", "lokal") == "lokal" and name in users
+    return {"moeglich": moeglich, "aktiv": moeglich and bool(users[name].get("totp"))}
+
+
+@router.post("/zwei-faktor/start")
+def zwei_faktor_start(request: Request) -> dict[str, str]:
+    """Neues Geheimnis fuer das eigene Konto; wirksam erst nach Bestaetigung mit einem Code."""
+    name, users = _lokales_konto(request)
+    if users[name].get("totp"):
+        raise HTTPException(status_code=409, detail="Zwei-Faktor ist schon eingerichtet")
+    geheimnis = totp.neues_geheimnis()
+    with _zf_lock:
+        _zf_offen[(get_mandant(request).kennung, name)] = (geheimnis, time.time() + ZF_TTL)
+    host = (request.headers.get("host") or "").split(":")[0]
+    return {"geheimnis": totp.gruppiert(geheimnis), "uri": totp.uri(geheimnis, name, f"fox_orgtool {host}".strip())}
+
+
+@router.post("/zwei-faktor/bestaetigen")
+def zwei_faktor_bestaetigen(request: Request, payload: CodeIn) -> dict[str, bool]:
+    name, users = _lokales_konto(request)
+    with _zf_lock:
+        offen = _zf_offen.get((get_mandant(request).kennung, name))
+    if offen is None or offen[1] < time.time():
+        raise HTTPException(status_code=409, detail="Einrichtung abgelaufen, bitte neu beginnen")
+    schritt = totp.pruefen(offen[0], payload.code, 0)
+    if schritt is None:
+        raise HTTPException(status_code=422, detail="Code stimmt nicht")
+    with _zf_lock:
+        _zf_offen.pop((get_mandant(request).kennung, name), None)
+    users[name] = {**users[name], "totp": offen[0], "totp_schritt": str(schritt)}
+    save_users(get_settings(request).data_dir, users)
+    return {"aktiv": True}
+
+
+@router.post("/zwei-faktor/aus")
+def zwei_faktor_aus(request: Request, payload: CodeIn) -> dict[str, bool]:
+    """Eigene Zwei-Faktor-Anmeldung abschalten; braucht einen gueltigen Code."""
+    name, users = _lokales_konto(request)
+    rec = users[name]
+    if not rec.get("totp"):
+        return {"aktiv": False}
+    if totp.pruefen(rec["totp"], payload.code, int(rec.get("totp_schritt") or 0)) is None:
+        raise HTTPException(status_code=422, detail="Code stimmt nicht")
+    users[name] = {k: v for k, v in rec.items() if k not in ("totp", "totp_schritt")}
+    save_users(get_settings(request).data_dir, users)
+    return {"aktiv": False}
+
+
+@router.delete("/users/{name}/zwei-faktor")
+def zwei_faktor_zuruecksetzen(request: Request, name: str) -> dict[str, object]:
+    """Admin setzt die Zwei-Faktor-Anmeldung eines anderen Kontos zurueck (verlorenes Geraet)."""
+    require_role(request, "admin")
+    settings = get_settings(request)
+    users = load_users(settings.data_dir)
+    if name not in users:
+        raise HTTPException(status_code=404, detail="Benutzer nicht gefunden")
+    users[name] = {k: v for k, v in users[name].items() if k not in ("totp", "totp_schritt")}
     save_users(settings.data_dir, users)
     return {"users": public_user_list(users)}
 

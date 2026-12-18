@@ -144,7 +144,7 @@ const makeWin = (url) => {
     if (u === "/api/users" && opts.method === "POST")
       return json({ users: [{ name: "admin", role: "admin" }, { name: JSON.parse(opts.body).name, role: JSON.parse(opts.body).role }] }, 201);
     if (u === "/api/users" && (!opts.method || opts.method === "GET"))
-      return json({ users: [{ name: "admin", role: "admin" }] });
+      return json({ users: [{ name: "admin", role: "admin" }, { name: "chef", role: "admin", zwei_faktor: true }] });
     if (u.startsWith("/api/users/") && opts.method === "DELETE") return json({ users: [] });
     if (u === "/api/anmeldedienst" && (!opts.method || opts.method === "GET"))
       return json({ aktiv: true, art: "oidc", name: "Keycloak", issuer: "https://idp.example.org/realms/amt", authorize_url: "", token_url: "", userinfo_url: "", client_id: "orgtool", client_secret: { configured: true }, client_auth: "basic", scopes: "openid profile", claim_name: "preferred_username", claim_gruppen: "groups", rollen: { admin: ["orga-admin"], editor: [], view: ["alle", "gaeste"] }, lokal_nur_admins: true, rueckruf_url: "https://a.example.org/api/anmeldung/rueckruf", erlaubte_hosts: ["idp.example.org"] });
@@ -157,6 +157,13 @@ const makeWin = (url) => {
     if (u === "/api/verzeichnis" && opts.method === "PUT") {
       w.__ldapBody = JSON.parse(opts.body);
       return json({ ...w.__ldapBody, bind_passwort: { configured: true }, erlaubte_hosts: ["ad.example.org"] });
+    }
+    if (u === "/api/zwei-faktor") return json({ moeglich: true, aktiv: !!w.__zfAktiv });
+    if (u === "/api/zwei-faktor/start") return json({ geheimnis: "ABCD EFGH IJKL MNOP QRST UVWX YZ23 4567", uri: "otpauth://totp/fox_orgtool:admin?secret=ABCDEFGHIJKLMNOPQRSTUVWXYZ234567" });
+    if (u === "/api/zwei-faktor/bestaetigen") {
+      w.__zfBody = JSON.parse(opts.body);
+      w.__zfAktiv = true;
+      return json({ aktiv: true });
     }
     if (u === "/api/protokoll")
       return json({
@@ -827,14 +834,14 @@ await sleep(40);
 check("Freigabe-Einreichen postet /status", calls.some((c) => c.url.includes("/api/documents/abc123/status") && c.method === "POST"));
 doc.querySelector('.tab[data-tab="einstellungen"]').click();
 await sleep(40);
-check("Einstellungen-Section sichtbar, User gerendert", doc.querySelector("#tab-einstellungen").hidden === false && doc.querySelectorAll("#user-body tr").length === 1);
+check("Einstellungen-Section sichtbar, User gerendert", doc.querySelector("#tab-einstellungen").hidden === false && doc.querySelectorAll("#user-body tr").length === 2);
 doc.querySelector("#user-name").value = "edi";
 doc.querySelector("#user-pass").value = "pw-editor";
 doc.querySelector("#user-add").click();
 await sleep(40);
 check("User anlegen postet /api/users", calls.some((c) => c.url === "/api/users" && c.method === "POST"));
 // --- Einstellungen-Formular (D-38, Vorbild fox_netmap) ---
-check("Settings-Formular mit 4 gruppierten Fieldsets (inkl. Pseudonymisieren, Erscheinungsbild) + Benutzer-Gruppe", doc.querySelectorAll("#settings-form .st-group").length === 4 && !!doc.querySelector("#settings-form #st-pseudonym") && !!doc.querySelector("#settings-form #st-branding") && doc.querySelectorAll('#tab-einstellungen > .st-group').length === 4);
+check("Settings-Formular mit 4 gruppierten Fieldsets (inkl. Pseudonymisieren, Erscheinungsbild) + Benutzer-Gruppe", doc.querySelectorAll("#settings-form .st-group").length === 4 && !!doc.querySelector("#settings-form #st-pseudonym") && !!doc.querySelector("#settings-form #st-branding") && doc.querySelectorAll('#tab-einstellungen > .st-group').length === 5);
 // --- Nutzungsprotokoll (D-100) ---
 {
   const rows = [...doc.querySelectorAll("#protokoll-body tr")];
@@ -855,6 +862,20 @@ check("Settings-Formular mit 4 gruppierten Fieldsets (inkl. Pseudonymisieren, Er
   await sleep(40);
   const db = w.__dienstBody || {};
   check("Anmeldedienst: Speichern schickt Gruppen als Listen, ohne Secret wenn leer", JSON.stringify(db.rollen) === JSON.stringify({ admin: ["orga-admin"], editor: ["redaktion"], view: ["alle", "gaeste"] }) && !("client_secret" in db) && db.lokal_nur_admins === true);
+  // Zwei-Faktor (D-104)
+  check("Zwei-Faktor: Gruppe sichtbar, aus, Knopf Einrichten", doc.querySelector("#zf-group").hidden === false && doc.querySelector("#zf-start").hidden === false && doc.querySelector("#zf-aus").hidden === true);
+  doc.querySelector("#zf-start").click();
+  await sleep(40);
+  check("Zwei-Faktor: Schlüssel und App-Link angezeigt, Code-Feld da", doc.querySelector("#zf-geheimnis").textContent.startsWith("ABCD EFGH") && doc.querySelector("#zf-uri").getAttribute("href").startsWith("otpauth://totp/") && doc.querySelector("#zf-code-box").hidden === false && doc.querySelector("#zf-bestaetigen").hidden === false);
+  doc.querySelector("#zf-code").value = "123 456";
+  doc.querySelector("#zf-bestaetigen").click();
+  await sleep(60);
+  check("Zwei-Faktor: Bestätigen schickt Code ohne Leerzeichen, danach eingeschaltet", (w.__zfBody || {}).code === "123456" && doc.querySelector("#zf-aus").hidden === false && doc.querySelector("#zf-status").className.includes("ok"));
+  {
+    const zeilen = [...doc.querySelectorAll("#user-body tr")];
+    const chef = zeilen.find((r) => r.children[0].textContent === "chef");
+    check("Zwei-Faktor: Benutzerliste kennzeichnet und bietet Zurücksetzen", !!chef && chef.children[1].textContent.includes("Zwei-Faktor") && [...chef.querySelectorAll("button")].some((b) => b.textContent === "Zwei-Faktor zurücksetzen"));
+  }
   // SAML (D-103)
   doc.querySelector("#dienst-art").value = "saml";
   doc.querySelector("#dienst-art").dispatchEvent(new w.Event("change"));
