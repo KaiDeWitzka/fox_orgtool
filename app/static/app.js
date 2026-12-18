@@ -1325,6 +1325,7 @@
       return;
     }
     $("#metrics-csv").setAttribute("href", `/api/documents/${encodeURIComponent(uuid)}/metrics.csv`);
+    for (const fmt of ["wiki", "md"]) $("#bericht-" + fmt).setAttribute("href", `/api/documents/${encodeURIComponent(uuid)}/report/export?format=${fmt}`);
     const de = currentLang() !== "en";
     const fmtN = (n) => (n === null || n === undefined ? "—" : String(n).replace(".", de ? "," : "."));
     const fmtQ = (q) => `${(q * 100).toFixed(1).replace(".", de ? "," : ".")} %`;
@@ -1685,6 +1686,7 @@
       await renderSvg();
     });
     $("#paper-select").addEventListener("change", updateExportLinks);
+    $("#export-details").addEventListener("change", updateExportLinks);
   }
 
   // Export-Links sind echte <a href> (statt Button+location): immer mit dem gewaehlten
@@ -1720,6 +1722,14 @@
     if (kirasHint) {
       const n = (state.doc && state.doc.gvpl && state.doc.gvpl.tasks && state.doc.gvpl.tasks.length) || 0;
       kirasHint.textContent = t(n ? "export_kiras_hint" : "export_kiras_empty");
+    }
+    // D-97: Organigramm als Text (Wiki-Text fuer BlueSpice/MediaWiki, Markdown)
+    const details = $("#export-details") && $("#export-details").checked ? "&details=1" : "";
+    for (const fmt of ["wiki", "md"]) {
+      const a = $("#export-" + fmt);
+      if (!a) continue;
+      if (base) a.setAttribute("href", `${base}/export?format=${fmt}${details}`);
+      else a.removeAttribute("href");
     }
     if (pdf) {
       const paper = $("#paper-select") ? $("#paper-select").value : "";
@@ -4038,10 +4048,16 @@
   function updatePseudoLinks() {
     const uuid = state.current;
     const base = uuid ? `/api/documents/${encodeURIComponent(uuid)}` : "";
-    for (const [id, path] of [["pseudo-file", "/file"], ["pseudo-svg", "/svg"], ["pseudo-pdf", "/pdf"]]) {
+    for (const [id, path] of [
+      ["pseudo-file", "/file?"],
+      ["pseudo-svg", "/svg?"],
+      ["pseudo-pdf", "/pdf?"],
+      ["pseudo-wiki", "/export?format=wiki&"],
+      ["pseudo-md", "/export?format=md&"],
+    ]) {
       const a = $("#" + id);
       if (a) {
-        if (base) a.setAttribute("href", `${base}${path}?pseudo=1`);
+        if (base) a.setAttribute("href", `${base}${path}pseudo=1`);
         else a.removeAttribute("href");
       }
     }

@@ -46,6 +46,7 @@ from .report import build_report
 from .search import reachability, search_document
 from .settings_schema import FIELDS, exposed_fields, validate_value
 from .svg import render_svg
+from .textexport import TEXT_EXT, TEXT_FORMATS, render_organigramm, render_report
 from .users import RANK, USERNAME_RE, hash_password, load_users, public_user_list, save_users
 from .wizard import WizardError, build_wizard_document, vorlagen
 from .writer import serialize
@@ -930,6 +931,28 @@ def get_report(request: Request, uuid: str) -> dict[str, object]:
     return result
 
 
+@router.get("/documents/{uuid}/report/export")
+def export_report(request: Request, uuid: str, format: str = Query("wiki"), pseudo: bool = Query(False)) -> Response:
+    """D-97: Bericht (Kennzahlen und Befunde) als Wiki-Text (MediaWiki/BlueSpice) oder Markdown."""
+    if format not in TEXT_FORMATS:
+        raise HTTPException(
+            status_code=400, detail=f"unbekanntes Format '{format}' für den Bericht (erlaubt: {sorted(TEXT_FORMATS)})"
+        )
+    row, doc = _load_doc(request, uuid)
+    if pseudo:
+        doc = _pseudonymize(request, row, doc)
+    content = render_report(doc, format, status=row["status"] or "")
+    stem = "bericht-" + slugify(doc.title or "organigramm")
+    if pseudo:
+        stem = f"{stem}-pseudonymisiert"
+    fname = f"{stem}-{doc.version or 'stand'}.{TEXT_EXT[format]}"
+    return Response(
+        content=content.encode("utf-8"),
+        media_type=TEXT_FORMATS[format],
+        headers={"Content-Disposition": content_disposition(fname), "Cache-Control": "no-cache"},
+    )
+
+
 @router.get("/documents/{uuid}/metrics")
 def get_metrics(request: Request, uuid: str) -> dict[str, object]:
     """UC4: Kennzahlen pro Organigramm (JSON)."""
@@ -1000,8 +1023,8 @@ def get_file(request: Request, uuid: str, pseudo: bool = Query(False)) -> Respon
     )
 
 
-EXPORT_FORMATS = {"json": "application/json", "ttl": "text/turtle", "kiras": "application/json"}  # kiras: D-85
-EXPORT_EXT = {"json": "json", "ttl": "ttl", "kiras": "kiras.json"}
+EXPORT_FORMATS = {"json": "application/json", "ttl": "text/turtle", "kiras": "application/json", **TEXT_FORMATS}
+EXPORT_EXT = {"json": "json", "ttl": "ttl", "kiras": "kiras.json", **TEXT_EXT}  # kiras: D-85, wiki/md: D-97
 
 
 @router.get("/documents/{uuid}/export")
@@ -1010,10 +1033,13 @@ def export_document(
     uuid: str,
     format: str = Query("json"),
     pseudo: bool = Query(False),
+    details: bool = Query(False),
 ) -> Response:
     """W22 (D-66): geprüftes Modell als JSON oder TTL exportieren - auch für per PDF
     importierte Dokumente (das gespeicherte PDF bleibt Quellformat, /file liefert es).
-    D-85: ``format=kiras`` liefert den Geschäftsverteilungsplan im Format von KIRAS."""
+    D-85: ``format=kiras`` liefert den Geschäftsverteilungsplan im Format von KIRAS.
+    D-97: ``format=wiki`` (MediaWiki/BlueSpice) und ``format=md`` (Markdown) liefern das
+    Organigramm als Text; ``details=1`` fügt Zweck, Kontakt, Anschrift und Bemerkungen hinzu."""
     if format not in EXPORT_FORMATS:
         raise HTTPException(
             status_code=400, detail=f"unbekanntes Exportformat '{format}' (erlaubt: {sorted(EXPORT_FORMATS)})"
@@ -1021,7 +1047,10 @@ def export_document(
     row, doc = _load_doc(request, uuid)
     if pseudo:
         doc = _pseudonymize(request, row, doc)
-    content = serialize(doc, format)
+    if format in TEXT_FORMATS:
+        content: bytes = render_organigramm(doc, format, status=row["status"] or "", details=details).encode("utf-8")
+    else:
+        content = serialize(doc, format)
     stem = slugify(doc.title or "organigramm")
     if pseudo:
         stem = f"{stem}-pseudonymisiert"

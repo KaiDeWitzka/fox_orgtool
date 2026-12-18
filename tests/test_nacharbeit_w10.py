@@ -32,6 +32,7 @@ V1_READONLY = {
     "/documents/{uuid}/file",
     "/documents/{uuid}/export",  # W22/D-66
     "/documents/{uuid}/report",
+    "/documents/{uuid}/report/export",  # D-97: Bericht als Wiki-Text/Markdown
     "/documents/{uuid}/metrics",
     "/documents/{uuid}/metrics.csv",
     "/documents/{uuid}/search",

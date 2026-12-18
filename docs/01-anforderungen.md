@@ -226,3 +226,8 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Je Zelle eine Aufgabe (Text) und die verantwortliche Person
 - Pflege in der Datei (JSON/TTL), im Assistenten und direkt in der Karte
 - Anzeige in Karte, SVG und PDF; Pseudonymisierung der Verantwortlichen
+
+## Welle 51 (W51) — Text-Export für Wiki und Markdown (D-97)
+
+- Organigramm und Bericht als Wiki-Text (BlueSpice/MediaWiki) und Markdown exportieren
+- Kontakt und Bemerkungen nur auf Wunsch, pseudonymisierter Export möglich

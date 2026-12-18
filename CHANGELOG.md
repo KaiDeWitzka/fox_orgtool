@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Neu
+
+- Organigramm und Bericht als Text exportieren (W51, D-97): **Wiki-Text** für BlueSpice und andere MediaWiki-Wikis (Wiki des Bundes) und **Markdown** für andere Werkzeuge. Das Organigramm enthält Titel, Version, Freigabestatus, die Gliederung als verschachtelte Liste mit Kürzel, Typ und Posten, die Beziehungen, die Matrix als Tabelle mit Aufgaben und den Geschäftsverteilungsplan; auf Wunsch (`details=1`, Haken im Menü) auch Zweck, Kontakt, Anschrift und Bemerkungen. Der Bericht enthält die Kennzahlen als Tabelle und die Befunde nach Warnungen und Hinweisen. Alle Texte werden maskiert, damit Namen keine Links, Vorlagen, Signaturen oder HTML erzeugen. Pseudonymisiert im Bereich **Pseudonymisieren**; über `/api` und `/api/v1` (`…/export?format=wiki|md`, `…/report/export?format=wiki|md`)
+- Tests: `tests/test_textexport.py` (11, geprüft mit dem MediaWiki-Parser `mwparserfromhell` als Testabhängigkeit und markdown-it), UI-DOM (Export-Menü, Bericht, Pseudonymisieren); Handbücher de/en, neues Bild des Export-Menüs
+
 ## [1.2.4] — 2026-12-15
 
 ### Behoben

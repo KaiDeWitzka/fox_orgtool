@@ -93,6 +93,10 @@
               <a id="export-ttl" class="btn" download data-i18n="export_ttl">TTL</a>
               <a id="export-kiras" class="btn" download data-i18n="export_kiras" aria-describedby="export-kiras-hint">KIRAS</a>
               <p id="export-kiras-hint" class="hint">Geschäftsverteilungsplan für KIRAS (JSON)</p>
+              <a id="export-wiki" class="btn" download data-i18n="export_wiki" aria-describedby="export-text-hint">Wiki-Text</a>
+              <a id="export-md" class="btn" download data-i18n="export_md" aria-describedby="export-text-hint">Markdown</a>
+              <p id="export-text-hint" class="hint" data-i18n="export_text_hint">Gliederung als Text: Wiki-Text für BlueSpice und MediaWiki, Markdown für andere Werkzeuge.</p>
+              <label class="check"><input type="checkbox" id="export-details" /> <span data-i18n="export_details">mit Kontakt und Bemerkungen</span></label>
             </div>
           </div>
         </header>
@@ -406,7 +410,14 @@
             <p id="bericht-sub" class="page-sub"></p>
             <h1 id="h-bericht" data-i18n="h_bericht">Bericht</h1>
           </div>
+          <div class="page-actions">
+          <span class="export-group tool-group" role="group" aria-labelledby="bericht-export-label">
+            <span class="tool-label" id="bericht-export-label" data-i18n="bericht_export">Bericht exportieren</span>
+            <a id="bericht-wiki" class="btn" download data-i18n="export_wiki">Wiki-Text</a>
+            <a id="bericht-md" class="btn" download data-i18n="export_md">Markdown</a>
+          </span>
           <a id="metrics-csv" class="btn" download data-i18n="metrics_csv">Kennzahlen als CSV (für Excel) exportieren</a>
+          </div>
         </div>
         <p class="hint" data-i18n="bericht_hint">Prüft ein Organigramm auf Lücken und Widersprüche, etwa Referate ohne Leitung, unbesetzte Stellen, doppelte IDs, Zyklen, Beziehungen ins Leere und Abweichungen vom Organisationsmodell. Warnungen sollten behoben werden, Hinweise sind zu prüfen.</p>
         <p id="bericht-status" class="status" role="status" aria-live="polite"></p>
@@ -512,6 +523,8 @@
               <a id="pseudo-file" class="btn" download data-i18n="pseudo_src">Quelldatei</a>
               <a id="pseudo-svg" class="btn" download data-i18n="export_svg">SVG</a>
               <a id="pseudo-pdf" class="btn" download data-i18n="export_pdf">PDF</a>
+              <a id="pseudo-wiki" class="btn" download data-i18n="export_wiki">Wiki-Text</a>
+              <a id="pseudo-md" class="btn" download data-i18n="export_md">Markdown</a>
             </span>
           </li>
         </ol>
