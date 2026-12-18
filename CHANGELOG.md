@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Doku
+
+- Konzept [Mandantenfähigkeit](docs/10-mandantenfaehigkeit.md) (W52, D-98): drei Betriebsformen (Selbstbetrieb, viele Behörden in einem Container, eigener Container bei höherem Schutzbedarf), Trennung in mehreren Schichten (Verzeichnis und Datenbank je Mandant, Konten, Sitzungen, Einstellungen, Protokolle, Sicherung und Löschung), Rollen Betreiber und Behördenadministrator, Anmeldung über OpenID Connect und LDAP, Bedrohungsmodell, Isolationstests und Zuordnung zu LDA-Orientierungshilfe, C5, SDM, IT-Grundschutz und DSGVO. Noch kein Code
+
 ## [1.2.4] — 2026-12-15
 
 ### Behoben

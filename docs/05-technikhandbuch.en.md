@@ -4,7 +4,8 @@ This manual is for the technical staff who install, run and look after fox_orgto
 the app is described in the [user manual](02-benutzerhandbuch.en.md). Further documents (German):
 [security](03-sicherheit.md), [data protection](04-datenschutz.md),
 [architecture](06-architektur.md), [organisation model and data format](08-organisationsmodell.md),
-[decisions](entscheidungen.md).
+[decisions](entscheidungen.md). Running several authorities in one container is only a concept so
+far: [multi-tenancy](10-mandantenfaehigkeit.md).
 
 ## 1. Overview
 

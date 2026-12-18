@@ -1050,3 +1050,12 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **TTL:** Jede Seite außerhalb des Dokuments wird eine Ressource `extern/<kurzname>` mit `rdfs:label`, ohne Klasse (sonst läse der Parser sie als Einheit). Der Kurzname folgt `_slug` (D-89) und trifft weder eine Einheit noch eine andere externe ID, denn eingelesen wird die ID über den lokalen Namen (`D1` neben der Einheit `d1` wird `d1-2`). Der Parser liest solche Ressourcen schon als Organisation außerhalb (D-54)
 - **Kurznamen (Advisor):** zwei Durchläufe wie bei den Einheiten (D-89): Eine externe ID, die schon ein freier Kurzname ist, behält ihn; die übrigen bekommen einen Zusatz. Die Vergabe hängt so nicht von der Reihenfolge ab
 - **Grenze:** Eine externe Organisation ohne Namen liest der TTL-Parser mit ihrer ID als Namen; die Beziehung bleibt erhalten, aber eine falsche ID (Tippfehler) meldet der Bericht nach dem Weg über TTL nicht mehr als unbekannt. Hat dieselbe externe ID verschiedene Namen, behält TTL den ersten, JSON alle. Ob der Parser unbenannte externe Ressourcen künftig ohne Namen lesen soll (dann wieder mit Warnung, auch bei TTL von Dritten), entscheidet Kai
+
+## D-98: Mandantenfähigkeit, Konzept (2026-12-18, Kai: „Beides sollte möglich sein“, „Ein besonderes Augenmerk wird die Trennung zwischen den Mandanten sein“, „go!“)
+
+- **Anlass:** Betrieb bei einem IT-Dienstleister für viele Behörden (Bund 192, Kommunen über 11.000) neben dem Selbstbetrieb. Eine übergreifende Sicht über Behörden ist nicht nötig
+- **Entscheidung:** Mandantenfähigkeit in der App mit drei Betriebsformen aus einem Image: A Selbstbetrieb (Standard, wie heute), B viele Mandanten je Container, C eigener Container bei höherem Schutzbedarf. Trennung über Verzeichnis und Datenbank je Mandant, keine gemeinsame Tabelle mit Mandantenspalte; Mandant aus der Adresse, einmal je Anfrage
+- **Verwaltung:** Behördenadministrator in der Weboberfläche, Betreiber nur per Kommandozeile ohne Zugriff auf Inhalte; eine Betreiber-Oberfläche wäre eine eigene Entscheidung
+- **Anmeldung:** OpenID Connect als Hauptweg, LDAP als Zusatz für den Selbstbetrieb, lokale Konten als Notfallzugang, jeweils an den Mandanten gebunden
+- **Nachweise:** Isolationstests über alle Endpunkte in der CI, Guard-Tests, Bedrohungsmodell, Zuordnung zu den Prüfgrundlagen in `docs/10-mandantenfaehigkeit.md`
+- **Umfang dieser Welle:** nur das Konzept, kein Code. Umsetzung in fünf weiteren Schritten, jeweils nach Go

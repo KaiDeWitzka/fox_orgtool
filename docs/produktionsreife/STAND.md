@@ -8,7 +8,8 @@ KIRAS). Image-Digest und Runtipi-Store `foxhole` trägt der Maintainer nach. Vor
 
 ## Laufende Welle
 
-- **W50 Fix externe Organisationen an Beziehungen im Export (D-96)**, Draft-PR.
+- **W52 Mandantenfähigkeit, Konzept (D-98)**, Draft-PR. Nur Dokument `docs/10-mandantenfaehigkeit.md`;
+  Umsetzung in fünf weiteren Schritten, jeweils nach Go von Kai.
 
 ## Offen
 
@@ -51,4 +52,5 @@ KIRAS). Image-Digest und Runtipi-Store `foxhole` trägt der Maintainer nach. Vor
 | W47   | Doku-Stand: STAND und HANDOVER nachgeführt (D-93)           | erledigt, #129                                      | `tests/test_docs.py`                            |
 | W48   | Fix KIRAS-Export mit allen Einheiten (D-94)                 | erledigt, #130 (Commit-Titel versehentlich wie W47) | `tests/test_kiras_export.py`, Rundlauf          |
 | W49   | Doku Dateiformate JSON, TTL, KIRAS (D-95)                   | erledigt, #131                                      | `tests/test_dateiformate_doku.py`               |
-| W50   | Fix externe Organisationen an Beziehungen im Export (D-96)  | Draft-PR                                            | `tests/test_externe_beziehungen.py`             |
+| W50   | Fix externe Organisationen an Beziehungen im Export (D-96)  | erledigt, #132, v1.2.4                              | `tests/test_externe_beziehungen.py`             |
+| W52   | Mandantenfähigkeit, Konzept (D-98)                          | Draft-PR                                            | `docs/10-mandantenfaehigkeit.md`                |

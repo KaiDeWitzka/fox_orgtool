@@ -226,3 +226,10 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Je Zelle eine Aufgabe (Text) und die verantwortliche Person
 - Pflege in der Datei (JSON/TTL), im Assistenten und direkt in der Karte
 - Anzeige in Karte, SVG und PDF; Pseudonymisierung der Verantwortlichen
+
+## Welle 52 (W52) — Mandantenfähigkeit, Konzept (D-98)
+
+- Mehrere Behörden in einem Betrieb beim Dienstleister, daneben weiter Selbstbetrieb
+- Strikte Trennung der Mandanten, prüfbar für Informationssicherheit und Datenschutz
+- Anmeldung über den Anmeldedienst der Behörde (OpenID Connect, LDAP)
+- Konzept und Umsetzungsschritte: `docs/10-mandantenfaehigkeit.md`

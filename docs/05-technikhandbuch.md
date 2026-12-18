@@ -4,7 +4,8 @@ Dieses Handbuch richtet sich an die Technik, die fox_orgtool installiert, betrei
 Die Bedienung steht im [Benutzerhandbuch](02-benutzerhandbuch.md). Ergänzende Nachweise:
 [Sicherheit](03-sicherheit.md), [Datenschutz](04-datenschutz.md),
 [Architektur](06-architektur.md), [Organisationsmodell und Datenformat](08-organisationsmodell.md),
-[Entscheidungen](entscheidungen.md).
+[Entscheidungen](entscheidungen.md). Für den Betrieb mehrerer Behörden in einem Container gibt es
+bisher nur ein Konzept: [Mandantenfähigkeit](10-mandantenfaehigkeit.md).
 
 ## 1. Überblick
 
