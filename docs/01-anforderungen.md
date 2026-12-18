@@ -238,3 +238,9 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Strikte Trennung der Mandanten, prüfbar für Informationssicherheit und Datenschutz
 - Anmeldung über den Anmeldedienst der Behörde (lokal, OpenID Connect, OAuth 2.0, SAML, AD/LDAP)
 - Konzept und Umsetzungsschritte: `docs/10-mandantenfaehigkeit.md`
+
+## Welle 53 (W53) — Mandantenfähigkeit, Kern (D-99)
+
+- Modus `mehrere`: Mandant aus der Adresse, Verzeichnis und Datenbank je Mandant
+- Benutzer, Sitzungen und Einstellungen je Mandant; Kommandozeile für den Betreiber
+- Isolationstests über alle Routen

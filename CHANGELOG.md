@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Neu
+
+- Mandantenfähigkeit, Kern (W53, D-99): Mit `ORGT_MANDANTEN_MODUS=mehrere` bedient ein Container mehrere Behörden. Die Adresse (`Host`) bestimmt den Mandanten; jeder hat ein eigenes Verzeichnis mit Datenbank, Uploads, Pseudonym-Zuordnungen, Branding, Benutzern, Sitzungen und Einstellungen. Unbekannte und gesperrte Adressen bekommen 404. Verwaltung per `python -m app mandant liste|anlegen|uebernehmen|sperren|entsperren`. Standard bleibt `einzeln` mit unverändertem Verhalten
+- Tests: `tests/test_mandanten.py` (Isolation über alle Routen mit Dokumentkennung, Sitzung, Basic Auth, Host-Varianten, Register, Kommandozeile, Guard)
+
+### Doku
+
+- Technikhandbuch de/en: Abschnitt „Mehrere Behörden (Mandanten)“, Einstellung `ORGT_MANDANTEN_MODUS`, Kommandozeile `mandant`; Konzept `10-mandantenfaehigkeit.md` mit Stand und Abweichungen
+
 ### Sicherheit
 
 - Image: `login.defs` und `passwd` (shadow-utils) werden in der korrigierten Version 1:4.17.5-0+deb13u1 installiert, weil das Basis-Image noch 1:4.17.4-2 mit CVE-2026-150246 (HIGH) mitbringt. Das Trivy-Gate der CI hatte den Fund am 2026-12-18 gemeldet; Regressionstest in `tests/test_image.py`

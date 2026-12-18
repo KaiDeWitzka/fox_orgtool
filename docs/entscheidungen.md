@@ -1070,3 +1070,13 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Nachweise:** Isolationstests über alle Endpunkte in der CI, Guard-Tests, Bedrohungsmodell, Zuordnung zu den Prüfgrundlagen in `docs/10-mandantenfaehigkeit.md`
 - **Umfang dieser Welle:** nur das Konzept, kein Code. Umsetzung in fünf weiteren Schritten, jeweils nach Go
 - **Nachtrag (2026-12-18, Kai zu den offenen Fragen):** Anmeldung lokal, per OpenID Connect, OAuth 2.0, SAML und AD/LDAP, ohne Rangfolge; Bürgerkonten wie BundID und DeutschlandID bleiben außen vor. Kein Schlüssel je Mandant außerhalb des Betreibers, erst auf Wunsch einer Behörde. Prüfgrundlage Grundschutz++, C5 als Ergänzung, Edition 2023 als Rückfall. Restrisiken trägt jede Behörde selbst, ihre Leitung akzeptiert sie förmlich und dokumentiert; der Dienstleister legt seine Verantwortungsabgrenzung offen und nimmt seine eigenen Restrisiken getrennt an
+
+## D-99: W53 — Mandantenfähigkeit, Kern (2026-12-18, Kai: „Go für den nächsten Schritt“)
+
+- **Umfang:** Schritt 2 aus `docs/10-mandantenfaehigkeit.md`. Neue Einstellung `ORGT_MANDANTEN_MODUS` (`einzeln` Standard, `mehrere`); Modul `app/mandanten.py` mit Register `mandanten.json`, Verzeichnis `mandanten/<kennung>/` je Mandant, Middleware, die den Mandanten einmal je Anfrage aus dem `Host`-Header ermittelt
+- **Zugriff:** `get_settings(request)` und `get_conn(request)` liefern Einstellungen und Datenbank des Mandanten; `app.state.settings` und `app.state.conn` gibt es nicht mehr (Guard-Test). Ohne Mandant scheitert eine Anfrage
+- **Strenger als das Konzept:** `X-Forwarded-Host` zählt gar nicht, der Proxy muss den `Host` weitergeben; mehrere `Host`-Header ergeben 404
+- **Vorgezogen aus Schritt 3**, weil die Trennung sonst nicht hielte: Sitzungen tragen die Kennung des Mandanten; „eine Sitzung je Kennung“ (D-71) gilt nur im eigenen Mandanten; Drosselung je Mandant; der Env-Admin gilt im Modus `mehrere` nirgends; der Modus startet nicht ohne Anmeldung
+- **Kommandozeile:** `python -m app mandant liste|anlegen|uebernehmen|sperren|entsperren`; das Startpasswort steht nur in der Datei im Mandantenverzeichnis
+- **Nachweis:** `tests/test_mandanten.py`, darunter ein Test über alle Routen mit Dokumentkennung (aus der Routenliste ermittelt, auch `/api/v1`). Gegenprobe: ohne Bindung der Sitzung an den Mandanten oder mit falscher Zuordnung der Adresse scheitern die Tests
+- **Offen (Schritt 3 ff.):** Betreiber- und Nutzungsprotokoll, Cookie-Präfix `__Host-`, Löschen eines Mandanten, Limits je Mandant, Anmeldedienste

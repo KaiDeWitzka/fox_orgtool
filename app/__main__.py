@@ -1,4 +1,5 @@
-"""CLI: `python -m app web` (Server), `python -m app health` (Healthcheck), `python -m app parse <datei> [--svg out.svg] [--pdf out.pdf]`."""
+"""CLI: `python -m app web` (Server), `python -m app health` (Healthcheck), `python -m app parse <datei> [--svg out.svg] [--pdf out.pdf]`,
+`python -m app mandant liste|anlegen|uebernehmen|sperren|entsperren` (Betreiber, D-99)."""
 
 import argparse
 import sys
@@ -95,7 +96,11 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_health()
     if cmd == "parse":
         return cmd_parse(argv[1:])
-    print(f"unbekannter Befehl: {cmd} (web|health|parse)", file=sys.stderr)
+    if cmd == "mandant":
+        from .mandanten import cli
+
+        return cli(argv[1:], get_settings())
+    print(f"unbekannter Befehl: {cmd} (web|health|parse|mandant)", file=sys.stderr)
     return 2
 
 

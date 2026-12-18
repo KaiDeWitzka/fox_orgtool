@@ -79,6 +79,7 @@ Alle Einstellungen sind Umgebungsvariablen mit dem Präfix `ORGT_`. Vorlage: `.e
 | `ORGT_AUTH_USER`              | `admin`      | Name der ersten Admin-Kennung                                                      | nein            |
 | `ORGT_AUTH_PASS`              | leer         | Passwort dieser Kennung (Geheimnis, nie einchecken)                                | nein            |
 | `ORGT_FORWARDED_ALLOW_IPS`    | leer         | IPs eines vorgeschalteten Proxys, dem `X-Forwarded-*` vertraut wird                | nein            |
+| `ORGT_MANDANTEN_MODUS`        | `einzeln`    | `einzeln` (eine Behörde) oder `mehrere` (Mandanten nach Adresse, siehe unten)      | nein            |
 | `ORGT_LANG`                   | `de`         | Sprache der Oberfläche (`de`, `en`)                                                | ja              |
 | `ORGT_THEME`                  | `auto`       | Farbthema (`auto`, `hell`, `dunkel`)                                               | ja              |
 | `ORGT_MAX_UPLOAD_MB`          | `25`         | Größe je Datei in MB, höchstens 64                                                 | ja              |
@@ -102,6 +103,27 @@ Werte gehören in `.env`. Ein Test hält die Compose-Datei mit `app/config.py` g
 `ORGT_FORWARDED_ALLOW_IPS` auf die IP des Proxys setzen. Der Proxy muss den `Host`-Header
 unverändert weitergeben, weil schreibende Anfragen einen passenden `Origin` verlangen
 (CSRF-Schutz).
+
+### Mehrere Behörden (Mandanten)
+
+Mit `ORGT_MANDANTEN_MODUS=mehrere` bedient ein Container mehrere Behörden, strikt getrennt
+(Konzept: [Mandantenfähigkeit](10-mandantenfaehigkeit.md)). Stand: Kern umgesetzt; Betreiber- und
+Nutzungsprotokoll, Limits je Mandant und Anmeldedienste folgen.
+
+- **Adresse bestimmt den Mandanten:** Jede Behörde bekommt eine eigene Adresse, etwa
+  `amt-a.orgtool.example.org`. Der Mandant ergibt sich nur aus dem `Host`-Header;
+  `X-Forwarded-Host` zählt nicht. Der Reverse-Proxy muss den `Host` deshalb unverändert
+  weitergeben. Unbekannte oder gesperrte Adressen bekommen 404.
+- **Daten je Mandant:** `ORGT_DATA_DIR/mandanten/<kennung>/` mit eigener Datenbank, Uploads,
+  Pseudonym-Zuordnungen, Branding und Benutzern (Rechte `0700`). Das Register
+  `ORGT_DATA_DIR/mandanten.json` (`0600`) enthält nur Kennung, Adressen und Status.
+- **Anmeldung:** Jeder Mandant hat eigene Benutzer und Sitzungen. Eine Sitzung oder ein
+  Basic-Auth-Zugang gilt nur für die eigene Adresse. `ORGT_AUTH_USER`/`ORGT_AUTH_PASS` gelten im
+  Modus `mehrere` in keinem Mandanten. Ohne `ORGT_AUTH_ENABLED=true` startet der Modus nicht.
+- **Einstellungen** im Tab gelten je Mandant; die Umgebung liefert nur die Startwerte.
+- **Verwaltung** über die Kommandozeile (Abschnitt 11). Änderungen am Register wirken ohne
+  Neustart.
+- **Healthcheck:** `/api/health` antwortet auf jeder Adresse.
 
 ## 4. Benutzer, Rollen und Anmeldung
 
@@ -334,6 +356,22 @@ python -m app parse DATEI [--svg out.svg] [--pdf out.pdf] \
 
 `parse` arbeitet ohne Server und ohne Datenbank, etwa für Stapelverarbeitung. Im Container:
 `docker compose exec orgtool python -m app …`.
+
+Mandanten (nur Betreiber, Modus `mehrere`):
+
+```bash
+python -m app mandant liste                                   # Kennung, Status, Adressen
+python -m app mandant anlegen amt-a --host amt-a.example.org  # neuer Mandant, erster Administrator
+python -m app mandant sperren amt-a                           # Adresse antwortet mit 404
+python -m app mandant entsperren amt-a
+python -m app mandant uebernehmen amt-a --host amt-a.example.org  # Daten aus dem Modus einzeln
+```
+
+`anlegen` legt den Administrator `ORGT_AUTH_USER` mit Zufallspasswort an; das Passwort steht nur in
+`mandanten/<kennung>/initial-admin-password.txt` (`0600`), nicht in der Ausgabe. `uebernehmen`
+verschiebt Datenbank, Uploads, Pseudonym-Zuordnungen, Branding und Benutzer aus dem
+Datenverzeichnis in den neuen Mandanten; den Container vorher stoppen und danach mit
+`ORGT_MANDANTEN_MODUS=mehrere` starten. Eine Adresse wird ohne Port eingetragen.
 
 ## 12. Sicherheit und Datenschutz im Betrieb
 

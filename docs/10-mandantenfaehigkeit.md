@@ -1,9 +1,11 @@
 # Mandantenfähigkeit: Konzept
 
-Status: **Konzept, noch nicht umgesetzt** (Entscheidung D-98). Diese Seite beschreibt, wie das
+Status: **Kern umgesetzt** (W53, D-99), weitere Schritte offen (Abschnitt 12). Konzept: D-98.
+Diese Seite beschreibt, wie das
 orgtool mehrere Behörden in einem Betrieb bedienen soll, ohne dass eine Behörde Daten einer anderen
 sehen oder verändern kann. Sie ist die Grundlage für die Umsetzungswellen und für die Prüfung durch
-Informationssicherheit und Datenschutz. Code ändert sich mit dieser Seite nicht.
+Informationssicherheit und Datenschutz. Betrieb: [Technikhandbuch](05-technikhandbuch.md),
+Abschnitte 3 und 11.
 
 Kurzfassung:
 
@@ -112,8 +114,10 @@ nötig sein kann. Dafür gibt es Form C.
   `behoerde-a.orgtool.example.org`. Grundlage ist das Mandantenregister, exakter Vergleich, keine
   Platzhalter, kein Rückfall auf einen Standardmandanten in Form B.
 - Unbekannte Adresse: Antwort 404 ohne Hinweis, ob es den Mandanten gibt.
-- `X-Forwarded-Host` und `X-Forwarded-Proto` zählen nur von Proxys aus `ORGT_FORWARDED_ALLOW_IPS`
-  (gibt es schon).
+- `X-Forwarded-Host` zählt für die Zuordnung gar nicht, auch nicht von vertrauenswürdigen Proxys
+  (umgesetzt in W53, strenger als die erste Fassung). Der Proxy gibt den `Host` unverändert
+  weiter. `X-Forwarded-Proto` zählt wie bisher nur von Proxys aus `ORGT_FORWARDED_ALLOW_IPS`.
+- Mehr als ein `Host`-Header: 404.
 - Das Ergebnis liegt danach in einem Mandantenkontext der Anfrage. Kein Teil der App liest die
   Mandantenkennung später noch einmal aus Header, Pfad oder Formular.
 - Eine Kennung im Pfad (`/m/<mandant>/…`) ist bewusst nicht vorgesehen: Sie lässt sich leichter
@@ -127,9 +131,12 @@ nötig sein kann. Dafür gibt es Form C.
 - Die Kennung hat eine feste Form (Kleinbuchstaben, Ziffern, Bindestrich, höchstens 40 Zeichen).
   Der Pfad wird nur aus dem Register gebildet, nie aus Eingaben der Anfrage.
 - Verzeichnisse mit Rechten `0700`, Dateien `0600` (wie heute beim Start-Passwort).
-- Alle Module greifen nur noch über den Mandantenkontext auf Daten zu. Ein Guard-Test verbietet
-  `settings.data_dir` außerhalb des Kontextmoduls (gleiches Muster wie die Tests für Farben und
-  Anrede).
+- Alle Module greifen nur noch über den Mandantenkontext auf Daten zu: `get_settings(request)` und
+  `get_conn(request)` liefern Einstellungen (mit dem Verzeichnis des Mandanten) und Datenbank des
+  Mandanten der Anfrage. Einen app-weiten Zustand für Einstellungen oder Datenbank gibt es nicht
+  mehr; ein Guard-Test verbietet ihn. Fehlt der Mandant, scheitert die Anfrage, statt auf einen
+  anderen zurückzufallen. (Umgesetzt in W53; die erste Fassung sah einen Guard gegen
+  `settings.data_dir` vor, der passt nicht mehr, weil die Einstellungen selbst je Mandant sind.)
 - Das Mandantenregister liegt getrennt von den Mandantendaten und enthält nur Kennung, Adressen,
   Status, Schutzbedarf, Limits und Zeitstempel.
 
@@ -249,10 +256,10 @@ Regeln für alle Wege:
   Endpunkt der App, ermittelt aus der Routenliste von FastAPI, wird geprüft: Ein Dokument von A ist
   über die Adresse von B nicht erreichbar (404), mit Sitzung von A nicht bei B nutzbar, mit Basic
   Auth von A nicht bei B. Kommt ein Endpunkt hinzu, ist er automatisch im Test.
-- **Header-Tests:** falscher, fehlender, doppelter `Host`, `X-Forwarded-Host` von nicht
-  vertrauenswürdiger Adresse, Groß- und Kleinschreibung, angehängter Port.
-- **Guard-Tests:** kein `settings.data_dir` außerhalb des Kontextmoduls; Sitzungs- und
-  Drosselungsschlüssel enthalten die Mandantenkennung.
+- **Header-Tests:** unbekannter und doppelter `Host`, `X-Forwarded-Host` wird nicht beachtet,
+  Groß- und Kleinschreibung, angehängter Port, abschließender Punkt.
+- **Guard-Tests:** kein app-weiter Zustand für Einstellungen oder Datenbank; Sitzungen und
+  Drosselung sind an den Mandanten gebunden (Tests in `tests/test_mandanten.py`).
 - **Protokoll-Test:** keine Personennamen und Inhalte in den Protokollen.
 - **Dieses Dokument** mit Bedrohungsmodell und Zuordnungstabelle, gepflegt bei jeder Änderung.
 - **Checkliste für einen Penetrationstest** (Umsetzungsschritt 6).
@@ -352,11 +359,14 @@ dabei nicht; dort gilt der Rückfall auf die Edition 2023.
 Wellennummern werden erst beim Start vergeben.
 
 1. **Konzept** (diese Seite).
-2. **Kern:** Mandantenregister, Mandantenkontext je Anfrage, Datenzugriff gebündelt, Verzeichnis
-   je Mandant, Guard-Test, Isolationstests. Form A bleibt ohne Umstellung lauffähig; vorhandene
-   Daten lassen sich per Kommandozeile als ersten Mandanten übernehmen.
-3. **Konten und Verwaltung:** Konten und Sitzungen je Mandant, Cookie-Regeln, Kommandozeilenwerkzeug
-   für den Betreiber, Betreiberprotokoll, Nutzungsprotokoll.
+2. **Kern** (erledigt, W53, D-99): Mandantenregister, Mandantenkontext je Anfrage,
+   Datenzugriff gebündelt, Verzeichnis je Mandant, Guard-Test, Isolationstests. Form A bleibt
+   ohne Umstellung lauffähig; vorhandene Daten lassen sich per Kommandozeile als ersten Mandanten
+   übernehmen. Vorgezogen aus Schritt 3, weil die Trennung sonst nicht hielte: Benutzer und
+   Sitzungen je Mandant, Drosselung je Mandant, kein Env-Admin im Modus `mehrere`, eine
+   Grundform der Kommandozeile (`liste`, `anlegen`, `uebernehmen`, `sperren`, `entsperren`).
+3. **Konten und Verwaltung:** Cookie-Präfix `__Host-`, Einmal-Link für den ersten Administrator,
+   Löschen und Adressen ändern per Kommandozeile, Betreiberprotokoll, Nutzungsprotokoll.
 4. **Einstellungen und Limits:** Obergrenzen des Betreibers, Einstellungen je Mandant, Drosselung
    und Speicherlimits je Mandant, Sicherung und Löschung.
 5. **Anmeldedienste:** OpenID Connect, OAuth 2.0, SAML und AD/LDAP, Gruppen auf Rollen,

@@ -2,7 +2,7 @@
 
 FIELDS beschreibt jedes ORGT_*-Feld: Typ, Grenzen, Choices sowie Sichtbarkeit in
 GET /api/settings (exposed) und Aenderbarkeit per PATCH /api/settings (patchable).
-Container-Betrieb (host, port, data_dir, auth_*, forwarded_allow_ips) bleibt reine
+Container-Betrieb (host, port, data_dir, auth_*, forwarded_allow_ips, mandanten_modus) bleibt reine
 Umgebungsvariable (exposed=False, patchable=False) - Kai: alles, was nicht fuer den
 Betrieb des Containers gebraucht wird, liegt im Einstellungen-Tab und wird in der
 settings-Tabelle im Daten-Volume persistiert.
@@ -45,6 +45,7 @@ FIELDS: dict[str, SettingField] = {
     "auth_user": SettingField("str", str, exposed=False, patchable=False),
     "auth_pass": SettingField("str", str, secret=True, exposed=False, patchable=False),
     "forwarded_allow_ips": SettingField("str", str, exposed=False, patchable=False),
+    "mandanten_modus": SettingField("str", str, choices=("einzeln", "mehrere"), exposed=False, patchable=False),
     # Laufzeit-Einstellungen (Einstellungen-Tab, persistiert im Daten-Volume)
     "lang": SettingField("str", str, choices=("de", "en")),
     "theme": SettingField("str", str, choices=("auto", "hell", "dunkel")),
