@@ -3852,6 +3852,8 @@
     $("#dienst-speichern").addEventListener("click", saveDienst);
     $("#dienst-entfernen").addEventListener("click", removeDienst);
     $("#dienst-art").addEventListener("change", dienstArtAnzeigen);
+    $("#ldap-speichern").addEventListener("click", saveLdap);
+    $("#ldap-entfernen").addEventListener("click", removeLdap);
   }
 
   async function loadSettings() {
@@ -3997,6 +3999,7 @@
       status.textContent = String(err.message || err);
     }
     await loadDienst();
+    await loadLdap();
     await loadProtokoll();
   }
 
@@ -4013,6 +4016,10 @@
     ["#dienst-claim-gruppen", "claim_gruppen"],
     ["#dienst-art", "art"],
     ["#dienst-client-auth", "client_auth"],
+    ["#dienst-saml-sso", "saml_sso_url"],
+    ["#dienst-saml-idp", "saml_idp_entity_id"],
+    ["#dienst-saml-sp", "saml_sp_entity_id"],
+    ["#dienst-saml-zert", "saml_zertifikat"],
   ];
   const DIENST_ROLLEN = ["admin", "editor", "view"];
 
@@ -4020,6 +4027,11 @@
     const art = $("#dienst-art").value;
     document.querySelectorAll(".dienst-oidc").forEach((el) => { el.hidden = art !== "oidc"; });
     document.querySelectorAll(".dienst-oauth2").forEach((el) => { el.hidden = art !== "oauth2"; });
+    document.querySelectorAll(".dienst-saml").forEach((el) => { el.hidden = art !== "saml"; });
+    document.querySelectorAll(".dienst-client").forEach((el) => { el.hidden = art === "saml"; });
+    // Rueckruf-Adresse: SAML nutzt den Assertion Consumer Service
+    const rr = $("#dienst-rueckruf");
+    if (rr.dataset.basis) rr.textContent = art === "saml" ? rr.dataset.basis.replace(/\/rueckruf$/, "/saml") : rr.dataset.basis;
   }
 
   function dienstAnzeigen(d) {
@@ -4030,6 +4042,7 @@
     const secret = $("#dienst-client-secret");
     secret.value = "";
     secret.placeholder = d.client_secret && d.client_secret.configured ? t("dienst_secret_gesetzt") : "";
+    $("#dienst-rueckruf").dataset.basis = d.rueckruf_url || "";
     $("#dienst-rueckruf").textContent = d.rueckruf_url || "";
     const hosts = $("#dienst-hosts");
     hosts.hidden = !Array.isArray(d.erlaubte_hosts);
@@ -4068,6 +4081,79 @@
       }));
       status.className = "status ok";
       status.textContent = t("st_saved");
+    } catch (err) {
+      status.className = "status err";
+      status.textContent = String(err.message || err);
+    }
+  }
+
+  // Verzeichnisdienst AD/LDAP (D-103), nur fuer Administratoren
+  const LDAP_TEXT = [
+    ["#ldap-url", "url"],
+    ["#ldap-bind-dn", "bind_dn"],
+    ["#ldap-basis", "basis_dn"],
+    ["#ldap-filter", "filter"],
+    ["#ldap-attr-name", "attr_name"],
+    ["#ldap-attr-gruppen", "attr_gruppen"],
+  ];
+
+  function ldapAnzeigen(d) {
+    for (const [id, key] of LDAP_TEXT) $(id).value = d[key] || "";
+    $("#ldap-aktiv").checked = !!d.aktiv;
+    $("#ldap-starttls").checked = !!d.starttls;
+    for (const r of DIENST_ROLLEN) $(`#ldap-g-${r}`).value = ((d.rollen || {})[r] || []).join("\n");
+    const pw = $("#ldap-bind-pw");
+    pw.value = "";
+    pw.placeholder = d.bind_passwort && d.bind_passwort.configured ? t("dienst_secret_gesetzt") : "";
+    const hosts = $("#ldap-hosts");
+    hosts.hidden = !Array.isArray(d.erlaubte_hosts);
+    if (Array.isArray(d.erlaubte_hosts)) {
+      hosts.textContent = d.erlaubte_hosts.length
+        ? t("dienst_hosts").replace("{hosts}", d.erlaubte_hosts.join(", "))
+        : t("dienst_hosts_keine");
+    }
+  }
+
+  async function loadLdap() {
+    const group = $("#ldap-group");
+    try {
+      ldapAnzeigen(await apiJson("/api/verzeichnis"));
+      group.hidden = false;
+    } catch {
+      group.hidden = true;
+    }
+  }
+
+  async function saveLdap() {
+    const status = $("#ldap-status");
+    const body = { aktiv: $("#ldap-aktiv").checked, starttls: $("#ldap-starttls").checked, rollen: {} };
+    for (const [id, key] of LDAP_TEXT) body[key] = $(id).value.trim();
+    for (const r of DIENST_ROLLEN) {
+      body.rollen[r] = $(`#ldap-g-${r}`).value.split("\n").map((g) => g.trim()).filter(Boolean);
+    }
+    const pw = $("#ldap-bind-pw").value;
+    if (pw) body.bind_passwort = pw; // leer: bisheriges Passwort bleibt
+    try {
+      ldapAnzeigen(await apiJson("/api/verzeichnis", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }));
+      status.className = "status ok";
+      status.textContent = t("st_saved");
+    } catch (err) {
+      status.className = "status err";
+      status.textContent = String(err.message || err);
+    }
+  }
+
+  async function removeLdap() {
+    const status = $("#ldap-status");
+    if (!confirm(t("ldap_entfernen_frage"))) return;
+    try {
+      ldapAnzeigen(await apiJson("/api/verzeichnis", { method: "DELETE" }));
+      status.className = "status ok";
+      status.textContent = t("dienst_entfernt");
     } catch (err) {
       status.className = "status err";
       status.textContent = String(err.message || err);

@@ -4,6 +4,9 @@
 
 ### Neu
 
+- Anmeldung über SAML 2.0 und AD/LDAP (W57, D-103): SAML als weitere Art des Anmeldedienstes (Signaturprüfung mit `signxml`, Schutz gegen Signature Wrapping, Metadaten unter `/api/anmeldung/saml/metadata`, setzt HTTPS voraus); AD/LDAP als Verzeichnisdienst im Tab **Einstellungen** (`/api/verzeichnis`), Anmeldung im normalen Formular, nur LDAPS/StartTLS
+- Abhängigkeiten `signxml` (mit `lxml`) und `ldap3`
+- Tests: `tests/test_saml.py` (signierte Antworten, Wrapping, XXE, Wiedereinspielen), `tests/test_verzeichnis.py` (Verzeichnis im Speicher, Filter-Injection, leeres Passwort), UI-DOM
 - Anmeldung über den Anmeldedienst der Behörde (W56, D-102): OpenID Connect und OAuth 2.0 mit PKCE, Rollen aus Gruppen, Knopf „Mit … anmelden“ auf der Anmeldeseite, Einrichtung im Tab **Einstellungen** (`/api/anmeldedienst`), lokale Konten als Notfallzugang (auf Wunsch nur für Administratoren). Im Modus `mehrere` gibt der Betreiber die Hosts frei: `python -m app mandant anmeldedienst-hosts`
 - Abhängigkeit PyJWT für die Prüfung der ID-Token
 - Tests: `tests/test_anmeldedienst.py` (nachgebildeter Anmeldedienst mit eigenem Schlüssel), UI-DOM (Einstellungen Anmeldedienst)

@@ -108,8 +108,8 @@ unverändert weitergeben, weil schreibende Anfragen einen passenden `Origin` ver
 
 Mit `ORGT_MANDANTEN_MODUS=mehrere` bedient ein Container mehrere Behörden, strikt getrennt
 (Konzept: [Mandantenfähigkeit](10-mandantenfaehigkeit.md)). Stand: Kern, Konten und Protokolle
-umgesetzt, ebenso Limits, Sicherung und Anmeldedienste per OpenID Connect und OAuth 2.0; SAML und
-AD/LDAP folgen.
+umgesetzt, ebenso Limits, Sicherung und Anmeldedienste (OpenID Connect, OAuth 2.0,
+SAML) und AD/LDAP.
 
 - **Adresse bestimmt den Mandanten:** Jede Behörde bekommt eine eigene Adresse, etwa
   `amt-a.orgtool.example.org`. Der Mandant ergibt sich nur aus dem `Host`-Header;
@@ -168,8 +168,9 @@ AD/LDAP folgen.
 - **Ohne Anmeldung erreichbar:** `/api/health`, `/api/v1/health`, die Login-Seite, statische
   Dateien sowie `/branding.css` und `/branding/logo` (für die gefärbte Login-Seite, ohne
   Organigramm-Daten), `/einrichten` und `/api/einrichten` (Einmal-Link), `/api/anmeldung/start`
-  und `/api/anmeldung/rueckruf` (Anmeldedienst) und `/api/anmeldedienst/oeffentlich` (nur
-  eingeschaltet ja/nein und Anzeigename).
+  und `/api/anmeldung/rueckruf` (Anmeldedienst), `/api/anmeldung/saml` und
+  `/api/anmeldung/saml/metadata` (SAML) und `/api/anmeldedienst/oeffentlich` (nur eingeschaltet
+  ja/nein und Anzeigename).
 
 ### Anmeldedienst (OpenID Connect, OAuth 2.0)
 
@@ -201,7 +202,36 @@ ausgeliefert.
   `python -m app mandant anmeldedienst-hosts amt-a --host anmeldung.example.org`. Ohne Freigabe
   lässt sich kein Dienst einrichten; auch die Adressen aus der Discovery müssen freigegeben sein.
   Nur `https`, keine Weiterleitungen, 10 Sekunden Zeitlimit, Antworten bis 1 MB.
-- **Nicht vorgesehen:** Bürgerkonten wie BundID. SAML und AD/LDAP folgen in einer eigenen Welle.
+- **SAML 2.0:** Anfrage per HTTP-Redirect, Antwort per HTTP-POST an `/api/anmeldung/saml`
+  (Assertion Consumer Service); Metadaten des Tools unter `/api/anmeldung/saml/metadata`.
+  Eingetragen werden SSO-Adresse, Entity-ID und Signaturzertifikat (PEM) des Anmeldedienstes;
+  die Entity-ID des Tools ist ohne Eintrag die Adresse der Metadaten. Die Signatur (Response oder
+  Assertion) prüft `signxml`; gelesen wird nur der signierte Teil (gegen Signature Wrapping), genau
+  eine Assertion. Geprüft werden Status, Aussteller, `NotBefore`/`NotOnOrAfter`, `Audience`,
+  `Recipient` und `InResponseTo` (eigene, einmalige Anfrage). XML ohne DTD und Entitäten.
+  Benutzername aus einem Attribut oder `NameID`, Gruppen aus einem Attribut. Verschlüsselte
+  Assertions werden nicht unterstützt. **SAML braucht HTTPS:** Das Cookie, das die Anmeldung an den
+  Browser bindet, muss beim POST des Anmeldedienstes mitkommen (`SameSite=None; Secure`).
+- **Nicht vorgesehen:** Bürgerkonten wie BundID.
+
+### Verzeichnisdienst (AD/LDAP)
+
+Im Tab **Einstellungen** (`GET/PUT/DELETE /api/verzeichnis`, nur `admin`; Ablage
+`verzeichnis.json`, `0600`). Anmeldung im normalen Anmeldeformular, wenn kein lokales Konto passt
+(Basic Auth bleibt lokal).
+
+- Nur verschlüsselt: `ldaps://` oder `ldap://` mit StartTLS; das Zertifikat wird immer geprüft
+  (Systemzertifikate des Images).
+- Ablauf: mit dem Dienstkonto (nur Leserechte) binden, den Benutzer mit dem Filter suchen
+  (Standard `(sAMAccountName={name})`, der Name wird für LDAP maskiert), genau ein Treffer, dann
+  als Benutzer binden. Leere Passwörter werden vorher abgelehnt (keine anonyme Bindung).
+- Gruppen aus `memberOf`; eingetragen als DN oder CN, Groß- und Kleinschreibung egal. Höchste
+  Rolle gewinnt, ohne Gruppe kein Zugang. Die Rolle steht in der Sitzung; Ausschalten oder
+  Entfernen beendet diese Sitzungen.
+- Das Passwort läuft hier durch den Server des Tools (anders als bei OpenID Connect und SAML); es
+  wird weder gespeichert noch protokolliert.
+- Im Modus `mehrere` gilt dieselbe Freigabe der Hosts wie beim Anmeldedienst
+  (`mandant anmeldedienst-hosts`).
 
 ## 5. Daten und Aufbewahrung
 

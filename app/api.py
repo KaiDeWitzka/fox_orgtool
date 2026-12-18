@@ -18,7 +18,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
-from . import __version__, anmeldedienst, branding, darstellung, db, editor, gvpl_edit, protokoll, storage
+from . import __version__, anmeldedienst, branding, darstellung, db, editor, gvpl_edit, protokoll, storage, verzeichnis
 from .compare import compare_documents, diff_marks
 from .config import Settings
 from .gvpl import gvpl_view
@@ -500,6 +500,41 @@ def anmeldedienst_entfernen(request: Request) -> dict[str, Any]:
     data_dir = get_settings(request).data_dir
     anmeldedienst.pfad(data_dir).unlink(missing_ok=True)
     return _dienst_antwort(request, anmeldedienst.laden(data_dir))
+
+
+# --- Verzeichnisdienst AD/LDAP (D-103) -----------------------------------------------------------
+
+
+def _verzeichnis_antwort(request: Request, conf: dict[str, Any]) -> dict[str, Any]:
+    return {**verzeichnis.oeffentlich(conf), "erlaubte_hosts": get_mandant(request).dienst_hosts}
+
+
+@router.get("/verzeichnis")
+def verzeichnis_lesen(request: Request) -> dict[str, Any]:
+    """Konfiguration AD/LDAP (admin only), Passwort des Dienstkontos nur als configured ja/nein."""
+    require_role(request, "admin")
+    return _verzeichnis_antwort(request, verzeichnis.laden(get_settings(request).data_dir))
+
+
+@router.put("/verzeichnis")
+def verzeichnis_schreiben(request: Request, payload: dict[str, Any]) -> dict[str, Any]:
+    require_role(request, "admin")
+    data_dir = get_settings(request).data_dir
+    try:
+        conf = verzeichnis.pruefen(payload, verzeichnis.laden(data_dir), get_mandant(request).dienst_hosts)
+    except anmeldedienst.DienstFehler as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    verzeichnis.speichern(data_dir, conf)
+    return _verzeichnis_antwort(request, conf)
+
+
+@router.delete("/verzeichnis")
+def verzeichnis_entfernen(request: Request) -> dict[str, Any]:
+    """AD/LDAP entfernen (admin only); Sitzungen ueber das Verzeichnis enden sofort."""
+    require_role(request, "admin")
+    data_dir = get_settings(request).data_dir
+    verzeichnis.pfad(data_dir).unlink(missing_ok=True)
+    return _verzeichnis_antwort(request, verzeichnis.laden(data_dir))
 
 
 @router.get("/protokoll", response_model=None)

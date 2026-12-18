@@ -1107,3 +1107,12 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **SSRF:** Im Modus `mehrere` gibt der Betreiber die Hosts je Mandant frei (`mandant anmeldedienst-hosts`); alle URLs, auch die aus der Discovery, werden bei jedem Aufruf dagegen geprüft. Nur `https`, keine Weiterleitungen, Zeit- und Größenlimit
 - **Abhängigkeit:** PyJWT (MIT) für die Token-Prüfung; `cryptography` war schon im Lockfile. HTTP über die Standardbibliothek
 - **Nicht umgesetzt:** Single Logout beim Anmeldedienst; Bürgerkonten (BundID) bewusst nicht (Kai)
+
+## D-103: W57 — Anmeldung über SAML 2.0 und AD/LDAP (2026-12-18, Kai: „Go“)
+
+- **Umfang:** zweiter Teil von Schritt 5 aus `docs/10-mandantenfaehigkeit.md`
+- **SAML 2.0** als weitere Art des Anmeldedienstes (`art: saml`): AuthnRequest per HTTP-Redirect (unsigniert), Antwort per HTTP-POST an `/api/anmeldung/saml`, Metadaten unter `/api/anmeldung/saml/metadata`. Signaturprüfung mit `signxml` (Apache-2.0); gelesen wird nur der von `signxml` zurückgegebene signierte Teil, genau eine Assertion im ganzen Dokument (gegen Signature Wrapping). Prüfungen: Status, Aussteller, Gültigkeit (2 Minuten Spielraum), Audience, Recipient, `InResponseTo` gegen die eigene, einmalige Anfrage. XML ohne DTD, Entitäten und Netz
+- **SAML und Cookies:** Die Antwort kommt seitenübergreifend per POST. Das state-Cookie hat deshalb bei SAML `SameSite=None; Secure` (nur unter HTTPS); der CSRF-Schutz nimmt genau den ACS-Pfad aus. SAML setzt damit HTTPS voraus
+- **AD/LDAP** als eigener Verzeichnisdienst neben dem Anmeldedienst (`/api/verzeichnis`): Anmeldung im normalen Formular, wenn kein lokales Konto passt. Nur LDAPS/StartTLS mit Zertifikatsprüfung, Dienstkonto sucht, Benutzer bindet, Filter maskiert, leere Passwörter abgelehnt, Gruppen als DN oder CN. `ldap3` (LGPL-3.0) unverändert als Bibliothek
+- **Sitzungen** tragen jetzt die Herkunft (`lokal`, `dienst`, `verzeichnis`); eine Rolle aus Anmeldedienst oder Verzeichnis gilt nur, solange die jeweilige Quelle eingeschaltet ist. „Eine Sitzung je Kennung“ (D-71) gilt je Herkunft
+- **Nicht umgesetzt:** verschlüsselte Assertions, signierte AuthnRequests, Single Logout; Basic Auth gegen LDAP

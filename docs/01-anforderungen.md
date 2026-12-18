@@ -260,3 +260,8 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 
 - Anmeldung über den Anmeldedienst der Behörde, Rollen aus Gruppen
 - Einrichtung im Tab Einstellungen, Freigabe der Hosts durch den Betreiber
+
+## Welle 57 (W57) — Anmeldung über SAML 2.0 und AD/LDAP (D-103)
+
+- SAML 2.0 als weitere Art des Anmeldedienstes, mit Metadaten des Tools
+- AD/LDAP: Anmeldung im normalen Formular mit dem Konto aus dem Verzeichnis der Behörde

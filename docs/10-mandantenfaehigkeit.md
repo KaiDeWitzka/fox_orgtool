@@ -1,8 +1,9 @@
 # Mandantenfähigkeit: Konzept
 
 Status: **Kern** (W53, D-99), **Konten/Protokolle** (W54, D-100), **Limits/Sicherung** (W55,
-D-101) und **Anmeldedienste OpenID Connect/OAuth 2.0** (W56, D-102) umgesetzt; offen sind SAML,
-AD/LDAP sowie Betrieb und Prüfung (Abschnitt 12). Konzept: D-98.
+D-101) und **Anmeldedienste** (OpenID Connect/OAuth 2.0 W56, D-102; SAML und AD/LDAP W57, D-103)
+umgesetzt; offen sind Zwei-Faktor für lokale Administratorkonten sowie Betrieb und Prüfung
+(Abschnitt 12). Konzept: D-98.
 Diese Seite beschreibt, wie das
 orgtool mehrere Behörden in einem Betrieb bedienen soll, ohne dass eine Behörde Daten einer anderen
 sehen oder verändern kann. Sie ist die Grundlage für die Umsetzungswellen und für die Prüfung durch
@@ -379,9 +380,9 @@ Wellennummern werden erst beim Start vergeben.
    Sicherung und Wiederherstellung je Mandant mit Prüfsummen; Löschen kam schon mit W54.
    Ein laufender Prozess erkennt gelöschte, neu angelegte und wiederhergestellte Mandanten an
    einer eindeutigen Kennung je Anlage und einer Generation und öffnet die Datenbank neu.
-5. **Anmeldedienste:** OpenID Connect und OAuth 2.0 erledigt (W56, D-102), mit Gruppen auf
-   Rollen, Freigabe der Hosts durch den Betreiber (gegen SSRF) und „lokal nur Administratoren“.
-   Offen: SAML, AD/LDAP und Zwei-Faktor für lokale Administratorkonten.
+5. **Anmeldedienste:** OpenID Connect und OAuth 2.0 (W56, D-102), SAML 2.0 und AD/LDAP (W57,
+   D-103) erledigt, mit Gruppen auf Rollen, Freigabe der Hosts durch den Betreiber (gegen SSRF)
+   und „lokal nur Administratoren“. Offen: Zwei-Faktor für lokale Administratorkonten.
 6. **Betrieb und Prüfung:** Technikhandbuch (Reverse-Proxy, Adressen, Sicherung), Prüfliste für die
    Proxy-Konfiguration, Checkliste für einen Penetrationstest, Vorlage der Restrisiken für die
    Behörden, Review dieses Dokuments.
