@@ -838,7 +838,7 @@ check("Settings-Formular mit 4 gruppierten Fieldsets (inkl. Pseudonymisieren, Er
   check("Nutzungsprotokoll: Download-Link auf JSON Lines", doc.querySelector("#protokoll-download").getAttribute("href") === "/api/protokoll?format=jsonl");
   // Anmeldedienst (D-102)
   check("Anmeldedienst: Gruppe sichtbar, Werte geladen, Secret nie im Feld", doc.querySelector("#dienst-group").hidden === false && doc.querySelector("#dienst-issuer").value === "https://idp.example.org/realms/amt" && doc.querySelector("#dienst-client-secret").value === "" && doc.querySelector("#dienst-client-secret").placeholder !== "" && doc.querySelector("#dienst-g-view").value === "alle\ngaeste");
-  check("Anmeldedienst: Rückruf-Adresse und freigegebene Adressen angezeigt", doc.querySelector("#dienst-rueckruf").textContent.endsWith("/api/anmeldung/rueckruf") && doc.querySelector("#dienst-hosts").textContent.includes("idp.example.org"));
+  check("Anmeldedienst: Rückruf-Adresse und freigegebene Adressen angezeigt", doc.querySelector("#dienst-rueckruf").textContent.endsWith("/api/anmeldung/rueckruf") && doc.querySelector("#dienst-hosts").textContent === "Vom Betreiber freigegebene Adressen: idp.example.org");
   check("Anmeldedienst: OIDC zeigt Issuer, versteckt OAuth-Felder", doc.querySelector("#dienst-issuer").closest("label").hidden === false && doc.querySelector("#dienst-token").closest("label").hidden === true);
   doc.querySelector("#dienst-art").value = "oauth2";
   doc.querySelector("#dienst-art").dispatchEvent(new w.Event("change"));

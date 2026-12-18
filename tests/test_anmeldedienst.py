@@ -367,7 +367,7 @@ def test_discovery_endpunkte_muessen_freigegeben_sein(zwei, idp) -> None:
     modul._http = http
     r = a.get("/api/anmeldung/start", follow_redirects=False)
     assert r.headers["location"] == "/login?fehler=dienst"
-    assert not any("intern.example.org" in u for _m, u in idp.anfragen)
+    assert {urllib.parse.urlsplit(u).hostname for _m, u in idp.anfragen} == {"idp.example.org"}
 
 
 # --- OAuth 2.0 -----------------------------------------------------------------------------------
