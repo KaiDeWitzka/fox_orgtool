@@ -24,7 +24,8 @@ import os
 import re
 import sqlite3
 import threading
-from dataclasses import dataclass
+import time
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -134,13 +135,51 @@ def lade_register(basis: str | Path) -> dict[str, dict[str, Any]]:
     return out
 
 
-def speichere_register(basis: str | Path, register: dict[str, dict[str, Any]]) -> None:
+# --- Limits des Betreibers (D-101) ---------------------------------------------------------------
+
+# Schluessel -> Einstellung, die der Mandant hoechstens setzen darf (None: eigene Pruefung)
+LIMITS: dict[str, str | None] = {
+    "max_documents": "max_documents",  # Hoechstzahl der Staende im Verlauf
+    "max_upload_mb": "max_upload_mb",  # Groesse je Datei
+    "speicher_mb": None,  # Speicherplatz aller Dateien des Mandanten
+    "anfragen_pro_minute": None,  # API-Anfragen je Minute, alle Benutzer des Mandanten zusammen
+}
+
+
+def pruefe_limits(roh: Any) -> dict[str, int]:
+    """Nur bekannte Schluessel mit positiven Ganzzahlen; alles andere wird verworfen."""
+    out: dict[str, int] = {}
+    if isinstance(roh, dict):
+        for k, v in roh.items():
+            if k in LIMITS and isinstance(v, int) and not isinstance(v, bool) and v > 0:
+                out[k] = v
+    return out
+
+
+def lade_standard_limits(basis: str | Path) -> dict[str, int]:
+    try:
+        roh = json.loads(register_pfad(basis).read_text(encoding="utf-8"))
+    except FileNotFoundError, ValueError:
+        return {}
+    return pruefe_limits(roh.get("standard_limits")) if isinstance(roh, dict) else {}
+
+
+def wirksame_limits(basis: str | Path, rec: dict[str, Any], standard: dict[str, int] | None = None) -> dict[str, int]:
+    """Limits eines Mandanten: eigene vor den Standard-Limits des Betreibers."""
+    std = lade_standard_limits(basis) if standard is None else standard
+    return {**std, **pruefe_limits(rec.get("limits"))}
+
+
+def speichere_register(
+    basis: str | Path, register: dict[str, dict[str, Any]], standard_limits: dict[str, int] | None = None
+) -> None:
     p = register_pfad(basis)
     p.parent.mkdir(parents=True, exist_ok=True)
+    std = lade_standard_limits(basis) if standard_limits is None else standard_limits
     tmp = p.with_name(p.name + ".tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as fh:
-        json.dump({"mandanten": register}, fh, ensure_ascii=False, indent=1, sort_keys=True)
+        json.dump({"mandanten": register, "standard_limits": std}, fh, ensure_ascii=False, indent=1, sort_keys=True)
     tmp.replace(p)  # atomar
     p.chmod(0o600)
 
@@ -154,6 +193,10 @@ class Mandant:
     settings: Settings  # data_dir zeigt auf das Verzeichnis des Mandanten
     conn: sqlite3.Connection
     env_admin: bool  # darf der Admin aus ORGT_AUTH_USER/ORGT_AUTH_PASS sich anmelden? nur "einzeln"
+    limits: dict[str, int] = field(default_factory=dict)  # Obergrenzen des Betreibers (D-101)
+    # Identitaet des Registereintrags: (instanz, generation). Aendert sie sich (geloescht und neu
+    # angelegt, wiederhergestellt), wird die Datenbank neu geoeffnet statt die alte weiterzunutzen.
+    stand: tuple[str, int] = ("", 0)
 
 
 class Mandanten:
@@ -172,6 +215,7 @@ class Mandanten:
         self._register: dict[str, dict[str, Any]] = {}
         self._hosts: dict[str, str] = {}
         self._register_stand: tuple[int, int] | None = None
+        self._anfragen: dict[str, tuple[int, int]] = {}  # kennung -> (Minutenfenster, Anzahl)
         Path(basis.data_dir).mkdir(parents=True, exist_ok=True)
         if not self.mehrere:
             self._offen[STANDARD] = self._oeffne_einzeln()
@@ -198,18 +242,31 @@ class Mandanten:
         self._register = reg
         self._hosts = {h: k for k, rec in reg.items() for h in rec["hosts"]}
         self._register_stand = stand
-        # gesperrte oder geloeschte Mandanten schliessen (keine offene Datenbank auf geloeschte Dateien)
-        for kennung in [k for k in self._offen if reg.get(k, {}).get("status") != "aktiv"]:
-            self._offen.pop(kennung).conn.close()
+        standard = lade_standard_limits(self.basis.data_dir)
+        for kennung in list(self._offen):
+            rec = reg.get(kennung)
+            m = self._offen[kennung]
+            if rec is None or rec["status"] != "aktiv" or _identitaet(rec) != m.stand:
+                # gesperrt, geloescht, neu angelegt oder wiederhergestellt: Datenbank schliessen,
+                # beim naechsten Zugriff frisch oeffnen (nie auf geloeschte oder ersetzte Dateien schreiben)
+                self._offen.pop(kennung).conn.close()
+            else:
+                m.limits = wirksame_limits(self.basis.data_dir, rec, standard)
+                m.settings = _mit_limits(m.conn, self._basis_fuer(m.settings.data_dir), m.limits)
 
     def _oeffne(self, kennung: str) -> Mandant:
         verzeichnis = mandant_verzeichnis(self.basis.data_dir, kennung)
         verzeichnis.mkdir(parents=True, exist_ok=True, mode=0o700)
         conn = db.connect(verzeichnis)
-        settings = apply_stored_settings(conn, self.basis.model_copy(update={"data_dir": str(verzeichnis)}))
-        mandant = Mandant(kennung, settings, conn, env_admin=False)
+        rec = self._register[kennung]
+        limits = wirksame_limits(self.basis.data_dir, rec)
+        settings = _mit_limits(conn, self._basis_fuer(str(verzeichnis)), limits)
+        mandant = Mandant(kennung, settings, conn, env_admin=False, limits=limits, stand=_identitaet(rec))
         aufraeumen(mandant)
         return mandant
+
+    def _basis_fuer(self, data_dir: str) -> Settings:
+        return self.basis.model_copy(update={"data_dir": data_dir})
 
     def fuer_host(self, host_header: str | None) -> Mandant | None:
         """Mandant zur Adresse oder None (unbekannt, gesperrt, ungueltiger Header)."""
@@ -229,6 +286,24 @@ class Mandanten:
                 self._offen[kennung] = mandant
             return mandant
 
+    def anfrage_zulassen(self, mandant: Mandant, jetzt: float | None = None) -> int | None:
+        """D-101: Anfragen je Minute und Mandant (alle Benutzer zusammen). None: zulassen, sonst
+        Sekunden bis zum naechsten Fenster. Ohne Limit immer zulassen. Festes Minutenfenster im
+        Speicher des Prozesses; bei mehreren Prozessen gilt das Limit je Prozess."""
+        grenze = mandant.limits.get("anfragen_pro_minute")
+        if grenze is None:
+            return None
+        t = time.monotonic() if jetzt is None else jetzt
+        fenster = int(t // 60)
+        with self._lock:
+            start, anzahl = self._anfragen.get(mandant.kennung, (fenster, 0))
+            if start != fenster:
+                start, anzahl = fenster, 0
+            if anzahl >= grenze:
+                return max(1, int((start + 1) * 60 - t))
+            self._anfragen[mandant.kennung] = (start, anzahl + 1)
+        return None
+
     def geoeffnete(self) -> list[Mandant]:
         with self._lock:
             return list(self._offen.values())
@@ -238,6 +313,19 @@ class Mandanten:
             for m in self._offen.values():
                 m.conn.close()
             self._offen.clear()
+
+
+def _identitaet(rec: dict[str, Any]) -> tuple[str, int]:
+    gen = rec.get("generation", 0)
+    return (str(rec.get("instanz") or rec.get("angelegt", "")), gen if isinstance(gen, int) else 0)
+
+
+def _mit_limits(conn: sqlite3.Connection, basis: Settings, limits: dict[str, int]) -> Settings:
+    """Umgebung plus gespeicherte Einstellungen des Mandanten, gekappt auf die Obergrenzen. Immer von
+    der Umgebung aus, damit eine angehobene Obergrenze den gespeicherten Wert wieder wirksam macht."""
+    neu = apply_stored_settings(conn, basis)
+    kappen = {ziel: min(getattr(neu, ziel), limits[k]) for k, ziel in LIMITS.items() if ziel and k in limits}
+    return neu.model_copy(update=kappen) if kappen else neu
 
 
 def mandant_der_anfrage(request: Any) -> Mandant:
@@ -303,7 +391,10 @@ def _eintragen(basis: str | Path, register: dict[str, dict[str, Any]], kennung: 
     verzeichnis.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     verzeichnis.mkdir(mode=0o700, exist_ok=True)
     verzeichnis.chmod(0o700)
-    register[kennung] = {"hosts": hosts, "status": "aktiv", "angelegt": utcnow()}
+    import secrets
+
+    # "instanz": eindeutig je Anlage, auch wenn dieselbe Kennung in derselben Sekunde neu angelegt wird
+    register[kennung] = {"hosts": hosts, "status": "aktiv", "angelegt": utcnow(), "instanz": secrets.token_hex(8)}
     speichere_register(basis, register)
     return verzeichnis
 
@@ -455,6 +546,191 @@ def status_setzen(basis: Settings, kennung: str, status: str) -> None:
     speichere_register(basis.data_dir, register)
 
 
+# --- Limits, Sicherung, Wiederherstellung (D-101) -------------------------------------------------
+
+SICHERUNG_FORMAT = "fox_orgtool-mandant-sicherung"
+DB_DATEIEN = ("orgtool.db", "orgtool.db-wal", "orgtool.db-shm", "orgtool.db-journal")
+
+
+def limits_setzen(basis: Settings, kennung: str | None, werte: dict[str, int]) -> dict[str, int]:
+    """Limits eines Mandanten (kennung) oder Standard-Limits (None) aendern; 0 entfernt ein Limit.
+    Rueckgabe: die gespeicherten Limits dieses Eintrags."""
+    for k, v in werte.items():
+        if k not in LIMITS or not isinstance(v, int) or v < 0:
+            raise MandantFehler(f"ungueltiges Limit {k}={v!r}")
+    register = lade_register(basis.data_dir)
+    standard = lade_standard_limits(basis.data_dir)
+    if kennung is None:
+        alt = standard
+    else:
+        if pruefe_kennung(kennung) not in register:
+            raise MandantFehler(f"Mandant {kennung!r} gibt es nicht")
+        alt = pruefe_limits(register[kennung].get("limits"))
+    neu = {k: v for k, v in {**alt, **werte}.items() if v > 0}
+    if kennung is None:
+        speichere_register(basis.data_dir, register, neu)
+    else:
+        register[kennung]["limits"] = neu
+        speichere_register(basis.data_dir, register, standard)
+    return neu
+
+
+def _sha256_datei(pfad: Path) -> str:
+    import hashlib
+
+    h = hashlib.sha256()
+    with pfad.open("rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def sicherung(basis: Settings, kennung: str, ziel: Path) -> dict[str, Any]:
+    """Sicherung eines Mandanten als tar.gz (0600) mit manifest.json (Kennung, SHA-256 je Datei).
+
+    Erst ein Schnappschuss in einem privaten Arbeitsverzeichnis (Datenbank ueber die Backup-API von
+    SQLite, also auch im laufenden Betrieb konsistent), dann Hashes und Archiv aus dem Schnappschuss."""
+    import shutil
+    import tarfile
+    import tempfile
+
+    from . import __version__
+    from .protokoll import jetzt
+
+    register = lade_register(basis.data_dir)
+    if pruefe_kennung(kennung) not in register:
+        raise MandantFehler(f"Mandant {kennung!r} gibt es nicht")
+    quelle = mandant_verzeichnis(basis.data_dir, kennung)
+    ziel = ziel.resolve()
+    if ziel.exists():
+        raise MandantFehler(f"{ziel} gibt es schon")
+    if Path(basis.data_dir).resolve() in ziel.parents:
+        raise MandantFehler("Ziel nicht im Datenverzeichnis ablegen")
+    arbeit = Path(tempfile.mkdtemp(prefix=".sicherung-", dir=basis.data_dir))
+    try:
+        snap = arbeit / "daten"
+        snap.mkdir(mode=0o700)
+        for datei in sorted(quelle.rglob("*")):
+            rel = datei.relative_to(quelle)
+            if not datei.is_file() or datei.is_symlink() or rel.name in DB_DATEIEN:
+                continue
+            (snap / rel).parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            shutil.copy2(datei, snap / rel)
+        if (quelle / "orgtool.db").exists():
+            src = sqlite3.connect(quelle / "orgtool.db")
+            dst = sqlite3.connect(snap / "orgtool.db")
+            with dst:
+                src.backup(dst)
+            src.close()
+            dst.close()
+        dateien = {str(p.relative_to(snap)): _sha256_datei(p) for p in sorted(snap.rglob("*")) if p.is_file()}
+        manifest = {
+            "format": SICHERUNG_FORMAT,
+            "version": 1,
+            "kennung": kennung,
+            "erstellt": jetzt(),
+            "app_version": __version__,
+            "dateien": dateien,
+        }
+        (arbeit / "manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True), encoding="utf-8")
+        ziel.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(ziel, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as fh, tarfile.open(fileobj=fh, mode="w:gz") as tar:
+            tar.add(arbeit / "manifest.json", arcname="manifest.json")
+            for name in dateien:
+                tar.add(snap / name, arcname=f"daten/{name}")
+    finally:
+        shutil.rmtree(arbeit, ignore_errors=True)
+    return {"dateien": len(dateien), "erstellt": manifest["erstellt"], "sha256": _sha256_datei(ziel)}
+
+
+def _entpacken(tar: Any, kennung: str, arbeit: Path) -> tuple[dict[str, Any], int]:
+    """Manifest pruefen und alle Dateien mit Pfad- und Hashpruefung nach arbeit schreiben."""
+    import hashlib
+    from pathlib import PurePosixPath
+
+    try:
+        kopf = tar.extractfile("manifest.json")
+        manifest = json.loads(kopf.read()) if kopf else None
+    except KeyError, ValueError:
+        manifest = None
+    if not isinstance(manifest, dict) or manifest.get("format") != SICHERUNG_FORMAT:
+        raise MandantFehler("keine Sicherung eines Mandanten (manifest.json fehlt oder falsch)")
+    if manifest.get("kennung") != kennung:
+        raise MandantFehler(f"Sicherung gehoert zu Mandant {manifest.get('kennung')!r}, nicht zu {kennung!r}")
+    erwartet = manifest.get("dateien")
+    if not isinstance(erwartet, dict):
+        raise MandantFehler("manifest.json ohne Dateiliste")
+    gesehen: set[str] = set()
+    for m in tar.getmembers():
+        if m.name == "manifest.json":
+            continue
+        pfad = PurePosixPath(m.name)
+        rel = str(PurePosixPath(*pfad.parts[1:])) if pfad.parts[:1] == ("daten",) and len(pfad.parts) > 1 else ""
+        fh_in = tar.extractfile(m) if m.isfile() else None
+        if fh_in is None or pfad.is_absolute() or ".." in pfad.parts or rel not in erwartet or rel in gesehen:
+            raise MandantFehler(f"unzulaessiger Eintrag in der Sicherung: {m.name!r}")
+        inhalt = fh_in.read()
+        if hashlib.sha256(inhalt).hexdigest() != erwartet[rel]:
+            raise MandantFehler(f"Pruefsumme stimmt nicht: {rel}")
+        out = arbeit.joinpath(*PurePosixPath(rel).parts)
+        out.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(inhalt)
+        gesehen.add(rel)
+    if gesehen != set(erwartet):
+        raise MandantFehler("Sicherung unvollstaendig: Dateien aus manifest.json fehlen")
+    return manifest, len(gesehen)
+
+
+def wiederherstellen(basis: Settings, kennung: str, quelle: Path) -> dict[str, Any]:
+    """Sicherung in einen gesperrten Mandanten zurueckspielen. Prueft Format, Kennung (nur derselbe
+    Mandant, T11), jeden Pfad (keine absoluten Pfade, kein "..", nur normale Dateien) und jeden Hash,
+    erst dann wird das Verzeichnis ausgetauscht. Danach steigt die Generation im Register, damit ein
+    laufender Prozess die alte Datenbank schliesst."""
+    import secrets
+    import shutil
+    import tarfile
+
+    register = lade_register(basis.data_dir)
+    rec = register.get(pruefe_kennung(kennung))
+    if rec is None:
+        raise MandantFehler(f"Mandant {kennung!r} gibt es nicht")
+    if rec["status"] != "gesperrt":
+        raise MandantFehler(f"Mandant {kennung!r} erst sperren, dann wiederherstellen")
+    ziel = mandant_verzeichnis(basis.data_dir, kennung)
+    arbeit = ziel.parent / f".wiederherstellung-{kennung}-{secrets.token_hex(4)}"
+    arbeit.mkdir(mode=0o700)
+    try:
+        try:
+            with tarfile.open(quelle, mode="r:gz") as tar:
+                manifest, anzahl = _entpacken(tar, kennung, arbeit)
+        except (OSError, tarfile.TarError, EOFError) as exc:
+            raise MandantFehler(f"keine lesbare Sicherung: {quelle}") from exc
+        alt = ziel.parent / f".alt-{kennung}-{secrets.token_hex(4)}"
+        if ziel.exists():
+            ziel.rename(alt)
+        arbeit.rename(ziel)
+        shutil.rmtree(alt, ignore_errors=True)
+    finally:
+        if arbeit.exists():
+            shutil.rmtree(arbeit, ignore_errors=True)
+    register = lade_register(basis.data_dir)
+    gen = register[kennung].get("generation", 0)
+    register[kennung]["generation"] = (gen if isinstance(gen, int) else 0) + 1
+    speichere_register(basis.data_dir, register)
+    return {"dateien": anzahl, "erstellt": manifest.get("erstellt")}
+
+
+LIMIT_OPTIONEN = {
+    "max_dokumente": "max_documents",
+    "max_upload_mb": "max_upload_mb",
+    "speicher_mb": "speicher_mb",
+    "anfragen_pro_minute": "anfragen_pro_minute",
+}
+
+
 def _parser(basis: Settings) -> Any:
     import argparse
 
@@ -477,6 +753,18 @@ def _parser(basis: Settings) -> Any:
     sp = sub.add_parser("loeschen", help="gesperrten Mandanten mit allen Daten loeschen")
     sp.add_argument("kennung")
     sp.add_argument("--bestaetigen", required=True, help="die Kennung noch einmal")
+    sp = sub.add_parser("limits", help="Obergrenzen eines Mandanten oder (--standard) aller Mandanten; 0 entfernt")
+    sp.add_argument("kennung", nargs="?")
+    sp.add_argument("--standard", action="store_true", help="Standard-Limits fuer alle Mandanten")
+    for opt in LIMIT_OPTIONEN:
+        sp.add_argument("--" + opt.replace("_", "-"), dest=opt, type=int)
+    sp = sub.add_parser("sicherung", help="Sicherung eines Mandanten als tar.gz")
+    sp.add_argument("kennung")
+    sp.add_argument("--ziel", required=True)
+    sp = sub.add_parser("wiederherstellen", help="Sicherung in einen gesperrten Mandanten zurueckspielen")
+    sp.add_argument("kennung")
+    sp.add_argument("--quelle", required=True)
+    sp.add_argument("--bestaetigen", required=True, help="die Kennung noch einmal")
     sp = sub.add_parser("protokoll", help="Betreiberprotokoll anzeigen")
     sp.add_argument("--pruefen", action="store_true", help="nur die Hash-Kette pruefen")
     return p
@@ -495,6 +783,41 @@ def _cli_protokoll(basis: Settings, nur_pruefen: bool) -> int:
     return 0 if ok else 1
 
 
+def _cli_wartung(basis: Settings, args: Any) -> None:
+    from . import protokoll
+
+    kennung = args.kennung
+    if args.befehl == "limits":
+        if bool(args.standard) == bool(kennung):
+            raise MandantFehler("entweder eine Kennung oder --standard angeben")
+        werte = {ziel: getattr(args, opt) for opt, ziel in LIMIT_OPTIONEN.items() if getattr(args, opt) is not None}
+        if werte:
+            neu = limits_setzen(basis, None if args.standard else kennung, werte)
+            protokoll.betreiber(basis.data_dir, "limits", kennung or "(standard)", limits=neu)
+        elif args.standard:
+            neu = lade_standard_limits(basis.data_dir)
+        else:
+            rec = lade_register(basis.data_dir).get(pruefe_kennung(kennung))
+            if rec is None:
+                raise MandantFehler(f"Mandant {kennung!r} gibt es nicht")
+            neu = wirksame_limits(basis.data_dir, rec)
+        print(" ".join(f"{k}={v}" for k, v in sorted(neu.items())) or "keine Limits")
+        if werte.get("max_documents"):
+            print(
+                "Hinweis: Liegt der Verlauf ueber der neuen Hoechstzahl, loescht der naechste Upload die aeltesten Staende."
+            )
+    elif args.befehl == "sicherung":
+        info = sicherung(basis, kennung, Path(args.ziel))
+        protokoll.betreiber(basis.data_dir, "sicherung", kennung, **info)
+        print(f"Sicherung von {kennung}: {args.ziel} ({info['dateien']} Dateien, sha256 {info['sha256']})")
+    else:
+        if args.bestaetigen != kennung:
+            raise MandantFehler("--bestaetigen muss die Kennung wiederholen")
+        info = wiederherstellen(basis, kennung, Path(args.quelle))
+        protokoll.betreiber(basis.data_dir, "wiederherstellen", kennung, **info)
+        print(f"{kennung} wiederhergestellt ({info['dateien']} Dateien, Stand {info['erstellt']}). Danach entsperren.")
+
+
 def cli(argv: list[str], basis: Settings) -> int:
     """Betreiber-Kommandozeile. Jede Aktion landet im Betreiberprotokoll (Hash-Kette)."""
     import sys
@@ -507,12 +830,17 @@ def cli(argv: list[str], basis: Settings) -> int:
         if not basis.mandanten_modus == "mehrere" and args.befehl not in ("liste", "protokoll", "uebernehmen"):
             raise MandantFehler("nur mit ORGT_MANDANTEN_MODUS=mehrere")
         if args.befehl == "liste":
+            standard = lade_standard_limits(basis.data_dir)
             for k, rec in sorted(lade_register(basis.data_dir).items()):
-                print(f"{k}\t{rec['status']}\t{', '.join(rec['hosts'])}")
+                lim = wirksame_limits(basis.data_dir, rec, standard)
+                text = " ".join(f"{n}={v}" for n, v in sorted(lim.items()))
+                print(f"{k}\t{rec['status']}\t{', '.join(rec['hosts'])}" + (f"\t{text}" if text else ""))
             return 0
         if args.befehl == "protokoll":
             return _cli_protokoll(basis, args.pruefen)
-        if args.befehl == "anlegen":
+        if args.befehl in ("limits", "sicherung", "wiederherstellen"):
+            _cli_wartung(basis, args)
+        elif args.befehl == "anlegen":
             link = anlegen(basis, kennung, args.host)
             protokoll.betreiber(
                 basis.data_dir, "anlegen", kennung, hosts=lade_register(basis.data_dir)[kennung]["hosts"]

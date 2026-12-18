@@ -1090,3 +1090,11 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Cookie:** bei HTTPS `__Host-orgtool_session`, unter HTTPS zählt nur dieses
 - **Laufzeit:** Gesperrte oder gelöschte Mandanten schließen ihre Datenbankverbindung beim nächsten Abgleich des Registers; der Abgleich erkennt Änderungen an Zeitstempel und Inode
 - **Grenze:** Die Hash-Kette erkennt Änderungen einzelner Zeilen, nicht das Neuschreiben der ganzen Datei
+
+## D-101: W55 — Mandantenfähigkeit, Limits und Sicherung (2026-12-18, Kai: „merge ist durch - go“)
+
+- **Umfang:** Schritt 4 aus `docs/10-mandantenfaehigkeit.md`
+- **Limits** im Register je Mandant und als `standard_limits`: `max_documents`, `max_upload_mb` (Obergrenze dessen, was die Behörde einstellt; gekappt wird beim Lesen, ein angehobenes Limit macht den gespeicherten Wert wieder wirksam), `speicher_mb` (alle Dateien des Mandanten; Upload meldet „Speicher voll“, sonst HTTP 507), `anfragen_pro_minute` (alle Benutzer zusammen, nur `/api/`, festes Minutenfenster je Prozess, HTTP 429 mit `Retry-After`). `GET /api/settings` liefert `obergrenzen`; die Oberfläche begrenzt die Felder und zeigt einen Hinweis
+- **Sicherung** `mandant sicherung <kennung> --ziel` im laufenden Betrieb: Schnappschuss (Datenbank über die Backup-API von SQLite), `manifest.json` mit Kennung und SHA-256 je Datei, Archiv `0600`, nie ins Datenverzeichnis, nie überschreiben
+- **Wiederherstellung** nur in denselben, gesperrten Mandanten; Pfade, Dateitypen und Prüfsummen werden vor dem Austausch des Verzeichnisses geprüft. Danach steigt `generation` im Register
+- **Fehler gefunden und behoben:** Wurde ein Mandant gelöscht und mit derselben Kennung neu angelegt, ohne dass dazwischen eine Anfrage kam, nutzte ein laufender Prozess die alte, geöffnete Datenbank weiter (W54). Jetzt hat jeder Registereintrag eine eindeutige `instanz`; ändern sich `instanz` oder `generation`, wird die Datenbank neu geöffnet. Regressionstest `test_geloescht_und_neu_angelegt_ohne_anfrage_dazwischen`

@@ -3863,6 +3863,7 @@
           else el.value = s[key];
         }
       }
+      applyObergrenzen(s.obergrenzen || {});
       msg.textContent = "";
     } catch (err) {
       msg.className = "status err";
@@ -3872,6 +3873,26 @@
     $("#settings-form").querySelectorAll("input, select, button").forEach((el) => {
       el.disabled = !isAdmin;
     });
+  }
+
+  // Obergrenzen des Betreibers (D-101, nur bei mehreren Behoerden): Eingabefeld begrenzen + Hinweis
+  function applyObergrenzen(og) {
+    const felder = [
+      ["#st-max-upload-mb", "max_upload_mb", "st_og_upload"],
+      ["#st-max-documents", "max_documents", "st_og_documents"],
+    ];
+    const teile = [];
+    for (const [id, key, label] of felder) {
+      const el = $(id);
+      if (!el) continue;
+      if (!el.dataset.maxSchema) el.dataset.maxSchema = el.max;
+      const grenze = og[key];
+      el.max = grenze ? String(Math.min(Number(el.dataset.maxSchema), grenze)) : el.dataset.maxSchema;
+      if (grenze) teile.push(t(label).replace("{n}", String(grenze)));
+    }
+    const hint = $("#st-obergrenzen");
+    hint.hidden = teile.length === 0;
+    hint.textContent = teile.length ? `${t("st_og_hint")} ${teile.join(", ")}.` : "";
   }
 
   async function saveSettings(e) {

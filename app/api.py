@@ -24,7 +24,7 @@ from .config import Settings
 from .gvpl import gvpl_view
 from .layout import make_layout
 from .logsetup import get_logger
-from .mandanten import Mandant, mandant_der_anfrage
+from .mandanten import LIMITS, Mandant, mandant_der_anfrage
 from .metrics import compute_metrics, metrics_csv
 from .models import OrgDocument
 from .parsers import ParseError, parse_document, slugify
@@ -221,8 +221,11 @@ def meta(request: Request) -> dict[str, str]:
 @router.get("/settings")
 def get_settings_api(request: Request) -> dict[str, Any]:
     """Nur Nicht-Container-Einstellungen (exposed) - nie Secrets, nie host/port/data_dir/auth_*."""
-    settings = get_settings(request)
-    return {key: getattr(settings, key) for key in exposed_fields()}
+    mandant = get_mandant(request)
+    out: dict[str, Any] = {key: getattr(mandant.settings, key) for key in exposed_fields()}
+    # D-101: Obergrenzen des Betreibers (nur Modus "mehrere"), damit die Oberflaeche sie zeigen kann
+    out["obergrenzen"] = {ziel: mandant.limits[k] for k, ziel in LIMITS.items() if ziel and k in mandant.limits}
+    return out
 
 
 @router.patch("/settings")
@@ -245,6 +248,9 @@ def patch_settings(request: Request, payload: dict[str, Any]) -> dict[str, Any]:
         error = validate_value(key, value)
         if error:
             raise HTTPException(status_code=422, detail=error)
+        grenze = _obergrenze(request, key)
+        if grenze is not None and value > grenze:
+            raise HTTPException(status_code=422, detail=f"{key}: hoechstens {grenze} (Obergrenze des Betreibers)")
         updates[key] = value
     conn = get_conn(request)
     if request.query_params.get("dry_run") == "1":
@@ -491,9 +497,38 @@ def list_documents(request: Request) -> dict[str, Any]:
     return {"documents": [_summary(r, settings, protected) for r in db.list_documents(conn)]}
 
 
+def _obergrenze(request: Request, setting: str) -> int | None:
+    m = get_mandant(request)
+    return next((m.limits[k] for k, ziel in LIMITS.items() if ziel == setting and k in m.limits), None)
+
+
+def speicher_belegt(data_dir: str) -> int:
+    """Bytes aller Dateien des Mandanten (Datenbank, Uploads, Pseudonyme, Branding, Protokolle)."""
+    return sum(p.stat().st_size for p in Path(data_dir).rglob("*") if p.is_file())
+
+
+def speicher_frei(request: Request, zusatz: int) -> str | None:
+    """D-101: Meldung, wenn zusatz Bytes das Speicherlimit des Mandanten ueberschreiten, sonst None."""
+    m = get_mandant(request)
+    grenze = m.limits.get("speicher_mb")
+    if grenze is None:
+        return None
+    belegt = speicher_belegt(m.settings.data_dir)
+    if belegt + zusatz > grenze * 1024 * 1024:
+        return f"Speicher voll: {belegt / 1048576:.1f} von {grenze} MB belegt (Obergrenze des Betreibers)"
+    return None
+
+
+def _speichern(request: Request, data_dir: str, name: str, raw: bytes) -> storage.SavedFile:
+    meldung = speicher_frei(request, len(raw))
+    if meldung:
+        raise HTTPException(status_code=507, detail=meldung)
+    return storage.save_upload(data_dir, name, raw)
+
+
 def _store(request: Request, settings: Settings, name: str, raw: bytes, doc: OrgDocument) -> dict[str, Any]:
     """Quelldatei speichern und als Entwurf in den Verlauf eintragen."""
-    saved = storage.save_upload(settings.data_dir, name, raw)
+    saved = _speichern(request, settings.data_dir, name, raw)
     row = {
         "uuid": saved.uuid,
         "title": doc.title or name,
@@ -719,6 +754,10 @@ async def upload_documents(
                 )
                 errors.append({"filename": name, "error": public})
                 continue
+        voll = speicher_frei(request, len(raw))
+        if voll:
+            errors.append({"filename": name, "error": voll})
+            continue
         entry = _store(request, settings, name, raw, doc)
         if kiras_notes is not None:
             entry["kiras"] = {"notes": kiras_notes}  # D-86: Hinweise aus der Uebernahme
@@ -1115,7 +1154,7 @@ def pseudonymize_stored(request: Request, uuid: str) -> JSONResponse:
     raw = storage.load_raw(settings.data_dir, row["storage_path"])
     praw = pseudonymize_raw(row["filename"], raw, mapping, opts)
     name = storage.sanitize_filename(f"{row['filename']}-pseudonymisiert")
-    saved = storage.save_upload(settings.data_dir, name, praw)
+    saved = _speichern(request, settings.data_dir, name, praw)
     new_row = {
         "uuid": saved.uuid,
         "title": f"{doc.title or row['filename']} (pseudonymisiert)",
@@ -1197,7 +1236,7 @@ async def save_darstellung(request: Request, uuid: str) -> JSONResponse:
     stem, dot, ext = row["filename"].rpartition(".")
     base = (stem or row["filename"]).removesuffix("-darstellung")
     name = storage.sanitize_filename(f"{base}-darstellung.{ext}" if dot else f"{base}-darstellung")
-    saved = storage.save_upload(settings.data_dir, name, new_raw)
+    saved = _speichern(request, settings.data_dir, name, new_raw)
     suffix = " (Darstellung angepasst)"
     title = str(row.get("title") or doc.title or name)
     new_row = {
@@ -1261,7 +1300,7 @@ async def save_gvpl(request: Request, uuid: str) -> JSONResponse:
     stem, dot, ext = row["filename"].rpartition(".")
     base = (stem or row["filename"]).removesuffix("-gvpl")
     name = storage.sanitize_filename(f"{base}-gvpl.{ext}" if dot else f"{base}-gvpl")
-    saved = storage.save_upload(settings.data_dir, name, new_raw)
+    saved = _speichern(request, settings.data_dir, name, new_raw)
     suffix = " (Geschäftsverteilungsplan bearbeitet)"
     title = str(row.get("title") or doc.title or name)
     new_row = {
