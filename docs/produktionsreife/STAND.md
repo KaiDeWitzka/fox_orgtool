@@ -3,12 +3,13 @@
 Stand: 2026-12-18, `main` `fdca254` (seit v1.2.4 dazu W51, W52). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
 Trivy-Bericht; Versionierung nach SemVer, D-92). Image-Digest und Runtipi-Store `foxhole` trägt der
 Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidungen:
-`docs/entscheidungen.md` (bis D-99).
+`docs/entscheidungen.md` (bis D-100).
 
 ## Laufende Welle
 
-- **W53 Mandantenfähigkeit, Kern (D-99)**, Draft-PR. Danach Schritt 3 (Konten und Verwaltung)
-  aus `docs/10-mandantenfaehigkeit.md`, nur nach Go von Kai.
+- **W53 Mandantenfähigkeit, Kern (D-99)**, Draft-PR #137.
+- **W54 Konten und Protokolle (D-100)**, Draft-PR auf W53 aufgesetzt, erst nach #137 mergen.
+  Danach Schritt 4 (Einstellungen und Limits), nur nach Go von Kai.
 
 ## Offen
 
@@ -55,3 +56,4 @@ Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidun
 | W51   | Text-Export Wiki-Text und Markdown (D-97)                   | erledigt, #134                                      | `tests/test_textexport.py`, UI-DOM              |
 | W52   | Mandantenfähigkeit, Konzept (D-98)                          | erledigt, #135                                      | `docs/10-mandantenfaehigkeit.md`                |
 | W53   | Mandantenfähigkeit, Kern (D-99)                             | Draft-PR                                            | `tests/test_mandanten.py`                       |
+| W54   | Mandantenfähigkeit, Konten und Protokolle (D-100)           | Draft-PR                                            | `tests/test_mandanten_konten.py`, UI-DOM        |

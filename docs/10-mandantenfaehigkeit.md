@@ -1,6 +1,7 @@
 # Mandantenfähigkeit: Konzept
 
-Status: **Kern umgesetzt** (W53, D-99), weitere Schritte offen (Abschnitt 12). Konzept: D-98.
+Status: **Kern** (W53, D-99) **und Konten/Protokolle** (W54, D-100) umgesetzt, weitere Schritte
+offen (Abschnitt 12). Konzept: D-98.
 Diese Seite beschreibt, wie das
 orgtool mehrere Behörden in einem Betrieb bedienen soll, ohne dass eine Behörde Daten einer anderen
 sehen oder verändern kann. Sie ist die Grundlage für die Umsetzungswellen und für die Prüfung durch
@@ -260,7 +261,10 @@ Regeln für alle Wege:
   Groß- und Kleinschreibung, angehängter Port, abschließender Punkt.
 - **Guard-Tests:** kein app-weiter Zustand für Einstellungen oder Datenbank; Sitzungen und
   Drosselung sind an den Mandanten gebunden (Tests in `tests/test_mandanten.py`).
-- **Protokoll-Test:** keine Personennamen und Inhalte in den Protokollen.
+- **Protokoll-Tests:** keine Inhalte in den Protokollen, kein Einmal-Link im Betreiberprotokoll,
+  kein vertippter Name im Nutzungsprotokoll, Hash-Kette erkennt Ändern, Löschen und Einfügen
+  (`tests/test_mandanten_konten.py`). Das Nutzungsprotokoll enthält bewusst Kennung und
+  IP-Adresse der handelnden Person (Abschnitt 6.5, Datenschutz-Doku).
 - **Dieses Dokument** mit Bedrohungsmodell und Zuordnungstabelle, gepflegt bei jeder Änderung.
 - **Checkliste für einen Penetrationstest** (Umsetzungsschritt 6).
 - **Restrisiken** (Abschnitt 10) als Grundlage für die Entscheidung jeder beteiligten Behörde.
@@ -365,8 +369,10 @@ Wellennummern werden erst beim Start vergeben.
    übernehmen. Vorgezogen aus Schritt 3, weil die Trennung sonst nicht hielte: Benutzer und
    Sitzungen je Mandant, Drosselung je Mandant, kein Env-Admin im Modus `mehrere`, eine
    Grundform der Kommandozeile (`liste`, `anlegen`, `uebernehmen`, `sperren`, `entsperren`).
-3. **Konten und Verwaltung:** Cookie-Präfix `__Host-`, Einmal-Link für den ersten Administrator,
-   Löschen und Adressen ändern per Kommandozeile, Betreiberprotokoll, Nutzungsprotokoll.
+3. **Konten und Verwaltung** (erledigt, W54, D-100): Cookie-Präfix `__Host-`, Einmal-Link für
+   den ersten Administrator (ersetzt die Datei mit dem Startpasswort), Löschen und Adressen ändern
+   per Kommandozeile, Betreiberprotokoll und Nutzungsprotokoll mit Hash-Kette, Nutzungsprotokoll im
+   Tab Einstellungen. Das Nutzungsprotokoll gilt auch im Modus `einzeln`.
 4. **Einstellungen und Limits:** Obergrenzen des Betreibers, Einstellungen je Mandant, Drosselung
    und Speicherlimits je Mandant, Sicherung und Löschung.
 5. **Anmeldedienste:** OpenID Connect, OAuth 2.0, SAML und AD/LDAP, Gruppen auf Rollen,

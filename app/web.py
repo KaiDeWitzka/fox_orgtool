@@ -9,12 +9,12 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import api, api_v1, branding
+from . import api, api_v1, branding, protokoll
 from .auth import auth_middleware
 from .auth import router as auth_router
 from .config import Settings
 from .logsetup import get_logger
-from .mandanten import Mandanten, aufraeumen
+from .mandanten import Mandant, Mandanten, aufraeumen
 from .security import STATIC_HEADERS
 from .users import ensure_default_user
 
@@ -85,6 +85,38 @@ def _lifespan(mandanten: Mandanten) -> Callable[[FastAPI], AbstractAsyncContextM
     return lifespan
 
 
+# schreibende Endpunkte, die nichts speichern (Pruefen, Vorschau): nicht ins Nutzungsprotokoll
+OHNE_PROTOKOLL_ENDUNGEN = ("/check", "/format", "/vorschau", "/analyse")
+OHNE_PROTOKOLL = frozenset({"/api/login", "/api/logout", "/api/einrichten"})  # protokollieren selbst
+
+
+async def _nutzungsprotokoll_middleware(request: Request, call_next: _CallNext) -> Response:
+    """D-100: jede erfolgreiche schreibende Anfrage ins Nutzungsprotokoll des Mandanten.
+
+    Nur Methode, Pfad (mit Dokumentkennung), Status und Benutzer, nie Inhalte."""
+    response = await call_next(request)
+    pfad = request.url.path
+    if (
+        request.method in ("POST", "PUT", "PATCH", "DELETE")
+        and response.status_code < 400
+        and pfad not in OHNE_PROTOKOLL
+        and not pfad.endswith(OHNE_PROTOKOLL_ENDUNGEN)
+        and request.query_params.get("dry_run") != "1"
+        and isinstance(getattr(request.state, "mandant", None), Mandant)
+    ):
+        m: Mandant = request.state.mandant
+        protokoll.nutzung(
+            m.settings.data_dir,
+            "aenderung",
+            str(getattr(request.state, "user", "") or "-"),
+            tage=m.settings.retention_days,
+            methode=request.method,
+            pfad=pfad,
+            status=response.status_code,
+        )
+    return response
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     from .config import get_settings
 
@@ -107,6 +139,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.middleware("http")(auth_middleware(settings))
     app.middleware("http")(_csrf_origin_middleware)
+    app.middleware("http")(_nutzungsprotokoll_middleware)  # sieht den Benutzer aus der Auth
     app.middleware("http")(mandant_middleware(mandanten))  # vor Auth und CSRF: aeusserer Ring
 
     @app.middleware("http")
@@ -127,6 +160,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/login", include_in_schema=False)
     def login_page() -> FileResponse:
         return FileResponse(STATIC_DIR / "login.html")
+
+    @app.get("/einrichten", include_in_schema=False)
+    def einrichten_page() -> FileResponse:
+        """Einmal-Link (D-100): Seite zum Setzen des ersten Administrator-Passworts."""
+        return FileResponse(STATIC_DIR / "einrichten.html")
 
     @app.get("/help", include_in_schema=False)
     def help_de() -> HTMLResponse:

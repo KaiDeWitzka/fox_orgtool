@@ -1080,3 +1080,13 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Kommandozeile:** `python -m app mandant liste|anlegen|uebernehmen|sperren|entsperren`; das Startpasswort steht nur in der Datei im Mandantenverzeichnis
 - **Nachweis:** `tests/test_mandanten.py`, darunter ein Test über alle Routen mit Dokumentkennung (aus der Routenliste ermittelt, auch `/api/v1`). Gegenprobe: ohne Bindung der Sitzung an den Mandanten oder mit falscher Zuordnung der Adresse scheitern die Tests
 - **Offen (Schritt 3 ff.):** Betreiber- und Nutzungsprotokoll, Cookie-Präfix `__Host-`, Löschen eines Mandanten, Limits je Mandant, Anmeldedienste
+
+## D-100: W54 — Mandantenfähigkeit, Konten und Protokolle (2026-12-18, Kai: „go“)
+
+- **Umfang:** Schritt 3 aus `docs/10-mandantenfaehigkeit.md`
+- **Einmal-Link statt Startpasswort-Datei:** `mandant anlegen` legt den ersten Administrator ohne Passwort an und gibt `https://<adresse>/einrichten#<schluessel>` aus. Gespeichert ist nur der SHA-256 des Schlüssels in `einrichtung.json` (0600), gültig 72 Stunden, einmal nutzbar, ein Link je Mandant (`einladen` ersetzt ihn). Der Schlüssel steht im Fragment, geht also nicht in Server- oder Proxy-Logs; die Seite entfernt ihn aus der Adresszeile. Passwort beim Einrichten mindestens 12 Zeichen. Einlösen gedrosselt wie die Anmeldung, Vergleich in konstanter Zeit
+- **Betreiberprotokoll** im Datenverzeichnis, **Nutzungsprotokoll** je Mandant in Monatsdateien, beide als JSON Lines mit Hash-Kette. Das Nutzungsprotokoll erfasst Anmeldungen (Kennung, IP; unbekannte Namen als „(unbekannt)“), Abmeldungen, Einrichtung und jede erfolgreiche schreibende Anfrage (Methode, Pfad, Status, Kennung), generisch per Middleware, damit neue Endpunkte nicht vergessen werden; Prüfen und Vorschauen ausgenommen. Aufbewahrung wie die Stände. Gilt auch im Modus `einzeln`
+- **Kommandozeile:** zusätzlich `einladen`, `adressen`, `loeschen --bestaetigen <kennung>` (nur gesperrte Mandanten), `protokoll [--pruefen]`; Verwaltungsbefehle nur im Modus `mehrere`
+- **Cookie:** bei HTTPS `__Host-orgtool_session`, unter HTTPS zählt nur dieses
+- **Laufzeit:** Gesperrte oder gelöschte Mandanten schließen ihre Datenbankverbindung beim nächsten Abgleich des Registers; der Abgleich erkennt Änderungen an Zeitstempel und Inode
+- **Grenze:** Die Hash-Kette erkennt Änderungen einzelner Zeilen, nicht das Neuschreiben der ganzen Datei

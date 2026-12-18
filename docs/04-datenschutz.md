@@ -40,6 +40,14 @@
   automatisch, inklusive Originaldatei und Pseudonym-Mapping. Ausgenommen ist je Organigramm nur
   der **neueste freigegebene** Stand (D-48); er wird abgelöst, sobald ein neuerer freigegeben ist.
   Aufbewahrt wird damit nur, was als gültiger Stand gebraucht wird.
+- Nutzungsprotokoll (W54, D-100): Anmeldungen mit Kennung und IP-Adresse sowie schreibende
+  Anfragen mit Kennung, Methode, Pfad (mit Dokumentkennung) und Status, ohne Inhalte. Zweck:
+  Nachvollziehbarkeit und Erkennen von Missbrauch (Art. 32 DSGVO). Fehlgeschlagene Anmeldungen mit
+  unbekanntem Namen stehen als „(unbekannt)“ darin, weil im Namensfeld oft versehentlich ein
+  Passwort steht. Einsehen darf es nur der Administrator des eigenen Mandanten; aufbewahrt wird es
+  so lange wie die Stände (`ORGT_RETENTION_DAYS`), dann werden ganze Monatsdateien gelöscht. Im
+  Modus mit mehreren Behörden hat jede Behörde ihr eigenes Protokoll; der Betreiber führt ein
+  getrenntes Betreiberprotokoll ohne personenbezogene Inhalte
 - Datenlöschung: `DELETE /api/documents/{uuid}` entfernt DB-Eintrag und Originaldatei;
   Backups des Daten-Volumes liegen in der Verantwortung des Betreibers (siehe
   [Technikhandbuch](05-technikhandbuch.md), Abschnitt 6)

@@ -146,6 +146,17 @@ const makeWin = (url) => {
     if (u === "/api/users" && (!opts.method || opts.method === "GET"))
       return json({ users: [{ name: "admin", role: "admin" }] });
     if (u.startsWith("/api/users/") && opts.method === "DELETE") return json({ users: [] });
+    if (u === "/api/protokoll")
+      return json({
+        unversehrt: true,
+        aufbewahrung_tage: 90,
+        dateien: [],
+        eintraege: [
+          { zeit: "2026-12-18T10:00:00Z", aktion: "anmeldung", benutzer: "admin", ip: "127.0.0.1" },
+          { zeit: "2026-12-18T10:01:00Z", aktion: "aenderung", benutzer: "admin", methode: "POST", pfad: "/api/documents", status: 201 },
+          { zeit: "2026-12-18T10:02:00Z", aktion: "anmeldung", benutzer: "<img src=x onerror=alert(1)>", ip: "127.0.0.1" },
+        ],
+      });
     if (u === "/api/settings?dry_run=1" && opts.method === "PATCH")
       return json({ ok: true, dry_run: true, would_delete: 2, settings: { lang: "de", theme: "auto", max_upload_mb: 25, max_files_per_request: 20, retention_days: 90, max_documents: 20 } });
     if (u === "/api/settings" && opts.method === "PATCH") {
@@ -811,7 +822,15 @@ doc.querySelector("#user-add").click();
 await sleep(40);
 check("User anlegen postet /api/users", calls.some((c) => c.url === "/api/users" && c.method === "POST"));
 // --- Einstellungen-Formular (D-38, Vorbild fox_netmap) ---
-check("Settings-Formular mit 4 gruppierten Fieldsets (inkl. Pseudonymisieren, Erscheinungsbild) + Benutzer-Gruppe", doc.querySelectorAll("#settings-form .st-group").length === 4 && !!doc.querySelector("#settings-form #st-pseudonym") && !!doc.querySelector("#settings-form #st-branding") && doc.querySelectorAll('#tab-einstellungen > .st-group').length === 1);
+check("Settings-Formular mit 4 gruppierten Fieldsets (inkl. Pseudonymisieren, Erscheinungsbild) + Benutzer-Gruppe", doc.querySelectorAll("#settings-form .st-group").length === 4 && !!doc.querySelector("#settings-form #st-pseudonym") && !!doc.querySelector("#settings-form #st-branding") && doc.querySelectorAll('#tab-einstellungen > .st-group').length === 2);
+// --- Nutzungsprotokoll (D-100) ---
+{
+  const rows = [...doc.querySelectorAll("#protokoll-body tr")];
+  check("Nutzungsprotokoll: Gruppe sichtbar, Status unversehrt, Einträge als Zeilen", doc.querySelector("#protokoll-group").hidden === false && doc.querySelector("#protokoll-status").className.includes("ok") && rows.length === 3);
+  check("Nutzungsprotokoll: Aktion übersetzt, Änderung als Methode und Pfad", rows[0].children[2].textContent === "Anmeldung" && rows[1].children[2].textContent === "POST /api/documents");
+  check("Nutzungsprotokoll: Benutzername bleibt Text (kein Markup)", !doc.querySelector("#protokoll-body img") && rows[2].children[1].textContent.startsWith("<img"));
+  check("Nutzungsprotokoll: Download-Link auf JSON Lines", doc.querySelector("#protokoll-download").getAttribute("href") === "/api/protokoll?format=jsonl");
+}
 check("Settings-Formular gefuellt aus GET /api/settings", doc.querySelector("#st-retention-days").value === "90" && doc.querySelector("#st-theme").value === "auto" && doc.querySelector("#st-lang").value === "de");
 check("Settings: Pseudonym-Vorlage und Klartext-Ebene geladen, beschriftet", doc.querySelector("#st-pseudo-vorlage").value === "pseudonymisiert {n}" && doc.querySelector("#st-pseudo-klartext").value === "abteilung" && doc.querySelector("#st-pseudo-vorlage").closest("label").textContent.includes("Pseudonym") && doc.querySelectorAll("#st-pseudo-klartext option").length === 5);
 check("Settings-Formular fuer admin freigeschaltet", !doc.querySelector("#settings-save").disabled);

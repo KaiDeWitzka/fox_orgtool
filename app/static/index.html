@@ -674,6 +674,27 @@
           </div>
           </div>
         </fieldset>
+        <fieldset class="st-group" id="protokoll-group" hidden>
+          <legend data-i18n="st_g_protokoll">Nutzungsprotokoll</legend>
+          <p class="hint" data-i18n="protokoll_hint">Anmeldungen und Änderungen in Ihrer Behörde, mit Benutzer, Zeit und Adresse; keine Inhalte. Nur Administratoren sehen es.</p>
+          <p id="protokoll-status" class="status" role="status" aria-live="polite"></p>
+          <div class="table-wrap">
+            <table id="protokoll-table">
+              <caption class="visually-hidden" data-i18n="protokoll_caption">Die letzten Einträge, neueste zuerst</caption>
+              <thead>
+                <tr>
+                  <th data-i18n="protokoll_zeit">Zeit (UTC)</th>
+                  <th data-i18n="user_name">Benutzer</th>
+                  <th data-i18n="protokoll_aktion">Aktion</th>
+                </tr>
+              </thead>
+              <tbody id="protokoll-body"></tbody>
+            </table>
+          </div>
+          <div class="btn-row">
+            <a id="protokoll-download" class="btn" href="/api/protokoll?format=jsonl" download data-i18n="protokoll_download">Protokoll herunterladen (JSON Lines)</a>
+          </div>
+        </fieldset>
     </aside>
     <script src="/static/i18n.js"></script>
     <script src="/static/app.js"></script>

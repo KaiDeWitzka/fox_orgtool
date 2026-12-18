@@ -85,5 +85,9 @@ Bezug IT-Grundschutz: APP.3.1 (Webanwendungen), APP.3.2 (Webserver), ORP.4
 
 - Basic-Auth ohne TLS ist nur hinter einem TLS-terminierenden Reverse-Proxy sicher —
   lokal/loopback ist der Default ohne Auth vorgesehen
+- Betreiber- und Nutzungsprotokoll (W54) sind mit einer Hash-Kette gegen das Ändern einzelner
+  Zeilen geschützt, nicht gegen das Neuschreiben der ganzen Datei durch jemanden mit Zugriff auf
+  das Daten-Volume. Revisionssicher erst nach Abzug in ein anderes System (Technikhandbuch,
+  Abschnitt 3)
 - Login-Drosselung ist pro Prozess im Speicher (Neustart setzt zurück) — für interne
   Einzelinstanz akzeptabel; verteilte Instanzen hinter Proxy: Limit am Proxy setzen

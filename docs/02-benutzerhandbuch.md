@@ -37,6 +37,11 @@ Ein paar Begriffe kommen immer wieder vor:
 Nach 12 Stunden ohne neue Anmeldung und nach einem Neustart des Servers müssen Sie sich neu
 anmelden. **Abmelden** steht unten in der Seitenleiste.
 
+**Erster Zugang über einen Einmal-Link:** Betreibt ein Dienstleister das Tool für mehrere
+Behörden, bekommt die Verwaltung Ihrer Behörde einen Link, der auf `/einrichten#…` endet. Öffnen
+Sie ihn, legen Sie ein Passwort mit mindestens 12 Zeichen fest und melden Sie sich danach an. Der
+Link gilt 72 Stunden und nur einmal; danach stellt der Betreiber bei Bedarf einen neuen aus.
+
 ## 3. Die Oberfläche
 
 ![Die Oberfläche mit Seitenleiste links, Kopfzeile oben, der Karte im Layout Baum und der Detailansicht eines Referats rechts](screenshots/uebersicht.de.png)
@@ -418,6 +423,11 @@ Die **Einstellungen** darf nur die Verwaltung ändern. **Speichern** übernimmt 
   auf Kontrast geprüft; die Prüftabelle zeigt, was fehlt.
 - **Benutzer & Rollen:** Kennungen anlegen und löschen und ihre Rolle festlegen. Die letzte
   Verwaltungskennung lässt sich nicht löschen.
+- **Nutzungsprotokoll:** die letzten Anmeldungen und Änderungen in Ihrer Behörde mit Zeit,
+  Kennung und Aktion, darunter **Protokoll herunterladen** für alle aufbewahrten Einträge. Die
+  Statuszeile zeigt, ob das Protokoll unversehrt ist. Meldet sie eine gebrochene Kette, wurde die
+  Datei verändert: Informieren Sie die Informationssicherheit. Das Protokoll wird so lange
+  aufbewahrt wie die Stände (Aufbewahrungsfrist).
 
 Adresse, Anmeldung und Speicherort des Servers stellt die Technik ein; sie stehen hier nicht.
 
