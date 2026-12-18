@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de" data-theme="hell">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>fox_orgtool – Zugang einrichten</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/branding.css">
+</head>
+<body class="login-page">
+  <form id="einrichten-form" class="panel login-panel">
+    <h1><img class="brand-logo" src="/static/logo.svg" alt="" width="32" height="32">fox_orgtool</h1>
+    <p id="einrichten-intro" data-i18n="einrichten_intro">Legen Sie das Passwort für Ihren Administratorzugang fest. Der Link gilt nur einmal.</p>
+    <label for="einrichten-pass" data-i18n="einrichten_pass">Neues Passwort (mindestens 12 Zeichen)</label>
+    <input id="einrichten-pass" type="password" autocomplete="new-password" minlength="12" required>
+    <label for="einrichten-pass2" data-i18n="einrichten_pass2">Passwort wiederholen</label>
+    <input id="einrichten-pass2" type="password" autocomplete="new-password" minlength="12" required>
+    <button type="submit" class="btn primary" data-i18n="einrichten_btn">Passwort festlegen</button>
+    <p id="einrichten-msg" class="status" role="alert"></p>
+  </form>
+  <script src="/static/i18n.js"></script>
+  <script src="/static/einrichten.js"></script>
+</body>
+</html>

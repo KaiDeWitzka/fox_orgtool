@@ -105,8 +105,8 @@ because writing requests require a matching `Origin` (CSRF protection).
 ### Several authorities (tenants)
 
 With `ORGT_MANDANTEN_MODUS=mehrere` one container serves several authorities, strictly separated
-(concept, German: [multi-tenancy](10-mandantenfaehigkeit.md)). Status: core implemented; operator
-and usage logs, per-tenant limits and identity providers follow.
+(concept, German: [multi-tenancy](10-mandantenfaehigkeit.md)). Status: core, accounts and logs
+implemented; per-tenant limits and identity providers follow.
 
 - **The address determines the tenant:** each authority gets its own address, for example
   `amt-a.orgtool.example.org`. The tenant is taken from the `Host` header only;
@@ -121,7 +121,28 @@ and usage logs, per-tenant limits and identity providers follow.
 - **Settings** in the tab apply per tenant; the environment only provides the start values.
 - **Administration** via the command line (section 11). Register changes take effect without a
   restart.
+- **First administrator:** `anlegen` prints a one-time link `https://<address>/einrichten#…` (72
+  hours, usable once). Only its hash is stored. Give the link to the authority only; a new link
+  (`einladen`) invalidates the old one. The password must have at least 12 characters.
 - **Health check:** `/api/health` answers on every address.
+- **Session cookie:** on HTTPS with the prefix `__Host-` (`Secure` only, `Path=/`, no `Domain`); no
+  other address can set it. Behind a proxy, therefore pass `X-Forwarded-Proto: https`.
+
+### Logs
+
+- **Operator log** `ORGT_DATA_DIR/betreiber-protokoll.jsonl`: every command-line action
+  (`anlegen`, `einladen`, `adressen`, `sperren`, `entsperren`, `uebernehmen`, `loeschen`) with
+  time, tenant and addresses, never one-time links. `python -m app mandant protokoll [--pruefen]`.
+- **Usage log** per tenant `protokoll/nutzung-YYYY-MM.jsonl` in the tenant directory (in mode
+  `einzeln` in the data directory): sign-ins (with account and IP; unknown names as
+  "(unbekannt)"), sign-outs, set-up via the one-time link and every successful writing request
+  with method, path, status and account, no content. Checks and previews write nothing. The
+  authority's administrator sees it in the **Settings** tab and via
+  `GET /api/protokoll[?format=jsonl]`. Retention as for the versions (`ORGT_RETENTION_DAYS`, per
+  monthly file).
+- **Hash chain:** every line carries the hash of the previous line; changing, deleting or inserting
+  a line is detected when checking. Rewriting the whole file is not. For audit-proof storage,
+  regularly ship the files to another system (for example a SIEM).
 
 ## 4. Users, roles and sign-in
 
@@ -357,14 +378,20 @@ Tenants (operator only, mode `mehrere`):
 
 ```bash
 python -m app mandant liste                                   # id, status, addresses
-python -m app mandant anlegen amt-a --host amt-a.example.org  # new tenant, first administrator
+python -m app mandant anlegen amt-a --host amt-a.example.org  # new tenant, one-time link
+python -m app mandant einladen amt-a [--benutzer admin]       # new one-time link (old one expires)
+python -m app mandant adressen amt-a --host neu.example.org   # replace addresses
 python -m app mandant sperren amt-a                           # address answers with 404
 python -m app mandant entsperren amt-a
+python -m app mandant loeschen amt-a --bestaetigen amt-a      # locked only; all data gone
 python -m app mandant uebernehmen amt-a --host amt-a.example.org  # data from mode einzeln
+python -m app mandant protokoll [--pruefen]                   # operator log
 ```
 
-`anlegen` creates the administrator `ORGT_AUTH_USER` with a random password; the password is only
-in `mandanten/<id>/initial-admin-password.txt` (`0600`), not in the output. `uebernehmen` moves
+`anlegen` creates the administrator `ORGT_AUTH_USER` without a password and prints the one-time
+link (section 3). `loeschen` removes the register entry and the directory and writes the number of
+deleted files to the operator log; the operator deletes the tenant's backups after the agreed
+period. `uebernehmen` moves
 database, uploads, pseudonym mappings, branding and users from the data directory into the new
 tenant; stop the container first and start it afterwards with `ORGT_MANDANTEN_MODUS=mehrere`. An
 address is entered without a port.

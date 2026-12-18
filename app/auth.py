@@ -16,6 +16,7 @@ from fastapi import APIRouter, Request, Response
 from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
+from . import protokoll
 from .config import Settings
 from .mandanten import Mandant
 from .mandanten import mandant_der_anfrage as get_mandant
@@ -27,6 +28,19 @@ throttle = LoginThrottle()
 router = APIRouter()
 
 SESSION_COOKIE = "orgtool_session"
+# D-100: bei HTTPS mit Praefix __Host-: der Browser nimmt das Cookie nur mit Secure, Path=/ und ohne
+# Domain an. So kann keine andere Adresse (auch keine Subdomain eines anderen Mandanten) es setzen.
+SESSION_COOKIE_HTTPS = "__Host-orgtool_session"
+
+
+def _ist_https(request: Request) -> bool:
+    return request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
+
+
+def session_cookie_name(request: Request) -> str:
+    return SESSION_COOKIE_HTTPS if _ist_https(request) else SESSION_COOKIE
+
+
 SESSION_TTL = 12 * 3600
 MAX_SESSIONS = 200
 SESSIONS: dict[str, tuple[str, str, float]] = {}  # token -> (mandant, username, expires); D-99
@@ -44,6 +58,8 @@ PUBLIC_PATHS = (
     "/static/",
     "/favicon.ico",
     "/login",
+    "/einrichten",  # Einmal-Link fuer den ersten Administrator (D-100), prueft den Link selbst
+    "/api/einrichten",
     "/branding.css",
     "/branding/logo",
 )
@@ -140,20 +156,63 @@ def login(body: LoginRequest, request: Request) -> Response:
     role = verify_user(settings.data_dir, settings, body.username, body.password, env_admin=mandant.env_admin)
     if not role:
         throttle.register_failure(ip, key)
+        # unbekannte Namen nicht protokollieren: oft ein versehentlich ins Namensfeld getipptes Passwort
+        bekannt = body.username in load_users(settings.data_dir)
+        _protokoll(mandant, "anmeldung_fehlgeschlagen", body.username if bekannt else "(unbekannt)", ip)
         return JSONResponse({"detail": "anmeldung fehlgeschlagen"}, status_code=401)
     throttle.register_success(ip, key)
+    _protokoll(mandant, "anmeldung", body.username, ip)
     token = create_session(body.username, mandant.kennung)
     resp = JSONResponse({"ok": True, "user": body.username, "role": role})
-    secure = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
-    resp.set_cookie(SESSION_COOKIE, token, max_age=SESSION_TTL, httponly=True, samesite="lax", secure=secure, path="/")
+    secure = _ist_https(request)
+    resp.set_cookie(
+        session_cookie_name(request), token, max_age=SESSION_TTL, httponly=True, samesite="lax", secure=secure, path="/"
+    )
     return resp
+
+
+class EinrichtenRequest(BaseModel):
+    token: str = Field(min_length=20, max_length=128)
+    password: str = Field(max_length=1024)
+
+
+@router.post("/api/einrichten")
+def einrichten(body: EinrichtenRequest, request: Request) -> Response:
+    """Einmal-Link einloesen (D-100): Passwort des eingeladenen Administrators setzen.
+    Gedrosselt wie die Anmeldung; falscher, abgelaufener oder benutzter Link: 404."""
+    from .mandanten import einrichtung_einloesen
+
+    mandant = get_mandant(request)
+    ip = request.client.host if request.client else "?"
+    key = _throttle_key(mandant, "(einrichten)") if not mandant.env_admin else "(einrichten)"
+    if throttle.is_locked(ip, key):
+        return JSONResponse({"detail": "zu viele fehlgeschlagene Versuche, spaeter erneut"}, status_code=429)
+    if len(body.password) < 12:
+        return JSONResponse({"detail": "Passwort zu kurz (mindestens 12 Zeichen)"}, status_code=400)
+    benutzer = einrichtung_einloesen(mandant.settings.data_dir, body.token, body.password)
+    if benutzer is None:
+        throttle.register_failure(ip, key)
+        return JSONResponse({"detail": "Link ungueltig, abgelaufen oder schon benutzt"}, status_code=404)
+    throttle.register_success(ip, key)
+    _protokoll(mandant, "einrichtung", benutzer, ip)
+    return JSONResponse({"ok": True, "user": benutzer})
+
+
+def _protokoll(mandant: Mandant, aktion: str, benutzer: str, ip: str) -> None:
+    protokoll.nutzung(mandant.settings.data_dir, aktion, benutzer, tage=mandant.settings.retention_days, ip=ip)
 
 
 @router.post("/api/logout")
 def logout(request: Request) -> Response:
-    destroy_session(request.cookies.get(SESSION_COOKIE))
+    token = request.cookies.get(session_cookie_name(request))
+    mandant = get_mandant(request)
+    benutzer = is_valid_session(token, mandant.kennung)
+    if benutzer:
+        _protokoll(mandant, "abmeldung", benutzer, request.client.host if request.client else "?")
+    destroy_session(token)
     resp = JSONResponse({"ok": True})
     resp.delete_cookie(SESSION_COOKIE, path="/")
+    resp.delete_cookie(SESSION_COOKIE_HTTPS, path="/", secure=True)
     return resp
 
 
@@ -168,7 +227,7 @@ def auth_middleware(settings: Settings):
         user = "?"
         mandant = get_mandant(request)
         # 1) Session-Cookie (Web-UI nach Login), nur fuer den eigenen Mandanten gueltig
-        session_user = is_valid_session(request.cookies.get(SESSION_COOKIE), mandant.kennung)
+        session_user = is_valid_session(request.cookies.get(session_cookie_name(request)), mandant.kennung)
         if session_user:
             role = _role_of(mandant, session_user)
             if role:

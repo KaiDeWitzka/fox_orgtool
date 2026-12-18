@@ -171,7 +171,7 @@ class Mandanten:
         self._offen: dict[str, Mandant] = {}
         self._register: dict[str, dict[str, Any]] = {}
         self._hosts: dict[str, str] = {}
-        self._register_mtime: float | None = None
+        self._register_stand: tuple[int, int] | None = None
         Path(basis.data_dir).mkdir(parents=True, exist_ok=True)
         if not self.mehrere:
             self._offen[STANDARD] = self._oeffne_einzeln()
@@ -186,15 +186,21 @@ class Mandanten:
     def _lade_register_wenn_geaendert(self) -> None:
         p = register_pfad(self.basis.data_dir)
         try:
-            mtime = p.stat().st_mtime_ns
+            st = p.stat()
+            # speichere_register ersetzt die Datei atomar: neue Inode bei jeder Aenderung, auch
+            # wenn zwei Aenderungen in denselben Zeitstempel fallen
+            stand: tuple[int, int] | None = (st.st_mtime_ns, st.st_ino)
         except FileNotFoundError:
-            mtime = None
-        if mtime == self._register_mtime:
+            stand = None
+        if stand == self._register_stand:
             return
         reg = lade_register(self.basis.data_dir)
         self._register = reg
         self._hosts = {h: k for k, rec in reg.items() for h in rec["hosts"]}
-        self._register_mtime = mtime
+        self._register_stand = stand
+        # gesperrte oder geloeschte Mandanten schliessen (keine offene Datenbank auf geloeschte Dateien)
+        for kennung in [k for k in self._offen if reg.get(k, {}).get("status") != "aktiv"]:
+            self._offen.pop(kennung).conn.close()
 
     def _oeffne(self, kennung: str) -> Mandant:
         verzeichnis = mandant_verzeichnis(self.basis.data_dir, kennung)
@@ -302,20 +308,123 @@ def _eintragen(basis: str | Path, register: dict[str, dict[str, Any]], kennung: 
     return verzeichnis
 
 
-def anlegen(basis: Settings, kennung: str, hosts: list[str]) -> Path:
-    """Neuen Mandanten anlegen; der erste Administrator bekommt ein Zufallspasswort in
-    initial-admin-password.txt im Verzeichnis des Mandanten (0600). Rueckgabe: Pfad dieser Datei."""
-    from .users import INITIAL_PASSWORD_FILE, ensure_default_user
+EINRICHTUNG_DATEI = "einrichtung.json"
+EINRICHTUNG_STUNDEN = 72
 
+
+def anlegen(basis: Settings, kennung: str, hosts: list[str]) -> str:
+    """Neuen Mandanten anlegen. Der erste Administrator (ORGT_AUTH_USER) hat noch kein Passwort;
+    er setzt es ueber den Einmal-Link, den diese Funktion zurueckgibt (einladen)."""
     register = lade_register(basis.data_dir)
     norm = _pruefe_neu(register, kennung, hosts)
     verzeichnis = mandant_verzeichnis(basis.data_dir, kennung)
     if verzeichnis.exists() and any(verzeichnis.iterdir()):
         raise MandantFehler(f"Verzeichnis {verzeichnis} ist nicht leer")
     _eintragen(basis.data_dir, register, kennung, norm)
-    # ohne ORGT_AUTH_PASS: der Env-Admin gilt im Modus "mehrere" nie, jeder Mandant hat sein eigenes Passwort
-    ensure_default_user(verzeichnis, basis.model_copy(update={"auth_pass": ""}))
-    return verzeichnis / INITIAL_PASSWORD_FILE
+    return einladen(basis, kennung, basis.auth_user)
+
+
+def einladen(basis: Settings, kennung: str, benutzer: str) -> str:
+    """Einmal-Link fuer einen Administrator: legt das Konto ohne Passwort an (falls noch nicht
+    vorhanden) und speichert nur den Hash des Links, gueltig 72 Stunden, ein Link je Mandant.
+    Ein frueherer, noch nicht eingeloester Link wird damit ungueltig."""
+    import hashlib
+    import secrets
+    from datetime import UTC, datetime, timedelta
+
+    from .users import USERNAME_RE, load_users, save_users
+
+    register = lade_register(basis.data_dir)
+    rec = register.get(pruefe_kennung(kennung))
+    if rec is None:
+        raise MandantFehler(f"Mandant {kennung!r} gibt es nicht")
+    if not rec["hosts"]:
+        raise MandantFehler(f"Mandant {kennung!r} hat keine Adresse")
+    if not USERNAME_RE.fullmatch(benutzer):
+        raise MandantFehler(f"ungueltiger Benutzername {benutzer!r}")
+    verzeichnis = mandant_verzeichnis(basis.data_dir, kennung)
+    users = load_users(verzeichnis)
+    if benutzer not in users:
+        users[benutzer] = {"salt": "", "hash": "", "role": "admin"}  # ohne Passwort: Anmeldung unmoeglich
+        save_users(verzeichnis, users)
+    elif users[benutzer]["role"] != "admin":
+        raise MandantFehler(f"{benutzer!r} ist kein Administrator")
+    token = secrets.token_urlsafe(32)
+    bis = datetime.now(UTC) + timedelta(hours=EINRICHTUNG_STUNDEN)
+    daten = {
+        "benutzer": benutzer,
+        "hash": hashlib.sha256(token.encode()).hexdigest(),
+        "gueltig_bis": bis.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    pfad = verzeichnis / EINRICHTUNG_DATEI
+    fd = os.open(pfad, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        json.dump(daten, fh)
+    return f"https://{rec['hosts'][0]}/einrichten#{token}"
+
+
+def einrichtung_einloesen(data_dir: str | Path, token: str, passwort: str) -> str | None:
+    """Einmal-Link einloesen: Passwort setzen, Link loeschen. Rueckgabe: Benutzer oder None
+    (unbekannt, abgelaufen, schon benutzt). Vergleich in konstanter Zeit."""
+    import hashlib
+    import hmac
+    from datetime import UTC, datetime
+
+    from .users import hash_password, load_users, save_users
+
+    pfad = Path(data_dir) / EINRICHTUNG_DATEI
+    try:
+        daten = json.loads(pfad.read_text(encoding="utf-8"))
+    except FileNotFoundError, ValueError:
+        return None
+    soll = str(daten.get("hash", ""))
+    ist = hashlib.sha256(token.encode()).hexdigest()
+    if not soll or not hmac.compare_digest(soll, ist):
+        return None
+    if str(daten.get("gueltig_bis", "")) < datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"):
+        pfad.unlink(missing_ok=True)
+        return None
+    benutzer = str(daten.get("benutzer", ""))
+    users = load_users(data_dir)
+    if benutzer not in users:
+        return None
+    salt, digest = hash_password(passwort)
+    users[benutzer] = {**users[benutzer], "salt": salt, "hash": digest}
+    save_users(data_dir, users)
+    pfad.unlink(missing_ok=True)
+    return benutzer
+
+
+def adressen_setzen(basis: Settings, kennung: str, hosts: list[str]) -> list[str]:
+    register = lade_register(basis.data_dir)
+    if pruefe_kennung(kennung) not in register:
+        raise MandantFehler(f"Mandant {kennung!r} gibt es nicht")
+    ohne = {k: v for k, v in register.items() if k != kennung}
+    _pruefe_neu(ohne, kennung, hosts)
+    norm = [pruefe_host(h) for h in hosts]
+    register[kennung]["hosts"] = norm
+    speichere_register(basis.data_dir, register)
+    return norm
+
+
+def loeschen(basis: Settings, kennung: str) -> int:
+    """Mandanten mit allen Daten loeschen (Verzeichnis und Registereintrag). Nur fuer gesperrte
+    Mandanten, damit nicht waehrend der Nutzung geloescht wird. Rueckgabe: Anzahl geloeschter Dateien."""
+    import shutil
+
+    register = lade_register(basis.data_dir)
+    rec = register.get(pruefe_kennung(kennung))
+    if rec is None:
+        raise MandantFehler(f"Mandant {kennung!r} gibt es nicht")
+    if rec["status"] != "gesperrt":
+        raise MandantFehler(f"Mandant {kennung!r} erst sperren, dann loeschen")
+    verzeichnis = mandant_verzeichnis(basis.data_dir, kennung)
+    anzahl = sum(1 for p in verzeichnis.rglob("*") if p.is_file()) if verzeichnis.exists() else 0
+    del register[kennung]
+    speichere_register(basis.data_dir, register)  # zuerst austragen: Adresse sofort 404
+    if verzeichnis.exists():
+        shutil.rmtree(verzeichnis)
+    return anzahl
 
 
 def uebernehmen(basis: Settings, kennung: str, hosts: list[str]) -> list[str]:
@@ -346,39 +455,97 @@ def status_setzen(basis: Settings, kennung: str, status: str) -> None:
     speichere_register(basis.data_dir, register)
 
 
-def cli(argv: list[str], basis: Settings) -> int:
+def _parser(basis: Settings) -> Any:
     import argparse
-    import sys
 
     p = argparse.ArgumentParser(prog="python -m app mandant", description="Mandanten verwalten (Betreiber)")
     sub = p.add_subparsers(dest="befehl", required=True)
     sub.add_parser("liste", help="Mandanten mit Status und Adressen")
     for name, hilfe in (
-        ("anlegen", "neuen Mandanten anlegen, erster Administrator mit Zufallspasswort"),
+        ("anlegen", "neuen Mandanten anlegen, Einmal-Link fuer den ersten Administrator"),
         ("uebernehmen", "Daten aus dem Modus einzeln als Mandanten uebernehmen (Container gestoppt)"),
+        ("adressen", "Adressen eines Mandanten ersetzen"),
     ):
         sp = sub.add_parser(name, help=hilfe)
         sp.add_argument("kennung")
         sp.add_argument("--host", action="append", default=[], required=True, help="Adresse, mehrfach moeglich")
     for name in ("sperren", "entsperren"):
         sub.add_parser(name).add_argument("kennung")
-    args = p.parse_args(argv)
+    sp = sub.add_parser("einladen", help="neuer Einmal-Link fuer einen Administrator (72 Stunden)")
+    sp.add_argument("kennung")
+    sp.add_argument("--benutzer", default=basis.auth_user)
+    sp = sub.add_parser("loeschen", help="gesperrten Mandanten mit allen Daten loeschen")
+    sp.add_argument("kennung")
+    sp.add_argument("--bestaetigen", required=True, help="die Kennung noch einmal")
+    sp = sub.add_parser("protokoll", help="Betreiberprotokoll anzeigen")
+    sp.add_argument("--pruefen", action="store_true", help="nur die Hash-Kette pruefen")
+    return p
+
+
+def _cli_protokoll(basis: Settings, nur_pruefen: bool) -> int:
+    from . import protokoll
+
+    pfad = protokoll.betreiber_pfad(basis.data_dir)
+    ok, anzahl, fehler = protokoll.pruefen(pfad)
+    if not nur_pruefen:
+        for e in protokoll.lesen(pfad):
+            rest = {k: v for k, v in e.items() if k not in ("zeit", "aktion", "mandant", "hash", "vorher")}
+            print(f"{e.get('zeit')}\t{e.get('aktion')}\t{e.get('mandant')}\t{json.dumps(rest, ensure_ascii=False)}")
+    print(f"{anzahl} Eintraege, Hash-Kette " + ("unversehrt" if ok else f"gebrochen ab Zeile {fehler}"))
+    return 0 if ok else 1
+
+
+def cli(argv: list[str], basis: Settings) -> int:
+    """Betreiber-Kommandozeile. Jede Aktion landet im Betreiberprotokoll (Hash-Kette)."""
+    import sys
+
+    from . import protokoll
+
+    args = _parser(basis).parse_args(argv)
+    kennung = getattr(args, "kennung", "")
     try:
+        if not basis.mandanten_modus == "mehrere" and args.befehl not in ("liste", "protokoll", "uebernehmen"):
+            raise MandantFehler("nur mit ORGT_MANDANTEN_MODUS=mehrere")
         if args.befehl == "liste":
-            for kennung, rec in sorted(lade_register(basis.data_dir).items()):
-                print(f"{kennung}\t{rec['status']}\t{', '.join(rec['hosts'])}")
-        elif args.befehl == "anlegen":
-            datei = anlegen(basis, args.kennung, args.host)
-            print(f"Mandant {args.kennung} angelegt. Startpasswort des Administrators: {datei}")
+            for k, rec in sorted(lade_register(basis.data_dir).items()):
+                print(f"{k}\t{rec['status']}\t{', '.join(rec['hosts'])}")
+            return 0
+        if args.befehl == "protokoll":
+            return _cli_protokoll(basis, args.pruefen)
+        if args.befehl == "anlegen":
+            link = anlegen(basis, kennung, args.host)
+            protokoll.betreiber(
+                basis.data_dir, "anlegen", kennung, hosts=lade_register(basis.data_dir)[kennung]["hosts"]
+            )
+            print(f"Mandant {kennung} angelegt.")
+            print(f"Einmal-Link fuer {basis.auth_user} (72 Stunden, einmal nutzbar), nur an die Behoerde geben:")
+            print(link)
+        elif args.befehl == "einladen":
+            link = einladen(basis, kennung, args.benutzer)
+            protokoll.betreiber(basis.data_dir, "einladen", kennung, benutzer=args.benutzer)
+            print(f"Einmal-Link fuer {args.benutzer} (72 Stunden, einmal nutzbar), nur an die Behoerde geben:")
+            print(link)
         elif args.befehl == "uebernehmen":
-            verschoben = uebernehmen(basis, args.kennung, args.host)
-            print(f"Mandant {args.kennung} angelegt, uebernommen: {', '.join(verschoben)}")
+            verschoben = uebernehmen(basis, kennung, args.host)
+            protokoll.betreiber(basis.data_dir, "uebernehmen", kennung, eintraege=verschoben)
+            print(f"Mandant {kennung} angelegt, uebernommen: {', '.join(verschoben)}")
+        elif args.befehl == "adressen":
+            hosts = adressen_setzen(basis, kennung, args.host)
+            protokoll.betreiber(basis.data_dir, "adressen", kennung, hosts=hosts)
+            print(f"Mandant {kennung}: {', '.join(hosts)}")
+        elif args.befehl == "loeschen":
+            if args.bestaetigen != kennung:
+                raise MandantFehler("--bestaetigen muss die Kennung wiederholen")
+            anzahl = loeschen(basis, kennung)
+            protokoll.betreiber(basis.data_dir, "loeschen", kennung, dateien=anzahl)
+            print(f"Mandant {kennung} geloescht ({anzahl} Dateien).")
         else:
             status = "gesperrt" if args.befehl == "sperren" else "aktiv"
-            status_setzen(basis, args.kennung, status)
-            print(f"Mandant {args.kennung}: {status}")
+            status_setzen(basis, kennung, status)
+            protokoll.betreiber(basis.data_dir, args.befehl, kennung)
+            print(f"Mandant {kennung}: {status}")
     except MandantFehler as exc:
         print(f"Fehler: {exc}", file=sys.stderr)
         return 2
-    log.info("Betreiber: mandant %s %s", args.befehl, getattr(args, "kennung", ""))
+    log.info("Betreiber: mandant %s %s", args.befehl, kennung)
     return 0

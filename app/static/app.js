@@ -3972,6 +3972,37 @@
       status.className = "status err";
       status.textContent = String(err.message || err);
     }
+    await loadProtokoll();
+  }
+
+  // Nutzungsprotokoll des eigenen Mandanten (D-100), nur fuer Administratoren
+  async function loadProtokoll() {
+    const group = $("#protokoll-group");
+    const status = $("#protokoll-status");
+    const body = $("#protokoll-body");
+    body.replaceChildren();
+    try {
+      const r = await apiJson("/api/protokoll");
+      group.hidden = false;
+      status.className = r.unversehrt ? "status ok" : "status err";
+      status.textContent = t(r.unversehrt ? "protokoll_unversehrt" : "protokoll_gebrochen").replace(
+        "{n}",
+        String(r.aufbewahrung_tage),
+      );
+      for (const e of (r.eintraege || []).slice(0, 20)) {
+        const tr = document.createElement("tr");
+        const tdZ = document.createElement("td");
+        tdZ.textContent = String(e.zeit || "").replace("T", " ").replace("Z", "");
+        const tdB = document.createElement("td");
+        tdB.textContent = e.benutzer || "";
+        const tdA = document.createElement("td");
+        tdA.textContent = e.aktion === "aenderung" ? `${e.methode} ${e.pfad}` : t("prot_" + e.aktion);
+        tr.append(tdZ, tdB, tdA);
+        body.appendChild(tr);
+      }
+    } catch {
+      group.hidden = true; // kein Admin oder Anmeldung aus: nichts anzeigen
+    }
   }
 
   async function addUser() {

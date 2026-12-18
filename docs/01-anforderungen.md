@@ -244,3 +244,9 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Modus `mehrere`: Mandant aus der Adresse, Verzeichnis und Datenbank je Mandant
 - Benutzer, Sitzungen und Einstellungen je Mandant; Kommandozeile für den Betreiber
 - Isolationstests über alle Routen
+
+## Welle 54 (W54) — Mandantenfähigkeit, Konten und Protokolle (D-100)
+
+- Einmal-Link für den ersten Administrator, Seite `/einrichten`
+- Betreiberprotokoll und Nutzungsprotokoll mit Hash-Kette, Nutzungsprotokoll im Tab Einstellungen
+- Mandanten löschen und Adressen ändern per Kommandozeile; Sitzungscookie `__Host-` bei HTTPS

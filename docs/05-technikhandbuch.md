@@ -107,8 +107,8 @@ unverändert weitergeben, weil schreibende Anfragen einen passenden `Origin` ver
 ### Mehrere Behörden (Mandanten)
 
 Mit `ORGT_MANDANTEN_MODUS=mehrere` bedient ein Container mehrere Behörden, strikt getrennt
-(Konzept: [Mandantenfähigkeit](10-mandantenfaehigkeit.md)). Stand: Kern umgesetzt; Betreiber- und
-Nutzungsprotokoll, Limits je Mandant und Anmeldedienste folgen.
+(Konzept: [Mandantenfähigkeit](10-mandantenfaehigkeit.md)). Stand: Kern, Konten und Protokolle
+umgesetzt; Limits je Mandant und Anmeldedienste folgen.
 
 - **Adresse bestimmt den Mandanten:** Jede Behörde bekommt eine eigene Adresse, etwa
   `amt-a.orgtool.example.org`. Der Mandant ergibt sich nur aus dem `Host`-Header;
@@ -123,7 +123,30 @@ Nutzungsprotokoll, Limits je Mandant und Anmeldedienste folgen.
 - **Einstellungen** im Tab gelten je Mandant; die Umgebung liefert nur die Startwerte.
 - **Verwaltung** über die Kommandozeile (Abschnitt 11). Änderungen am Register wirken ohne
   Neustart.
+- **Erster Administrator:** `anlegen` gibt einen Einmal-Link `https://<adresse>/einrichten#…` aus
+  (72 Stunden, einmal nutzbar). Gespeichert ist nur sein Hash. Den Link nur an die Behörde geben;
+  ein neuer Link (`einladen`) macht den alten ungültig. Das Passwort muss mindestens 12 Zeichen
+  haben.
 - **Healthcheck:** `/api/health` antwortet auf jeder Adresse.
+- **Sitzungscookie:** bei HTTPS mit dem Präfix `__Host-` (nur `Secure`, `Path=/`, ohne `Domain`);
+  keine andere Adresse kann es setzen. Hinter einem Proxy deshalb `X-Forwarded-Proto: https`
+  weitergeben.
+
+### Protokolle
+
+- **Betreiberprotokoll** `ORGT_DATA_DIR/betreiber-protokoll.jsonl`: jede Aktion der Kommandozeile
+  (`anlegen`, `einladen`, `adressen`, `sperren`, `entsperren`, `uebernehmen`, `loeschen`) mit
+  Zeit, Mandant und Adressen, nie Einmal-Links. `python -m app mandant protokoll [--pruefen]`.
+- **Nutzungsprotokoll** je Mandant `protokoll/nutzung-JJJJ-MM.jsonl` im Mandantenverzeichnis (im
+  Modus `einzeln` im Datenverzeichnis): Anmeldungen (mit Kennung und IP; unbekannte Namen als
+  „(unbekannt)“), Abmeldungen, Einrichtung über den Einmal-Link und jede erfolgreiche schreibende
+  Anfrage mit Methode, Pfad, Status und Kennung, ohne Inhalte. Prüfen und Vorschauen schreiben
+  nichts. Der Behördenadministrator sieht es im Tab **Einstellungen** und über
+  `GET /api/protokoll[?format=jsonl]`. Aufbewahrung wie die Stände (`ORGT_RETENTION_DAYS`, je
+  Monatsdatei).
+- **Hash-Kette:** Jede Zeile trägt den Hash der Vorzeile; Ändern, Löschen oder Einfügen einer Zeile
+  fällt beim Prüfen auf. Wer die ganze Datei neu schreibt, fällt nicht auf. Für Revisionssicherheit
+  die Dateien regelmäßig in ein anderes System (etwa ein SIEM) abziehen.
 
 ## 4. Benutzer, Rollen und Anmeldung
 
@@ -361,14 +384,20 @@ Mandanten (nur Betreiber, Modus `mehrere`):
 
 ```bash
 python -m app mandant liste                                   # Kennung, Status, Adressen
-python -m app mandant anlegen amt-a --host amt-a.example.org  # neuer Mandant, erster Administrator
+python -m app mandant anlegen amt-a --host amt-a.example.org  # neuer Mandant, Einmal-Link
+python -m app mandant einladen amt-a [--benutzer admin]       # neuer Einmal-Link (alter verfällt)
+python -m app mandant adressen amt-a --host neu.example.org   # Adressen ersetzen
 python -m app mandant sperren amt-a                           # Adresse antwortet mit 404
 python -m app mandant entsperren amt-a
+python -m app mandant loeschen amt-a --bestaetigen amt-a      # nur gesperrt; alle Daten weg
 python -m app mandant uebernehmen amt-a --host amt-a.example.org  # Daten aus dem Modus einzeln
+python -m app mandant protokoll [--pruefen]                   # Betreiberprotokoll
 ```
 
-`anlegen` legt den Administrator `ORGT_AUTH_USER` mit Zufallspasswort an; das Passwort steht nur in
-`mandanten/<kennung>/initial-admin-password.txt` (`0600`), nicht in der Ausgabe. `uebernehmen`
+`anlegen` legt den Administrator `ORGT_AUTH_USER` ohne Passwort an und gibt den Einmal-Link aus
+(Abschnitt 3). `loeschen` entfernt Registereintrag und Verzeichnis und schreibt die Zahl der
+gelöschten Dateien ins Betreiberprotokoll; Sicherungen des Mandanten löscht der Betreiber nach
+der vereinbarten Frist selbst. `uebernehmen`
 verschiebt Datenbank, Uploads, Pseudonym-Zuordnungen, Branding und Benutzer aus dem
 Datenverzeichnis in den neuen Mandanten; den Container vorher stoppen und danach mit
 `ORGT_MANDANTEN_MODUS=mehrere` starten. Eine Adresse wird ohne Port eingetragen.

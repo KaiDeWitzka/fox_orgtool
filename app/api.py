@@ -18,7 +18,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
-from . import __version__, branding, darstellung, db, editor, gvpl_edit, storage
+from . import __version__, branding, darstellung, db, editor, gvpl_edit, protokoll, storage
 from .compare import compare_documents, diff_marks
 from .config import Settings
 from .gvpl import gvpl_view
@@ -449,6 +449,36 @@ def delete_user_ep(request: Request, name: str) -> dict[str, object]:
     del users[name]
     save_users(settings.data_dir, users)
     return {"users": public_user_list(users)}
+
+
+@router.get("/protokoll", response_model=None)
+def nutzungsprotokoll(request: Request, format: str = Query("json")) -> dict[str, Any] | Response:
+    """D-100: Nutzungsprotokoll des eigenen Mandanten (admin only). json: die letzten 200 Eintraege
+    und je Monatsdatei, ob die Hash-Kette unversehrt ist; jsonl: alle aufbewahrten Zeilen."""
+    require_role(request, "admin")
+    data_dir = get_settings(request).data_dir
+    dateien = protokoll.nutzung_dateien(data_dir)
+    if format == "jsonl":
+        roh = b"".join(p.read_bytes() for p in dateien)
+        return Response(
+            roh,
+            media_type="application/jsonl; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="nutzungsprotokoll.jsonl"'},
+        )
+    if format != "json":
+        raise HTTPException(status_code=400, detail="format: json oder jsonl")
+    pruefung = []
+    eintraege: list[dict[str, Any]] = []
+    for p in dateien:
+        ok, anzahl, fehler = protokoll.pruefen(p)
+        pruefung.append({"datei": p.name, "unversehrt": ok, "eintraege": anzahl, "erste_fehlerhafte_zeile": fehler})
+        eintraege.extend(protokoll.lesen(p))
+    return {
+        "unversehrt": all(x["unversehrt"] for x in pruefung),
+        "dateien": pruefung,
+        "eintraege": [{k: v for k, v in e.items() if k not in ("hash", "vorher")} for e in eintraege[-200:]][::-1],
+        "aufbewahrung_tage": get_settings(request).retention_days,
+    }
 
 
 @router.get("/documents")

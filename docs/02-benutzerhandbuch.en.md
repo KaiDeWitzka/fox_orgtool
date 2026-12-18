@@ -35,6 +35,11 @@ A few terms come up again and again:
 You have to sign in again after 12 hours and after the server has been restarted. **Log out** is
 at the bottom of the sidebar.
 
+**First access via a one-time link:** if a service provider runs the tool for several
+authorities, your authority's administration receives a link ending in `/einrichten#…`. Open it,
+set a password of at least 12 characters and then sign in. The link is valid for 72 hours and
+only once; the operator issues a new one if needed.
+
 ## 3. The user interface
 
 ![The user interface with the sidebar on the left, the header at the top, the map in the Tree layout and the details of a division on the right](screenshots/uebersicht.en.png)
@@ -403,6 +408,10 @@ Only administrators may change the **Settings**. **Save** applies all groups.
   it is applied; the check table shows what is missing.
 - **Users & roles:** create and delete accounts and set their role. The last administrator account
   cannot be deleted.
+- **Usage log:** the latest sign-ins and changes in your authority with time, account and action,
+  and **Download log** for all retained entries below. The status line shows whether the log is
+  intact. If it reports a broken chain, the file was changed: inform information security. The log
+  is kept as long as the versions (retention period).
 
 The server's address, sign-in and storage location are set by the IT staff; they are not shown
 here.

@@ -4,11 +4,14 @@
 
 ### Neu
 
+- Mandantenfähigkeit, Konten und Protokolle (W54, D-100): Einmal-Link `/einrichten` für den ersten Administrator eines Mandanten (72 Stunden, einmal nutzbar) statt einer Datei mit Startpasswort; Betreiberprotokoll und Nutzungsprotokoll je Mandant mit Hash-Kette; Nutzungsprotokoll im Tab **Einstellungen** und über `GET /api/protokoll` (nur Administratoren, auch im Modus `einzeln`); `python -m app mandant einladen|adressen|loeschen|protokoll`; Sitzungscookie bei HTTPS mit Präfix `__Host-`
+- Tests: `tests/test_mandanten_konten.py`, UI-DOM (Nutzungsprotokoll)
 - Mandantenfähigkeit, Kern (W53, D-99): Mit `ORGT_MANDANTEN_MODUS=mehrere` bedient ein Container mehrere Behörden. Die Adresse (`Host`) bestimmt den Mandanten; jeder hat ein eigenes Verzeichnis mit Datenbank, Uploads, Pseudonym-Zuordnungen, Branding, Benutzern, Sitzungen und Einstellungen. Unbekannte und gesperrte Adressen bekommen 404. Verwaltung per `python -m app mandant liste|anlegen|uebernehmen|sperren|entsperren`. Standard bleibt `einzeln` mit unverändertem Verhalten
 - Tests: `tests/test_mandanten.py` (Isolation über alle Routen mit Dokumentkennung, Sitzung, Basic Auth, Host-Varianten, Register, Kommandozeile, Guard)
 
 ### Doku
 
+- Benutzerhandbuch de/en (Einmal-Link, Nutzungsprotokoll), Technikhandbuch de/en (Protokolle, Kommandozeile), Datenschutz (Nutzungsprotokoll), Sicherheit (Grenze der Hash-Kette)
 - Technikhandbuch de/en: Abschnitt „Mehrere Behörden (Mandanten)“, Einstellung `ORGT_MANDANTEN_MODUS`, Kommandozeile `mandant`; Konzept `10-mandantenfaehigkeit.md` mit Stand und Abweichungen
 
 ### Sicherheit

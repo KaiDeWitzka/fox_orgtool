@@ -302,7 +302,8 @@ def test_dateirechte(zwei) -> None:
     assert stat.S_IMODE(mm.register_pfad(basis.data_dir).stat().st_mode) == 0o600
     v = mm.mandant_verzeichnis(basis.data_dir, "amt-a")
     assert stat.S_IMODE(v.stat().st_mode) == 0o700
-    assert stat.S_IMODE((v / "initial-admin-password.txt").stat().st_mode) == 0o600
+    assert stat.S_IMODE((v / "einrichtung.json").stat().st_mode) == 0o600
+    assert stat.S_IMODE((v / "users.json").stat().st_mode) == 0o600
 
 
 # --- Kommandozeile -----------------------------------------------------------------------------------
@@ -311,11 +312,9 @@ def test_dateirechte(zwei) -> None:
 def test_cli_anlegen_liste_sperren(tmp_path: Path, capsys) -> None:
     basis = _basis(tmp_path)
     assert mm.cli(["anlegen", "amt-a", "--host", HOST_A], basis) == 0
-    pw = mm.mandant_verzeichnis(basis.data_dir, "amt-a") / "initial-admin-password.txt"
-    assert pw.exists()
     out = capsys.readouterr().out
-    assert str(pw) in out
-    assert pw.read_text(encoding="utf-8").split("Passwort: ")[1].strip() not in out  # Passwort nie ausgeben
+    assert f"https://{HOST_A}/einrichten#" in out  # Einmal-Link statt Passwortdatei (W54)
+    assert not (mm.mandant_verzeichnis(basis.data_dir, "amt-a") / "initial-admin-password.txt").exists()
     assert mm.cli(["sperren", "amt-a"], basis) == 0
     assert mm.cli(["liste"], basis) == 0
     assert capsys.readouterr().out.strip().endswith(f"amt-a\tgesperrt\t{HOST_A}")
