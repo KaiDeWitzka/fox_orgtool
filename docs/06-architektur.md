@@ -82,6 +82,7 @@ Container-Härtung, Scans.
 
 ## Erweiterungspunkte (nächste Wellen)
 
+- Mehrere Behörden in einem Betrieb: Konzept in [Mandantenfähigkeit](10-mandantenfaehigkeit.md) (D-98), noch nicht umgesetzt
 - Layouts: Sunburst/Treemap (`app/layout.py` um weitere `*_layout`-Funktionen)
 - Berichte/Diff/Metriken: neue Module neben `parsers.py`, gleiche `OrgDocument`-Basis
 - PDF/A + Pseudonymisierung (W6), versionierte API `/api/v1` (W7), Benutzer/Rollen +
