@@ -165,7 +165,7 @@ const makeWin = (url) => {
       return json({ ok: true, settings: { lang: b.lang, theme: b.theme, max_upload_mb: b.max_upload_mb, max_files_per_request: b.max_files_per_request, retention_days: b.retention_days, max_documents: b.max_documents } });
     }
     if (u === "/api/settings" && (!opts.method || opts.method === "GET"))
-      return json({ lang: "de", theme: "auto", max_upload_mb: 25, max_files_per_request: 20, retention_days: 90, max_documents: 20, brand_map: true, brand_export: false, pseudonym_vorlage: "pseudonymisiert {n}", pseudonym_klartext_bis: "abteilung" });
+      return json({ lang: "de", theme: "auto", max_upload_mb: 25, max_files_per_request: 20, retention_days: 90, max_documents: 20, brand_map: true, brand_export: false, pseudonym_vorlage: "pseudonymisiert {n}", pseudonym_klartext_bis: "abteilung", obergrenzen: { max_upload_mb: 30, max_documents: 50 } });
     // Branding-Profil (W25, D-69)
     const brandView = () => ({
       active: !!w.__brandProfile,
@@ -830,6 +830,8 @@ check("Settings-Formular mit 4 gruppierten Fieldsets (inkl. Pseudonymisieren, Er
   check("Nutzungsprotokoll: Aktion übersetzt, Änderung als Methode und Pfad", rows[0].children[2].textContent === "Anmeldung" && rows[1].children[2].textContent === "POST /api/documents");
   check("Nutzungsprotokoll: Benutzername bleibt Text (kein Markup)", !doc.querySelector("#protokoll-body img") && rows[2].children[1].textContent.startsWith("<img"));
   check("Nutzungsprotokoll: Download-Link auf JSON Lines", doc.querySelector("#protokoll-download").getAttribute("href") === "/api/protokoll?format=jsonl");
+  // Obergrenzen des Betreibers (D-101)
+  check("Obergrenzen: Eingabefelder begrenzt, Hinweis sichtbar", doc.querySelector("#st-max-upload-mb").max === "30" && doc.querySelector("#st-max-documents").max === "50" && doc.querySelector("#st-max-files").max === "20" && doc.querySelector("#st-obergrenzen").hidden === false && doc.querySelector("#st-obergrenzen").textContent.includes("30 MB"));
 }
 check("Settings-Formular gefuellt aus GET /api/settings", doc.querySelector("#st-retention-days").value === "90" && doc.querySelector("#st-theme").value === "auto" && doc.querySelector("#st-lang").value === "de");
 check("Settings: Pseudonym-Vorlage und Klartext-Ebene geladen, beschriftet", doc.querySelector("#st-pseudo-vorlage").value === "pseudonymisiert {n}" && doc.querySelector("#st-pseudo-klartext").value === "abteilung" && doc.querySelector("#st-pseudo-vorlage").closest("label").textContent.includes("Pseudonym") && doc.querySelectorAll("#st-pseudo-klartext option").length === 5);

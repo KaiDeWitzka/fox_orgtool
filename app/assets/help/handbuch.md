@@ -412,7 +412,9 @@ Die **Einstellungen** darf nur die Verwaltung ändern. **Speichern** übernimmt 
 - **Allgemein:** Farbthema (automatisch, hell, dunkel) und Sprache (Deutsch, Englisch).
 - **Daten & Limits:** Größe und Zahl der Dateien je Upload, Aufbewahrungsfrist und Höchstzahl der
   Stände. Löscht eine kleinere Frist oder Höchstzahl sofort Stände, fragt die App vorher mit der
-  Anzahl nach.
+  Anzahl nach. Betreibt ein Dienstleister das Tool für mehrere Behörden, kann er Obergrenzen
+  setzen; sie stehen dann unter den Feldern. Ist der Speicher Ihrer Behörde voll, meldet der
+  Upload **Speicher voll**; löschen Sie alte Stände oder fragen Sie den Betreiber.
 - **Pseudonymisieren:** die Vorlage für Pseudonyme (`Person {n}`; `{n}` ist die laufende Nummer,
   ohne `{n}` heißen alle gleich) und **Im Klartext lassen**: niemanden (Standard) oder
   Leitungsposten bis zu einer Ebene. Persönliche Referent:innen, Sekretariate, Stäbe und

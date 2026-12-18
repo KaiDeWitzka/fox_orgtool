@@ -108,7 +108,7 @@ unverändert weitergeben, weil schreibende Anfragen einen passenden `Origin` ver
 
 Mit `ORGT_MANDANTEN_MODUS=mehrere` bedient ein Container mehrere Behörden, strikt getrennt
 (Konzept: [Mandantenfähigkeit](10-mandantenfaehigkeit.md)). Stand: Kern, Konten und Protokolle
-umgesetzt; Limits je Mandant und Anmeldedienste folgen.
+umgesetzt, ebenso Limits und Sicherung je Mandant; Anmeldedienste folgen.
 
 - **Adresse bestimmt den Mandanten:** Jede Behörde bekommt eine eigene Adresse, etwa
   `amt-a.orgtool.example.org`. Der Mandant ergibt sich nur aus dem `Host`-Header;
@@ -202,6 +202,13 @@ Test (`tests/test_no_real_data.py`) und gitleaks prüfen das in der CI.
   setzen, Container starten.
 - Die Sicherung enthält Personendaten und Passwort-Hashes; sie gehört an einen entsprechend
   geschützten Ort.
+- **Mehrere Behörden:** je Mandant `python -m app mandant sicherung <kennung> --ziel <datei.tar.gz>`
+  im laufenden Betrieb. Das Archiv (`0600`) enthält `manifest.json` mit Kennung, Zeitpunkt und
+  SHA-256 je Datei. Zurückspielen nur in denselben, gesperrten Mandanten:
+  `sperren`, `wiederherstellen <kennung> --quelle <datei> --bestaetigen <kennung>`, `entsperren`.
+  Geprüft werden Kennung, jeder Pfad (keine absoluten Pfade, kein `..`, keine Links) und jede
+  Prüfsumme, erst dann wird das Verzeichnis ausgetauscht. Das Archiv taugt auch als Export, wenn
+  eine Behörde den Betreiber wechselt.
 
 ## 7. Aktualisieren
 
@@ -392,7 +399,19 @@ python -m app mandant entsperren amt-a
 python -m app mandant loeschen amt-a --bestaetigen amt-a      # nur gesperrt; alle Daten weg
 python -m app mandant uebernehmen amt-a --host amt-a.example.org  # Daten aus dem Modus einzeln
 python -m app mandant protokoll [--pruefen]                   # Betreiberprotokoll
+python -m app mandant limits amt-a --speicher-mb 500 --anfragen-pro-minute 600  # Obergrenzen
+python -m app mandant limits --standard --max-dokumente 50    # Standard für alle Mandanten
+python -m app mandant sicherung amt-a --ziel /sicherung/amt-a.tar.gz
+python -m app mandant wiederherstellen amt-a --quelle /sicherung/amt-a.tar.gz --bestaetigen amt-a
 ```
+
+**Limits** (`limits`, `0` entfernt eines): `--max-dokumente` und `--max-upload-mb` begrenzen, was
+die Behörde im Tab Einstellungen höchstens wählen kann (ein höherer gespeicherter Wert wird
+gekappt und gilt wieder, wenn die Grenze steigt; liegt der Verlauf über einer gesenkten
+Höchstzahl, löscht der nächste Upload die ältesten Stände). `--speicher-mb` begrenzt alle Dateien
+des Mandanten (Speichern scheitert dann mit „Speicher voll“, HTTP 507). `--anfragen-pro-minute`
+begrenzt die API-Anfragen aller Benutzer des Mandanten zusammen (HTTP 429 mit `Retry-After`; je
+Prozess). Limits eines Mandanten gehen den Standard-Limits vor; Änderungen wirken ohne Neustart.
 
 `anlegen` legt den Administrator `ORGT_AUTH_USER` ohne Passwort an und gibt den Einmal-Link aus
 (Abschnitt 3). `loeschen` entfernt Registereintrag und Verzeichnis und schreibt die Zahl der

@@ -1,7 +1,7 @@
 # Mandantenfähigkeit: Konzept
 
-Status: **Kern** (W53, D-99) **und Konten/Protokolle** (W54, D-100) umgesetzt, weitere Schritte
-offen (Abschnitt 12). Konzept: D-98.
+Status: **Kern** (W53, D-99), **Konten/Protokolle** (W54, D-100) und **Limits/Sicherung** (W55,
+D-101) umgesetzt; offen sind Anmeldedienste sowie Betrieb und Prüfung (Abschnitt 12). Konzept: D-98.
 Diese Seite beschreibt, wie das
 orgtool mehrere Behörden in einem Betrieb bedienen soll, ohne dass eine Behörde Daten einer anderen
 sehen oder verändern kann. Sie ist die Grundlage für die Umsetzungswellen und für die Prüfung durch
@@ -373,8 +373,11 @@ Wellennummern werden erst beim Start vergeben.
    den ersten Administrator (ersetzt die Datei mit dem Startpasswort), Löschen und Adressen ändern
    per Kommandozeile, Betreiberprotokoll und Nutzungsprotokoll mit Hash-Kette, Nutzungsprotokoll im
    Tab Einstellungen. Das Nutzungsprotokoll gilt auch im Modus `einzeln`.
-4. **Einstellungen und Limits:** Obergrenzen des Betreibers, Einstellungen je Mandant, Drosselung
-   und Speicherlimits je Mandant, Sicherung und Löschung.
+4. **Einstellungen und Limits** (erledigt, W55, D-101): Obergrenzen des Betreibers je Mandant und
+   als Standard (Höchstzahl der Stände, Uploadgröße, Speicherplatz, Anfragen je Minute),
+   Sicherung und Wiederherstellung je Mandant mit Prüfsummen; Löschen kam schon mit W54.
+   Ein laufender Prozess erkennt gelöschte, neu angelegte und wiederhergestellte Mandanten an
+   einer eindeutigen Kennung je Anlage und einer Generation und öffnet die Datenbank neu.
 5. **Anmeldedienste:** OpenID Connect, OAuth 2.0, SAML und AD/LDAP, Gruppen auf Rollen,
    Zwei-Faktor für lokale Administratorkonten. Kann auf zwei Wellen verteilt werden.
 6. **Betrieb und Prüfung:** Technikhandbuch (Reverse-Proxy, Adressen, Sicherung), Prüfliste für die

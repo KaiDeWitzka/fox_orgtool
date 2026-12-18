@@ -581,6 +581,9 @@ const I18N = {
     prot_anmeldung_fehlgeschlagen: "Anmeldung fehlgeschlagen",
     prot_abmeldung: "Abmeldung",
     prot_einrichtung: "Zugang über Einmal-Link eingerichtet",
+    st_og_hint: "Obergrenzen des Betreibers:",
+    st_og_upload: "Upload höchstens {n} MB",
+    st_og_documents: "höchstens {n} Organigramme im Verlauf",
   },
   en: {
     skip: "Skip to content",
@@ -1161,6 +1164,9 @@ const I18N = {
     prot_anmeldung_fehlgeschlagen: "Failed sign-in",
     prot_abmeldung: "Sign-out",
     prot_einrichtung: "Access set up via one-time link",
+    st_og_hint: "Limits set by the operator:",
+    st_og_upload: "upload at most {n} MB",
+    st_og_documents: "at most {n} organisation charts in the history",
   },
 };
 

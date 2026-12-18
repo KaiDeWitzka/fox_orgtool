@@ -66,6 +66,14 @@ def mandant_middleware(mandanten: Mandanten) -> Callable[[Request, _CallNext], A
         mandant = mandanten.fuer_host(hosts[0]) if len(hosts) == 1 else None
         if mandant is None:
             return JSONResponse({"detail": "nicht gefunden"}, status_code=404)
+        if request.url.path.startswith("/api/"):
+            warten = mandanten.anfrage_zulassen(mandant)
+            if warten is not None:  # D-101: Limit je Mandant, die anderen merken nichts
+                return JSONResponse(
+                    {"detail": "zu viele Anfragen, bitte kurz warten"},
+                    status_code=429,
+                    headers={"Retry-After": str(warten)},
+                )
         request.state.mandant = mandant
         return await call_next(request)
 

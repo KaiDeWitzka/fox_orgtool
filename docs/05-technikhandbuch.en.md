@@ -106,7 +106,7 @@ because writing requests require a matching `Origin` (CSRF protection).
 
 With `ORGT_MANDANTEN_MODUS=mehrere` one container serves several authorities, strictly separated
 (concept, German: [multi-tenancy](10-mandantenfaehigkeit.md)). Status: core, accounts and logs
-implemented; per-tenant limits and identity providers follow.
+implemented, as are per-tenant limits and backup; identity providers follow.
 
 - **The address determines the tenant:** each authority gets its own address, for example
   `amt-a.orgtool.example.org`. The tenant is taken from the `Host` header only;
@@ -198,6 +198,12 @@ test (`tests/test_no_real_data.py`) and gitleaks check this in CI.
 - **Restore:** stop the container, put the directory back, set ownership to UID 10002, start the
   container.
 - The backup contains personal data and password hashes; keep it in a suitably protected place.
+- **Several authorities:** per tenant `python -m app mandant sicherung <id> --ziel <file.tar.gz>`
+  while running. The archive (`0600`) contains `manifest.json` with id, time and SHA-256 per file.
+  Restore only into the same, locked tenant: `sperren`,
+  `wiederherstellen <id> --quelle <file> --bestaetigen <id>`, `entsperren`. Id, every path (no
+  absolute paths, no `..`, no links) and every checksum are checked before the directory is
+  swapped. The archive also serves as an export when an authority changes operator.
 
 ## 7. Updating
 
@@ -386,7 +392,19 @@ python -m app mandant entsperren amt-a
 python -m app mandant loeschen amt-a --bestaetigen amt-a      # locked only; all data gone
 python -m app mandant uebernehmen amt-a --host amt-a.example.org  # data from mode einzeln
 python -m app mandant protokoll [--pruefen]                   # operator log
+python -m app mandant limits amt-a --speicher-mb 500 --anfragen-pro-minute 600  # limits
+python -m app mandant limits --standard --max-dokumente 50    # default for all tenants
+python -m app mandant sicherung amt-a --ziel /backup/amt-a.tar.gz
+python -m app mandant wiederherstellen amt-a --quelle /backup/amt-a.tar.gz --bestaetigen amt-a
 ```
+
+**Limits** (`limits`, `0` removes one): `--max-dokumente` and `--max-upload-mb` cap what the
+authority can choose in the Settings tab (a higher stored value is capped and applies again when
+the limit rises; if the history exceeds a lowered maximum, the next upload deletes the oldest
+versions). `--speicher-mb` caps all files of the tenant (saving then fails with "Speicher voll",
+HTTP 507). `--anfragen-pro-minute` caps the API requests of all the tenant's users together (HTTP
+429 with `Retry-After`; per process). A tenant's limits take precedence over the default limits;
+changes take effect without a restart.
 
 `anlegen` creates the administrator `ORGT_AUTH_USER` without a password and prints the one-time
 link (section 3). `loeschen` removes the register entry and the directory and writes the number of

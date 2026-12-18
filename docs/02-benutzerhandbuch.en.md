@@ -397,7 +397,9 @@ Only administrators may change the **Settings**. **Save** applies all groups.
 - **General:** colour theme (automatic, light, dark) and language (German, English).
 - **Data & limits:** size and number of files per upload, retention period and maximum number of
   versions. If a shorter period or a lower maximum would delete versions right away, the app asks
-  first and shows the number.
+  first and shows the number. If a service provider runs the tool for several authorities, it can
+  set limits; they are then shown below the fields. If your authority's storage is full, the upload
+  reports **Speicher voll** (storage full); delete old versions or ask the operator.
 - **Pseudonymisation:** the template for pseudonyms (`Person {n}`; `{n}` is the running number,
   without `{n}` everybody gets the same name) and **Keep in plain text**: nobody (default) or head
   posts down to a level. Personal assistants, secretariats, staff units and commissioners always

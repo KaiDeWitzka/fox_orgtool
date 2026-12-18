@@ -4,6 +4,12 @@
 
 ### Neu
 
+- Mandantenfähigkeit, Limits und Sicherung (W55, D-101): `python -m app mandant limits` setzt Obergrenzen je Mandant oder als Standard (Höchstzahl der Stände, Uploadgröße, Speicherplatz, API-Anfragen je Minute), wirksam ohne Neustart; der Tab Einstellungen zeigt sie. `mandant sicherung` und `mandant wiederherstellen` sichern einen Mandanten im laufenden Betrieb als Archiv mit Prüfsummen und spielen es nur in denselben, gesperrten Mandanten zurück
+- Tests: `tests/test_mandanten_limits.py`, UI-DOM (Obergrenzen)
+
+### Behoben
+
+- Mandant gelöscht und mit derselben Kennung neu angelegt, ohne Anfrage dazwischen: Der laufende Prozess nutzte die alte Datenbank weiter (W55, D-101)
 - Mandantenfähigkeit, Konten und Protokolle (W54, D-100): Einmal-Link `/einrichten` für den ersten Administrator eines Mandanten (72 Stunden, einmal nutzbar) statt einer Datei mit Startpasswort; Betreiberprotokoll und Nutzungsprotokoll je Mandant mit Hash-Kette; Nutzungsprotokoll im Tab **Einstellungen** und über `GET /api/protokoll` (nur Administratoren, auch im Modus `einzeln`); `python -m app mandant einladen|adressen|loeschen|protokoll`; Sitzungscookie bei HTTPS mit Präfix `__Host-`
 - Tests: `tests/test_mandanten_konten.py`, UI-DOM (Nutzungsprotokoll)
 - Mandantenfähigkeit, Kern (W53, D-99): Mit `ORGT_MANDANTEN_MODUS=mehrere` bedient ein Container mehrere Behörden. Die Adresse (`Host`) bestimmt den Mandanten; jeder hat ein eigenes Verzeichnis mit Datenbank, Uploads, Pseudonym-Zuordnungen, Branding, Benutzern, Sitzungen und Einstellungen. Unbekannte und gesperrte Adressen bekommen 404. Verwaltung per `python -m app mandant liste|anlegen|uebernehmen|sperren|entsperren`. Standard bleibt `einzeln` mit unverändertem Verhalten

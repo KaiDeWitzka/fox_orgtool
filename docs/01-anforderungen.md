@@ -250,3 +250,8 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 - Einmal-Link für den ersten Administrator, Seite `/einrichten`
 - Betreiberprotokoll und Nutzungsprotokoll mit Hash-Kette, Nutzungsprotokoll im Tab Einstellungen
 - Mandanten löschen und Adressen ändern per Kommandozeile; Sitzungscookie `__Host-` bei HTTPS
+
+## Welle 55 (W55) — Mandantenfähigkeit, Limits und Sicherung (D-101)
+
+- Obergrenzen des Betreibers je Mandant und als Standard: Stände, Uploadgröße, Speicher, Anfragen je Minute
+- Sicherung und Wiederherstellung je Mandant mit Prüfsummen
