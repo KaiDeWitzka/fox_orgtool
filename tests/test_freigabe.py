@@ -107,7 +107,7 @@ def test_users_api_admin_only_und_env_fallback(auth_client, tmp_path) -> None:
     r = auth_client.post("/api/users", json={"name": "admin2", "password": "pw-admin2", "role": "admin"}, headers=good)
     assert r.status_code == 201
     users = r.json()["users"]
-    assert {"name": "admin2", "role": "admin"} in users
+    assert {"name": "admin2", "role": "admin", "zwei_faktor": False} in users
     assert all("hash" not in u and "salt" not in u for u in users)  # nie Hashes in API-Antworten
     store = (tmp_path / "data" / "users.json").read_text(encoding="utf-8")
     assert "pw-admin2" not in store and "ci-secret" not in store  # kein Klartext im Store

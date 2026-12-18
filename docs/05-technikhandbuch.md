@@ -4,8 +4,9 @@ Dieses Handbuch richtet sich an die Technik, die fox_orgtool installiert, betrei
 Die Bedienung steht im [Benutzerhandbuch](02-benutzerhandbuch.md). Ergänzende Nachweise:
 [Sicherheit](03-sicherheit.md), [Datenschutz](04-datenschutz.md),
 [Architektur](06-architektur.md), [Organisationsmodell und Datenformat](08-organisationsmodell.md),
-[Entscheidungen](entscheidungen.md). Für den Betrieb mehrerer Behörden in einem Container gibt es
-bisher nur ein Konzept: [Mandantenfähigkeit](10-mandantenfaehigkeit.md).
+[Entscheidungen](entscheidungen.md). Mehrere Behörden in einem Container: [Mandantenfähigkeit](10-mandantenfaehigkeit.md)
+(Konzept und Stand) und [Prüfung der Mandantentrennung](11-pruefung-mandantentrennung.md)
+(Proxy-Prüfliste, Penetrationstest, Restrisiken).
 
 ## 1. Überblick
 
@@ -107,9 +108,10 @@ unverändert weitergeben, weil schreibende Anfragen einen passenden `Origin` ver
 ### Mehrere Behörden (Mandanten)
 
 Mit `ORGT_MANDANTEN_MODUS=mehrere` bedient ein Container mehrere Behörden, strikt getrennt
-(Konzept: [Mandantenfähigkeit](10-mandantenfaehigkeit.md)). Stand: Kern, Konten und Protokolle
-umgesetzt, ebenso Limits, Sicherung und Anmeldedienste (OpenID Connect, OAuth 2.0,
-SAML) und AD/LDAP.
+(Konzept: [Mandantenfähigkeit](10-mandantenfaehigkeit.md)). Alle Schritte des Konzepts sind
+umgesetzt. Vor der Inbetriebnahme die
+[Prüfliste für den Reverse-Proxy](11-pruefung-mandantentrennung.md#1-prüfliste-für-den-reverse-proxy)
+abarbeiten.
 
 - **Adresse bestimmt den Mandanten:** Jede Behörde bekommt eine eigene Adresse, etwa
   `amt-a.orgtool.example.org`. Der Mandant ergibt sich nur aus dem `Host`-Header;
@@ -171,6 +173,25 @@ SAML) und AD/LDAP.
   und `/api/anmeldung/rueckruf` (Anmeldedienst), `/api/anmeldung/saml` und
   `/api/anmeldung/saml/metadata` (SAML) und `/api/anmeldedienst/oeffentlich` (nur eingeschaltet
   ja/nein und Anzeigename).
+
+### Zwei-Faktor-Anmeldung (lokale Konten)
+
+Jedes lokale Konto aus der Benutzerverwaltung kann im Tab **Einstellungen** eine
+Zwei-Faktor-Anmeldung mit einer Authenticator-App einrichten (TOTP nach RFC 6238: HMAC-SHA1, 6
+Stellen, 30 Sekunden, ein Zeitschritt Spielraum). Für Administratoren dringend empfohlen.
+
+- Einrichten: Schlüssel bzw. `otpauth://`-Link in der App eintragen, mit einem Code bestätigen
+  (`POST /api/zwei-faktor/start`, `/bestaetigen`). Abschalten nur mit einem gültigen Code
+  (`/aus`).
+- Anmeldung: Nach dem Passwort fragt die Anmeldeseite den Code ab. Jeder Code gilt nur einmal;
+  falsche Codes zählen als Fehlversuch (Drosselung).
+- Basic Auth ist für Konten mit Zwei-Faktor gesperrt, weil sie keinen Code mitschicken kann. Für
+  Skripte ein eigenes Konto ohne Verwaltungsrechte anlegen.
+- Gerät verloren: Ein anderer Administrator setzt die Zwei-Faktor-Anmeldung in der
+  Benutzerliste zurück (`DELETE /api/users/{name}/zwei-faktor`), oder der Betreiber stellt mit
+  `mandant einladen` einen Einmal-Link aus; das Einlösen setzt Passwort und Zwei-Faktor neu.
+- Der Schlüssel liegt in `users.json` (`0600`); Konten aus Anmeldedienst oder Verzeichnis nutzen
+  die Zwei-Faktor-Anmeldung ihres Dienstes.
 
 ### Anmeldedienst (OpenID Connect, OAuth 2.0)
 

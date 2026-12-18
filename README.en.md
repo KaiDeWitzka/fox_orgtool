@@ -69,7 +69,8 @@ pseudonymization, approval workflow with roles) are planned as waves W2–W8 in
 - [Security](docs/03-sicherheit.md) · [Privacy](docs/04-datenschutz.md)
 - [Architecture](docs/06-architektur.md) · [Decisions](docs/entscheidungen.md)
 - [Organisation model of German public administration (de)](docs/08-organisationsmodell.md) · [File formats JSON, TTL and KIRAS (de)](docs/09-dateiformate.md)
-- [Multi-tenancy (concept, de)](docs/10-mandantenfaehigkeit.md): several authorities in one deployment, tenant separation
+- [Multi-tenancy (de)](docs/10-mandantenfaehigkeit.md): several authorities in one deployment, tenant separation
+- [Checking tenant separation (de)](docs/11-pruefung-mandantentrennung.md): proxy checklist, penetration test, residual risks
 - [Contributing](CONTRIBUTING.md) · [Security Policy](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 ## License

@@ -17,13 +17,13 @@ from fastapi import APIRouter, Request, Response
 from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
-from . import anmeldedienst, protokoll, verzeichnis
+from . import anmeldedienst, protokoll, totp, verzeichnis
 from .config import Settings
 from .logsetup import get_logger
 from .mandanten import Mandant
 from .mandanten import mandant_der_anfrage as get_mandant
 from .security import LoginThrottle
-from .users import load_users, verify_user
+from .users import load_users, save_users, verify_user
 
 throttle = LoginThrottle()
 log = get_logger("auth")
@@ -158,6 +158,7 @@ def _parse_basic(header: str) -> tuple[str, str] | None:
 class LoginRequest(BaseModel):
     username: str = Field(max_length=128)
     password: str = Field(max_length=1024)
+    code: str = Field(default="", max_length=16)  # Zwei-Faktor (D-104), nur wenn eingerichtet
 
 
 @router.post("/api/login")
@@ -188,6 +189,10 @@ def login(body: LoginRequest, request: Request) -> Response:
         # D-102: bei eingerichtetem Anmeldedienst lokale Konten nur noch als Notfallzugang
         _protokoll(mandant, "anmeldung_fehlgeschlagen", body.username, ip)
         return JSONResponse({"detail": "nur ueber den Anmeldedienst", "code": "nur_dienst"}, status_code=403)
+    if quelle == "lokal":
+        fehlt = _zweiter_faktor(mandant, name, body.code, ip, key)
+        if fehlt is not None:
+            return fehlt
     throttle.register_success(ip, key)
     if quelle == "lokal":
         _protokoll(mandant, "anmeldung", name, ip)
@@ -374,6 +379,31 @@ def _dienst_abschluss(
     return resp
 
 
+def _zweiter_faktor(mandant: Mandant, name: str, eingabe: str, ip: str, key: str) -> Response | None:
+    """D-104: Hat das lokale Konto Zwei-Faktor, muss ein gueltiger, noch nicht benutzter Code
+    mitkommen. None = in Ordnung (Zeitschritt gespeichert), sonst die Fehlerantwort."""
+    data_dir = mandant.settings.data_dir
+    users = load_users(data_dir)
+    rec = users.get(name)
+    if not rec or not rec.get("totp"):
+        return None
+    if not eingabe:
+        # Passwort stimmt; kein Fehlversuch zaehlen, die Seite fragt nach dem Code
+        return JSONResponse(
+            {"detail": "Code der Zwei-Faktor-Anmeldung fehlt", "code": "zweiter_faktor"}, status_code=401
+        )
+    schritt = totp.pruefen(rec["totp"], eingabe, int(rec.get("totp_schritt") or 0))
+    if schritt is None:
+        throttle.register_failure(ip, key)
+        _protokoll(mandant, "anmeldung_fehlgeschlagen", name, ip)
+        return JSONResponse(
+            {"detail": "Code falsch oder schon benutzt", "code": "zweiter_faktor_falsch"}, status_code=401
+        )
+    users[name] = {**rec, "totp_schritt": str(schritt)}
+    save_users(data_dir, users)
+    return None
+
+
 def _verzeichnis_anmelden(mandant: Mandant, name: str, passwort: str, ip: str) -> tuple[str, str] | None:
     """D-103: Anmeldung am AD/LDAP der Behoerde; None, wenn nicht eingerichtet oder abgelehnt."""
     conf = verzeichnis.laden(mandant.settings.data_dir)
@@ -444,6 +474,7 @@ def auth_middleware(settings: Settings):
                 throttle.register_success(ip, _throttle_key(mandant, session_user))
                 request.state.user = session_user
                 request.state.role = role
+                request.state.quelle = info[2]  # D-104: lokal, dienst oder verzeichnis
                 return await call_next(request)
         # 2) Basic Auth (API-Clients)
         header = request.headers.get("authorization", "")
@@ -456,10 +487,14 @@ def auth_middleware(settings: Settings):
         if parsed:
             ms = mandant.settings
             role = verify_user(ms.data_dir, ms, parsed[0], parsed[1], env_admin=mandant.env_admin)
+            if role and load_users(ms.data_dir).get(parsed[0], {}).get("totp"):
+                # D-104: Basic Auth kann keinen zweiten Faktor mitschicken -> fuer solche Konten gesperrt
+                role = None
             if role:
                 throttle.register_success(ip, _throttle_key(mandant, parsed[0]))
                 request.state.user = parsed[0]
                 request.state.role = role
+                request.state.quelle = "lokal"
                 return await call_next(request)
         throttle.register_failure(ip, _throttle_key(mandant, user))
         if path.startswith("/api/"):

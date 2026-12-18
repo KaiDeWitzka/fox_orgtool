@@ -1,14 +1,15 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-18, `main` `2e897cb` (seit v1.2.4 dazu W51–W56). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
+Stand: 2026-12-18, `main` `b560890` (seit v1.2.4 dazu W51–W57). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
 Trivy-Bericht; Versionierung nach SemVer, D-92). Image-Digest und Runtipi-Store `foxhole` trägt der
 Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidungen:
-`docs/entscheidungen.md` (bis D-103).
+`docs/entscheidungen.md` (bis D-104).
 
 ## Laufende Welle
 
-- **W57 Anmeldung über SAML 2.0 und AD/LDAP (D-103)**, Draft-PR. Danach Schritt 6 (Betrieb und
-  Prüfung) aus `docs/10-mandantenfaehigkeit.md`, nur nach Go von Kai.
+- **W58 Zwei-Faktor, Betrieb und Prüfung (D-104)**, Draft-PR. Damit ist die Mandantenfähigkeit
+  vollständig umgesetzt; als Nächstes ein Test gegen echte Anmeldedienste und ein Release, nur nach
+  Go von Kai.
 
 ## Offen
 
@@ -58,4 +59,5 @@ Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidun
 | W54   | Mandantenfähigkeit, Konten und Protokolle (D-100)           | erledigt, #138                                      | `tests/test_mandanten_konten.py`, UI-DOM                  |
 | W55   | Mandantenfähigkeit, Limits und Sicherung (D-101)            | erledigt, #139                                      | `tests/test_mandanten_limits.py`, UI-DOM                  |
 | W56   | Anmeldedienste OpenID Connect und OAuth 2.0 (D-102)         | erledigt, #140                                      | `tests/test_anmeldedienst.py`, UI-DOM                     |
-| W57   | Anmeldung über SAML 2.0 und AD/LDAP (D-103)                 | Draft-PR                                            | `tests/test_saml.py`, `tests/test_verzeichnis.py`, UI-DOM |
+| W57   | Anmeldung über SAML 2.0 und AD/LDAP (D-103)                 | erledigt, #141                                      | `tests/test_saml.py`, `tests/test_verzeichnis.py`, UI-DOM |
+| W58   | Zwei-Faktor, Betrieb und Prüfung (D-104)                    | Draft-PR                                            | `tests/test_zwei_faktor.py`, UI-DOM                       |

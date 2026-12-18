@@ -37,6 +37,10 @@ Ein paar Begriffe kommen immer wieder vor:
 Nach 12 Stunden ohne neue Anmeldung und nach einem Neustart des Servers müssen Sie sich neu
 anmelden. **Abmelden** steht unten in der Seitenleiste.
 
+**Zwei-Faktor-Anmeldung:** Haben Sie für Ihr Konto die Zwei-Faktor-Anmeldung eingerichtet, fragt
+die Anmeldeseite nach dem Passwort den sechsstelligen Code aus Ihrer Authenticator-App ab. Jeder
+Code gilt nur einmal; ist er abgelaufen, geben Sie den nächsten ein.
+
 **Anmeldedienst Ihrer Behörde:** Hat Ihre Verwaltung einen Anmeldedienst eingerichtet, steht auf
 der Anmeldeseite **Mit … anmelden**. Sie melden sich dann dort mit Ihrem dienstlichen Konto an;
 welche Rolle Sie im Tool haben, ergibt sich aus Ihren Gruppen. Erscheint „keinen Zugang“, fehlt
@@ -432,8 +436,14 @@ Die **Einstellungen** darf nur die Verwaltung ändern. **Speichern** übernimmt 
 - **Erscheinungsbild:** ein Branding-Profil in den Hausfarben importieren, ein Logo hochladen und
   festlegen, ob die Karte und die Exporte eingefärbt werden. Jedes Profil wird vor dem Übernehmen
   auf Kontrast geprüft; die Prüftabelle zeigt, was fehlt.
+- **Zwei-Faktor-Anmeldung (Ihr Konto):** für alle lokalen Konten. **Einrichten** zeigt einen
+  Schlüssel (auf dem Smartphone auch als Link direkt in die App); tragen Sie ihn in Ihrer
+  Authenticator-App ein und bestätigen Sie mit dem aktuellen Code. Abschalten geht nur mit einem
+  gültigen Code. Für die Verwaltung dringend empfohlen. Danach funktioniert für dieses Konto keine
+  Anmeldung per Basic Auth mehr.
 - **Benutzer & Rollen:** Kennungen anlegen und löschen und ihre Rolle festlegen. Die letzte
-  Verwaltungskennung lässt sich nicht löschen.
+  Verwaltungskennung lässt sich nicht löschen. Bei Kennungen mit Zwei-Faktor-Anmeldung steht
+  **Zwei-Faktor zurücksetzen**, etwa wenn ein Smartphone verloren ging.
 - **Anmeldedienst:** Anmeldung über den Anmeldedienst Ihrer Behörde (OpenID Connect, OAuth 2.0
   oder SAML 2.0) einrichten: Adresse, Client-ID und Secret, die Felder für Benutzername und Gruppen und
   welche Gruppen welche Rolle bekommen. Die angezeigte Rückruf-Adresse tragen Sie beim
