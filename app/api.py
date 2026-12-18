@@ -18,7 +18,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
-from . import __version__, branding, darstellung, db, editor, gvpl_edit, protokoll, storage
+from . import __version__, anmeldedienst, branding, darstellung, db, editor, gvpl_edit, protokoll, storage
 from .compare import compare_documents, diff_marks
 from .config import Settings
 from .gvpl import gvpl_view
@@ -455,6 +455,51 @@ def delete_user_ep(request: Request, name: str) -> dict[str, object]:
     del users[name]
     save_users(settings.data_dir, users)
     return {"users": public_user_list(users)}
+
+
+# --- Anmeldedienst der Behoerde (D-102) -----------------------------------------------------------
+
+
+def _dienst_antwort(request: Request, conf: dict[str, Any]) -> dict[str, Any]:
+    m = get_mandant(request)
+    host = request.headers.get("host", "")
+    https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
+    return {
+        **anmeldedienst.oeffentlich(conf),
+        "rueckruf_url": f"{'https' if https else 'http'}://{host}/api/anmeldung/rueckruf",
+        "erlaubte_hosts": m.dienst_hosts,
+    }
+
+
+@router.get("/anmeldedienst")
+def anmeldedienst_lesen(request: Request) -> dict[str, Any]:
+    """Konfiguration des Anmeldedienstes (admin only), Client-Secret nur als configured ja/nein."""
+    require_role(request, "admin")
+    return _dienst_antwort(request, anmeldedienst.laden(get_settings(request).data_dir))
+
+
+@router.put("/anmeldedienst")
+def anmeldedienst_schreiben(request: Request, payload: dict[str, Any]) -> dict[str, Any]:
+    """Anmeldedienst einrichten oder aendern (admin only). Im Modus mehrere nur Adressen, die der
+    Betreiber fuer diesen Mandanten freigegeben hat."""
+    require_role(request, "admin")
+    data_dir = get_settings(request).data_dir
+    try:
+        conf = anmeldedienst.pruefen(payload, anmeldedienst.laden(data_dir), get_mandant(request).dienst_hosts)
+    except anmeldedienst.DienstFehler as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    anmeldedienst.speichern(data_dir, conf)
+    anmeldedienst.cache_leeren()
+    return _dienst_antwort(request, conf)
+
+
+@router.delete("/anmeldedienst")
+def anmeldedienst_entfernen(request: Request) -> dict[str, Any]:
+    """Anmeldedienst entfernen (admin only); bestehende Sitzungen ueber den Dienst enden sofort."""
+    require_role(request, "admin")
+    data_dir = get_settings(request).data_dir
+    anmeldedienst.pfad(data_dir).unlink(missing_ok=True)
+    return _dienst_antwort(request, anmeldedienst.laden(data_dir))
 
 
 @router.get("/protokoll", response_model=None)

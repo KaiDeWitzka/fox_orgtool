@@ -17,6 +17,10 @@
     <input id="login-pass" type="password" data-i18n-ph="login_pass_ph" placeholder="Passwort" autocomplete="current-password" required>
     <button type="submit" class="btn primary" data-i18n="login_btn">Login</button>
     <p id="login-err" class="status err" role="alert"></p>
+    <div id="login-dienst" hidden>
+      <p class="login-oder" data-i18n="login_oder">oder</p>
+      <a id="login-dienst-link" class="btn" href="/api/anmeldung/start"></a>
+    </div>
   </form>
   <script src="/static/i18n.js"></script>
   <script src="/static/login.js"></script>

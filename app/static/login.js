@@ -10,6 +10,20 @@
   document.title = tr("login_title");
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = tr(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = tr(el.dataset.i18nPh); });
+  // Anmeldedienst der Behoerde (D-102): Knopf nur, wenn eingerichtet; Fehler aus dem Rueckruf anzeigen
+  const fehler = new URLSearchParams(location.search).get("fehler");
+  if (fehler) {
+    const key = "login_dienst_" + fehler;
+    document.getElementById("login-err").textContent = I18N.de[key] ? tr(key) : tr("login_dienst_dienst");
+  }
+  fetch("/api/anmeldedienst/oeffentlich")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (!d || !d.aktiv) return;
+      document.getElementById("login-dienst-link").textContent = tr("login_dienst_btn").replace("{name}", d.name);
+      document.getElementById("login-dienst").hidden = false;
+    })
+    .catch(() => {});
   document.getElementById("login-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const err = document.getElementById("login-err");
@@ -25,7 +39,7 @@
     if (r.ok) {
       location.href = "/";
     } else {
-      err.textContent = tr(r.status === 429 ? "login_locked" : "login_fail");
+      err.textContent = tr(r.status === 429 ? "login_locked" : r.status === 403 ? "login_nur_dienst" : "login_fail");
     }
   });
 })();

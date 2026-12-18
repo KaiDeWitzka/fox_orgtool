@@ -197,6 +197,9 @@ class Mandant:
     # Identitaet des Registereintrags: (instanz, generation). Aendert sie sich (geloescht und neu
     # angelegt, wiederhergestellt), wird die Datenbank neu geoeffnet statt die alte weiterzunutzen.
     stand: tuple[str, int] = ("", 0)
+    # Adressen, die der Betreiber fuer den Anmeldedienst freigegeben hat (D-102); None = Modus einzeln,
+    # dort entscheidet der Administrator selbst
+    dienst_hosts: list[str] | None = None
 
 
 class Mandanten:
@@ -252,6 +255,7 @@ class Mandanten:
                 self._offen.pop(kennung).conn.close()
             else:
                 m.limits = wirksame_limits(self.basis.data_dir, rec, standard)
+                m.dienst_hosts = _dienst_hosts(rec)
                 m.settings = _mit_limits(m.conn, self._basis_fuer(m.settings.data_dir), m.limits)
 
     def _oeffne(self, kennung: str) -> Mandant:
@@ -261,7 +265,15 @@ class Mandanten:
         rec = self._register[kennung]
         limits = wirksame_limits(self.basis.data_dir, rec)
         settings = _mit_limits(conn, self._basis_fuer(str(verzeichnis)), limits)
-        mandant = Mandant(kennung, settings, conn, env_admin=False, limits=limits, stand=_identitaet(rec))
+        mandant = Mandant(
+            kennung,
+            settings,
+            conn,
+            env_admin=False,
+            limits=limits,
+            stand=_identitaet(rec),
+            dienst_hosts=_dienst_hosts(rec),
+        )
         aufraeumen(mandant)
         return mandant
 
@@ -313,6 +325,27 @@ class Mandanten:
             for m in self._offen.values():
                 m.conn.close()
             self._offen.clear()
+
+
+def _dienst_hosts(rec: dict[str, Any]) -> list[str]:
+    roh = rec.get("anmeldedienst_hosts", [])
+    return (
+        [h for h in (normalisiere_host(str(x)) for x in roh if isinstance(x, str)) if h]
+        if isinstance(roh, list)
+        else []
+    )
+
+
+def dienst_hosts_setzen(basis: Settings, kennung: str, hosts: list[str]) -> list[str]:
+    """Adressen freigeben, an die der Anmeldedienst dieses Mandanten Anfragen stellen darf (D-102).
+    Leere Liste: keine. Ohne Freigabe kann der Behoerdenadministrator keinen Dienst einrichten."""
+    register = lade_register(basis.data_dir)
+    if pruefe_kennung(kennung) not in register:
+        raise MandantFehler(f"Mandant {kennung!r} gibt es nicht")
+    norm = sorted({pruefe_host(h) for h in hosts})
+    register[kennung]["anmeldedienst_hosts"] = norm
+    speichere_register(basis.data_dir, register)
+    return norm
 
 
 def _identitaet(rec: dict[str, Any]) -> tuple[str, int]:
@@ -758,6 +791,9 @@ def _parser(basis: Settings) -> Any:
     sp.add_argument("--standard", action="store_true", help="Standard-Limits fuer alle Mandanten")
     for opt in LIMIT_OPTIONEN:
         sp.add_argument("--" + opt.replace("_", "-"), dest=opt, type=int)
+    sp = sub.add_parser("anmeldedienst-hosts", help="Adressen fuer den Anmeldedienst freigeben (leer: keine)")
+    sp.add_argument("kennung")
+    sp.add_argument("--host", action="append", default=[])
     sp = sub.add_parser("sicherung", help="Sicherung eines Mandanten als tar.gz")
     sp.add_argument("kennung")
     sp.add_argument("--ziel", required=True)
@@ -840,6 +876,10 @@ def cli(argv: list[str], basis: Settings) -> int:
             return _cli_protokoll(basis, args.pruefen)
         if args.befehl in ("limits", "sicherung", "wiederherstellen"):
             _cli_wartung(basis, args)
+        elif args.befehl == "anmeldedienst-hosts":
+            hosts = dienst_hosts_setzen(basis, kennung, args.host)
+            protokoll.betreiber(basis.data_dir, "anmeldedienst-hosts", kennung, hosts=hosts)
+            print(f"Mandant {kennung}, Anmeldedienst freigegeben fuer: {', '.join(hosts) or 'keine Adresse'}")
         elif args.befehl == "anlegen":
             link = anlegen(basis, kennung, args.host)
             protokoll.betreiber(

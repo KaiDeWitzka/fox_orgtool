@@ -146,6 +146,12 @@ const makeWin = (url) => {
     if (u === "/api/users" && (!opts.method || opts.method === "GET"))
       return json({ users: [{ name: "admin", role: "admin" }] });
     if (u.startsWith("/api/users/") && opts.method === "DELETE") return json({ users: [] });
+    if (u === "/api/anmeldedienst" && (!opts.method || opts.method === "GET"))
+      return json({ aktiv: true, art: "oidc", name: "Keycloak", issuer: "https://idp.example.org/realms/amt", authorize_url: "", token_url: "", userinfo_url: "", client_id: "orgtool", client_secret: { configured: true }, client_auth: "basic", scopes: "openid profile", claim_name: "preferred_username", claim_gruppen: "groups", rollen: { admin: ["orga-admin"], editor: [], view: ["alle", "gaeste"] }, lokal_nur_admins: true, rueckruf_url: "https://a.example.org/api/anmeldung/rueckruf", erlaubte_hosts: ["idp.example.org"] });
+    if (u === "/api/anmeldedienst" && opts.method === "PUT") {
+      w.__dienstBody = JSON.parse(opts.body);
+      return json({ ...w.__dienstBody, client_secret: { configured: true }, rueckruf_url: "https://a.example.org/api/anmeldung/rueckruf", erlaubte_hosts: ["idp.example.org"] });
+    }
     if (u === "/api/protokoll")
       return json({
         unversehrt: true,
@@ -822,7 +828,7 @@ doc.querySelector("#user-add").click();
 await sleep(40);
 check("User anlegen postet /api/users", calls.some((c) => c.url === "/api/users" && c.method === "POST"));
 // --- Einstellungen-Formular (D-38, Vorbild fox_netmap) ---
-check("Settings-Formular mit 4 gruppierten Fieldsets (inkl. Pseudonymisieren, Erscheinungsbild) + Benutzer-Gruppe", doc.querySelectorAll("#settings-form .st-group").length === 4 && !!doc.querySelector("#settings-form #st-pseudonym") && !!doc.querySelector("#settings-form #st-branding") && doc.querySelectorAll('#tab-einstellungen > .st-group').length === 2);
+check("Settings-Formular mit 4 gruppierten Fieldsets (inkl. Pseudonymisieren, Erscheinungsbild) + Benutzer-Gruppe", doc.querySelectorAll("#settings-form .st-group").length === 4 && !!doc.querySelector("#settings-form #st-pseudonym") && !!doc.querySelector("#settings-form #st-branding") && doc.querySelectorAll('#tab-einstellungen > .st-group').length === 3);
 // --- Nutzungsprotokoll (D-100) ---
 {
   const rows = [...doc.querySelectorAll("#protokoll-body tr")];
@@ -830,6 +836,19 @@ check("Settings-Formular mit 4 gruppierten Fieldsets (inkl. Pseudonymisieren, Er
   check("Nutzungsprotokoll: Aktion übersetzt, Änderung als Methode und Pfad", rows[0].children[2].textContent === "Anmeldung" && rows[1].children[2].textContent === "POST /api/documents");
   check("Nutzungsprotokoll: Benutzername bleibt Text (kein Markup)", !doc.querySelector("#protokoll-body img") && rows[2].children[1].textContent.startsWith("<img"));
   check("Nutzungsprotokoll: Download-Link auf JSON Lines", doc.querySelector("#protokoll-download").getAttribute("href") === "/api/protokoll?format=jsonl");
+  // Anmeldedienst (D-102)
+  check("Anmeldedienst: Gruppe sichtbar, Werte geladen, Secret nie im Feld", doc.querySelector("#dienst-group").hidden === false && doc.querySelector("#dienst-issuer").value === "https://idp.example.org/realms/amt" && doc.querySelector("#dienst-client-secret").value === "" && doc.querySelector("#dienst-client-secret").placeholder !== "" && doc.querySelector("#dienst-g-view").value === "alle\ngaeste");
+  check("Anmeldedienst: Rückruf-Adresse und freigegebene Adressen angezeigt", doc.querySelector("#dienst-rueckruf").textContent.endsWith("/api/anmeldung/rueckruf") && doc.querySelector("#dienst-hosts").textContent.includes("idp.example.org"));
+  check("Anmeldedienst: OIDC zeigt Issuer, versteckt OAuth-Felder", doc.querySelector("#dienst-issuer").closest("label").hidden === false && doc.querySelector("#dienst-token").closest("label").hidden === true);
+  doc.querySelector("#dienst-art").value = "oauth2";
+  doc.querySelector("#dienst-art").dispatchEvent(new w.Event("change"));
+  check("Anmeldedienst: OAuth 2.0 zeigt URLs", doc.querySelector("#dienst-token").closest("label").hidden === false && doc.querySelector("#dienst-issuer").closest("label").hidden === true);
+  doc.querySelector("#dienst-art").value = "oidc";
+  doc.querySelector("#dienst-g-editor").value = " redaktion \n\n";
+  doc.querySelector("#dienst-speichern").click();
+  await sleep(40);
+  const db = w.__dienstBody || {};
+  check("Anmeldedienst: Speichern schickt Gruppen als Listen, ohne Secret wenn leer", JSON.stringify(db.rollen) === JSON.stringify({ admin: ["orga-admin"], editor: ["redaktion"], view: ["alle", "gaeste"] }) && !("client_secret" in db) && db.lokal_nur_admins === true);
   // Obergrenzen des Betreibers (D-101)
   check("Obergrenzen: Eingabefelder begrenzt, Hinweis sichtbar", doc.querySelector("#st-max-upload-mb").max === "30" && doc.querySelector("#st-max-documents").max === "50" && doc.querySelector("#st-max-files").max === "20" && doc.querySelector("#st-obergrenzen").hidden === false && doc.querySelector("#st-obergrenzen").textContent.includes("30 MB"));
 }

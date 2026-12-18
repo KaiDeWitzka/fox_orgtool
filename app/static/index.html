@@ -675,6 +675,46 @@
           </div>
           </div>
         </fieldset>
+        <fieldset class="st-group" id="dienst-group" hidden>
+          <legend data-i18n="st_g_dienst">Anmeldedienst</legend>
+          <p class="hint" data-i18n="dienst_hint">Anmeldung über den Anmeldedienst Ihrer Behörde (OpenID Connect oder OAuth 2.0). Die Rolle ergibt sich aus den Gruppen. Lokale Konten bleiben als Notfallzugang.</p>
+          <p class="hint"><span data-i18n="dienst_rueckruf">Diese Rückruf-Adresse beim Anmeldedienst eintragen:</span> <code id="dienst-rueckruf" class="dienst-rueckruf"></code></p>
+          <p class="hint" id="dienst-hosts" hidden></p>
+          <div class="dienst-grid">
+            <label class="check"><input type="checkbox" id="dienst-aktiv" /> <span data-i18n="dienst_aktiv">Eingeschaltet</span></label>
+            <label><span data-i18n="dienst_art">Art</span>
+              <select id="dienst-art">
+                <option value="oidc">OpenID Connect</option>
+                <option value="oauth2">OAuth 2.0</option>
+              </select>
+            </label>
+            <label><span data-i18n="dienst_name">Name auf der Anmeldeseite</span> <input type="text" id="dienst-name" maxlength="80" /></label>
+            <label class="dienst-oidc"><span data-i18n="dienst_issuer">Aussteller (Issuer-URL)</span> <input type="text" inputmode="url" spellcheck="false" id="dienst-issuer" placeholder="https://anmeldung.example.org/realms/behoerde" /></label>
+            <label class="dienst-oauth2"><span data-i18n="dienst_authorize">Autorisierungs-URL</span> <input type="text" inputmode="url" spellcheck="false" id="dienst-authorize" /></label>
+            <label class="dienst-oauth2"><span data-i18n="dienst_token">Token-URL</span> <input type="text" inputmode="url" spellcheck="false" id="dienst-token" /></label>
+            <label class="dienst-oauth2"><span data-i18n="dienst_userinfo">Benutzerinfo-URL</span> <input type="text" inputmode="url" spellcheck="false" id="dienst-userinfo" /></label>
+            <label><span data-i18n="dienst_client_id">Client-ID</span> <input type="text" id="dienst-client-id" autocomplete="off" /></label>
+            <label><span data-i18n="dienst_client_secret">Client-Secret</span> <input type="password" id="dienst-client-secret" autocomplete="new-password" /></label>
+            <label><span data-i18n="dienst_client_auth">Übergabe des Secrets</span>
+              <select id="dienst-client-auth">
+                <option value="basic">HTTP Basic</option>
+                <option value="post">POST</option>
+              </select>
+            </label>
+            <label><span data-i18n="dienst_scopes">Scopes</span> <input type="text" id="dienst-scopes" /></label>
+            <label><span data-i18n="dienst_claim_name">Feld für den Benutzernamen</span> <input type="text" id="dienst-claim-name" /></label>
+            <label><span data-i18n="dienst_claim_gruppen">Feld für die Gruppen</span> <input type="text" id="dienst-claim-gruppen" /></label>
+            <label><span data-i18n="dienst_g_admin">Gruppen mit Rolle Administration (eine je Zeile)</span> <textarea id="dienst-g-admin"></textarea></label>
+            <label><span data-i18n="dienst_g_editor">Gruppen mit Rolle Bearbeiten</span> <textarea id="dienst-g-editor"></textarea></label>
+            <label><span data-i18n="dienst_g_view">Gruppen mit Rolle Lesen</span> <textarea id="dienst-g-view"></textarea></label>
+            <label class="check"><input type="checkbox" id="dienst-lokal-nur-admins" /> <span data-i18n="dienst_lokal_nur_admins">Lokale Anmeldung nur noch für Administratoren (Notfallzugang)</span></label>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="dienst-speichern" class="btn primary" data-i18n="st_save">Speichern</button>
+            <button type="button" id="dienst-entfernen" class="btn" data-i18n="dienst_entfernen">Entfernen</button>
+          </div>
+          <p id="dienst-status" class="status" role="status" aria-live="polite"></p>
+        </fieldset>
         <fieldset class="st-group" id="protokoll-group" hidden>
           <legend data-i18n="st_g_protokoll">Nutzungsprotokoll</legend>
           <p class="hint" data-i18n="protokoll_hint">Anmeldungen und Änderungen in Ihrer Behörde, mit Benutzer, Zeit und Adresse; keine Inhalte. Nur Administratoren sehen es.</p>

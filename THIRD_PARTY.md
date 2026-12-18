@@ -7,14 +7,15 @@ Schrift- oder Symboldienste). Die Python-Abhängigkeiten stehen mit Version und 
 
 ## Python-Laufzeitabhängigkeiten
 
-| Paket                        | Lizenz                        | Zweck                       |
-| ---------------------------- | ----------------------------- | --------------------------- |
-| fastapi                      | MIT                           | Web-Framework / REST-API    |
-| uvicorn                      | MIT (BSD für Teile)           | ASGI-Server                 |
-| pydantic / pydantic-settings | MIT                           | Validierung / Konfiguration |
-| python-multipart             | Apache-2.0                    | Datei-Upload (multipart)    |
-| rdflib                       | BSD-3-Clause                  | TTL/RDF-Parser              |
-| reportlab                    | BSD-style (ReportLab License) | PDF-Export                  |
+| Paket                        | Lizenz                               | Zweck                                    |
+| ---------------------------- | ------------------------------------ | ---------------------------------------- |
+| fastapi                      | MIT                                  | Web-Framework / REST-API                 |
+| uvicorn                      | MIT (BSD für Teile)                  | ASGI-Server                              |
+| pydantic / pydantic-settings | MIT                                  | Validierung / Konfiguration              |
+| python-multipart             | Apache-2.0                           | Datei-Upload (multipart)                 |
+| rdflib                       | BSD-3-Clause                         | TTL/RDF-Parser                           |
+| reportlab                    | BSD-style (ReportLab License)        | PDF-Export                               |
+| PyJWT (mit cryptography)     | MIT (cryptography: Apache-2.0 / BSD) | Prüfung der ID-Token des Anmeldedienstes |
 
 ## Schriften (im Image)
 

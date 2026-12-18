@@ -108,7 +108,8 @@ unverändert weitergeben, weil schreibende Anfragen einen passenden `Origin` ver
 
 Mit `ORGT_MANDANTEN_MODUS=mehrere` bedient ein Container mehrere Behörden, strikt getrennt
 (Konzept: [Mandantenfähigkeit](10-mandantenfaehigkeit.md)). Stand: Kern, Konten und Protokolle
-umgesetzt, ebenso Limits und Sicherung je Mandant; Anmeldedienste folgen.
+umgesetzt, ebenso Limits, Sicherung und Anmeldedienste per OpenID Connect und OAuth 2.0; SAML und
+AD/LDAP folgen.
 
 - **Adresse bestimmt den Mandanten:** Jede Behörde bekommt eine eigene Adresse, etwa
   `amt-a.orgtool.example.org`. Der Mandant ergibt sich nur aus dem `Host`-Header;
@@ -166,7 +167,41 @@ umgesetzt, ebenso Limits und Sicherung je Mandant; Anmeldedienste folgen.
   Anmeldung 15 Minuten gesperrt.
 - **Ohne Anmeldung erreichbar:** `/api/health`, `/api/v1/health`, die Login-Seite, statische
   Dateien sowie `/branding.css` und `/branding/logo` (für die gefärbte Login-Seite, ohne
-  Organigramm-Daten).
+  Organigramm-Daten), `/einrichten` und `/api/einrichten` (Einmal-Link), `/api/anmeldung/start`
+  und `/api/anmeldung/rueckruf` (Anmeldedienst) und `/api/anmeldedienst/oeffentlich` (nur
+  eingeschaltet ja/nein und Anzeigename).
+
+### Anmeldedienst (OpenID Connect, OAuth 2.0)
+
+Der Behördenadministrator richtet den Anmeldedienst im Tab **Einstellungen** ein
+(`GET/PUT/DELETE /api/anmeldedienst`, nur `admin`). Die Konfiguration liegt in
+`anmeldedienst.json` (`0600`) im Daten- bzw. Mandantenverzeichnis; das Client-Secret wird nie
+ausgeliefert.
+
+- **Ablauf:** Authorization Code Flow mit PKCE (`S256`). `state` wird serverseitig mit dem
+  Mandanten abgelegt (10 Minuten, einmal nutzbar) und zusätzlich als Cookie `orgtool_anmeldung`
+  (Pfad `/api/anmeldung`) an den Browser gebunden. Rückruf-Adresse:
+  `https://<adresse>/api/anmeldung/rueckruf`; sie steht in den Einstellungen und wird beim
+  Anmeldedienst eingetragen.
+- **OpenID Connect:** Discovery über `<issuer>/.well-known/openid-configuration`, ID-Token mit dem
+  Schlüssel aus `jwks_uri` geprüft (nur asymmetrische Verfahren RS/PS/ES, `iss`, `aud`, `exp`,
+  `iat`, `sub`, `nonce`). Fehlt das Gruppenfeld im ID-Token, wird der Benutzerinfo-Endpunkt
+  gefragt. Discovery und Schlüssel werden eine Stunde zwischengespeichert.
+- **OAuth 2.0:** Autorisierungs-, Token- und Benutzerinfo-URL werden eingetragen; Benutzername
+  und Gruppen kommen vom Benutzerinfo-Endpunkt. Verschachtelte Felder mit Punkt, etwa
+  `realm_access.roles`.
+- **Rollen:** Gruppen je Rolle; die höchste passende Rolle gilt, ohne passende Gruppe kein
+  Zugang. Die Rolle steht in der Sitzung. Wird der Dienst ausgeschaltet oder entfernt, enden diese
+  Sitzungen sofort.
+- **Lokale Konten:** bleiben als Notfallzugang. Mit „Lokale Anmeldung nur noch für
+  Administratoren“ lehnt die Anmeldeseite andere lokale Konten ab (Basic Auth für Skripte bleibt).
+- **Freigabe der Adressen (Modus `mehrere`):** Der Server stellt Anfragen an den Anmeldedienst.
+  Damit ein Behördenadministrator ihn nicht auf beliebige, auch interne Adressen richten kann,
+  gibt der Betreiber die Hosts je Mandant frei:
+  `python -m app mandant anmeldedienst-hosts amt-a --host anmeldung.example.org`. Ohne Freigabe
+  lässt sich kein Dienst einrichten; auch die Adressen aus der Discovery müssen freigegeben sein.
+  Nur `https`, keine Weiterleitungen, 10 Sekunden Zeitlimit, Antworten bis 1 MB.
+- **Nicht vorgesehen:** Bürgerkonten wie BundID. SAML und AD/LDAP folgen in einer eigenen Welle.
 
 ## 5. Daten und Aufbewahrung
 
@@ -401,6 +436,7 @@ python -m app mandant uebernehmen amt-a --host amt-a.example.org  # Daten aus de
 python -m app mandant protokoll [--pruefen]                   # Betreiberprotokoll
 python -m app mandant limits amt-a --speicher-mb 500 --anfragen-pro-minute 600  # Obergrenzen
 python -m app mandant limits --standard --max-dokumente 50    # Standard für alle Mandanten
+python -m app mandant anmeldedienst-hosts amt-a --host anmeldung.example.org  # Freigabe
 python -m app mandant sicherung amt-a --ziel /sicherung/amt-a.tar.gz
 python -m app mandant wiederherstellen amt-a --quelle /sicherung/amt-a.tar.gz --bestaetigen amt-a
 ```
