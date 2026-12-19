@@ -50,6 +50,42 @@ The app is listed in the Runtipi app store `foxhole` (repo `KaiDeWitzka/foxhole`
 pinned by digest. After a release the store is updated; in Runtipi, **Update App Stores** and then
 updating the app is enough. The Runtipi form asks for the most important settings.
 
+### Kubernetes (several authorities)
+
+Example manifests for the `mehrere` mode are in [`deploy/kubernetes/`](../deploy/kubernetes/)
+(Kustomize): namespace with Pod Security Standard `restricted`, StatefulSet, Service, Ingress,
+NetworkPolicy and a nightly backup as a CronJob. Adapt before use: image version with digest
+(`kustomization.yaml`), addresses and TLS secret (`ingress.yaml`), `ORGT_FORWARDED_ALLOW_IPS` to
+the pod network of the ingress controller, the sign-in service addresses in the NetworkPolicy and
+the volume sizes.
+
+- **One instance = one pod.** Sessions, sign-in state and request limits live in the process
+  memory, data in SQLite. Hence `replicas: 1`, a dedicated `ReadWriteOnce` volume on block
+  storage, no NFS and no `ReadWriteMany`. If the pod fails, Kubernetes restarts it; the instance
+  is briefly unavailable meanwhile.
+- **More tenants: more instances.** Copy the folder per instance (or use it as an overlay) and
+  adapt namespace, addresses and volumes. Each instance has its own register; which authority runs
+  on which instance is defined by the ingress rules. Determine how many tenants an instance
+  carries with a load test.
+- **Command line:** `kubectl -n <namespace> exec fox-orgtool-0 -- python -m app mandant …`. Add
+  new addresses to the register first (`anlegen`, `adressen`), then to the ingress.
+- **Ingress:** passes `Host` unchanged, unknown addresses go to the controller's default backend.
+  The [checklist](11-pruefung-mandantentrennung.md#1-prüfliste-für-den-reverse-proxy) (German)
+  applies accordingly (P1–P10, plus P11 and P12).
+- **Backup:** the CronJob runs `mandant sicherung` for every tenant, stores the archives on a
+  separate volume and deletes them after 14 days. It runs on the same node as the pod (the data
+  volume is `ReadWriteOnce`). Pull them from there into the operator's backup system.
+- **Moving a tenant** to another instance (the identifier stays the same):
+  1. Target: `mandant anlegen <kennung> --host <address>`, then `mandant sperren <kennung>`. Do not
+     pass on the one-time link; restoring replaces it.
+  2. Source: `mandant sperren <kennung>`, `mandant sicherung <kennung> --ziel /tmp/<kennung>.tar.gz`,
+     copy the archive to the target instance with `kubectl cp`.
+  3. Target: `mandant wiederherstellen <kennung> --quelle … --bestaetigen <kennung>`. Limits and
+     allowed sign-in service addresses live in the register, not in the backup: set them again
+     with `limits` and `anmeldedienst-hosts`. Then `entsperren`.
+  4. Point the address's ingress rule to the target instance, delete the archives in `/tmp`.
+  5. After checking, `mandant loeschen <kennung> --bestaetigen <kennung>` in the source.
+
 ### Without Docker (development)
 
 ```bash

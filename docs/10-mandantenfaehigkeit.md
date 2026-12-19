@@ -2,7 +2,7 @@
 
 Status: **alle Schritte umgesetzt**: Kern (W53, D-99), Konten/Protokolle (W54, D-100),
 Limits/Sicherung (W55, D-101), Anmeldedienste (W56, D-102; W57, D-103), Zwei-Faktor sowie
-Betrieb und Prüfung (W58, D-104). Konzept: D-98. Prüfung im Betrieb:
+Betrieb und Prüfung (W58, D-104), Kubernetes (W59, D-105). Konzept: D-98. Prüfung im Betrieb:
 [Prüfung der Mandantentrennung](11-pruefung-mandantentrennung.md).
 Diese Seite beschreibt, wie das
 orgtool mehrere Behörden in einem Betrieb bedienen soll, ohne dass eine Behörde Daten einer anderen

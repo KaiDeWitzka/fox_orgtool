@@ -4,6 +4,7 @@
 
 ### Neu
 
+- Kubernetes (W59, D-105): Beispiel-Manifeste in `deploy/kubernetes/` für den Mandantenbetrieb (gehärteter Pod, Ingress, NetworkPolicy, nächtliche Sicherung) und Anleitung im Technikhandbuch, auch zum Umzug eines Mandanten zwischen Instanzen
 - Zwei-Faktor-Anmeldung für lokale Konten (W58, D-104): Einrichten im Tab **Einstellungen** mit einer Authenticator-App (TOTP), Code-Abfrage auf der Anmeldeseite, Zurücksetzen durch einen Administrator; Basic Auth für solche Konten gesperrt
 - Neue Seite [Prüfung der Mandantentrennung](docs/11-pruefung-mandantentrennung.md): Prüfliste für den Reverse-Proxy, Prüfkatalog für einen Penetrationstest, Vorlage für die Annahme der Restrisiken
 - Tests: `tests/test_zwei_faktor.py` (RFC-6238-Testvektoren, Einmaligkeit, Ablauf über die API), UI-DOM
@@ -18,6 +19,7 @@
 
 ### Behoben
 
+- Protokolle: Zwei gleichzeitige Prozesse der Kommandozeile konnten die Hash-Kette brechen; jetzt Dateisperre zwischen Prozessen (W59, D-105)
 - Env-Administrator: Beim Start mit `ORGT_AUTH_PASS` gingen weitere Felder des Kontos verloren; betraf die neue Zwei-Faktor-Anmeldung (W58, D-104)
 - Mandant gelöscht und mit derselben Kennung neu angelegt, ohne Anfrage dazwischen: Der laufende Prozess nutzte die alte Datenbank weiter (W55, D-101)
 - Mandantenfähigkeit, Konten und Protokolle (W54, D-100): Einmal-Link `/einrichten` für den ersten Administrator eines Mandanten (72 Stunden, einmal nutzbar) statt einer Datei mit Startpasswort; Betreiberprotokoll und Nutzungsprotokoll je Mandant mit Hash-Kette; Nutzungsprotokoll im Tab **Einstellungen** und über `GET /api/protokoll` (nur Administratoren, auch im Modus `einzeln`); `python -m app mandant einladen|adressen|loeschen|protokoll`; Sitzungscookie bei HTTPS mit Präfix `__Host-`

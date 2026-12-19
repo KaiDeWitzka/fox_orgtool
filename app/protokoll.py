@@ -15,6 +15,7 @@ anderes System abgezogen werden (Technikhandbuch).
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
 import os
@@ -69,12 +70,17 @@ def anhaengen(pfad: Path, eintrag: dict[str, Any]) -> dict[str, Any]:
     """Eintrag mit Zeit und Hash-Kette anhaengen (Datei 0600, Verzeichnis 0700)."""
     pfad.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with _lock(pfad):
-        rec = {"zeit": jetzt(), **eintrag, "vorher": _letzter_hash(pfad)}
-        rec["hash"] = _hash(rec)
-        zeile = json.dumps(rec, ensure_ascii=False, sort_keys=True) + "\n"
         fd = os.open(pfad, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-        with os.fdopen(fd, "a", encoding="utf-8") as fh:
-            fh.write(zeile)
+        try:
+            # Sperre auch zwischen Prozessen (Kommandozeile parallel zur Sicherung, D-105): erst
+            # unter der Sperre den letzten Hash lesen, sonst haengen zwei Prozesse an dieselbe Zeile
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            rec = {"zeit": jetzt(), **eintrag, "vorher": _letzter_hash(pfad)}
+            rec["hash"] = _hash(rec)
+            zeile = json.dumps(rec, ensure_ascii=False, sort_keys=True) + "\n"
+            os.write(fd, zeile.encode("utf-8"))
+        finally:
+            os.close(fd)  # gibt auch die Sperre frei
     return rec
 
 

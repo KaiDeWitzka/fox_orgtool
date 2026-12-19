@@ -17,18 +17,20 @@ Alle Adressen hier sind Beispiele unter `example.org`.
 Die Trennung im orgtool hängt daran, dass der Proxy jede Anfrage mit dem richtigen `Host` an den
 Container gibt. Fehler am Proxy liegen außerhalb der App und fallen in ihren Tests nicht auf.
 
-| Nr  | Prüfpunkt                                                                                                     | Wie prüfen                                                                                    |
-| --- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| P1  | Der Proxy gibt den `Host`-Header unverändert weiter (nicht den Namen des Containers).                         | `curl -s https://amt-a.example.org/api/meta` mit Anmeldung von A liefert A; ohne Mandant 404. |
-| P2  | Nur die eingetragenen Adressen werden an das orgtool weitergeleitet, kein Platzhalter für beliebige Hosts.    | Anfrage mit fremdem `Host` an den Proxy: Antwort des Proxys, nicht des orgtool.               |
-| P3  | Ein `X-Forwarded-Host` vom Client wird verworfen oder überschrieben (das orgtool beachtet ihn ohnehin nicht). | Anfrage mit `X-Forwarded-Host: amt-b.example.org` an Adresse A: Antwort bleibt A.             |
-| P4  | `X-Forwarded-Proto: https` wird gesetzt, `ORGT_FORWARDED_ALLOW_IPS` enthält nur den Proxy.                    | Nach der Anmeldung heißt das Cookie `__Host-orgtool_session` und ist `Secure`.                |
-| P5  | TLS nach Mindeststandard des BSI, HTTP leitet auf HTTPS um, HSTS gesetzt.                                     | Prüfwerkzeug für TLS (etwa testssl.sh) gegen jede Adresse.                                    |
-| P6  | Der Container ist nur über den Proxy erreichbar (Port 8477 nicht nach außen).                                 | Portscan der Außenadresse.                                                                    |
-| P7  | Größenlimit für Anfragen am Proxy mindestens so groß wie die größte Obergrenze `--max-upload-mb`.             | Upload knapp unter der Grenze gelingt.                                                        |
-| P8  | Zugriffsprotokolle des Proxys enthalten keine Anfrageinhalte; Aufbewahrung wie vereinbart.                    | Konfiguration lesen.                                                                          |
-| P9  | Neue Adresse eines Mandanten: erst `mandant adressen`, dann Proxy; alte Adresse am Proxy entfernen.           | Alte Adresse liefert keine Daten mehr.                                                        |
-| P10 | SAML im Einsatz: Adresse über HTTPS, sonst scheitert die Anmeldung (Cookie mit `SameSite=None; Secure`).      | Anmeldung über SAML einmal durchspielen.                                                      |
+| Nr  | Prüfpunkt                                                                                                                | Wie prüfen                                                                                    |
+| --- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| P1  | Der Proxy gibt den `Host`-Header unverändert weiter (nicht den Namen des Containers).                                    | `curl -s https://amt-a.example.org/api/meta` mit Anmeldung von A liefert A; ohne Mandant 404. |
+| P2  | Nur die eingetragenen Adressen werden an das orgtool weitergeleitet, kein Platzhalter für beliebige Hosts.               | Anfrage mit fremdem `Host` an den Proxy: Antwort des Proxys, nicht des orgtool.               |
+| P3  | Ein `X-Forwarded-Host` vom Client wird verworfen oder überschrieben (das orgtool beachtet ihn ohnehin nicht).            | Anfrage mit `X-Forwarded-Host: amt-b.example.org` an Adresse A: Antwort bleibt A.             |
+| P4  | `X-Forwarded-Proto: https` wird gesetzt, `ORGT_FORWARDED_ALLOW_IPS` enthält nur den Proxy.                               | Nach der Anmeldung heißt das Cookie `__Host-orgtool_session` und ist `Secure`.                |
+| P5  | TLS nach Mindeststandard des BSI, HTTP leitet auf HTTPS um, HSTS gesetzt.                                                | Prüfwerkzeug für TLS (etwa testssl.sh) gegen jede Adresse.                                    |
+| P6  | Der Container ist nur über den Proxy erreichbar (Port 8477 nicht nach außen).                                            | Portscan der Außenadresse.                                                                    |
+| P7  | Größenlimit für Anfragen am Proxy mindestens so groß wie die größte Obergrenze `--max-upload-mb`.                        | Upload knapp unter der Grenze gelingt.                                                        |
+| P8  | Zugriffsprotokolle des Proxys enthalten keine Anfrageinhalte; Aufbewahrung wie vereinbart.                               | Konfiguration lesen.                                                                          |
+| P9  | Neue Adresse eines Mandanten: erst `mandant adressen`, dann Proxy; alte Adresse am Proxy entfernen.                      | Alte Adresse liefert keine Daten mehr.                                                        |
+| P10 | SAML im Einsatz: Adresse über HTTPS, sonst scheitert die Anmeldung (Cookie mit `SameSite=None; Secure`).                 | Anmeldung über SAML einmal durchspielen.                                                      |
+| P11 | Kubernetes: Pod nur vom Ingress-Controller erreichbar (NetworkPolicy), Namespace mit Pod Security Standard `restricted`. | `kubectl get networkpolicy,ns -o yaml`; Zugriff aus einem anderen Namespace scheitert.        |
+| P12 | Kubernetes: genau ein Pod je Instanz, Volume `ReadWriteOnce` auf Blockspeicher (kein NFS).                               | `kubectl get sts,pvc`                                                                         |
 
 Beispiel für nginx (gekürzt, ein `server`-Block je Behörde oder eine Liste von `server_name`):
 
@@ -115,6 +117,7 @@ und streicht, was für sie nicht zutrifft (etwa R1 bei einem eigenen Container).
 | R7  | Bei AD/LDAP läuft das Passwort durch den Server des Tools.                                                         | Nur verschlüsselt, nicht gespeichert, nicht protokolliert; OpenID Connect oder SAML bevorzugen                                    |                       |              |
 | R8  | Lokale Konten ohne Zwei-Faktor-Anmeldung, wenn sie nicht eingerichtet wird.                                        | Zwei-Faktor für Administratoren; lokale Anmeldung nur für Administratoren bei eingerichtetem Dienst                               |                       |              |
 | R9  | Verschlüsselte SAML-Assertions und signierte Anfragen werden nicht unterstützt.                                    | Transport über TLS, Signatur der Antwort wird geprüft                                                                             |                       |              |
+| R10 | Eine Instanz läuft als ein Prozess; bei Ausfall oder Aktualisierung ist sie kurz nicht erreichbar.                 | Automatischer Neustart (Docker, Kubernetes), Überwachung über `/api/health`, nächtliche Sicherung                                 |                       |              |
 
 **Annahme**
 

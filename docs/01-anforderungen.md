@@ -270,3 +270,7 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 
 - Zwei-Faktor-Anmeldung mit Authenticator-App für lokale Konten
 - Prüfliste Reverse-Proxy, Prüfkatalog Penetrationstest, Vorlage Restrisiken je Behörde
+
+## Welle 59 (W59) — Kubernetes (D-105)
+
+- Beispiel-Manifeste und Anleitung für den Betrieb mehrerer Instanzen auf Kubernetes, Umzug eines Mandanten

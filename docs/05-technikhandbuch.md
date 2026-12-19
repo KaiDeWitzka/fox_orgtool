@@ -50,6 +50,42 @@ Digest gepinnt. Nach einem Release wird der Store nachgezogen; in Runtipi genüg
 **Update App Stores** und das Update der App. Das Formular in Runtipi fragt die wichtigsten
 Einstellungen ab.
 
+### Kubernetes (mehrere Behörden)
+
+Beispiel-Manifeste für den Modus `mehrere` liegen in
+[`deploy/kubernetes/`](../deploy/kubernetes/) (Kustomize): Namespace mit Pod Security Standard
+`restricted`, StatefulSet, Service, Ingress, NetworkPolicy und eine nächtliche Sicherung als
+CronJob. Vor dem Einsatz anpassen: Image-Version mit Digest (`kustomization.yaml`), Adressen und
+TLS-Secret (`ingress.yaml`), `ORGT_FORWARDED_ALLOW_IPS` auf das Pod-Netz des Ingress-Controllers,
+die Adressen der Anmeldedienste in der NetworkPolicy und die Größen der Volumes.
+
+- **Eine Instanz = ein Pod.** Sitzungen, Anmeldezustände und Anfragelimits liegen im Speicher des
+  Prozesses, die Daten in SQLite. Deshalb `replicas: 1`, ein eigenes Volume `ReadWriteOnce` auf
+  Blockspeicher, kein NFS und kein `ReadWriteMany`. Fällt der Pod aus, startet Kubernetes ihn
+  neu; während des Neustarts ist die Instanz kurz nicht erreichbar.
+- **Mehr Mandanten: weitere Instanzen.** Den Ordner je Instanz kopieren (oder als Overlay
+  einbinden) und Namespace, Adressen und Volumes anpassen. Jede Instanz hat ihr eigenes Register;
+  welche Behörde auf welcher Instanz liegt, steht in den Ingress-Regeln. Wie viele Mandanten eine
+  Instanz trägt, per Lasttest bestimmen.
+- **Kommandozeile:** `kubectl -n <namespace> exec fox-orgtool-0 -- python -m app mandant …`. Neue
+  Adressen erst im Register (`anlegen`, `adressen`), dann im Ingress eintragen.
+- **Ingress:** gibt den `Host` unverändert weiter, unbekannte Adressen gehen an das Standard-Backend
+  des Controllers. Die [Prüfliste](11-pruefung-mandantentrennung.md#1-prüfliste-für-den-reverse-proxy)
+  gilt sinngemäß (P1–P10, dazu P11 und P12).
+- **Sicherung:** Der CronJob ruft `mandant sicherung` für jeden Mandanten auf, legt die Archive auf
+  ein eigenes Volume und löscht sie nach 14 Tagen. Er läuft auf demselben Knoten wie der Pod (das
+  Datenvolume ist `ReadWriteOnce`). Von dort in das Sicherungssystem des Betreibers abziehen.
+- **Umzug eines Mandanten** auf eine andere Instanz (Kennung bleibt gleich):
+  1. Ziel: `mandant anlegen <kennung> --host <adresse>`, dann `mandant sperren <kennung>`. Den
+     Einmal-Link nicht weitergeben; das Zurückspielen ersetzt ihn.
+  2. Quelle: `mandant sperren <kennung>`, `mandant sicherung <kennung> --ziel /tmp/<kennung>.tar.gz`,
+     Archiv mit `kubectl cp` zur Ziel-Instanz kopieren.
+  3. Ziel: `mandant wiederherstellen <kennung> --quelle … --bestaetigen <kennung>`. Limits und
+     freigegebene Anmeldedienst-Adressen stehen im Register und nicht in der Sicherung: mit
+     `limits` und `anmeldedienst-hosts` neu setzen. Dann `entsperren`.
+  4. Ingress-Regel der Adresse auf die Ziel-Instanz umstellen, Archive in `/tmp` löschen.
+  5. Nach Prüfung in der Quelle `mandant loeschen <kennung> --bestaetigen <kennung>`.
+
 ### Ohne Docker (Entwicklung)
 
 ```bash
