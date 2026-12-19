@@ -1124,3 +1124,12 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Fehler gefunden und behoben:** `ensure_default_user` schrieb den Env-Administrator bei jedem Start mit `ORGT_AUTH_PASS` neu und hätte dabei weitere Felder des Kontos verworfen; jetzt bleiben sie erhalten. Regressionstest `test_neustart_mit_env_passwort_behaelt_zwei_faktor`
 - **Betrieb und Prüfung:** neue Seite `docs/11-pruefung-mandantentrennung.md` mit Prüfliste für den Reverse-Proxy (mit Beispiel für nginx), Prüfkatalog für einen Penetrationstest (T1–T20) und Vorlage für die Annahme der Restrisiken je Behörde (R1–R9, Felder nach BSI-Standard 200-3)
 - **Konzept nachgeführt:** Status, Schritte 5 und 6, Zuordnung zu Grundschutz++ (BER.5.9, DET.5.4, UMS.1.2)
+
+## D-105: W59 — Betrieb auf Kubernetes (2026-12-19, Kai: „Go“)
+
+- **Anlass:** Frage von Kai, ob der Mandantenbetrieb auf Kubernetes läuft. Ein Dienstleister wird mehrere hundert Kommunen bedienen, nicht alle 11.000
+- **Entscheidung:** Skalieren über mehrere Instanzen mit fester Zuordnung der Mandanten (Ingress-Regeln), je Instanz genau ein Pod mit eigenem Volume `ReadWriteOnce`. Kein Umbau für mehrere Replikas (Sitzungen im Speicher, SQLite); erst, wenn ein Betreiber es fordert
+- **Lieferung:** Beispiel-Manifeste `deploy/kubernetes/` (Kustomize: Namespace `restricted`, StatefulSet, Service, Ingress, NetworkPolicy, Sicherung als CronJob auf demselben Knoten), Abschnitt „Kubernetes“ im Technikhandbuch de/en mit Umzug eines Mandanten über Sicherung und Wiederherstellung, Prüfliste P11/P12, Restrisiko R10 (Verfügbarkeit)
+- **Kein eigener Befehl `mandant umziehen`:** Der Umzug geht mit den vorhandenen Befehlen; ein eigener Befehl lohnt erst bei häufigen Umzügen
+- **Fehler gefunden und behoben:** Das Protokoll sperrte nur zwischen Threads. Laufen zwei Prozesse der Kommandozeile gleichzeitig (etwa die nächtliche Sicherung und ein Befehl des Betreibers), konnten beide an dieselbe Zeile anhängen und die Hash-Kette brechen. Jetzt zusätzlich `flock` auf die Datei. Regressionstest `test_protokoll_kette_bleibt_bei_parallelen_prozessen`
+- **Tests:** `tests/test_kubernetes.py` prüft Härtung, einen Pod je Instanz, Sicherung auf dem Knoten des Pods, nur Beispieladressen, NetworkPolicy in beide Richtungen und führt das Sicherungsskript gegen die echte Kommandozeile aus

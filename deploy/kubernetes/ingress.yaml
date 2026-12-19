@@ -1,0 +1,39 @@
+# Ein Ingress je Instanz mit allen Adressen ihrer Mandanten. Jede Adresse muss mit
+# `python -m app mandant anlegen/adressen` im Register dieser Instanz stehen.
+# Unbekannte Hosts landen beim Standard-Backend des Controllers, nicht beim orgtool (Pruefliste P2).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fox-orgtool
+  annotations:
+    # ingress-nginx; bei anderen Controllern die entsprechenden Einstellungen setzen
+    nginx.ingress.kubernetes.io/proxy-body-size: 30m
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - amt-a.example.org
+        - amt-b.example.org
+      secretName: fox-orgtool-tls
+  rules:
+    - host: amt-a.example.org
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: fox-orgtool
+                port:
+                  name: http
+    - host: amt-b.example.org
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: fox-orgtool
+                port:
+                  name: http

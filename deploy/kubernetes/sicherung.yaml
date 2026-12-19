@@ -1,0 +1,103 @@
+# Naechtliche Sicherung je Mandant mit `python -m app mandant sicherung` (konsistent im laufenden
+# Betrieb). Der Job laeuft auf demselben Knoten wie der orgtool-Pod, weil das Datenvolume
+# ReadWriteOnce ist. Sicherungen landen auf einem eigenen Volume; von dort in das
+# Sicherungssystem des Betreibers abziehen.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: fox-orgtool-sicherung
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: fox-orgtool-sicherung
+spec:
+  schedule: "17 2 * * *"
+  timeZone: Europe/Berlin
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: fox-orgtool-sicherung
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          affinity:
+            podAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - labelSelector:
+                    matchLabels:
+                      app.kubernetes.io/name: fox-orgtool
+                  topologyKey: kubernetes.io/hostname
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10002
+            runAsGroup: 10002
+            fsGroup: 10002
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: sicherung
+              image: ghcr.io/kaidewitzka/fox_orgtool
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -eu
+                  stempel=$(date -u +%Y%m%dT%H%M%SZ)
+                  fehler=0
+                  for k in $(python -m app mandant liste | cut -f1); do
+                    python -m app mandant sicherung "$k" --ziel "/sicherung/$k-$stempel.tar.gz" || fehler=1
+                  done
+                  # Aufbewahrung: 14 Tage
+                  find /sicherung -name '*.tar.gz' -mtime +14 -delete
+                  exit "$fehler"
+              env:
+                - name: ORGT_MANDANTEN_MODUS
+                  value: mehrere
+                - name: ORGT_DATA_DIR
+                  value: /data
+                - name: ORGT_AUTH_ENABLED
+                  value: "true"
+                - name: HOME
+                  value: /tmp
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  memory: 256Mi
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+                - name: sicherung
+                  mountPath: /sicherung
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                # Name aus volumeClaimTemplates: <vorlage>-<statefulset>-<nummer>
+                claimName: data-fox-orgtool-0
+            - name: sicherung
+              persistentVolumeClaim:
+                claimName: fox-orgtool-sicherung
+            - name: tmp
+              emptyDir:
+                sizeLimit: 256Mi

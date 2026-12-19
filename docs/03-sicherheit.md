@@ -90,6 +90,9 @@ Bezug IT-Grundschutz: APP.3.1 (Webanwendungen), APP.3.2 (Webserver), ORP.4
   frei; nur `https`, keine Weiterleitungen. Im Modus `einzeln` entscheidet der Administrator, der
   dort zugleich Betreiber ist. Abmelden beim Anmeldedienst selbst (Single Logout) ist nicht
   umgesetzt: Die Sitzung im Tool endet, die beim Dienst nicht
+- Kubernetes (W59): Beispiel mit Pod Security Standard `restricted` (nicht root, nur lesbares
+  Dateisystem, keine Capabilities, Seccomp `RuntimeDefault`, kein Service-Account-Token) und
+  NetworkPolicy in beide Richtungen; Protokolle sperren jetzt auch zwischen Prozessen
 - Zwei-Faktor-Anmeldung (W58): TOTP für lokale Konten, jeder Code einmal, falsche Codes zählen
   als Fehlversuch; Basic Auth für solche Konten gesperrt. Der Schlüssel liegt unverschlüsselt in
   `users.json` (`0600`) wie die Passwort-Hashes; wer das Daten-Volume lesen kann, kann Codes

@@ -71,6 +71,7 @@ pseudonymization, approval workflow with roles) are planned as waves W2–W8 in
 - [Organisation model of German public administration (de)](docs/08-organisationsmodell.md) · [File formats JSON, TTL and KIRAS (de)](docs/09-dateiformate.md)
 - [Multi-tenancy (de)](docs/10-mandantenfaehigkeit.md): several authorities in one deployment, tenant separation
 - [Checking tenant separation (de)](docs/11-pruefung-mandantentrennung.md): proxy checklist, penetration test, residual risks
+- [Kubernetes example](deploy/kubernetes/): manifests for multi-tenant operation (guide in the technical manual)
 - [Contributing](CONTRIBUTING.md) · [Security Policy](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 ## License

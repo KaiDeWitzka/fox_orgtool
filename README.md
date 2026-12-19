@@ -75,6 +75,7 @@ Pseudonymisierung, Freigabeprozess mit Rollen) sind in
 - [Organisationsmodell der Verwaltung](docs/08-organisationsmodell.md) · [Dateiformate JSON, TTL und KIRAS](docs/09-dateiformate.md)
 - [Mandantenfähigkeit](docs/10-mandantenfaehigkeit.md): mehrere Behörden in einem Betrieb, Trennung der Mandanten
 - [Prüfung der Mandantentrennung](docs/11-pruefung-mandantentrennung.md): Proxy-Prüfliste, Penetrationstest, Restrisiken
+- [Kubernetes-Beispiel](deploy/kubernetes/): Manifeste für den Mandantenbetrieb (Anleitung im Technikhandbuch)
 - [Mitmachen (Contributing)](CONTRIBUTING.md) · [Security Policy](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 ## Lizenz

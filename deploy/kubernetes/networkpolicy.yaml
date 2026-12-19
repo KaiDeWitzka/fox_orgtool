@@ -1,0 +1,56 @@
+# Eingehend nur vom Ingress-Controller, ausgehend nur DNS und die Anmeldedienste/Verzeichnisse
+# der Behoerden. NetworkPolicy kennt keine Hostnamen: Adressen der Dienste als CIDR eintragen.
+# Die Freigabe je Mandant (`mandant anmeldedienst-hosts`) bleibt zusaetzlich bestehen.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: fox-orgtool
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: fox-orgtool
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - port: 8477
+          protocol: TCP
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    # Anmeldedienste (OpenID Connect/OAuth 2.0: 443) und Verzeichnisse (LDAPS 636, StartTLS 389)
+    # der Behoerden dieser Instanz. Beispieladresse (TEST-NET) ersetzen; ohne Anmeldedienst entfernen.
+    - to:
+        - ipBlock:
+            cidr: 192.0.2.0/24
+      ports:
+        - port: 443
+          protocol: TCP
+        - port: 636
+          protocol: TCP
+        - port: 389
+          protocol: TCP
+---
+# Sicherung: der Job braucht kein Netz
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: fox-orgtool-sicherung
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: fox-orgtool-sicherung
+  policyTypes: ["Ingress", "Egress"]

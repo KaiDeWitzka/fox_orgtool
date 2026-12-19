@@ -1,0 +1,19 @@
+# Beispiel fuer den Betrieb mehrerer Behoerden (ORGT_MANDANTEN_MODUS=mehrere) auf Kubernetes.
+# Eine Instanz = dieser Satz Manifeste in einem eigenen Namespace. Fuer weitere Instanzen den
+# Ordner kopieren (oder als Overlay einbinden) und Namespace, Hosts und Volumes anpassen.
+# Anleitung: Technikhandbuch, Abschnitt "Kubernetes".
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: fox-orgtool-1
+resources:
+  - namespace.yaml
+  - service.yaml
+  - statefulset.yaml
+  - ingress.yaml
+  - networkpolicy.yaml
+  - sicherung.yaml
+images:
+  - name: ghcr.io/kaidewitzka/fox_orgtool
+    # Version und Digest aus dem GitHub-Release eintragen (Digest-Pin, Lieferkettensicherheit):
+    # newTag: "<version>@sha256:<digest>"
+    newTag: "<version>"
