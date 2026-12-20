@@ -1055,7 +1055,6 @@ check("Pruefschritt: Namen als Text (kein HTML/XSS)", doc.querySelector("#import
 check("Felder sichtbar beschriftet", [...card("a").querySelectorAll(".import-fields label > span")].map((s) => s.textContent).join("|") === "Name|Typ|Kürzel|Übergeordnet|Angebunden an");
 check("Unsichere Karte markiert, sichere ohne Bestaetigen", doc.querySelectorAll("#import-body .import-card.import-unsure").length === 2 && !card("m").querySelector(".import-confirm") && !!card("m").querySelector(".import-sure"));
 check("Speichern gesperrt, solange Unsicheres offen ist (nie raten)", doc.querySelector("#import-save").disabled && doc.querySelector("#import-check").textContent.includes("2 unsichere"));
-check("Kein Knopf zum Sammel-Bestaetigen", !doc.querySelector("#import-confirm-all"));
 // Feld "Angebunden an" (D-61): nur fuer freistehende Einheiten waehlbar
 const attachSel = (key) => card(key).querySelector('select[data-field="attached"]');
 check("Anbindung: gesperrt fuer Hauptorganisation und Einheit mit uebergeordneter", attachSel("m").disabled && attachSel("a").disabled && !attachSel("zusatz-pr").disabled);
@@ -1075,6 +1074,10 @@ check("Wieder aufgenommen", !card("a").classList.contains("is-excluded") && exA.
 for (const btn of doc.querySelectorAll("#import-body .import-card.import-unsure .import-confirm")) btn.click();
 check("Bestaetigen: aria-pressed, Etikett bestaetigt, Text bleibt", [...doc.querySelectorAll("#import-body .import-confirm")].every((b) => b.getAttribute("aria-pressed") === "true" && b.textContent === "Bestätigen") && card("a").querySelector(".badge").textContent === "bestätigt" && card("a").classList.contains("is-confirmed"));
 check("Nach Bestaetigung speicherbar, Fortschritt voll", !doc.querySelector("#import-save").disabled && doc.querySelector("#import-bar").getAttribute("aria-valuenow") === "3" && doc.querySelector("#import-check").textContent.startsWith("Alles geprüft"));
+// W51/D-97: Sammel-Knopf existiert und ist idempotent (alles schon einzeln bestaetigt)
+const allBtn = doc.querySelector("#import-confirm-all");
+allBtn.click();
+check("Sammel-Bestaetigen idempotent: Zustand bleibt gespeichert", doc.querySelector("#import-save").disabled === false && doc.querySelectorAll("#import-body .import-card.import-unsure .import-confirm[aria-pressed=\"true\"]").length === 2);
 doc.querySelector("#import-only-unsure").checked = true;
 doc.querySelector("#import-only-unsure").dispatchEvent(new w.Event("change", { bubbles: true }));
 check("Filter nur unsichere", doc.querySelectorAll("#import-body .import-card").length === 2);

@@ -327,8 +327,9 @@ page discards them.
    Otherwise the tool reads boxes, lines and short codes.
 2. **Check:** each unit appears as a card with certainty and reason. **Show only uncertain** is
    preselected. Fields can be corrected and units excluded.
-3. **Confirm and save:** every uncertain unit must be confirmed or excluded individually; the tool
-   never guesses. Then **Save confirmed version** as JSON or TTL.
+3. **Confirm and save:** every uncertain unit must be confirmed or excluded individually; the
+   tool never guesses. With many uncertain units (W51): **Confirm all uncertain** confirms them
+   all at once. Then **Save confirmed version** as JSON or TTL.
 
 The tool only takes persons from fixed places in the box, such as the bold line with the official
 title.
