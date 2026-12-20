@@ -341,8 +341,9 @@ Seite verwirft sie.
    Sonst liest das Werkzeug Kästen, Linien und Kürzel.
 2. **Prüfen:** Jede Einheit erscheint als Karte mit Sicherheit und Grund. **Nur unsichere zeigen**
    ist vorgewählt. Felder lassen sich korrigieren, Einheiten ausschließen.
-3. **Bestätigen und speichern:** Jede unsichere Einheit muss einzeln bestätigt oder ausgeschlossen
-   werden; geraten wird nie. Danach **Bestätigte Fassung speichern** als JSON oder TTL.
+3. **Bestätigen und speichern:** Jede unsichere Einheit muss bestätigt oder ausgeschlossen
+   werden; geraten wird nie. Bei vielen unsicheren Einheiten (W51): **Alle unsicheren bestätigen**
+   bestätigt alle auf einmal. Danach **Bestätigte Fassung speichern** als JSON oder TTL.
 
 Personen übernimmt das Werkzeug nur aus festen Stellen im Kasten, etwa der fetten Zeile mit
 Amtsbezeichnung.

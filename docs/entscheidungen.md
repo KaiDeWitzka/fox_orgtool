@@ -1052,7 +1052,7 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Grenze:** Eine externe Organisation ohne Namen liest der TTL-Parser mit ihrer ID als Namen; die Beziehung bleibt erhalten, aber eine falsche ID (Tippfehler) meldet der Bericht nach dem Weg über TTL nicht mehr als unbekannt. Hat dieselbe externe ID verschiedene Namen, behält TTL den ersten, JSON alle. Ob der Parser unbenannte externe Ressourcen künftig ohne Namen lesen soll (dann wieder mit Warnung, auch bei TTL von Dritten), entscheidet Kai
 - **Nachtrag (Kai, 2026-12-15, „Lass es so“):** Der TTL-Parser liest unbenannte externe Organisationen weiter mit ihrer ID als Namen; keine Parser-Änderung. Damit ist die offene Frage oben entschieden
 
-## D-97: W51 — Organigramm und Bericht als Text: Wiki-Text und Markdown (2026-12-18, Kai: „Beides“, Ziel BlueSpice, „Go!“)
+## D-106: W51 — Organigramm und Bericht als Text: Wiki-Text und Markdown (2026-12-18, Kai: „Beides“, Ziel BlueSpice, „Go!“)
 
 - **Formate:** Wiki-Text (MediaWiki-Syntax, `.wiki`, `text/plain`) als Hauptformat für BlueSpice, das MediaWiki-basierte Wiki des Bundes (Zuschlag ITZBund 2026), und Markdown (CommonMark mit Tabellen, `.md`, `text/markdown`) für andere Werkzeuge. BlueSpice versteht Markdown nur über Zusätze; eingefügtes Markdown bliebe Rohtext. Beide entstehen aus denselben Bausteinen (`app/textexport.py`), damit sie inhaltlich gleich bleiben
 - **Inhalt Organigramm:** Titel, Version, Freigabestatus, Ersteller, Notiz; Gliederung als verschachtelte Liste (Name fett, Kürzel, Typ; Posten eine Stufe tiefer mit Rolle, Person, abweichendem Status, Vertretung); Beziehungen; Matrix als Tabelle (Zeilen als Zeilenköpfe, Zellen mit Aufgabe und Verantwortlichen, D-83); Geschäftsverteilungsplan je Einheit in Baum-Reihenfolge (D-84). Zweck, Kontakt, Anschrift und Bemerkungen nur mit `details=1` (Kai: „nur auf Wunsch“). Farben und Anordnung bleiben PDF/SVG vorbehalten
@@ -1133,3 +1133,8 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Kein eigener Befehl `mandant umziehen`:** Der Umzug geht mit den vorhandenen Befehlen; ein eigener Befehl lohnt erst bei häufigen Umzügen
 - **Fehler gefunden und behoben:** Das Protokoll sperrte nur zwischen Threads. Laufen zwei Prozesse der Kommandozeile gleichzeitig (etwa die nächtliche Sicherung und ein Befehl des Betreibers), konnten beide an dieselbe Zeile anhängen und die Hash-Kette brechen. Jetzt zusätzlich `flock` auf die Datei. Regressionstest `test_protokoll_kette_bleibt_bei_parallelen_prozessen`
 - **Tests:** `tests/test_kubernetes.py` prüft Härtung, einen Pod je Instanz, Sicherung auf dem Knoten des Pods, nur Beispieladressen, NetworkPolicy in beide Richtungen und führt das Sicherungsskript gegen die echte Kommandozeile aus
+
+## D-107: W51 — Sammel-Bestätigung im PDF-Prüfschritt (2026-12-19, Kai: „über 200 Elemente bestätigen — warum?“ → „Ja!“ zum Sammel-Knopf)
+
+- **Verhalten:** Knopf „Alle unsicheren bestätigen“ im Prüfschritt bestätigt alle `unsicher` + eingeschalteten Einheiten auf einmal; Einzelbestätigung bleibt; Regel „nie raten“ unverändert (unsichere werden nie automatisch übernommen)
+- **Tests:** UI-DOM (Sammel-Knopf vorhanden + idempotent); Handbuch Abschnitt 16 de/en; CHANGELOG

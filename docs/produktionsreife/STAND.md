@@ -52,7 +52,7 @@ Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidun
 | W48   | Fix KIRAS-Export mit allen Einheiten (D-94)                 | erledigt, #130 (Commit-Titel versehentlich wie W47) | `tests/test_kiras_export.py`, Rundlauf                    |
 | W49   | Doku Dateiformate JSON, TTL, KIRAS (D-95)                   | erledigt, #131                                      | `tests/test_dateiformate_doku.py`                         |
 | W50   | Fix externe Organisationen an Beziehungen im Export (D-96)  | erledigt, #132, v1.2.4                              | `tests/test_externe_beziehungen.py`                       |
-| W51   | Text-Export Wiki-Text und Markdown (D-97)                   | erledigt, #134                                      | `tests/test_textexport.py`, UI-DOM                        |
+| W51   | Text-Export Wiki-Text und Markdown (D-107)                  | erledigt, #134                                      | `tests/test_textexport.py`, UI-DOM                        |
 | W52   | Mandantenfähigkeit, Konzept (D-98)                          | erledigt, #135                                      | `docs/10-mandantenfaehigkeit.md`                          |
 | W53   | Mandantenfähigkeit, Kern (D-99)                             | erledigt, #137                                      | `tests/test_mandanten.py`                                 |
 | W54   | Mandantenfähigkeit, Konten und Protokolle (D-100)           | erledigt, #138                                      | `tests/test_mandanten_konten.py`, UI-DOM                  |
@@ -61,3 +61,4 @@ Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidun
 | W57   | Anmeldung über SAML 2.0 und AD/LDAP (D-103)                 | erledigt, #141                                      | `tests/test_saml.py`, `tests/test_verzeichnis.py`, UI-DOM |
 | W58   | Zwei-Faktor, Betrieb und Prüfung (D-104)                    | erledigt, #142                                      | `tests/test_zwei_faktor.py`, UI-DOM                       |
 | W59   | Kubernetes (D-105)                                          | Draft-PR                                            | `tests/test_kubernetes.py`                                |
+| W51   | PDF-Import: alle unsicheren auf einmal bestaetigen (D-107)  | in Arbeit                                           | UI-DOM (Sammel-Knopf)                                     |

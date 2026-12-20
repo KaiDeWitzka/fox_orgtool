@@ -1921,6 +1921,15 @@
     $("#import-save").addEventListener("click", () => saveImport(false).catch(() => {}));
     $("#import-save-embedded").addEventListener("click", () => saveImport(true).catch(() => {}));
     $("#import-only-unsure").addEventListener("change", renderImportTable);
+    // W51/D-97: Sammelaktion - alle unsicheren (und eingeschalteten) Einheiten auf einmal bestaetigen
+    $("#import-confirm-all").addEventListener("click", () => {
+      const res = state.importResult;
+      if (!res) return;
+      for (const u of res.units) {
+        if (u.include && u.confidence === "unsicher") u.confirmed = true;
+      }
+      renderImportTable();
+    });
     $("#import-pdf").addEventListener("change", (ev) => {
       state.importDoc = ev.target.value;
       state.importResult = null;
