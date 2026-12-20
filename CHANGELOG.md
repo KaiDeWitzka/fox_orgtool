@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-19
+
 ### W51: PDF-Import - alle unsicheren Einheiten auf einmal bestätigen (D-107)
 
 - **Neu:** Knopf **„Alle unsicheren bestätigen“** im Prüfschritt des PDF-Imports (W13): bestätigt alle als unsicher markierten (und eingeschalteten) Einheiten mit einem Klick statt einzeln — gedacht für Organigramme mit 200+ Elementen (gemeldet von Kai). Regel „nie raten“ bleibt: unsichere Einheiten werden weiterhin erst nach Bestätigung übernommen, bleiben aber als unsicher markiert sichtbar
