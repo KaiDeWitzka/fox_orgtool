@@ -1,0 +1,72 @@
+# Gateway API (gateway.networking.k8s.io/v1) statt Ingress: ingress-nginx wird seit Maerz 2026 nicht
+# mehr gepflegt. Ein Gateway je Instanz mit allen Adressen ihrer Mandanten; jede Adresse muss mit
+# `python -m app mandant anlegen/adressen` im Register dieser Instanz stehen. Adressen, die in keiner
+# HTTPRoute stehen, beantwortet der Gateway-Controller selbst (404), nie das orgtool (Pruefliste P2).
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: fox-orgtool
+spec:
+  # Klasse des Gateway-Controllers im Cluster, etwa "traefik" (k3s), "cilium", "envoy-gateway"
+  gatewayClassName: traefik
+  listeners:
+    # Ports je nach Controller; Traefik in k3s erwartet die Ports seiner Entrypoints (8000/8443)
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same
+    - name: https
+      protocol: HTTPS
+      port: 443
+      tls:
+        mode: Terminate
+        # Zertifikat mit allen Adressen dieser Instanz; TLS-Versionen und Verfahren nach
+        # BSI TR-02102-2 am Controller einstellen (siehe Technikhandbuch, Pruefliste P5)
+        certificateRefs:
+          - name: fox-orgtool-tls
+      allowedRoutes:
+        namespaces:
+          from: Same
+---
+# HTTPS: nur die eingetragenen Adressen an das orgtool
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: fox-orgtool
+spec:
+  parentRefs:
+    - name: fox-orgtool
+      sectionName: https
+  hostnames:
+    - amt-a.example.org
+    - amt-b.example.org
+  rules:
+    - filters:
+        # P3: X-Forwarded-Host vom Client nicht durchreichen (das orgtool beachtet ihn ohnehin nicht)
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            remove: ["X-Forwarded-Host"]
+      backendRefs:
+        - name: fox-orgtool
+          port: 8477
+---
+# HTTP: nur Umleitung auf HTTPS (P5), kein Weg zum orgtool
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: fox-orgtool-umleitung
+spec:
+  parentRefs:
+    - name: fox-orgtool
+      sectionName: http
+  hostnames:
+    - amt-a.example.org
+    - amt-b.example.org
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301

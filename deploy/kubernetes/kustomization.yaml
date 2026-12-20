@@ -9,7 +9,7 @@ resources:
   - namespace.yaml
   - service.yaml
   - statefulset.yaml
-  - ingress.yaml
+  - gateway.yaml
   - networkpolicy.yaml
   - sicherung.yaml
 images:

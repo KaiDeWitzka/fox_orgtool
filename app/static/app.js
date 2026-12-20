@@ -1921,7 +1921,7 @@
     $("#import-save").addEventListener("click", () => saveImport(false).catch(() => {}));
     $("#import-save-embedded").addEventListener("click", () => saveImport(true).catch(() => {}));
     $("#import-only-unsure").addEventListener("change", renderImportTable);
-    // W51/D-97: Sammelaktion - alle unsicheren (und eingeschalteten) Einheiten auf einmal bestaetigen
+    // W60/D-107: Sammelaktion - alle unsicheren (und eingeschalteten) Einheiten auf einmal bestaetigen
     $("#import-confirm-all").addEventListener("click", () => {
       const res = state.importResult;
       if (!res) return;

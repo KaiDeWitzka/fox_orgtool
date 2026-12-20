@@ -636,7 +636,8 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   dessen Elternteil); unter einem Referat und unter einer Einheit außerhalb der Linie hängt keine
   Linieneinheit. Damit gibt es am Beispiel keine falsch-sicheren Zuordnungen.
 - **Nie raten, serverseitig:** `save` lehnt unbestätigte unsichere Einheiten, Verweise auf
-  ausgeschlossene Eltern und Zyklen ab. Kein Sammel-Bestätigen in der Oberfläche.
+  ausgeschlossene Eltern und Zyklen ab. Kein Sammel-Bestätigen in der Oberfläche (aufgehoben durch
+  D-107: Knopf „Alle unsicheren bestätigen“; serverseitig gilt „nie raten“ weiter).
 - **Keine Personen:** Zeilen unter Name und Typ werden Posten mit Rolle; Personennamen werden nicht
   erkannt (Datenschutz, und eine Rolle ist von einem Namen nicht sicher zu unterscheiden).
 - **Bibliothek:** `pdfminer.six` (MIT, reines Python) für Text mit Position und Linien; pikepdf
@@ -733,7 +734,7 @@ waagerechten Aussen-Labels aus D-22 lagen ausserhalb des Rings und wurden auf �
   Report liefert dafür `unit_code` je Befund.
 - **Prüfschritt:** Karten statt Tabelle, Umschalter statt Häkchen. „Nur unsichere zeigen“ ist
   vorgewählt, weil nur diese eine Entscheidung brauchen; der Fortschritt nennt alle Einheiten.
-  Weiterhin kein Sammel-Bestätigen (D-58, „nie raten“).
+  Weiterhin kein Sammel-Bestätigen (D-58, „nie raten“; aufgehoben durch D-107).
 
 ## D-64: Vor Release 1.0.0 — Login-Pflicht, v1 schreibend (Teil), Logo als Tab-Icon (2026-12-03, Kai)
 
@@ -1052,7 +1053,7 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Grenze:** Eine externe Organisation ohne Namen liest der TTL-Parser mit ihrer ID als Namen; die Beziehung bleibt erhalten, aber eine falsche ID (Tippfehler) meldet der Bericht nach dem Weg über TTL nicht mehr als unbekannt. Hat dieselbe externe ID verschiedene Namen, behält TTL den ersten, JSON alle. Ob der Parser unbenannte externe Ressourcen künftig ohne Namen lesen soll (dann wieder mit Warnung, auch bei TTL von Dritten), entscheidet Kai
 - **Nachtrag (Kai, 2026-12-15, „Lass es so“):** Der TTL-Parser liest unbenannte externe Organisationen weiter mit ihrer ID als Namen; keine Parser-Änderung. Damit ist die offene Frage oben entschieden
 
-## D-106: W51 — Organigramm und Bericht als Text: Wiki-Text und Markdown (2026-12-18, Kai: „Beides“, Ziel BlueSpice, „Go!“)
+## D-97: W51 — Organigramm und Bericht als Text: Wiki-Text und Markdown (2026-12-18, Kai: „Beides“, Ziel BlueSpice, „Go!“)
 
 - **Formate:** Wiki-Text (MediaWiki-Syntax, `.wiki`, `text/plain`) als Hauptformat für BlueSpice, das MediaWiki-basierte Wiki des Bundes (Zuschlag ITZBund 2026), und Markdown (CommonMark mit Tabellen, `.md`, `text/markdown`) für andere Werkzeuge. BlueSpice versteht Markdown nur über Zusätze; eingefügtes Markdown bliebe Rohtext. Beide entstehen aus denselben Bausteinen (`app/textexport.py`), damit sie inhaltlich gleich bleiben
 - **Inhalt Organigramm:** Titel, Version, Freigabestatus, Ersteller, Notiz; Gliederung als verschachtelte Liste (Name fett, Kürzel, Typ; Posten eine Stufe tiefer mit Rolle, Person, abweichendem Status, Vertretung); Beziehungen; Matrix als Tabelle (Zeilen als Zeilenköpfe, Zellen mit Aufgabe und Verantwortlichen, D-83); Geschäftsverteilungsplan je Einheit in Baum-Reihenfolge (D-84). Zweck, Kontakt, Anschrift und Bemerkungen nur mit `details=1` (Kai: „nur auf Wunsch“). Farben und Anordnung bleiben PDF/SVG vorbehalten
@@ -1134,7 +1135,18 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Fehler gefunden und behoben:** Das Protokoll sperrte nur zwischen Threads. Laufen zwei Prozesse der Kommandozeile gleichzeitig (etwa die nächtliche Sicherung und ein Befehl des Betreibers), konnten beide an dieselbe Zeile anhängen und die Hash-Kette brechen. Jetzt zusätzlich `flock` auf die Datei. Regressionstest `test_protokoll_kette_bleibt_bei_parallelen_prozessen`
 - **Tests:** `tests/test_kubernetes.py` prüft Härtung, einen Pod je Instanz, Sicherung auf dem Knoten des Pods, nur Beispieladressen, NetworkPolicy in beide Richtungen und führt das Sicherungsskript gegen die echte Kommandozeile aus
 
-## D-107: W51 — Sammel-Bestätigung im PDF-Prüfschritt (2026-12-19, Kai: „über 200 Elemente bestätigen — warum?“ → „Ja!“ zum Sammel-Knopf)
+## D-107: W60 — Sammel-Bestätigung im PDF-Prüfschritt (2026-12-19, Kai: „über 200 Elemente bestätigen — warum?“ → „Ja!“ zum Sammel-Knopf)
 
 - **Verhalten:** Knopf „Alle unsicheren bestätigen“ im Prüfschritt bestätigt alle `unsicher` + eingeschalteten Einheiten auf einmal; Einzelbestätigung bleibt; Regel „nie raten“ unverändert (unsichere werden nie automatisch übernommen)
 - **Tests:** UI-DOM (Sammel-Knopf vorhanden + idempotent); Handbuch Abschnitt 16 de/en; CHANGELOG
+- **Hebt auf:** „Kein Sammel-Bestätigen in der Oberfläche“ aus D-58 (und den Hinweis in D-62). Serverseitig bleibt „nie raten“: `save` lehnt weiterhin unbestätigte unsichere Einheiten ab
+- **Nacharbeit (W61, D-108):** Welle von W51 auf W60 umbenannt (W51 war der Text-Export); dessen Entscheidung D-97 war im selben PR versehentlich in D-106 umbenannt worden und heißt wieder D-97. UI-DOM-Test prüft jetzt, dass das Sammel-Bestätigen offene unsichere Einheiten bestätigt und ausgeschlossene nicht
+
+## D-108: W61 — Nacharbeit Betrieb: Befunde aus Test 1, Gateway API, Nummern (2026-12-20, Kai: „Schau dir noch den neusten PR an und dann Go“)
+
+- **Anlass:** Test 1 auf Proxmox (Docker hinter nginx, drei Mandanten): Trennung, Zwei-Faktor, Hash-Kette und Prüfliste P1–P9 bestanden. Gefunden wurden drei Punkte
+- **Kommandozeile nur als Eigentümer des Datenverzeichnisses:** `python -m app mandant …` bricht ab, wenn der aufrufende Benutzer nicht dem Datenverzeichnis gehört, und nennt den richtigen Aufruf (`docker compose exec -u 10002:10002 …`). Vorher legte ein Aufruf als root Dateien mit 0600/0700 an, die die Anwendung bis zum nächsten Start nicht lesen konnte. Vor dem ersten Start (kein Datenverzeichnis) greift die Prüfung nicht. Regressionstest `tests/test_betrieb_rechte.py`
+- **nginx-Beispiel nach BSI TR-02102-2:** TLS 1.2 nur mit AEAD und Forward Secrecy (GCM, CCM), TLS 1.3 nur mit AES-GCM, Reihenfolge des Servers. testssl.sh fand im Test CBC-Verfahren mit SHA-1, Camellia und ARIA und keine Server-Reihenfolge. Dazu Umleitung auf HTTPS, Abweisen unbekannter Adressen per `ssl_reject_handshake` (das bisherige Beispiel hätte ohne Zertifikat im Standard-Server nicht funktioniert) und `$host` im Zugriffsprotokoll, damit Anfragen einer Behörde zuzuordnen sind
+- **Gateway API statt Ingress:** ingress-nginx wird seit März 2026 nicht mehr gepflegt. Das Beispiel nutzt Gateway und HTTPRoute (`gateway.networking.k8s.io/v1`): HTTPS-Route nur für eingetragene Adressen, entfernt `X-Forwarded-Host`; HTTP-Route nur Umleitung. Klasse und Ports hängen vom Controller ab (Traefik in k3s), TLS-Verfahren und Upload-Grenze stellt man am Controller ein
+- **Nummern aus #144 korrigiert:** Der Text-Export ist wieder D-97 (war in #144 in D-106 umbenannt), das Sammel-Bestätigen ist W60 (D-107), nicht ein zweites W51. D-108 bleibt unbesetzt, damit die Liste nach Nummern geordnet bleibt
+- **Test zu #144 nachgeschärft:** Der UI-DOM-Test prüfte nur, dass der Knopf nichts kaputt macht, wenn schon alles bestätigt ist. Jetzt prüft er, dass offene unsichere Einheiten bestätigt werden, ausgeschlossene nicht, und dass eine wieder aufgenommene Einheit unbestätigt bleibt

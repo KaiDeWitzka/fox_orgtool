@@ -274,3 +274,11 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 ## Welle 59 (W59) — Kubernetes (D-105)
 
 - Beispiel-Manifeste und Anleitung für den Betrieb mehrerer Instanzen auf Kubernetes, Umzug eines Mandanten
+
+## Welle 60 (W60) — PDF-Import: alle unsicheren auf einmal bestätigen (D-107)
+
+- Sammel-Knopf im Prüfschritt; serverseitig weiterhin „nie raten“
+
+## Welle 61 (W61) — Nacharbeit Betrieb (D-108)
+
+- Kommandozeile nur als Eigentümer des Datenverzeichnisses, nginx-Beispiel nach BSI TR-02102-2, Kubernetes mit Gateway API

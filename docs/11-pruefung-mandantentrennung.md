@@ -23,25 +23,37 @@ Container gibt. Fehler am Proxy liegen außerhalb der App und fallen in ihren Te
 | P2  | Nur die eingetragenen Adressen werden an das orgtool weitergeleitet, kein Platzhalter für beliebige Hosts.               | Anfrage mit fremdem `Host` an den Proxy: Antwort des Proxys, nicht des orgtool.               |
 | P3  | Ein `X-Forwarded-Host` vom Client wird verworfen oder überschrieben (das orgtool beachtet ihn ohnehin nicht).            | Anfrage mit `X-Forwarded-Host: amt-b.example.org` an Adresse A: Antwort bleibt A.             |
 | P4  | `X-Forwarded-Proto: https` wird gesetzt, `ORGT_FORWARDED_ALLOW_IPS` enthält nur den Proxy.                               | Nach der Anmeldung heißt das Cookie `__Host-orgtool_session` und ist `Secure`.                |
-| P5  | TLS nach Mindeststandard des BSI, HTTP leitet auf HTTPS um, HSTS gesetzt.                                                | Prüfwerkzeug für TLS (etwa testssl.sh) gegen jede Adresse.                                    |
+| P5  | TLS nach Mindeststandard des BSI, HTTP leitet auf HTTPS um, HSTS gesetzt.                                                | `testssl.sh` gegen jede Adresse, bei eigener CA mit `--add-ca <ca.crt>`; keine CBC-Verfahren. |
 | P6  | Der Container ist nur über den Proxy erreichbar (Port 8477 nicht nach außen).                                            | Portscan der Außenadresse.                                                                    |
 | P7  | Größenlimit für Anfragen am Proxy mindestens so groß wie die größte Obergrenze `--max-upload-mb`.                        | Upload knapp unter der Grenze gelingt.                                                        |
 | P8  | Zugriffsprotokolle des Proxys enthalten keine Anfrageinhalte; Aufbewahrung wie vereinbart.                               | Konfiguration lesen.                                                                          |
 | P9  | Neue Adresse eines Mandanten: erst `mandant adressen`, dann Proxy; alte Adresse am Proxy entfernen.                      | Alte Adresse liefert keine Daten mehr.                                                        |
 | P10 | SAML im Einsatz: Adresse über HTTPS, sonst scheitert die Anmeldung (Cookie mit `SameSite=None; Secure`).                 | Anmeldung über SAML einmal durchspielen.                                                      |
-| P11 | Kubernetes: Pod nur vom Ingress-Controller erreichbar (NetworkPolicy), Namespace mit Pod Security Standard `restricted`. | `kubectl get networkpolicy,ns -o yaml`; Zugriff aus einem anderen Namespace scheitert.        |
+| P11 | Kubernetes: Pod nur vom Gateway-Controller erreichbar (NetworkPolicy), Namespace mit Pod Security Standard `restricted`. | `kubectl get networkpolicy,ns -o yaml`; Zugriff aus einem anderen Namespace scheitert.        |
 | P12 | Kubernetes: genau ein Pod je Instanz, Volume `ReadWriteOnce` auf Blockspeicher (kein NFS).                               | `kubectl get sts,pvc`                                                                         |
 
-Beispiel für nginx (gekürzt, ein `server`-Block je Behörde oder eine Liste von `server_name`):
+Beispiel für nginx (gekürzt, ein `server`-Block je Behörde oder eine Liste von `server_name`). Die
+TLS-Verfahren folgen der BSI TR-02102-2; vor dem Einsatz mit der aktuellen Fassung abgleichen und
+mit `testssl.sh` prüfen:
 
 ```nginx
+# P8: Adresse (Host) mit protokollieren, damit Anfragen einer Behörde zuzuordnen sind
+log_format orgtool '$remote_addr $host [$time_local] "$request" $status $body_bytes_sent';
+
 server {
     listen 443 ssl;
     http2 on;
     server_name amt-a.example.org amt-b.example.org;   # nur eingetragene Adressen, kein Platzhalter
-    # ssl_certificate ... ; ssl_protocols TLSv1.2 TLSv1.3; (BSI TR-02102-2)
+    access_log /var/log/nginx/orgtool.log orgtool;
+    ssl_certificate     /etc/nginx/tls/orgtool.crt;
+    ssl_certificate_key /etc/nginx/tls/orgtool.key;
+    # P5: TLS 1.2 nur mit AEAD und Forward Secrecy, TLS 1.3 nur mit AES-GCM (BSI TR-02102-2)
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-CCM:ECDHE-ECDSA-AES128-CCM:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256;
+    ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384:TLS_AES_128_GCM_SHA256;
+    ssl_prefer_server_ciphers on;
     add_header Strict-Transport-Security "max-age=31536000" always;
-    client_max_body_size 30m;                           # >= groesste Obergrenze --max-upload-mb
+    client_max_body_size 30m;                           # P7: >= groesste Obergrenze --max-upload-mb
 
     location / {
         proxy_pass http://orgtool:8477;
@@ -52,9 +64,17 @@ server {
     }
 }
 
+server {                                                # P5: HTTP nur als Umleitung
+    listen 80;
+    server_name amt-a.example.org amt-b.example.org;
+    return 301 https://$host$request_uri;
+}
+
 server {                                                # P2: alles andere nicht ans orgtool
+    listen 80 default_server;
     listen 443 ssl default_server;
     server_name _;
+    ssl_reject_handshake on;
     return 444;
 }
 ```
