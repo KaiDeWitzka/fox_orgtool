@@ -2,14 +2,11 @@
 
 ## [Unreleased]
 
-### W51: PDF-Import - alle unsicheren Einheiten auf einmal bestätigen (D-107)
-
-- **Neu:** Knopf **„Alle unsicheren bestätigen“** im Prüfschritt des PDF-Imports (W13): bestätigt alle als unsicher markierten (und eingeschalteten) Einheiten mit einem Klick statt einzeln — gedacht für Organigramme mit 200+ Elementen (gemeldet von Kai). Regel „nie raten“ bleibt: unsichere Einheiten werden weiterhin erst nach Bestätigung übernommen, bleiben aber als unsicher markiert sichtbar
-- UI-DOM: Sammel-Knopf getestet (idempotent); Handbuch Abschnitt 16 de/en
-
 ### Neu
 
-- Kubernetes (W59, D-105): Beispiel-Manifeste in `deploy/kubernetes/` für den Mandantenbetrieb (gehärteter Pod, Ingress, NetworkPolicy, nächtliche Sicherung) und Anleitung im Technikhandbuch, auch zum Umzug eines Mandanten zwischen Instanzen
+- Betrieb (W61, D-108): Kubernetes-Beispiel auf Gateway API umgestellt (`deploy/kubernetes/gateway.yaml` statt `ingress.yaml`), weil ingress-nginx seit März 2026 nicht mehr gepflegt wird; nginx-Beispiel in `docs/11-pruefung-mandantentrennung.md` mit TLS-Verfahren nach BSI TR-02102-2, Umleitung auf HTTPS, Abweisen unbekannter Adressen ohne Zertifikat und Host im Zugriffsprotokoll
+- Knopf **„Alle unsicheren bestätigen“** im Prüfschritt des PDF-Imports (W60, D-107): bestätigt alle als unsicher markierten (und eingeschalteten) Einheiten mit einem Klick statt einzeln — gedacht für Organigramme mit 200+ Elementen (gemeldet von Kai). Regel „nie raten“ bleibt: unsichere Einheiten werden weiterhin erst nach Bestätigung übernommen, bleiben aber als unsicher markiert sichtbar
+- Kubernetes (W59, D-105): Beispiel-Manifeste in `deploy/kubernetes/` für den Mandantenbetrieb (gehärteter Pod, Gateway API, NetworkPolicy, nächtliche Sicherung) und Anleitung im Technikhandbuch, auch zum Umzug eines Mandanten zwischen Instanzen
 - Zwei-Faktor-Anmeldung für lokale Konten (W58, D-104): Einrichten im Tab **Einstellungen** mit einer Authenticator-App (TOTP), Code-Abfrage auf der Anmeldeseite, Zurücksetzen durch einen Administrator; Basic Auth für solche Konten gesperrt
 - Neue Seite [Prüfung der Mandantentrennung](docs/11-pruefung-mandantentrennung.md): Prüfliste für den Reverse-Proxy, Prüfkatalog für einen Penetrationstest, Vorlage für die Annahme der Restrisiken
 - Tests: `tests/test_zwei_faktor.py` (RFC-6238-Testvektoren, Einmaligkeit, Ablauf über die API), UI-DOM
@@ -24,6 +21,8 @@
 
 ### Behoben
 
+- Kommandozeile `python -m app mandant …` als falscher Benutzer (etwa `docker compose exec` ohne `-u 10002:10002`, also als root): legte Dateien an, die die Anwendung nicht lesen konnte; jetzt Abbruch mit Hinweis auf den richtigen Aufruf (W61, D-108). Technikhandbuch nennt den Aufruf mit `-u`
+- Nummern: Die Entscheidung zum Text-Export heißt wieder D-97 (war versehentlich D-106), das Sammel-Bestätigen ist W60 statt eines zweiten W51 (W61, D-108)
 - Protokolle: Zwei gleichzeitige Prozesse der Kommandozeile konnten die Hash-Kette brechen; jetzt Dateisperre zwischen Prozessen (W59, D-105)
 - Env-Administrator: Beim Start mit `ORGT_AUTH_PASS` gingen weitere Felder des Kontos verloren; betraf die neue Zwei-Faktor-Anmeldung (W58, D-104)
 - Mandant gelöscht und mit derselben Kennung neu angelegt, ohne Anfrage dazwischen: Der laufende Prozess nutzte die alte Datenbank weiter (W55, D-101)
@@ -43,7 +42,7 @@
 
 ### Neu
 
-- Organigramm und Bericht als Text exportieren (W51, D-106): **Wiki-Text** für BlueSpice und andere MediaWiki-Wikis (Wiki des Bundes) und **Markdown** für andere Werkzeuge. Das Organigramm enthält Titel, Version, Freigabestatus, die Gliederung als verschachtelte Liste mit Kürzel, Typ und Posten, die Beziehungen, die Matrix als Tabelle mit Aufgaben und den Geschäftsverteilungsplan; auf Wunsch (`details=1`, Haken im Menü) auch Zweck, Kontakt, Anschrift und Bemerkungen. Der Bericht enthält die Kennzahlen als Tabelle und die Befunde nach Warnungen und Hinweisen. Alle Texte werden maskiert, damit Namen keine Links, Vorlagen, Signaturen oder HTML erzeugen. Pseudonymisiert im Bereich **Pseudonymisieren**; über `/api` und `/api/v1` (`…/export?format=wiki|md`, `…/report/export?format=wiki|md`)
+- Organigramm und Bericht als Text exportieren (W51, D-97): **Wiki-Text** für BlueSpice und andere MediaWiki-Wikis (Wiki des Bundes) und **Markdown** für andere Werkzeuge. Das Organigramm enthält Titel, Version, Freigabestatus, die Gliederung als verschachtelte Liste mit Kürzel, Typ und Posten, die Beziehungen, die Matrix als Tabelle mit Aufgaben und den Geschäftsverteilungsplan; auf Wunsch (`details=1`, Haken im Menü) auch Zweck, Kontakt, Anschrift und Bemerkungen. Der Bericht enthält die Kennzahlen als Tabelle und die Befunde nach Warnungen und Hinweisen. Alle Texte werden maskiert, damit Namen keine Links, Vorlagen, Signaturen oder HTML erzeugen. Pseudonymisiert im Bereich **Pseudonymisieren**; über `/api` und `/api/v1` (`…/export?format=wiki|md`, `…/report/export?format=wiki|md`)
 - Tests: `tests/test_textexport.py` (11, geprüft mit dem MediaWiki-Parser `mwparserfromhell` als Testabhängigkeit und markdown-it), UI-DOM (Export-Menü, Bericht, Pseudonymisieren); Handbücher de/en, neues Bild des Export-Menüs
 
 ### Doku

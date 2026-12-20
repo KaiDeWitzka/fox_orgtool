@@ -96,12 +96,32 @@ def test_sicherung_auf_dem_knoten_des_pods() -> None:
     assert "mandant sicherung" in skript and "/sicherung/" in skript
 
 
-def test_ingress_nur_beispieladressen_und_tls() -> None:
-    (ing,) = _art("Ingress")
-    hosts = [r["host"] for r in ing["spec"]["rules"]]
-    assert hosts and all(h.endswith(".example.org") for h in hosts)
-    assert set(ing["spec"]["tls"][0]["hosts"]) == set(hosts)
-    assert all("*" not in h for h in hosts)
+def test_gateway_api_statt_ingress() -> None:
+    """D-108: ingress-nginx wird seit Maerz 2026 nicht mehr gepflegt; das Beispiel nutzt Gateway API."""
+    assert not _art("Ingress")
+    texte = "\n".join(p.read_text(encoding="utf-8") for p in K8S.glob("*.yaml"))
+    assert "nginx.ingress.kubernetes.io" not in texte and "ingressClassName" not in texte
+    (gw,) = _art("Gateway")
+    assert gw["apiVersion"] == "gateway.networking.k8s.io/v1"
+    listener = {lis["name"]: lis for lis in gw["spec"]["listeners"]}
+    assert listener["https"]["protocol"] == "HTTPS"
+    assert listener["https"]["tls"]["mode"] == "Terminate" and listener["https"]["tls"]["certificateRefs"]
+    assert all(lis["allowedRoutes"]["namespaces"]["from"] == "Same" for lis in listener.values())
+
+
+def test_routen_nur_beispieladressen_und_http_nur_umleitung() -> None:
+    routen = {r["spec"]["parentRefs"][0]["sectionName"]: r for r in _art("HTTPRoute")}
+    assert set(routen) == {"http", "https"}
+    hosts = routen["https"]["spec"]["hostnames"]
+    assert hosts and all(h.endswith(".example.org") and "*" not in h for h in hosts)
+    assert routen["http"]["spec"]["hostnames"] == hosts
+    (regel,) = routen["https"]["spec"]["rules"]
+    assert regel["backendRefs"] == [{"name": "fox-orgtool", "port": 8477}]
+    (filt,) = regel["filters"]
+    assert filt["requestHeaderModifier"]["remove"] == ["X-Forwarded-Host"]
+    for r in routen["http"]["spec"]["rules"]:
+        assert "backendRefs" not in r
+        assert r["filters"][0]["requestRedirect"] == {"scheme": "https", "statusCode": 301}
 
 
 def test_networkpolicy_begrenzt_beide_richtungen() -> None:

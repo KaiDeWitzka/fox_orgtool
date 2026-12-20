@@ -46,7 +46,7 @@ spec:
               value: "8477"
             - name: ORGT_AUTH_ENABLED
               value: "true"
-            # Pod-Netz des Ingress-Controllers (CIDR), sonst gelten X-Forwarded-* nicht und das
+            # Pod-Netz des Gateway-Controllers (CIDR), sonst gelten X-Forwarded-* nicht und das
             # Sitzungscookie verliert Secure/__Host- (Pruefliste P4). Beispielwert anpassen.
             - name: ORGT_FORWARDED_ALLOW_IPS
               value: 10.0.0.0/24

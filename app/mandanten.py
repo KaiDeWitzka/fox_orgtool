@@ -856,6 +856,24 @@ def _cli_wartung(basis: Settings, args: Any) -> None:
         print(f"{kennung} wiederhergestellt ({info['dateien']} Dateien, Stand {info['erstellt']}). Danach entsperren.")
 
 
+def pruefe_eigentuemer(data_dir: str | Path) -> None:
+    """D-108: Die Kommandozeile laeuft nur als Eigentuemer des Datenverzeichnisses.
+
+    Sonst legt sie Dateien an, die der Anwendung nicht gehoeren (etwa als root per
+    ``docker compose exec`` ohne ``-u``): Verzeichnisse 0700 und Dateien 0600 sind fuer den
+    App-Benutzer dann unlesbar, neue Mandanten bis zum naechsten Neustart nicht erreichbar."""
+    pfad = Path(data_dir)
+    if not hasattr(os, "geteuid") or not pfad.exists():
+        return
+    eigentuemer = pfad.stat().st_uid
+    ich = os.geteuid()
+    if ich != eigentuemer:
+        raise MandantFehler(
+            f"als Eigentuemer des Datenverzeichnisses ausfuehren (UID {eigentuemer}, aktuell {ich}); "
+            f"im Container: docker compose exec -u {eigentuemer}:{eigentuemer} orgtool python -m app mandant ..."
+        )
+
+
 def cli(argv: list[str], basis: Settings) -> int:
     """Betreiber-Kommandozeile. Jede Aktion landet im Betreiberprotokoll (Hash-Kette)."""
     import sys
@@ -865,6 +883,7 @@ def cli(argv: list[str], basis: Settings) -> int:
     args = _parser(basis).parse_args(argv)
     kennung = getattr(args, "kennung", "")
     try:
+        pruefe_eigentuemer(basis.data_dir)
         if not basis.mandanten_modus == "mehrere" and args.befehl not in ("liste", "protokoll", "uebernehmen"):
             raise MandantFehler("nur mit ORGT_MANDANTEN_MODUS=mehrere")
         if args.befehl == "liste":

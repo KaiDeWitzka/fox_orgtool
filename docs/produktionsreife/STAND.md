@@ -1,14 +1,15 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-19, `main` `fc883ee` (seit v1.2.4 dazu W51–W58). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
+Stand: 2026-12-20, `main` `4615789` (seit v1.2.4 dazu W51–W60). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
 Trivy-Bericht; Versionierung nach SemVer, D-92). Image-Digest und Runtipi-Store `foxhole` trägt der
 Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidungen:
-`docs/entscheidungen.md` (bis D-105).
+`docs/entscheidungen.md` (bis D-108).
 
 ## Laufende Welle
 
-- **W59 Kubernetes (D-105)**, Draft-PR. Danach: Test gegen echte Anmeldedienste und Release,
-  nur nach Go von Kai.
+- **W61 Nacharbeit Betrieb (D-108)**, Draft-PR: Befunde aus Test 1 auf Proxmox (Kommandozeile als
+  root, TLS im nginx-Beispiel), Gateway API statt ingress-nginx, Nacharbeit zu #144 (Nummern,
+  Test). Testplan und Anleitung der Testumgebung liegen als Claude-Dokumente bei Kai.
 
 ## Offen
 
@@ -27,38 +28,39 @@ Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidun
 
 ## Wellen-Log (ab W28; W0–W27 im Archiv)
 
-| Welle | Thema                                                       | Status                                              | Nachweis                                                  |
-| ----- | ----------------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------- |
-| W28   | Reihenfolge und Farbe je Kästchen, Querbeziehungen (D-73)   | erledigt, #95, v1.0.8                               | `tests/test_darstellung.py`, UI-DOM                       |
-| W29   | Pseudonym-Vorlage, Klartext für Leitungsposten (D-74)       | erledigt, #96, v1.0.8                               | `tests/test_pseudonym*.py`, UI-DOM                        |
-| W30   | Matrix-Organisation als Raster (D-75)                       | erledigt, #100/#101, v1.1.0                         | `tests/test_matrix*.py`, UI-DOM                           |
-| W31   | Online-Hilfe `/help` (D-76)                                 | erledigt, #103, v1.1.1                              | `tests/test_help.py`                                      |
-| W32   | Matrix-Dokument öffnet in der Matrix-Ansicht (D-77)         | erledigt, #104, v1.1.1                              | UI-DOM                                                    |
-| W33   | Assistent: Matrix-Organisation wählbar (D-78)               | erledigt, #106/#110, v1.1.2                         | `tests/test_wizard.py`, UI-DOM                            |
-| W34   | Zwei Handbücher: Benutzer und Technik, de + en (D-79)       | erledigt, #107/#112, v1.1.2                         | `tests/test_docs.py`, `tests/test_help.py`                |
-| W35   | Kopfzeile einzeilig, Compose mit allen Einstellungen (D-80) | erledigt, #109, v1.1.3                              | `tests/test_kopfzeile.py`, `tests/test_docs.py`           |
-| W36   | Assistent: Matrix-Raster zum Anhaken (D-81)                 | erledigt, #111, v1.1.3                              | UI-DOM                                                    |
-| W37   | Deutsche Oberfläche siezt durchgehend (D-82)                | erledigt, #113, v1.1.3                              | `tests/test_anrede.py`                                    |
-| W38   | Aufgaben in Matrix-Zellen (D-83)                            | erledigt, #116, v1.1.4                              | `tests/test_matrix_aufgaben.py`, UI-DOM                   |
-| W39   | Geschäftsverteilungsplan im Datenmodell (D-84)              | erledigt, #120, v1.2.0                              | `tests/test_gvpl.py`, UI-DOM                              |
-| W40   | Export für KIRAS (D-85)                                     | erledigt, #121, v1.2.0                              | `tests/test_kiras_export.py`, UI-DOM                      |
-| W41   | Import aus KIRAS, Zeitstempel im Export (D-86)              | erledigt, #122, v1.2.0                              | `tests/test_kiras_import.py`, UI-DOM                      |
-| W42   | Geschäftsverteilungsplan lesend über die API (D-87)         | erledigt, #123, v1.2.0                              | `tests/test_gvpl_api.py`, v1-Vertrag                      |
-| W43   | Fix Download-Namen, Hänger bei doppelten IDs (D-88)         | erledigt, #124, v1.2.0                              | `tests/test_download_namen.py`, `…doppelte_ids`           |
-| W44   | Fix TTL-Export bei doppelten IDs (D-89)                     | erledigt, #125, v1.2.0                              | `tests/test_ttl_doppelte_ids.py`                          |
-| W45   | GVPL bearbeiten, Server (D-90)                              | erledigt, #126, v1.2.0                              | `tests/test_gvpl_bearbeiten.py`                           |
-| W46   | GVPL bearbeiten, Oberfläche (D-91)                          | erledigt, #127, v1.2.0                              | UI-DOM                                                    |
-| W47   | Doku-Stand: STAND und HANDOVER nachgeführt (D-93)           | erledigt, #129                                      | `tests/test_docs.py`                                      |
-| W48   | Fix KIRAS-Export mit allen Einheiten (D-94)                 | erledigt, #130 (Commit-Titel versehentlich wie W47) | `tests/test_kiras_export.py`, Rundlauf                    |
-| W49   | Doku Dateiformate JSON, TTL, KIRAS (D-95)                   | erledigt, #131                                      | `tests/test_dateiformate_doku.py`                         |
-| W50   | Fix externe Organisationen an Beziehungen im Export (D-96)  | erledigt, #132, v1.2.4                              | `tests/test_externe_beziehungen.py`                       |
-| W51   | Text-Export Wiki-Text und Markdown (D-107)                  | erledigt, #134                                      | `tests/test_textexport.py`, UI-DOM                        |
-| W52   | Mandantenfähigkeit, Konzept (D-98)                          | erledigt, #135                                      | `docs/10-mandantenfaehigkeit.md`                          |
-| W53   | Mandantenfähigkeit, Kern (D-99)                             | erledigt, #137                                      | `tests/test_mandanten.py`                                 |
-| W54   | Mandantenfähigkeit, Konten und Protokolle (D-100)           | erledigt, #138                                      | `tests/test_mandanten_konten.py`, UI-DOM                  |
-| W55   | Mandantenfähigkeit, Limits und Sicherung (D-101)            | erledigt, #139                                      | `tests/test_mandanten_limits.py`, UI-DOM                  |
-| W56   | Anmeldedienste OpenID Connect und OAuth 2.0 (D-102)         | erledigt, #140                                      | `tests/test_anmeldedienst.py`, UI-DOM                     |
-| W57   | Anmeldung über SAML 2.0 und AD/LDAP (D-103)                 | erledigt, #141                                      | `tests/test_saml.py`, `tests/test_verzeichnis.py`, UI-DOM |
-| W58   | Zwei-Faktor, Betrieb und Prüfung (D-104)                    | erledigt, #142                                      | `tests/test_zwei_faktor.py`, UI-DOM                       |
-| W59   | Kubernetes (D-105)                                          | Draft-PR                                            | `tests/test_kubernetes.py`                                |
-| W51   | PDF-Import: alle unsicheren auf einmal bestaetigen (D-107)  | in Arbeit                                           | UI-DOM (Sammel-Knopf)                                     |
+| Welle | Thema                                                       | Status                                              | Nachweis                                                           |
+| ----- | ----------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------ |
+| W28   | Reihenfolge und Farbe je Kästchen, Querbeziehungen (D-73)   | erledigt, #95, v1.0.8                               | `tests/test_darstellung.py`, UI-DOM                                |
+| W29   | Pseudonym-Vorlage, Klartext für Leitungsposten (D-74)       | erledigt, #96, v1.0.8                               | `tests/test_pseudonym*.py`, UI-DOM                                 |
+| W30   | Matrix-Organisation als Raster (D-75)                       | erledigt, #100/#101, v1.1.0                         | `tests/test_matrix*.py`, UI-DOM                                    |
+| W31   | Online-Hilfe `/help` (D-76)                                 | erledigt, #103, v1.1.1                              | `tests/test_help.py`                                               |
+| W32   | Matrix-Dokument öffnet in der Matrix-Ansicht (D-77)         | erledigt, #104, v1.1.1                              | UI-DOM                                                             |
+| W33   | Assistent: Matrix-Organisation wählbar (D-78)               | erledigt, #106/#110, v1.1.2                         | `tests/test_wizard.py`, UI-DOM                                     |
+| W34   | Zwei Handbücher: Benutzer und Technik, de + en (D-79)       | erledigt, #107/#112, v1.1.2                         | `tests/test_docs.py`, `tests/test_help.py`                         |
+| W35   | Kopfzeile einzeilig, Compose mit allen Einstellungen (D-80) | erledigt, #109, v1.1.3                              | `tests/test_kopfzeile.py`, `tests/test_docs.py`                    |
+| W36   | Assistent: Matrix-Raster zum Anhaken (D-81)                 | erledigt, #111, v1.1.3                              | UI-DOM                                                             |
+| W37   | Deutsche Oberfläche siezt durchgehend (D-82)                | erledigt, #113, v1.1.3                              | `tests/test_anrede.py`                                             |
+| W38   | Aufgaben in Matrix-Zellen (D-83)                            | erledigt, #116, v1.1.4                              | `tests/test_matrix_aufgaben.py`, UI-DOM                            |
+| W39   | Geschäftsverteilungsplan im Datenmodell (D-84)              | erledigt, #120, v1.2.0                              | `tests/test_gvpl.py`, UI-DOM                                       |
+| W40   | Export für KIRAS (D-85)                                     | erledigt, #121, v1.2.0                              | `tests/test_kiras_export.py`, UI-DOM                               |
+| W41   | Import aus KIRAS, Zeitstempel im Export (D-86)              | erledigt, #122, v1.2.0                              | `tests/test_kiras_import.py`, UI-DOM                               |
+| W42   | Geschäftsverteilungsplan lesend über die API (D-87)         | erledigt, #123, v1.2.0                              | `tests/test_gvpl_api.py`, v1-Vertrag                               |
+| W43   | Fix Download-Namen, Hänger bei doppelten IDs (D-88)         | erledigt, #124, v1.2.0                              | `tests/test_download_namen.py`, `…doppelte_ids`                    |
+| W44   | Fix TTL-Export bei doppelten IDs (D-89)                     | erledigt, #125, v1.2.0                              | `tests/test_ttl_doppelte_ids.py`                                   |
+| W45   | GVPL bearbeiten, Server (D-90)                              | erledigt, #126, v1.2.0                              | `tests/test_gvpl_bearbeiten.py`                                    |
+| W46   | GVPL bearbeiten, Oberfläche (D-91)                          | erledigt, #127, v1.2.0                              | UI-DOM                                                             |
+| W47   | Doku-Stand: STAND und HANDOVER nachgeführt (D-93)           | erledigt, #129                                      | `tests/test_docs.py`                                               |
+| W48   | Fix KIRAS-Export mit allen Einheiten (D-94)                 | erledigt, #130 (Commit-Titel versehentlich wie W47) | `tests/test_kiras_export.py`, Rundlauf                             |
+| W49   | Doku Dateiformate JSON, TTL, KIRAS (D-95)                   | erledigt, #131                                      | `tests/test_dateiformate_doku.py`                                  |
+| W50   | Fix externe Organisationen an Beziehungen im Export (D-96)  | erledigt, #132, v1.2.4                              | `tests/test_externe_beziehungen.py`                                |
+| W51   | Text-Export Wiki-Text und Markdown (D-97)                   | erledigt, #134                                      | `tests/test_textexport.py`, UI-DOM                                 |
+| W52   | Mandantenfähigkeit, Konzept (D-98)                          | erledigt, #135                                      | `docs/10-mandantenfaehigkeit.md`                                   |
+| W53   | Mandantenfähigkeit, Kern (D-99)                             | erledigt, #137                                      | `tests/test_mandanten.py`                                          |
+| W54   | Mandantenfähigkeit, Konten und Protokolle (D-100)           | erledigt, #138                                      | `tests/test_mandanten_konten.py`, UI-DOM                           |
+| W55   | Mandantenfähigkeit, Limits und Sicherung (D-101)            | erledigt, #139                                      | `tests/test_mandanten_limits.py`, UI-DOM                           |
+| W56   | Anmeldedienste OpenID Connect und OAuth 2.0 (D-102)         | erledigt, #140                                      | `tests/test_anmeldedienst.py`, UI-DOM                              |
+| W57   | Anmeldung über SAML 2.0 und AD/LDAP (D-103)                 | erledigt, #141                                      | `tests/test_saml.py`, `tests/test_verzeichnis.py`, UI-DOM          |
+| W58   | Zwei-Faktor, Betrieb und Prüfung (D-104)                    | erledigt, #142                                      | `tests/test_zwei_faktor.py`, UI-DOM                                |
+| W59   | Kubernetes (D-105)                                          | erledigt, #143                                      | `tests/test_kubernetes.py`                                         |
+| W60   | PDF-Import: alle unsicheren auf einmal bestätigen (D-107)   | erledigt, #144                                      | UI-DOM (Sammel-Knopf)                                              |
+| W61   | Nacharbeit Betrieb, Gateway API (D-108)                     | Draft-PR                                            | `tests/test_betrieb_rechte.py`, `tests/test_kubernetes.py`, UI-DOM |

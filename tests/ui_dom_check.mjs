@@ -1074,7 +1074,18 @@ check("Wieder aufgenommen", !card("a").classList.contains("is-excluded") && exA.
 for (const btn of doc.querySelectorAll("#import-body .import-card.import-unsure .import-confirm")) btn.click();
 check("Bestaetigen: aria-pressed, Etikett bestaetigt, Text bleibt", [...doc.querySelectorAll("#import-body .import-confirm")].every((b) => b.getAttribute("aria-pressed") === "true" && b.textContent === "Bestätigen") && card("a").querySelector(".badge").textContent === "bestätigt" && card("a").classList.contains("is-confirmed"));
 check("Nach Bestaetigung speicherbar, Fortschritt voll", !doc.querySelector("#import-save").disabled && doc.querySelector("#import-bar").getAttribute("aria-valuenow") === "3" && doc.querySelector("#import-check").textContent.startsWith("Alles geprüft"));
-// W51/D-97: Sammel-Knopf existiert und ist idempotent (alles schon einzeln bestaetigt)
+// W60/D-107: Sammel-Bestaetigen bestaetigt die offenen unsicheren, aber keine ausgeschlossenen
+for (const btn of doc.querySelectorAll("#import-body .import-card.import-unsure .import-confirm")) btn.click();
+check("Wieder offen: Speichern gesperrt", doc.querySelector("#import-save").disabled && doc.querySelectorAll('#import-body .import-confirm[aria-pressed="true"]').length === 0);
+card("a").querySelector(".import-exclude").click();
+doc.querySelector("#import-confirm-all").click();
+const offeneUnsichere = [...doc.querySelectorAll("#import-body .import-card.import-unsure")].filter((c) => c !== card("a"));
+check("Sammel-Bestaetigen: eingeschaltete unsichere bestaetigt, ausgeschlossene nicht", offeneUnsichere.length === 1 && offeneUnsichere.every((c) => c.classList.contains("is-confirmed")) && !card("a").classList.contains("is-confirmed"));
+card("a").querySelector(".import-exclude").click();
+check("Wieder aufgenommene Einheit bleibt unbestaetigt (nie raten)", !card("a").classList.contains("is-confirmed") && doc.querySelector("#import-save").disabled);
+card("a").querySelector(".import-confirm").click();
+check("Nach Einzelbestaetigung wieder speicherbar", !doc.querySelector("#import-save").disabled);
+// W60/D-107: Sammel-Knopf ist idempotent (alles schon bestaetigt)
 const allBtn = doc.querySelector("#import-confirm-all");
 allBtn.click();
 check("Sammel-Bestaetigen idempotent: Zustand bleibt gespeichert", doc.querySelector("#import-save").disabled === false && doc.querySelectorAll("#import-body .import-card.import-unsure .import-confirm[aria-pressed=\"true\"]").length === 2);

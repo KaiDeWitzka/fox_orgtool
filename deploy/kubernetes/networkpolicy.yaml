@@ -1,4 +1,4 @@
-# Eingehend nur vom Ingress-Controller, ausgehend nur DNS und die Anmeldedienste/Verzeichnisse
+# Eingehend nur vom Gateway-Controller, ausgehend nur DNS und die Anmeldedienste/Verzeichnisse
 # der Behoerden. NetworkPolicy kennt keine Hostnamen: Adressen der Dienste als CIDR eintragen.
 # Die Freigabe je Mandant (`mandant anmeldedienst-hosts`) bleibt zusaetzlich bestehen.
 apiVersion: networking.k8s.io/v1
@@ -12,9 +12,10 @@ spec:
   policyTypes: ["Ingress", "Egress"]
   ingress:
     - from:
+        # Namespace des Gateway-Controllers; Traefik in k3s laeuft in kube-system
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: ingress-nginx
+              kubernetes.io/metadata.name: kube-system
       ports:
         - port: 8477
           protocol: TCP

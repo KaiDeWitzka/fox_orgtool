@@ -54,9 +54,11 @@ Einstellungen ab.
 
 Beispiel-Manifeste für den Modus `mehrere` liegen in
 [`deploy/kubernetes/`](../deploy/kubernetes/) (Kustomize): Namespace mit Pod Security Standard
-`restricted`, StatefulSet, Service, Ingress, NetworkPolicy und eine nächtliche Sicherung als
+`restricted`, StatefulSet, Service, Gateway API (Gateway und HTTPRoute), NetworkPolicy und eine
+nächtliche Sicherung als
 CronJob. Vor dem Einsatz anpassen: Image-Version mit Digest (`kustomization.yaml`), Adressen und
-TLS-Secret (`ingress.yaml`), `ORGT_FORWARDED_ALLOW_IPS` auf das Pod-Netz des Ingress-Controllers,
+TLS-Secret und Gateway-Klasse (`gateway.yaml`), `ORGT_FORWARDED_ALLOW_IPS` auf das Pod-Netz des
+Gateway-Controllers,
 die Adressen der Anmeldedienste in der NetworkPolicy und die Größen der Volumes.
 
 - **Eine Instanz = ein Pod.** Sitzungen, Anmeldezustände und Anfragelimits liegen im Speicher des
@@ -65,12 +67,18 @@ die Adressen der Anmeldedienste in der NetworkPolicy und die Größen der Volume
   neu; während des Neustarts ist die Instanz kurz nicht erreichbar.
 - **Mehr Mandanten: weitere Instanzen.** Den Ordner je Instanz kopieren (oder als Overlay
   einbinden) und Namespace, Adressen und Volumes anpassen. Jede Instanz hat ihr eigenes Register;
-  welche Behörde auf welcher Instanz liegt, steht in den Ingress-Regeln. Wie viele Mandanten eine
+  welche Behörde auf welcher Instanz liegt, steht in den HTTPRoutes. Wie viele Mandanten eine
   Instanz trägt, per Lasttest bestimmen.
 - **Kommandozeile:** `kubectl -n <namespace> exec fox-orgtool-0 -- python -m app mandant …`. Neue
-  Adressen erst im Register (`anlegen`, `adressen`), dann im Ingress eintragen.
-- **Ingress:** gibt den `Host` unverändert weiter, unbekannte Adressen gehen an das Standard-Backend
-  des Controllers. Die [Prüfliste](11-pruefung-mandantentrennung.md#1-prüfliste-für-den-reverse-proxy)
+  Adressen erst im Register (`anlegen`, `adressen`), dann in beiden HTTPRoutes eintragen. Die Pods
+  laufen als 10002, `kubectl exec` braucht deshalb kein `-u`.
+- **Gateway API statt Ingress:** ingress-nginx wird seit März 2026 nicht mehr gepflegt. Das
+  Beispiel nutzt deshalb `gateway.networking.k8s.io/v1`; die Klasse (`gatewayClassName`) und die
+  Ports der Listener hängen vom Controller ab (Traefik in k3s: Klasse `traefik`, Ports 8000/8443).
+  Die HTTPS-Route reicht nur die eingetragenen Adressen weiter und entfernt `X-Forwarded-Host`,
+  die HTTP-Route leitet nur auf HTTPS um. Unbekannte Adressen beantwortet der Controller selbst.
+  TLS-Versionen und -Verfahren nach BSI TR-02102-2 sowie die Größengrenze für Uploads (P7) stellt
+  man am Controller ein; Gateway API hat dafür keine einheitlichen Felder. Die [Prüfliste](11-pruefung-mandantentrennung.md#1-prüfliste-für-den-reverse-proxy)
   gilt sinngemäß (P1–P10, dazu P11 und P12).
 - **Sicherung:** Der CronJob ruft `mandant sicherung` für jeden Mandanten auf, legt die Archive auf
   ein eigenes Volume und löscht sie nach 14 Tagen. Er läuft auf demselben Knoten wie der Pod (das
@@ -83,7 +91,8 @@ die Adressen der Anmeldedienste in der NetworkPolicy und die Größen der Volume
   3. Ziel: `mandant wiederherstellen <kennung> --quelle … --bestaetigen <kennung>`. Limits und
      freigegebene Anmeldedienst-Adressen stehen im Register und nicht in der Sicherung: mit
      `limits` und `anmeldedienst-hosts` neu setzen. Dann `entsperren`.
-  4. Ingress-Regel der Adresse auf die Ziel-Instanz umstellen, Archive in `/tmp` löschen.
+  4. Die Adresse aus den HTTPRoutes der Quelle in die der Ziel-Instanz verschieben, Archive in
+     `/tmp` löschen.
   5. Nach Prüfung in der Quelle `mandant loeschen <kennung> --bestaetigen <kennung>`.
 
 ### Ohne Docker (Entwicklung)
@@ -506,8 +515,10 @@ python -m app parse DATEI [--svg out.svg] [--pdf out.pdf] \
   [--paper A0|A1|A2|A3|A4] [--orientation portrait|landscape]
 ```
 
-`parse` arbeitet ohne Server und ohne Datenbank, etwa für Stapelverarbeitung. Im Container:
-`docker compose exec orgtool python -m app …`.
+`parse` arbeitet ohne Server und ohne Datenbank, etwa für Stapelverarbeitung. Im Container
+immer als App-Benutzer: `docker compose exec -u 10002:10002 orgtool python -m app …`. Ohne `-u`
+läuft der Befehl als root; die Befehle für Mandanten lehnen das ab, weil ihre Dateien sonst
+root gehören und für die Anwendung unlesbar sind.
 
 Mandanten (nur Betreiber, Modus `mehrere`):
 
