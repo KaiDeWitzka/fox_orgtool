@@ -36,6 +36,7 @@
 
 ### Doku
 
+- Technikhandbuch de/en, Abschnitt Runtipi (W64, D-111): eigene Einstellungen über `runtipi/user-config/foxhole/fox_orgtool/docker-compose.yml`, `ORGT_FORWARDED_ALLOW_IPS` auf das Netz von Traefik, eigene CA, Befehle für den Betreiber per `docker exec`; mehrere Mandanten mit DNS-Namen je Behörde, zusätzlichem Traefik-Router, Zertifikaten und Rückruf-Adressen; Wechsel eines bestehenden Einzelbetriebs. Guard `test_runtipi_abschnitt_passt_zu_compose`
 - Technikhandbuch de/en (W62, D-109): eigene CA der Behörde über `SSL_CERT_FILE` mit CA-Bündel für OpenID Connect, OAuth 2.0 und LDAPS (in Test 2 und 3 geprüft); `mandant anmeldedienst-hosts` ersetzt die Liste, alle Hosts in einem Aufruf angeben. Benutzerhandbuch de/en: Verhalten bei abgelaufener Sitzung beim Speichern
 - Benutzerhandbuch de/en (Einmal-Link, Nutzungsprotokoll), Technikhandbuch de/en (Protokolle, Kommandozeile), Datenschutz (Nutzungsprotokoll), Sicherheit (Grenze der Hash-Kette)
 - Technikhandbuch de/en: Abschnitt „Mehrere Behörden (Mandanten)“, Einstellung `ORGT_MANDANTEN_MODUS`, Kommandozeile `mandant`; Konzept `10-mandantenfaehigkeit.md` mit Stand und Abweichungen

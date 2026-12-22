@@ -50,6 +50,69 @@ The app is listed in the Runtipi app store `foxhole` (repo `KaiDeWitzka/foxhole`
 pinned by digest. After a release the store is updated; in Runtipi, **Update App Stores** and then
 updating the app is enough. The Runtipi form asks for the most important settings.
 
+**One tenant (default):** one DNS name (A record to the Runtipi host), entered as "Domain name"
+when exposing the app in Runtipi; Traefik obtains the certificate. Nothing else is needed.
+
+**Own settings** outside the form belong in
+`runtipi/user-config/foxhole/fox_orgtool/docker-compose.yml`. Runtipi merges the file with the
+store's compose file, and it survives updates
+([Runtipi: Customize app config](https://runtipi.io/docs/guides/customize-app-config)). The folder
+name `foxhole` is the store's name as listed under `runtipi/apps/`. Restart the app in Runtipi
+afterwards.
+
+```yaml
+# runtipi/user-config/foxhole/fox_orgtool/docker-compose.yml
+services:
+  orgtool:
+    environment:
+      ORGT_FORWARDED_ALLOW_IPS: <traefik network, e.g. 172.18.0.0/16>
+      SSL_CERT_FILE: /etc/orgtool/ca-bundle.crt # only with an own CA, see section 4
+    volumes:
+      - /opt/orgtool/ca-bundle.crt:/etc/orgtool/ca-bundle.crt:ro
+```
+
+- `ORGT_FORWARDED_ALLOW_IPS`: without it, the orgtool sees Traefik's address for every visitor;
+  the log and the lockout after failed attempts then lump everyone together. The network is shown
+  by `docker inspect fox-orgtool --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}'`
+  (name) and `docker network inspect <name> --format '{{(index .IPAM.Config 0).Subnet}}'`.
+- Operator commands run with `docker exec -u 10002:10002 fox-orgtool python -m app …`.
+
+**Several tenants:** the orgtool recognises the tenant by the `Host` header only. Each authority
+needs its own name, and all of them must reach the container:
+
+1. **DNS:** one A or CNAME record per tenant pointing to the Runtipi host, or a wildcard record
+   such as `*.orgtool.example.de`.
+2. **Traefik:** Runtipi routes only the one "Domain name" to the app. For the other names add a
+   router to the file above. Take entry point, certificate resolver and service from the labels
+   Runtipi sets itself (`docker inspect fox-orgtool --format '{{json .Config.Labels}}'`):
+
+   ```yaml
+   services:
+     orgtool:
+       environment:
+         ORGT_MANDANTEN_MODUS: mehrere
+       labels:
+         traefik.http.routers.orgtool-mandanten.rule: Host(`amt-a.orgtool.example.de`) || Host(`amt-b.orgtool.example.de`)
+         traefik.http.routers.orgtool-mandanten.entrypoints: <as set by Runtipi>
+         traefik.http.routers.orgtool-mandanten.tls.certresolver: <as set by Runtipi>
+         traefik.http.routers.orgtool-mandanten.service: <as set by Runtipi>
+   ```
+
+3. **Certificates:** with Let's Encrypt over HTTP each name gets its own certificate. A wildcard
+   certificate needs the DNS challenge in Traefik (separate guide at Runtipi).
+4. **Create tenants** with exactly these names:
+   `docker exec -u 10002:10002 fox-orgtool python -m app mandant anlegen amt-a --host amt-a.orgtool.example.de`.
+   A name without a tenant gets 404, including the local Runtipi address.
+5. **Sign-in services:** the callback address and the address after sign-out contain the name used
+   (`https://amt-a.orgtool.example.de/api/anmeldung/rueckruf`). Sign-in via a sign-in service
+   therefore does not work through the local Runtipi address or IP and port.
+
+An existing single-tenant installation switches like this: stop the app in Runtipi, back up the
+data folder (path under `Mounts` in `docker inspect fox-orgtool`), then run `mandant uebernehmen`
+as in section 11 with the same image and data folder
+(`docker run --rm -u 10002:10002 -v <data-folder>:/data -e ORGT_DATA_DIR=/data <image> python -m app mandant uebernehmen …`),
+then create the file above and start the app.
+
 ### Kubernetes (several authorities)
 
 Example manifests for the `mehrere` mode are in [`deploy/kubernetes/`](../deploy/kubernetes/)
