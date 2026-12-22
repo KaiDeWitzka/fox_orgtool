@@ -149,3 +149,22 @@ def test_kein_nummern_platzhalter_vor_dem_push() -> None:
         if "D-NEU" in path.read_text(encoding="utf-8"):
             treffer.append(rel)
     assert not treffer, f"Platzhalter D-NEU noch nicht ersetzt in: {treffer}"
+
+
+def test_nginx_beispiel_tls13_verfahren_auf_http_ebene() -> None:
+    """Test 1 auf Proxmox: ssl_conf_command im server-Block wirkt nicht (nginx nimmt TLS 1.3 aus dem
+    Standard-Server vor der SNI-Wahl). Im Beispiel muss die Zeile vor dem ersten server-Block stehen."""
+    text = (REPO / "docs/11-pruefung-mandantentrennung.md").read_text(encoding="utf-8")
+    block = text.split("```nginx\n", 1)[1].split("```", 1)[0]
+    vor_server, _, rest = block.partition("\nserver {")
+    assert "ssl_conf_command Ciphersuites" in vor_server
+    assert "ssl_conf_command" not in rest
+
+
+def test_audit_ausnahmen_sind_begruendet() -> None:
+    """D-109: Jede Ausnahme von pip-audit im Gate steht mit Begruendung in den Entscheidungen."""
+    gate = (REPO / "scripts/gate.sh").read_text(encoding="utf-8")
+    entscheidungen = (REPO / "docs/entscheidungen.md").read_text(encoding="utf-8")
+    ausnahmen = re.findall(r"--ignore-vuln\s+(\S+)", gate)
+    fehlend = [a for a in ausnahmen if a not in entscheidungen]
+    assert not fehlend, f"Ausnahmen ohne Begruendung in docs/entscheidungen.md: {fehlend}"

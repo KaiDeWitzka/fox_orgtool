@@ -21,6 +21,8 @@
 
 ### Behoben
 
+- Speichern bei abgelaufener Sitzung (W62, D-109): Die Oberfläche leitete sofort zur Anmeldung um, die Eingaben im Formular gingen ohne Hinweis verloren (gefunden in Test 3, Einstellungen zum Verzeichnisdienst). Jetzt bleibt die Seite stehen, das Formular meldet die abgelaufene Sitzung und oben erscheint ein Hinweis mit Link zur Anmeldung in einem neuen Tab; danach lässt sich erneut speichern. Beim Lesen bleibt die Umleitung
+- nginx-Beispiel in `docs/11-pruefung-mandantentrennung.md`: `ssl_conf_command` für TLS 1.3 stand im `server`-Block und wirkte dort nicht; jetzt auf http-Ebene (in Test 1 bestätigt: danach nur AES-GCM unter TLS 1.3) (W62, D-109)
 - Kommandozeile `python -m app mandant …` als falscher Benutzer (etwa `docker compose exec` ohne `-u 10002:10002`, also als root): legte Dateien an, die die Anwendung nicht lesen konnte; jetzt Abbruch mit Hinweis auf den richtigen Aufruf (W61, D-108). Technikhandbuch nennt den Aufruf mit `-u`
 - Nummern: Die Entscheidung zum Text-Export heißt wieder D-97 (war versehentlich D-106), das Sammel-Bestätigen ist W60 statt eines zweiten W51 (W61, D-108)
 - Protokolle: Zwei gleichzeitige Prozesse der Kommandozeile konnten die Hash-Kette brechen; jetzt Dateisperre zwischen Prozessen (W59, D-105)
@@ -33,11 +35,13 @@
 
 ### Doku
 
+- Technikhandbuch de/en (W62, D-109): eigene CA der Behörde über `SSL_CERT_FILE` mit CA-Bündel für OpenID Connect, OAuth 2.0 und LDAPS (in Test 2 und 3 geprüft); `mandant anmeldedienst-hosts` ersetzt die Liste, alle Hosts in einem Aufruf angeben. Benutzerhandbuch de/en: Verhalten bei abgelaufener Sitzung beim Speichern
 - Benutzerhandbuch de/en (Einmal-Link, Nutzungsprotokoll), Technikhandbuch de/en (Protokolle, Kommandozeile), Datenschutz (Nutzungsprotokoll), Sicherheit (Grenze der Hash-Kette)
 - Technikhandbuch de/en: Abschnitt „Mehrere Behörden (Mandanten)“, Einstellung `ORGT_MANDANTEN_MODUS`, Kommandozeile `mandant`; Konzept `10-mandantenfaehigkeit.md` mit Stand und Abweichungen
 
 ### Sicherheit
 
+- pip-audit: CVE-2026-137940 in Pillow 13.0.0 (`ImageMath`) vorerst ausgenommen, weil es keinen Fix gibt und das orgtool `ImageMath` nicht nutzt; die Ausnahme fällt mit dem nächsten Pillow-Update. Neuer Guard: jede Ausnahme im Gate braucht eine Begründung in den Entscheidungen (W62, D-109)
 - Image: `login.defs` und `passwd` (shadow-utils) werden in der korrigierten Version 1:4.17.5-0+deb13u1 installiert, weil das Basis-Image noch 1:4.17.4-2 mit CVE-2026-150246 (HIGH) mitbringt. Das Trivy-Gate der CI hatte den Fund am 2026-12-18 gemeldet; Regressionstest in `tests/test_image.py`
 
 ### Neu

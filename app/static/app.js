@@ -84,7 +84,16 @@
     // Nur relative same-origin-URLs (CodeQL js/client-side-request-forgery)
     if (!/^\/[^/]/.test(url) || url.includes("://")) throw new Error("nur relative API-URLs erlaubt");
     const resp = await window.fetch(url, opts);
-    if (resp.status === 401) window.location.href = "/login"; // Login-Pflicht: abgelaufen/fehlend
+    if (resp.status === 401) {
+      // Login-Pflicht: abgelaufen/fehlend. Beim Lesen zur Anmeldung; beim Speichern hier bleiben,
+      // sonst gehen die Eingaben im Formular verloren (W62, D-109)
+      const methode = String((opts && opts.method) || "GET").toUpperCase();
+      if (methode === "GET" || methode === "HEAD") window.location.href = "/login";
+      else {
+        sitzungAbgelaufen(true);
+        throw new Error(t("sitzung_abgelaufen"));
+      }
+    }
     if (!resp.ok) {
       let detail = resp.statusText;
       try {
@@ -94,7 +103,31 @@
       }
       throw new Error(detail);
     }
+    sitzungAbgelaufen(false); // wieder angemeldet (z. B. in einem anderen Tab): Hinweis weg
     return resp.json();
+  }
+
+  // Hinweis oben auf der Seite, wenn Speichern an einer abgelaufenen Sitzung scheitert (W62)
+  function sitzungAbgelaufen(zeigen) {
+    let el = document.getElementById("sitzung-hinweis");
+    if (!zeigen) {
+      if (el) el.remove();
+      return;
+    }
+    if (!el) {
+      el = document.createElement("p");
+      el.id = "sitzung-hinweis";
+      el.className = "status err";
+      el.setAttribute("role", "alert");
+      const link = document.createElement("a");
+      link.href = "/login";
+      link.target = "_blank";
+      link.rel = "noopener";
+      el.append(document.createElement("span"), " ", link);
+      (document.getElementById("main") || document.body).prepend(el);
+    }
+    el.firstChild.textContent = t("sitzung_abgelaufen");
+    el.lastChild.textContent = t("sitzung_neu_anmelden");
   }
 
   // --- History -----------------------------------------------------------------

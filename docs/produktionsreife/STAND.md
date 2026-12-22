@@ -1,18 +1,21 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-20, `main` `4615789` (seit v1.2.4 dazu W51–W60). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
+Stand: 2026-12-22, `main` `fd97a1d` (seit v1.2.4 dazu W51–W61). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
 Trivy-Bericht; Versionierung nach SemVer, D-92). Image-Digest und Runtipi-Store `foxhole` trägt der
 Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidungen:
-`docs/entscheidungen.md` (bis D-108).
+`docs/entscheidungen.md` (bis D-109).
 
 ## Laufende Welle
 
-- **W61 Nacharbeit Betrieb (D-108)**, Draft-PR: Befunde aus Test 1 auf Proxmox (Kommandozeile als
-  root, TLS im nginx-Beispiel), Gateway API statt ingress-nginx, Nacharbeit zu #144 (Nummern,
-  Test). Testplan und Anleitung der Testumgebung liegen als Claude-Dokumente bei Kai.
+- **W62 Nacharbeit aus Test 1 bis 3 (D-109)**, Draft-PR: Speichern bei abgelaufener Sitzung ohne
+  Datenverlust, TLS 1.3 im nginx-Beispiel auf http-Ebene, eigene CA über `SSL_CERT_FILE` und
+  Freigabe der Hosts im Technikhandbuch. Test 1 bis 3 auf Proxmox bestanden (offen nur der Ablauf
+  des Einmal-Links von amt-c); Testplan und Anleitungen liegen als Claude-Dokumente bei Kai.
 
 ## Offen
 
+- **Pillow-Update:** Sobald Pillow CVE-2026-137940 behebt, Lockfile aktualisieren und die Ausnahme
+  `--ignore-vuln` in `scripts/gate.sh` entfernen (D-109).
 - **Pseudonymisierung mit Fantasie-Daten (D-46):** Fantasie-Fassung des öffentlichen
   BMDS-Organigramms (`examples/…-fantasie.*`) zum Testen; Original bleibt außerhalb des Repos.
 - **API v1 für externe Systeme (D-40):** lesend vollständig, schreibend Upload und
@@ -63,4 +66,5 @@ Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidun
 | W58   | Zwei-Faktor, Betrieb und Prüfung (D-104)                    | erledigt, #142                                      | `tests/test_zwei_faktor.py`, UI-DOM                                |
 | W59   | Kubernetes (D-105)                                          | erledigt, #143                                      | `tests/test_kubernetes.py`                                         |
 | W60   | PDF-Import: alle unsicheren auf einmal bestätigen (D-107)   | erledigt, #144                                      | UI-DOM (Sammel-Knopf)                                              |
-| W61   | Nacharbeit Betrieb, Gateway API (D-108)                     | Draft-PR                                            | `tests/test_betrieb_rechte.py`, `tests/test_kubernetes.py`, UI-DOM |
+| W61   | Nacharbeit Betrieb, Gateway API (D-108)                     | erledigt, #146                                      | `tests/test_betrieb_rechte.py`, `tests/test_kubernetes.py`, UI-DOM |
+| W62   | Nacharbeit aus Test 1 bis 3 (D-109)                         | Draft-PR                                            | `tests/test_docs.py`, UI-DOM                                       |

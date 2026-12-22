@@ -30,6 +30,9 @@ step "prettier --check (Markdown)"
 npx --yes prettier@3 --check README.md README.en.md CONTRIBUTING.md SECURITY.md CHANGELOG.md THIRD_PARTY.md CODE_OF_CONDUCT.md docs/*.md docs/entscheidungen.md docs/produktionsreife/STAND.md docs/produktionsreife/ARCHIV.md
 
 step "pip-audit (Lockfile, ohne Projekt selbst)"
-uv export --frozen --no-hashes --no-emit-project --format requirements-txt | uvx pip-audit -r /dev/stdin
+# Ausnahmen nur mit Begruendung in docs/entscheidungen.md (Guard: tests/test_docs.py).
+# CVE-2026-137940 (Pillow ImageMath): kein Fix verfuegbar, App nutzt ImageMath nicht (D-109).
+uv export --frozen --no-hashes --no-emit-project --format requirements-txt | uvx pip-audit -r /dev/stdin \
+  --ignore-vuln CVE-2026-137940
 
 step "OK - alle Pruefungen gruen"
