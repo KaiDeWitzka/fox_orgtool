@@ -37,6 +37,10 @@ TLS-Verfahren folgen der BSI TR-02102-2; vor dem Einsatz mit der aktuellen Fassu
 mit `testssl.sh` prüfen:
 
 ```nginx
+# Auf http-Ebene, also außerhalb jedes server-Blocks (nginx.conf oder eine Datei unter conf.d/):
+# P5: TLS 1.3 nur mit AES-GCM (BSI TR-02102-2). Im server-Block wirkt die Zeile nicht, weil nginx
+# die Verfahren für TLS 1.3 aus dem Standard-Server nimmt, bevor es den Server nach SNI wählt.
+ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384:TLS_AES_128_GCM_SHA256;
 # P8: Adresse (Host) mit protokollieren, damit Anfragen einer Behörde zuzuordnen sind
 log_format orgtool '$remote_addr $host [$time_local] "$request" $status $body_bytes_sent';
 
@@ -47,10 +51,9 @@ server {
     access_log /var/log/nginx/orgtool.log orgtool;
     ssl_certificate     /etc/nginx/tls/orgtool.crt;
     ssl_certificate_key /etc/nginx/tls/orgtool.key;
-    # P5: TLS 1.2 nur mit AEAD und Forward Secrecy, TLS 1.3 nur mit AES-GCM (BSI TR-02102-2)
+    # P5: TLS 1.2 nur mit AEAD und Forward Secrecy (BSI TR-02102-2); TLS 1.3 siehe oben
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-CCM:ECDHE-ECDSA-AES128-CCM:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256;
-    ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384:TLS_AES_128_GCM_SHA256;
     ssl_prefer_server_ciphers on;
     add_header Strict-Transport-Security "max-age=31536000" always;
     client_max_body_size 30m;                           # P7: >= groesste Obergrenze --max-upload-mb

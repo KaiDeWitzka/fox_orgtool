@@ -154,6 +154,8 @@ const makeWin = (url) => {
     }
     if (u === "/api/verzeichnis" && (!opts.method || opts.method === "GET"))
       return json({ aktiv: false, url: "ldaps://ad.example.org:636", starttls: false, bind_dn: "cn=svc,dc=example,dc=org", bind_passwort: { configured: true }, basis_dn: "dc=example,dc=org", filter: "(sAMAccountName={name})", attr_name: "sAMAccountName", attr_gruppen: "memberOf", rollen: { admin: [], editor: ["cn=Redaktion,ou=Gruppen,dc=example,dc=org"], view: [] }, erlaubte_hosts: ["ad.example.org"] });
+    // W62: Sitzung waehrend der Eingabe abgelaufen
+    if (u === "/api/verzeichnis" && opts.method === "PUT" && w.__ldap401) return json({ detail: "anmeldung erforderlich" }, 401);
     if (u === "/api/verzeichnis" && opts.method === "PUT") {
       w.__ldapBody = JSON.parse(opts.body);
       return json({ ...w.__ldapBody, bind_passwort: { configured: true }, erlaubte_hosts: ["ad.example.org"] });
@@ -891,6 +893,21 @@ check("Settings-Formular mit 4 gruppierten Fieldsets (inkl. Pseudonymisieren, Er
   await sleep(40);
   const lb = w.__ldapBody || {};
   check("LDAP: Speichern schickt Gruppen als Listen, ohne Passwort wenn leer", lb.aktiv === true && JSON.stringify(lb.rollen.admin) === JSON.stringify(["Domänen-Admins"]) && !("bind_passwort" in lb) && lb.filter === "(sAMAccountName={name})");
+  // W62: Speichern bei abgelaufener Sitzung bleibt auf der Seite, Eingaben bleiben, Hinweis mit Link
+  w.__ldap401 = true;
+  doc.querySelector("#ldap-url").value = "ldaps://ad2.example.org:636";
+  doc.querySelector("#ldap-speichern").click();
+  await sleep(40);
+  const hinweis = doc.querySelector("#sitzung-hinweis");
+  check("Sitzung abgelaufen: Eingabe bleibt, Meldung im Formular, Hinweis mit Anmelde-Link in neuem Tab",
+    doc.querySelector("#ldap-url").value === "ldaps://ad2.example.org:636" &&
+    doc.querySelector("#ldap-status").textContent.startsWith("Ihre Sitzung ist abgelaufen") &&
+    !!hinweis && hinweis.getAttribute("role") === "alert" &&
+    hinweis.querySelector("a").getAttribute("href") === "/login" && hinweis.querySelector("a").target === "_blank");
+  w.__ldap401 = false;
+  doc.querySelector("#ldap-speichern").click();
+  await sleep(40);
+  check("Sitzung wieder gültig: Speichern klappt, Hinweis verschwindet", !doc.querySelector("#sitzung-hinweis") && (w.__ldapBody || {}).url === "ldaps://ad2.example.org:636");
   // Obergrenzen des Betreibers (D-101)
   check("Obergrenzen: Eingabefelder begrenzt, Hinweis sichtbar", doc.querySelector("#st-max-upload-mb").max === "30" && doc.querySelector("#st-max-documents").max === "50" && doc.querySelector("#st-max-files").max === "20" && doc.querySelector("#st-obergrenzen").hidden === false && doc.querySelector("#st-obergrenzen").textContent.includes("30 MB"));
 }

@@ -486,6 +486,8 @@ vergrößern.
 
 **Ich wurde abgemeldet.** Sie haben sich mit derselben Kennung an einem anderen Gerät oder Browser
 angemeldet, die Sitzung ist nach 12 Stunden abgelaufen oder der Server wurde neu gestartet.
+Geschieht das beim Speichern, bleiben Ihre Eingaben stehen und oben erscheint ein Hinweis: Melden
+Sie sich über den Link in einem neuen Tab an und speichern Sie danach im alten Tab erneut.
 
 **Ein Stand ist verschwunden.** Er ist über die Aufbewahrungsfrist oder Höchstzahl gefallen
 (Abschnitt 4). Nur der neueste freigegebene Stand bleibt sicher erhalten.

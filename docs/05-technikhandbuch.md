@@ -267,6 +267,8 @@ ausgeliefert.
   gibt der Betreiber die Hosts je Mandant frei:
   `python -m app mandant anmeldedienst-hosts amt-a --host anmeldung.example.org`. Ohne Freigabe
   lässt sich kein Dienst einrichten; auch die Adressen aus der Discovery müssen freigegeben sein.
+  Der Befehl ersetzt die Liste: Alle Hosts eines Mandanten in einem Aufruf angeben (`--host` je
+  Host, auch der des Verzeichnisdienstes), sonst fällt eine bestehende Anmeldung weg.
   Nur `https`, keine Weiterleitungen, 10 Sekunden Zeitlimit, Antworten bis 1 MB.
 - **SAML 2.0:** Anfrage per HTTP-Redirect, Antwort per HTTP-POST an `/api/anmeldung/saml`
   (Assertion Consumer Service); Metadaten des Tools unter `/api/anmeldung/saml/metadata`.
@@ -287,7 +289,7 @@ Im Tab **Einstellungen** (`GET/PUT/DELETE /api/verzeichnis`, nur `admin`; Ablage
 (Basic Auth bleibt lokal).
 
 - Nur verschlüsselt: `ldaps://` oder `ldap://` mit StartTLS; das Zertifikat wird immer geprüft
-  (Systemzertifikate des Images).
+  (Systemzertifikate des Images, eigene CA siehe unten).
 - Ablauf: mit dem Dienstkonto (nur Leserechte) binden, den Benutzer mit dem Filter suchen
   (Standard `(sAMAccountName={name})`, der Name wird für LDAP maskiert), genau ein Treffer, dann
   als Benutzer binden. Leere Passwörter werden vorher abgelehnt (keine anonyme Bindung).
@@ -298,6 +300,33 @@ Im Tab **Einstellungen** (`GET/PUT/DELETE /api/verzeichnis`, nur `admin`; Ablage
   wird weder gespeichert noch protokolliert.
 - Im Modus `mehrere` gilt dieselbe Freigabe der Hosts wie beim Anmeldedienst
   (`mandant anmeldedienst-hosts`).
+
+### Eigene Zertifizierungsstelle (CA) der Behörde
+
+Anmeldedienst und Verzeichnisdienst werden nur mit gültigem Zertifikat angesprochen. Stammt das
+Zertifikat von einer behördeninternen CA, muss der Container ihr vertrauen. Dafür ein
+CA-Bündel aus den Systemzertifikaten und der eigenen CA bauen und mit `SSL_CERT_FILE` angeben.
+Die Variable ersetzt die Systemzertifikate, darum gehören beide in das Bündel; sonst scheitern
+Anmeldedienste mit öffentlichem Zertifikat.
+
+```bash
+cat /etc/ssl/certs/ca-certificates.crt behoerden-ca.crt > /opt/orgtool/ca-bundle.crt
+```
+
+```yaml
+# docker-compose.override.yml
+services:
+  orgtool:
+    environment:
+      SSL_CERT_FILE: /etc/orgtool/ca-bundle.crt
+    volumes:
+      - /opt/orgtool/ca-bundle.crt:/etc/orgtool/ca-bundle.crt:ro
+```
+
+Gilt für OpenID Connect, OAuth 2.0 und LDAPS/StartTLS gleichermaßen (im Testbetrieb auf
+Keycloak und Windows Server 2022 geprüft). In Kubernetes das Bündel als ConfigMap einhängen und
+`SSL_CERT_FILE` im StatefulSet setzen. Nach einem Wechsel der CA das Bündel neu bauen und den
+Container neu starten.
 
 ## 5. Daten und Aufbewahrung
 

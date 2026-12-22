@@ -259,7 +259,9 @@ The authority's administrator sets up the sign-in service in the **Settings** ta
   that an authority's administrator cannot point it at arbitrary, even internal addresses, the
   operator approves the hosts per tenant:
   `python -m app mandant anmeldedienst-hosts amt-a --host anmeldung.example.org`. Without approval
-  no service can be set up; the addresses from discovery must be approved as well. `https` only,
+  no service can be set up; the addresses from discovery must be approved as well. The command
+  replaces the list: give all hosts of a tenant in one call (`--host` per host, including the
+  directory service), otherwise an existing sign-in stops working. `https` only,
   no redirects, 10-second timeout, responses up to 1 MB.
 - **SAML 2.0:** request via HTTP redirect, response via HTTP POST to `/api/anmeldung/saml`
   (assertion consumer service); the tool's metadata at `/api/anmeldung/saml/metadata`. Enter the
@@ -280,7 +282,7 @@ In the **Settings** tab (`GET/PUT/DELETE /api/verzeichnis`, `admin` only; stored
 (Basic Auth stays local).
 
 - Encrypted only: `ldaps://` or `ldap://` with StartTLS; the certificate is always verified
-  (system certificates of the image).
+  (system certificates of the image, own CA see below).
 - Flow: bind with the service account (read-only), search the user with the filter (default
   `(sAMAccountName={name})`, the name is escaped for LDAP), exactly one hit, then bind as the user.
   Empty passwords are rejected beforehand (no anonymous bind).
@@ -290,6 +292,33 @@ In the **Settings** tab (`GET/PUT/DELETE /api/verzeichnis`, `admin` only; stored
   neither stored nor logged.
 - In mode `mehrere` the same host approval applies as for the sign-in service
   (`mandant anmeldedienst-hosts`).
+
+### The authority's own certificate authority (CA)
+
+The sign-in service and the directory service are only contacted with a valid certificate. If
+the certificate comes from an internal CA of the authority, the container must trust it. Build a
+CA bundle from the system certificates and the own CA and pass it with `SSL_CERT_FILE`. The
+variable replaces the system certificates, so both belong in the bundle; otherwise sign-in
+services with a public certificate fail.
+
+```bash
+cat /etc/ssl/certs/ca-certificates.crt authority-ca.crt > /opt/orgtool/ca-bundle.crt
+```
+
+```yaml
+# docker-compose.override.yml
+services:
+  orgtool:
+    environment:
+      SSL_CERT_FILE: /etc/orgtool/ca-bundle.crt
+    volumes:
+      - /opt/orgtool/ca-bundle.crt:/etc/orgtool/ca-bundle.crt:ro
+```
+
+Applies to OpenID Connect, OAuth 2.0 and LDAPS/StartTLS alike (verified in test operation with
+Keycloak and Windows Server 2022). In Kubernetes mount the bundle as a ConfigMap and set
+`SSL_CERT_FILE` in the StatefulSet. After a change of CA rebuild the bundle and restart the
+container.
 
 ## 5. Data and retention
 

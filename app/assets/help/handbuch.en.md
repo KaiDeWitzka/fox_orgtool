@@ -467,7 +467,9 @@ their full name for screen readers, and the system's "reduce motion" setting is 
 (approval). Contact your administrators.
 
 **I was signed out.** You signed in with the same account on another device or browser, the
-session expired after 12 hours, or the server was restarted.
+session expired after 12 hours, or the server was restarted. If this happens while saving, your
+entries stay and a notice appears at the top: sign in through its link in a new tab, then save
+again in the old tab.
 
 **A version has disappeared.** It fell outside the retention period or the maximum number
 (section 4). Only the newest approved version is kept for sure.
