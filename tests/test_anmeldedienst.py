@@ -38,6 +38,7 @@ class FakeIdp:
         self.token_kopf: dict = {"kid": "k1"}
         self.token_mutation = None  # Funktion(claims) -> claims
         self.userinfo: dict = {"login": "max", "realm_access": {"roles": ["redaktion"]}}
+        self.ende: str | None = ISSUER + "/logout"  # end_session_endpoint (RP-Initiated Logout)
 
     def id_token(self, nonce: str) -> str:
         jetzt = int(time.time())
@@ -56,6 +57,7 @@ class FakeIdp:
                 "token_endpoint": ISSUER + "/token",
                 "jwks_uri": ISSUER + "/certs",
                 "userinfo_endpoint": ISSUER + "/userinfo",
+                **({"end_session_endpoint": self.ende} if self.ende else {}),
             }
         if url == ISSUER + "/certs":
             return self.jwks
@@ -415,3 +417,73 @@ def test_einrichten_seite_und_login_seite_oeffentlich(zwei) -> None:
     assert a.get("/login").status_code == 200
     assert a.get("/api/anmeldedienst/oeffentlich").status_code == 200
     assert a.get("/api/anmeldedienst").status_code == 401  # Konfiguration nicht oeffentlich
+
+
+# --- Abmelden beim Anmeldedienst (RP-Initiated Logout, D-110, Restrisiko R6) ---------------------
+
+
+def _abmelden(c: TestClient) -> dict:
+    r = c.post("/api/logout", headers={"Origin": str(c.base_url).rstrip("/")})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_abmelden_beendet_auch_die_sitzung_beim_dienst(zwei, idp) -> None:
+    from app import auth
+
+    _basis, _app, a, _b, auth_kopf = zwei
+    _einrichten(a, auth_kopf["amt-a"])
+    assert a.get("/api/anmeldedienst", headers=auth_kopf["amt-a"]).json()["abmelde_url"] == f"http://{HOST_A}/login"
+    vorher = set(auth._ID_TOKENS)
+    assert idp.anmelden(a).status_code == 303
+    neu = set(auth._ID_TOKENS) - vorher
+    assert len(neu) == 1  # nur serverseitig, nicht im Browser
+    assert not any(v.startswith("eyJ") for v in a.cookies.values())
+    weiter = _abmelden(a)["weiter"]
+    q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(weiter).query))
+    assert weiter.startswith(ISSUER + "/logout?")
+    assert q["client_id"] == "orgtool" and q["post_logout_redirect_uri"] == f"http://{HOST_A}/login"
+    assert jwt.decode(q["id_token_hint"], options={"verify_signature": False})["sub"] == "u-1"
+    assert not neu & set(auth._ID_TOKENS)
+    assert a.get("/api/meta").status_code == 401  # Sitzung im Tool beendet
+
+
+def test_abmelden_ohne_endpunkt_oder_ohne_freigabe_nur_im_tool(zwei, idp) -> None:
+    _basis, _app, a, _b, auth_kopf = zwei
+    _einrichten(a, auth_kopf["amt-a"])
+    idp.ende = None
+    assert idp.anmelden(a).status_code == 303
+    assert "weiter" not in _abmelden(a)
+    ad.cache_leeren()
+    idp.ende = "https://abmelden.example.net/logout"  # Host nicht vom Betreiber freigegeben
+    assert idp.anmelden(a).status_code == 303
+    assert "weiter" not in _abmelden(a)
+
+
+def test_abmelden_lokal_und_oauth2_ohne_weiterleitung(zwei, idp) -> None:
+    from app import auth
+
+    _basis, _app, a, _b, auth_kopf = zwei
+    r = a.post(
+        "/api/login", json={"username": "leser", "password": "pw-amt-a-leser"}, headers={"Origin": f"http://{HOST_A}"}
+    )
+    assert r.status_code == 200, r.text
+    assert "weiter" not in _abmelden(a)
+    _einrichten(
+        a,
+        auth_kopf["amt-a"],
+        art="oauth2",
+        issuer="",
+        authorize_url="https://idp.example.org/oauth/authorize",
+        token_url="https://idp.example.org/oauth/token",
+        userinfo_url="https://idp.example.org/oauth/userinfo",
+        claim_name="login",
+        claim_gruppen="realm_access.roles",
+    )
+    r = a.get("/api/anmeldung/start", follow_redirects=False)
+    q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(r.headers["location"]).query))
+    idp.codes["o2"] = {**q, "nonce": ""}
+    vorher = set(auth._ID_TOKENS)
+    assert a.get(f"/api/anmeldung/rueckruf?code=o2&state={q['state']}", follow_redirects=False).status_code == 303
+    assert set(auth._ID_TOKENS) == vorher
+    assert "weiter" not in _abmelden(a)

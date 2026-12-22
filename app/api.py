@@ -567,6 +567,7 @@ def _dienst_antwort(request: Request, conf: dict[str, Any]) -> dict[str, Any]:
     return {
         **anmeldedienst.oeffentlich(conf),
         "rueckruf_url": f"{'https' if https else 'http'}://{host}/api/anmeldung/rueckruf",
+        "abmelde_url": f"{'https' if https else 'http'}://{host}/login",  # D-110: nach dem Abmelden
         "erlaubte_hosts": m.dienst_hosts,
     }
 

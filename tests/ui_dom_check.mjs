@@ -147,10 +147,10 @@ const makeWin = (url) => {
       return json({ users: [{ name: "admin", role: "admin" }, { name: "chef", role: "admin", zwei_faktor: true }] });
     if (u.startsWith("/api/users/") && opts.method === "DELETE") return json({ users: [] });
     if (u === "/api/anmeldedienst" && (!opts.method || opts.method === "GET"))
-      return json({ aktiv: true, art: "oidc", name: "Keycloak", issuer: "https://idp.example.org/realms/amt", authorize_url: "", token_url: "", userinfo_url: "", client_id: "orgtool", client_secret: { configured: true }, client_auth: "basic", scopes: "openid profile", claim_name: "preferred_username", claim_gruppen: "groups", rollen: { admin: ["orga-admin"], editor: [], view: ["alle", "gaeste"] }, lokal_nur_admins: true, rueckruf_url: "https://a.example.org/api/anmeldung/rueckruf", erlaubte_hosts: ["idp.example.org"] });
+      return json({ aktiv: true, art: "oidc", name: "Keycloak", issuer: "https://idp.example.org/realms/amt", authorize_url: "", token_url: "", userinfo_url: "", client_id: "orgtool", client_secret: { configured: true }, client_auth: "basic", scopes: "openid profile", claim_name: "preferred_username", claim_gruppen: "groups", rollen: { admin: ["orga-admin"], editor: [], view: ["alle", "gaeste"] }, lokal_nur_admins: true, rueckruf_url: "https://a.example.org/api/anmeldung/rueckruf", abmelde_url: "https://a.example.org/login", erlaubte_hosts: ["idp.example.org"] });
     if (u === "/api/anmeldedienst" && opts.method === "PUT") {
       w.__dienstBody = JSON.parse(opts.body);
-      return json({ ...w.__dienstBody, client_secret: { configured: true }, rueckruf_url: "https://a.example.org/api/anmeldung/rueckruf", erlaubte_hosts: ["idp.example.org"] });
+      return json({ ...w.__dienstBody, client_secret: { configured: true }, rueckruf_url: "https://a.example.org/api/anmeldung/rueckruf", abmelde_url: "https://a.example.org/login", erlaubte_hosts: ["idp.example.org"] });
     }
     if (u === "/api/verzeichnis" && (!opts.method || opts.method === "GET"))
       return json({ aktiv: false, url: "ldaps://ad.example.org:636", starttls: false, bind_dn: "cn=svc,dc=example,dc=org", bind_passwort: { configured: true }, basis_dn: "dc=example,dc=org", filter: "(sAMAccountName={name})", attr_name: "sAMAccountName", attr_gruppen: "memberOf", rollen: { admin: [], editor: ["cn=Redaktion,ou=Gruppen,dc=example,dc=org"], view: [] }, erlaubte_hosts: ["ad.example.org"] });
@@ -885,6 +885,14 @@ check("Settings-Formular mit 4 gruppierten Fieldsets (inkl. Pseudonymisieren, Er
   doc.querySelector("#dienst-art").value = "oidc";
   doc.querySelector("#dienst-art").dispatchEvent(new w.Event("change"));
   check("SAML: zurück auf OIDC zeigt wieder den Rückruf", doc.querySelector("#dienst-rueckruf").textContent === "https://a.example.org/api/anmeldung/rueckruf");
+  // D-110: Adresse nach dem Abmelden nur bei OpenID Connect
+  const abm = doc.querySelector("#dienst-abmeldung");
+  check("OIDC: Adresse nach dem Abmelden angezeigt", abm.textContent === "https://a.example.org/login" && abm.closest("p").hidden === false);
+  doc.querySelector("#dienst-art").value = "saml";
+  doc.querySelector("#dienst-art").dispatchEvent(new w.Event("change"));
+  check("SAML: keine Adresse nach dem Abmelden (kein Single Logout)", abm.closest("p").hidden === true);
+  doc.querySelector("#dienst-art").value = "oidc";
+  doc.querySelector("#dienst-art").dispatchEvent(new w.Event("change"));
   // AD/LDAP (D-103)
   check("LDAP: Gruppe sichtbar, Werte geladen, Passwort nie im Feld", doc.querySelector("#ldap-group").hidden === false && doc.querySelector("#ldap-url").value === "ldaps://ad.example.org:636" && doc.querySelector("#ldap-bind-pw").value === "" && doc.querySelector("#ldap-bind-pw").placeholder !== "" && doc.querySelector("#ldap-hosts").textContent === "Vom Betreiber freigegebene Adressen: ad.example.org");
   doc.querySelector("#ldap-aktiv").checked = true;

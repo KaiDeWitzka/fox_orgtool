@@ -42,7 +42,8 @@ once; if it has expired, enter the next one.
 **Your authority's sign-in service:** if your administration has set up a sign-in service, the
 login page shows **Sign in with …**. You then sign in there with your work account; your role in
 the tool follows from your groups. If you see "no access", you lack the matching group: contact
-your administration.
+your administration. With OpenID Connect, **Sign out** also signs you out of the sign-in service
+and takes you back to the sign-in page.
 
 **Account from your authority's directory (AD/LDAP):** if your administration has set up the
 directory service, sign in in the normal sign-in form with your Windows or directory account.
@@ -430,7 +431,8 @@ Only administrators may change the **Settings**. **Save** applies all groups.
   smartphone was lost.
 - **Sign-in service:** set up sign-in via your authority's sign-in service (OpenID Connect, OAuth
   2.0 or SAML 2.0): address, client ID and secret, the fields for user name and groups and which groups
-  get which role. Register the callback address shown at the sign-in service. Local accounts
+  get which role. Register the callback address shown at the sign-in service, with OpenID Connect
+  also the address after sign-out. Local accounts
   remain as emergency access, optionally for administrators only. With several authorities, the
   operator must approve the service's address first.
 - **Directory service (AD/LDAP):** address of the directory (encrypted only), service account with

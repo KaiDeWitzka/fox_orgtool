@@ -254,6 +254,13 @@ ausgeliefert.
   Schlüssel aus `jwks_uri` geprüft (nur asymmetrische Verfahren RS/PS/ES, `iss`, `aud`, `exp`,
   `iat`, `sub`, `nonce`). Fehlt das Gruppenfeld im ID-Token, wird der Benutzerinfo-Endpunkt
   gefragt. Discovery und Schlüssel werden eine Stunde zwischengespeichert.
+- **Abmelden (OpenID Connect):** Nennt die Discovery einen `end_session_endpoint` auf einer
+  freigegebenen Adresse, leitet das Abmelden im Tool dorthin weiter (RP-Initiated Logout mit
+  `client_id`, `id_token_hint` und `post_logout_redirect_uri`). Damit endet auch die Sitzung beim
+  Anmeldedienst. Beim Dienst `https://<adresse>/login` als erlaubte Adresse nach dem Abmelden
+  eintragen (Keycloak: „Valid post logout redirect URIs“); sie steht in den Einstellungen. Das
+  ID-Token liegt dafür nur im Speicher des Servers und fällt mit der Sitzung weg. OAuth 2.0 kennt
+  kein Abmelden beim Dienst, SAML Single Logout ist nicht umgesetzt (Restrisiko R6).
 - **OAuth 2.0:** Autorisierungs-, Token- und Benutzerinfo-URL werden eingetragen; Benutzername
   und Gruppen kommen vom Benutzerinfo-Endpunkt. Verschachtelte Felder mit Punkt, etwa
   `realm_access.roles`.

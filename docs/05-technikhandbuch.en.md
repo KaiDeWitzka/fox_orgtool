@@ -248,6 +248,13 @@ The authority's administrator sets up the sign-in service in the **Settings** ta
   with the key from `jwks_uri` (asymmetric algorithms RS/PS/ES only, `iss`, `aud`, `exp`, `iat`,
   `sub`, `nonce`). If the group field is missing in the ID token, the user info endpoint is asked.
   Discovery and keys are cached for one hour.
+- **Sign-out (OpenID Connect):** if discovery names an `end_session_endpoint` on an approved
+  address, signing out of the tool redirects there (RP-initiated logout with `client_id`,
+  `id_token_hint` and `post_logout_redirect_uri`). This also ends the session at the sign-in
+  service. Register `https://<address>/login` at the service as an allowed address after sign-out
+  (Keycloak: "Valid post logout redirect URIs"); it is shown in the settings. The ID token is kept
+  for this only in the server's memory and is dropped with the session. OAuth 2.0 has no sign-out
+  at the service, SAML single logout is not implemented (residual risk R6).
 - **OAuth 2.0:** authorisation, token and user info URLs are entered; user name and groups come
   from the user info endpoint. Nested fields with a dot, for example `realm_access.roles`.
 - **Roles:** groups per role; the highest matching role applies, no matching group means no
