@@ -41,6 +41,7 @@
 
 ### Sicherheit
 
+- pip-audit: CVE-2026-137940 in Pillow 13.0.0 (`ImageMath`) vorerst ausgenommen, weil es keinen Fix gibt und das orgtool `ImageMath` nicht nutzt; die Ausnahme fällt mit dem nächsten Pillow-Update. Neuer Guard: jede Ausnahme im Gate braucht eine Begründung in den Entscheidungen (W62, D-109)
 - Image: `login.defs` und `passwd` (shadow-utils) werden in der korrigierten Version 1:4.17.5-0+deb13u1 installiert, weil das Basis-Image noch 1:4.17.4-2 mit CVE-2026-150246 (HIGH) mitbringt. Das Trivy-Gate der CI hatte den Fund am 2026-12-18 gemeldet; Regressionstest in `tests/test_image.py`
 
 ### Neu

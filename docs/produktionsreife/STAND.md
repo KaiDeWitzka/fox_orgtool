@@ -14,6 +14,8 @@ Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidun
 
 ## Offen
 
+- **Pillow-Update:** Sobald Pillow CVE-2026-137940 behebt, Lockfile aktualisieren und die Ausnahme
+  `--ignore-vuln` in `scripts/gate.sh` entfernen (D-109).
 - **Pseudonymisierung mit Fantasie-Daten (D-46):** Fantasie-Fassung des öffentlichen
   BMDS-Organigramms (`examples/…-fantasie.*`) zum Testen; Original bleibt außerhalb des Repos.
 - **API v1 für externe Systeme (D-40):** lesend vollständig, schreibend Upload und

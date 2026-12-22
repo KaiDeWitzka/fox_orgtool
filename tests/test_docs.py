@@ -159,3 +159,12 @@ def test_nginx_beispiel_tls13_verfahren_auf_http_ebene() -> None:
     vor_server, _, rest = block.partition("\nserver {")
     assert "ssl_conf_command Ciphersuites" in vor_server
     assert "ssl_conf_command" not in rest
+
+
+def test_audit_ausnahmen_sind_begruendet() -> None:
+    """D-109: Jede Ausnahme von pip-audit im Gate steht mit Begruendung in den Entscheidungen."""
+    gate = (REPO / "scripts/gate.sh").read_text(encoding="utf-8")
+    entscheidungen = (REPO / "docs/entscheidungen.md").read_text(encoding="utf-8")
+    ausnahmen = re.findall(r"--ignore-vuln\s+(\S+)", gate)
+    fehlend = [a for a in ausnahmen if a not in entscheidungen]
+    assert not fehlend, f"Ausnahmen ohne Begruendung in docs/entscheidungen.md: {fehlend}"
