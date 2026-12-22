@@ -1,17 +1,13 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-22, `main` `fd97a1d` (seit v1.2.4 dazu W51–W61). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
+Stand: 2026-12-22, `main` `483b38a` (seit v1.2.4 dazu W51–W62). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
 Trivy-Bericht; Versionierung nach SemVer, D-92). Image-Digest und Runtipi-Store `foxhole` trägt der
 Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidungen:
 `docs/entscheidungen.md` (bis D-110).
 
 ## Laufende Welle
 
-- **W62 Nacharbeit aus Test 1 bis 3 (D-109)**, Draft-PR: Speichern bei abgelaufener Sitzung ohne
-  Datenverlust, TLS 1.3 im nginx-Beispiel auf http-Ebene, eigene CA über `SSL_CERT_FILE` und
-  Freigabe der Hosts im Technikhandbuch. Test 1 bis 3 auf Proxmox bestanden (offen nur der Ablauf
-  des Einmal-Links von amt-c); Testplan und Anleitungen liegen als Claude-Dokumente bei Kai.
-- **W63 Abmelden auch beim Anmeldedienst (D-110)**, Draft-PR, gestapelt auf W62: OpenID Connect
+- **W63 Abmelden auch beim Anmeldedienst (D-110)**, Draft-PR: OpenID Connect
   RP-Initiated Logout, Restrisiko R6 gilt nur noch für SAML und OAuth 2.0.
 
 ## Offen
@@ -69,5 +65,5 @@ Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidun
 | W59   | Kubernetes (D-105)                                          | erledigt, #143                                      | `tests/test_kubernetes.py`                                         |
 | W60   | PDF-Import: alle unsicheren auf einmal bestätigen (D-107)   | erledigt, #144                                      | UI-DOM (Sammel-Knopf)                                              |
 | W61   | Nacharbeit Betrieb, Gateway API (D-108)                     | erledigt, #146                                      | `tests/test_betrieb_rechte.py`, `tests/test_kubernetes.py`, UI-DOM |
-| W62   | Nacharbeit aus Test 1 bis 3 (D-109)                         | Draft-PR                                            | `tests/test_docs.py`, UI-DOM                                       |
+| W62   | Nacharbeit aus Test 1 bis 3 (D-109)                         | erledigt, #147                                      | `tests/test_docs.py`, UI-DOM                                       |
 | W63   | Abmelden auch beim Anmeldedienst (D-110)                    | Draft-PR                                            | `tests/test_anmeldedienst.py`, UI-DOM                              |
