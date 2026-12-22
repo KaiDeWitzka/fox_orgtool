@@ -44,7 +44,8 @@ Code gilt nur einmal; ist er abgelaufen, geben Sie den nächsten ein.
 **Anmeldedienst Ihrer Behörde:** Hat Ihre Verwaltung einen Anmeldedienst eingerichtet, steht auf
 der Anmeldeseite **Mit … anmelden**. Sie melden sich dann dort mit Ihrem dienstlichen Konto an;
 welche Rolle Sie im Tool haben, ergibt sich aus Ihren Gruppen. Erscheint „keinen Zugang“, fehlt
-Ihnen die passende Gruppe: Wenden Sie sich an Ihre Verwaltung.
+Ihnen die passende Gruppe: Wenden Sie sich an Ihre Verwaltung. Beim **Abmelden** werden Sie bei
+OpenID Connect auch beim Anmeldedienst abgemeldet und landen danach wieder auf der Anmeldeseite.
 
 **Konto aus dem Verzeichnis Ihrer Behörde (AD/LDAP):** Hat Ihre Verwaltung den Verzeichnisdienst
 eingerichtet, melden Sie sich im normalen Anmeldeformular mit Ihrem Windows- bzw.
@@ -448,7 +449,7 @@ Die **Einstellungen** darf nur die Verwaltung ändern. **Speichern** übernimmt 
 - **Anmeldedienst:** Anmeldung über den Anmeldedienst Ihrer Behörde (OpenID Connect, OAuth 2.0
   oder SAML 2.0) einrichten: Adresse, Client-ID und Secret, die Felder für Benutzername und Gruppen und
   welche Gruppen welche Rolle bekommen. Die angezeigte Rückruf-Adresse tragen Sie beim
-  Anmeldedienst ein. Lokale Konten bleiben als Notfallzugang; auf Wunsch nur noch für die
+  Anmeldedienst ein, bei OpenID Connect auch die Adresse nach dem Abmelden. Lokale Konten bleiben als Notfallzugang; auf Wunsch nur noch für die
   Verwaltung. Bei mehreren Behörden muss der Betreiber die Adresse des Dienstes vorher freigeben.
 - **Verzeichnisdienst (AD/LDAP):** Adresse des Verzeichnisses (nur verschlüsselt), Dienstkonto
   mit Leserechten, Suchbasis und Suchfilter sowie welche Gruppen welche Rolle bekommen (als DN

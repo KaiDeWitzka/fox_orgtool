@@ -4162,6 +4162,7 @@
     secret.placeholder = d.client_secret && d.client_secret.configured ? t("dienst_secret_gesetzt") : "";
     $("#dienst-rueckruf").dataset.basis = d.rueckruf_url || "";
     $("#dienst-rueckruf").textContent = d.rueckruf_url || "";
+    $("#dienst-abmeldung").textContent = d.abmelde_url || "";
     const hosts = $("#dienst-hosts");
     hosts.hidden = !Array.isArray(d.erlaubte_hosts);
     if (Array.isArray(d.erlaubte_hosts)) {
@@ -4684,10 +4685,13 @@
     loadBranding(); // Profil-Name, Logo, Export-Option (ohne Warten; Standard bis zur Antwort)
     $("#theme-toggle").addEventListener("click", toggleTheme);
     $("#btn-logout").addEventListener("click", async () => {
+      let ziel = "/login";
       try {
-        await apiJson("/api/logout", { method: "POST" });
+        const d = await apiJson("/api/logout", { method: "POST" });
+        // D-110: ueber den Anmeldedienst angemeldet -> dort ebenfalls abmelden (kehrt zu /login zurueck)
+        if (d && typeof d.weiter === "string" && d.weiter.startsWith("https://")) ziel = d.weiter;
       } catch (e) { /* auch ohne Session abmelden */ }
-      window.location.href = "/login";
+      window.location.href = ziel;
     });
     wireDropzone();
     wireShell();

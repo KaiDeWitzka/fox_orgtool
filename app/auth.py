@@ -80,9 +80,18 @@ def _prune_sessions(now: float) -> None:
         if len(SESSIONS) > MAX_SESSIONS:
             for token, _ in sorted(SESSIONS.items(), key=lambda kv: kv[1][2])[: len(SESSIONS) - MAX_SESSIONS]:
                 del SESSIONS[token]
+        for token in [t for t in _ID_TOKENS if t not in SESSIONS]:
+            del _ID_TOKENS[token]
 
 
-def create_session(username: str, mandant: str, rolle: str | None = None, quelle: str = "lokal") -> str:
+# D-110: ID-Token je Sitzung (nur Anmeldedienst mit OpenID Connect), fuer das Abmelden beim Dienst.
+# Nur im Speicher, nie im Browser oder auf der Platte; faellt mit der Sitzung weg.
+_ID_TOKENS: dict[str, str] = {}
+
+
+def create_session(
+    username: str, mandant: str, rolle: str | None = None, quelle: str = "lokal", id_token: str | None = None
+) -> str:
     now = time.time()
     token = secrets.token_urlsafe(32)
     with _sessions_lock:
@@ -91,7 +100,10 @@ def create_session(username: str, mandant: str, rolle: str | None = None, quelle
         # nur derselben Herkunft (lokales Konto oder Anmeldedienst, D-102)
         for old in [t for t, (m, u, _exp, _r, q) in SESSIONS.items() if u == username and m == mandant and q == quelle]:
             del SESSIONS[old]
+            _ID_TOKENS.pop(old, None)
         SESSIONS[token] = (mandant, username, now + SESSION_TTL, rolle, quelle)
+        if id_token:
+            _ID_TOKENS[token] = id_token
     global _last_prune
     if now - _last_prune > _PRUNE_EVERY:
         _last_prune = now
@@ -109,6 +121,7 @@ def session_info(token: str | None, mandant: str) -> tuple[str, str | None, str]
     if entry[2] <= time.time():
         with _sessions_lock:
             SESSIONS.pop(token, None)
+            _ID_TOKENS.pop(token, None)
         return None
     if entry[0] != mandant:
         return None
@@ -125,6 +138,7 @@ def destroy_session(token: str | None) -> None:
     if token:
         with _sessions_lock:
             SESSIONS.pop(token, None)
+            _ID_TOKENS.pop(token, None)
 
 
 def _role_of(mandant: Mandant, user: str) -> str | None:
@@ -241,6 +255,12 @@ ANMELDUNG_COOKIE = "orgtool_anmeldung"
 ANMELDUNG_PFAD = "/api/anmeldung"
 
 
+def abmelde_ruecksprung(request: Request) -> str:
+    """D-110: Adresse, zu der der Anmeldedienst nach dem Abmelden zurueckleitet (beim Dienst als
+    erlaubte Adresse nach dem Abmelden eintragen)."""
+    return f"{'https' if _ist_https(request) else 'http'}://{request.headers.get('host', '')}/login"
+
+
 def _rueckruf_url(request: Request, endung: str = "rueckruf") -> str:
     host = request.headers.get("host", "")
     return f"{'https' if _ist_https(request) else 'http'}://{host}{ANMELDUNG_PFAD}/{endung}"
@@ -308,8 +328,9 @@ async def saml_acs(request: Request) -> Response:
         request,
         mandant,
         conf,
-        lambda: anmeldedienst.rueckruf_saml(
-            conf, mandant.kennung, state, request.cookies.get(ANMELDUNG_COOKIE), antwort
+        lambda: (
+            *anmeldedienst.rueckruf_saml(conf, mandant.kennung, state, request.cookies.get(ANMELDUNG_COOKIE), antwort),
+            None,
         ),
     )
 
@@ -320,7 +341,7 @@ def anmeldung_rueckruf(request: Request, code: str = "", state: str = "", error:
     mandant = get_mandant(request)
     conf = anmeldedienst.laden(mandant.settings.data_dir)
 
-    def pruefen() -> tuple[str, str]:
+    def pruefen() -> tuple[str, str, str | None]:
         if error:
             raise anmeldedienst.DienstFehler("Anmeldedienst hat abgelehnt", "abgelehnt")
         return anmeldedienst.rueckruf(
@@ -331,7 +352,7 @@ def anmeldung_rueckruf(request: Request, code: str = "", state: str = "", error:
 
 
 def _dienst_abschluss(
-    request: Request, mandant: Mandant, conf: dict[str, object], pruefen: Callable[[], tuple[str, str]]
+    request: Request, mandant: Mandant, conf: dict[str, object], pruefen: Callable[[], tuple[str, str, str | None]]
 ) -> Response:
     """Gemeinsamer Abschluss fuer OIDC, OAuth 2.0 und SAML: drosseln, pruefen, protokollieren,
     Sitzung setzen; Fehler fuehren zur Anmeldeseite mit einem Code, nie mit Details."""
@@ -340,7 +361,7 @@ def _dienst_abschluss(
     if throttle.is_locked(ip, key):
         return _fehlerseite("gesperrt")
     try:
-        name, rolle = pruefen()
+        name, rolle, id_token = pruefen()
     except anmeldedienst.DienstFehler as exc:
         throttle.register_failure(ip, key)
         log.warning("Anmeldedienst fehlgeschlagen (%s): %s", mandant.kennung, exc)
@@ -355,7 +376,7 @@ def _dienst_abschluss(
         )
         return _fehlerseite(exc.code)
     throttle.register_success(ip, key)
-    token = create_session(name, mandant.kennung, rolle, "dienst")
+    token = create_session(name, mandant.kennung, rolle, "dienst", id_token)
     protokoll.nutzung(
         mandant.settings.data_dir,
         "anmeldung",
@@ -448,8 +469,18 @@ def logout(request: Request) -> Response:
     benutzer = is_valid_session(token, mandant.kennung)
     if benutzer:
         _protokoll(mandant, "abmeldung", benutzer, request.client.host if request.client else "?")
+    antwort: dict[str, object] = {"ok": True}
+    # D-110: ueber den Anmeldedienst (OpenID Connect) angemeldet -> auch dort abmelden (Restrisiko R6)
+    with _sessions_lock:
+        eintrag = SESSIONS.get(token or "")
+        id_token = _ID_TOKENS.get(token or "")
+    if benutzer and eintrag and eintrag[4] == "dienst":
+        conf = anmeldedienst.laden(mandant.settings.data_dir)
+        weiter = anmeldedienst.abmelde_url(conf, mandant.dienst_hosts, abmelde_ruecksprung(request), id_token)
+        if weiter:
+            antwort["weiter"] = weiter
     destroy_session(token)
-    resp = JSONResponse({"ok": True})
+    resp = JSONResponse(antwort)
     resp.delete_cookie(SESSION_COOKIE, path="/")
     resp.delete_cookie(SESSION_COOKIE_HTTPS, path="/", secure=True)
     return resp

@@ -391,8 +391,9 @@ def rolle_aus_gruppen(conf: dict[str, Any], gruppen: list[str]) -> str | None:
 
 def rueckruf(
     conf: dict[str, Any], kennung: str, state: str, cookie_state: str | None, code: str, erlaubt: list[str] | None
-) -> tuple[str, str]:
-    """(Benutzername, Rolle) nach erfolgreicher Anmeldung, sonst DienstFehler."""
+) -> tuple[str, str, str | None]:
+    """(Benutzername, Rolle, ID-Token) nach erfolgreicher Anmeldung, sonst DienstFehler. Das ID-Token
+    (nur OpenID Connect) dient beim Abmelden als ``id_token_hint`` (D-110)."""
     with _states_lock:
         eintrag = _states.pop(state, None) if state else None
     if eintrag is None or eintrag["bis"] <= time.time() or "saml_id" in eintrag:
@@ -443,7 +444,30 @@ def rueckruf(
     rolle = rolle_aus_gruppen(conf, [str(g) for g in gruppen])
     if rolle is None:
         raise DienstFehler("keine Gruppe mit Zugang", "rolle")
-    return name, rolle
+    id_token = token.get("id_token") if conf["art"] == "oidc" else None
+    return name, rolle, id_token if isinstance(id_token, str) else None
+
+
+def abmelde_url(conf: dict[str, Any], erlaubt: list[str] | None, nach: str, id_token: str | None) -> str | None:
+    """D-110: Abmelden auch beim Anmeldedienst (OpenID Connect RP-Initiated Logout 1.0). Adresse des
+    ``end_session_endpoint`` aus der Discovery mit ``client_id``, ``post_logout_redirect_uri`` und
+    ``id_token_hint``; None, wenn der Dienst keinen Endpunkt nennt, er nicht freigegeben ist oder es
+    kein OpenID Connect ist (OAuth 2.0 kennt kein Abmelden, SAML Single Logout ist nicht umgesetzt)."""
+    if not conf.get("aktiv") or conf.get("art") != "oidc":
+        return None
+    try:
+        ende = _discovery(conf, erlaubt).get("end_session_endpoint")
+        if not isinstance(ende, str):
+            return None
+        _https_host(ende, "end_session_endpoint", erlaubt)
+    except DienstFehler as exc:
+        log.warning("Abmelden beim Anmeldedienst nicht moeglich: %s", exc)
+        return None
+    params = {"client_id": conf["client_id"], "post_logout_redirect_uri": nach}
+    if id_token:
+        params["id_token_hint"] = id_token
+    trenner = "&" if urllib.parse.urlsplit(ende).query else "?"
+    return ende + trenner + urllib.parse.urlencode(params)
 
 
 def _id_token_pruefen(conf: dict[str, Any], disco: dict[str, Any], id_token: Any, nonce: str) -> dict[str, Any]:
