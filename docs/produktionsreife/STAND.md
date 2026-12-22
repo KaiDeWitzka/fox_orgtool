@@ -1,14 +1,14 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-22, `main` `483b38a` (seit v1.2.4 dazu W51–W62). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
+Stand: 2026-12-22, `main` `9a11e2a` (seit v1.2.4 dazu W51–W63). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
 Trivy-Bericht; Versionierung nach SemVer, D-92). Image-Digest und Runtipi-Store `foxhole` trägt der
 Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidungen:
-`docs/entscheidungen.md` (bis D-110).
+`docs/entscheidungen.md` (bis D-111).
 
 ## Laufende Welle
 
-- **W63 Abmelden auch beim Anmeldedienst (D-110)**, Draft-PR: OpenID Connect
-  RP-Initiated Logout, Restrisiko R6 gilt nur noch für SAML und OAuth 2.0.
+- **W64 Runtipi im Technikhandbuch (D-111)**, Draft-PR: eigene Einstellungen über `user-config`,
+  mehrere Mandanten mit DNS, Traefik und Zertifikaten.
 
 ## Offen
 
@@ -66,4 +66,5 @@ Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidun
 | W60   | PDF-Import: alle unsicheren auf einmal bestätigen (D-107)   | erledigt, #144                                      | UI-DOM (Sammel-Knopf)                                              |
 | W61   | Nacharbeit Betrieb, Gateway API (D-108)                     | erledigt, #146                                      | `tests/test_betrieb_rechte.py`, `tests/test_kubernetes.py`, UI-DOM |
 | W62   | Nacharbeit aus Test 1 bis 3 (D-109)                         | erledigt, #147                                      | `tests/test_docs.py`, UI-DOM                                       |
-| W63   | Abmelden auch beim Anmeldedienst (D-110)                    | Draft-PR                                            | `tests/test_anmeldedienst.py`, UI-DOM                              |
+| W63   | Abmelden auch beim Anmeldedienst (D-110)                    | erledigt, #148                                      | `tests/test_anmeldedienst.py`, UI-DOM                              |
+| W64   | Runtipi im Technikhandbuch (D-111)                          | Draft-PR                                            | `tests/test_docs.py`                                               |

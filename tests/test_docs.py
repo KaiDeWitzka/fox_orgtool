@@ -168,3 +168,19 @@ def test_audit_ausnahmen_sind_begruendet() -> None:
     ausnahmen = re.findall(r"--ignore-vuln\s+(\S+)", gate)
     fehlend = [a for a in ausnahmen if a not in entscheidungen]
     assert not fehlend, f"Ausnahmen ohne Begruendung in docs/entscheidungen.md: {fehlend}"
+
+
+def test_runtipi_abschnitt_passt_zu_compose() -> None:
+    """D-111: Die Runtipi-Anleitung nennt Dienst und Container wie die Compose-Datei (der Store
+    foxhole übernimmt beide), sonst greifen user-config und docker exec ins Leere."""
+    compose = (REPO / "docker-compose.yml").read_text(encoding="utf-8")
+    dienst = re.search(r"^services:\n  ([a-z0-9_-]+):", compose, re.M)
+    container = re.search(r"container_name: (\S+)", compose)
+    assert dienst and container
+    for datei in ("docs/05-technikhandbuch.md", "docs/05-technikhandbuch.en.md"):
+        text = (REPO / datei).read_text(encoding="utf-8")
+        abschnitt = text.split("### Runtipi", 1)[1].split("\n### ", 1)[0]
+        assert "user-config/foxhole/fox_orgtool/docker-compose.yml" in abschnitt, datei
+        assert f"services:\n  {dienst.group(1)}:" in abschnitt, datei
+        assert f"docker exec -u 10002:10002 {container.group(1)} " in abschnitt, datei
+        assert "ORGT_FORWARDED_ALLOW_IPS" in abschnitt, datei
