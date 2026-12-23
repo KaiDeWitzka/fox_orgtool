@@ -933,6 +933,20 @@ def _cli_wartung(basis: Settings, args: Any) -> None:
         print(f"{kennung} wiederhergestellt ({info['dateien']} Dateien, Stand {info['erstellt']}). Danach entsperren.")
 
 
+def _cli_liste(basis: Settings) -> None:
+    """ID, Anzeigename, Status, Adressen, Limits je Zeile (Tabulator)."""
+    import sys
+
+    standard = lade_standard_limits(basis.data_dir)
+    if sys.stdout.isatty():  # D-115: Kopfzeile nur fuer Menschen; Skripte lesen Spalte 1 als ID
+        print("ID\tName\tStatus\tAdressen")
+    for k, rec in sorted(lade_register(basis.data_dir).items()):
+        lim = wirksame_limits(basis.data_dir, rec, standard)
+        text = " ".join(f"{n}={v}" for n, v in sorted(lim.items()))
+        zeile = f"{k}\t{anzeigename(k, rec)}\t{rec['status']}\t{', '.join(rec['hosts'])}"
+        print(zeile + (f"\t{text}" if text else ""))
+
+
 def _cli_name(basis: Settings, args: Any, kennung: str, name: str | None) -> None:
     """anlegen, uebernehmen, umbenennen: Befehle mit Anzeigename (D-115)."""
     from . import protokoll
@@ -990,12 +1004,7 @@ def cli(argv: list[str], basis: Settings) -> int:
         if not basis.mandanten_modus == "mehrere" and args.befehl not in ("liste", "protokoll", "uebernehmen"):
             raise MandantFehler("nur mit ORGT_MANDANTEN_MODUS=mehrere")
         if args.befehl == "liste":
-            standard = lade_standard_limits(basis.data_dir)
-            for k, rec in sorted(lade_register(basis.data_dir).items()):
-                lim = wirksame_limits(basis.data_dir, rec, standard)
-                text = " ".join(f"{n}={v}" for n, v in sorted(lim.items()))
-                zeile = f"{k}\t{anzeigename(k, rec)}\t{rec['status']}\t{', '.join(rec['hosts'])}"
-                print(zeile + (f"\t{text}" if text else ""))
+            _cli_liste(basis)
             return 0
         if args.befehl == "protokoll":
             return _cli_protokoll(basis, args.pruefen)

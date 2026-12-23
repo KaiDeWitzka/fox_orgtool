@@ -3,6 +3,7 @@
 import base64
 import json
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -97,12 +98,20 @@ def test_name_nur_einmal_vergeben_gross_klein_egal(tmp_path: Path) -> None:
     assert mm.cli(["umbenennen", "bmds", "--name", "bmds"], basis) == 0  # eigener Name, andere Schreibweise
 
 
-def test_liste_zeigt_id_und_namen(tmp_path: Path, capsys) -> None:
+def test_liste_zeigt_id_und_namen(tmp_path: Path, capsys, monkeypatch) -> None:
     basis = _basis(tmp_path)
     mm.anlegen(basis, "bmds", [HOST_A], name="BMDS")
     capsys.readouterr()
+    # in Skripten (keine Konsole): nur Daten, Spalte 1 ist die ID (deploy/kubernetes/sicherung.yaml)
     assert mm.cli(["liste"], basis) == 0
-    assert capsys.readouterr().out.strip() == f"bmds\tBMDS\taktiv\t{HOST_A}"
+    assert capsys.readouterr().out.strip().splitlines() == [f"bmds\tBMDS\taktiv\t{HOST_A}"]
+    # an der Konsole: Kopfzeile, damit die ID als solche erkennbar ist (Frage von Kai beim Test)
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
+    assert mm.cli(["liste"], basis) == 0
+    assert capsys.readouterr().out.strip().splitlines() == [
+        "ID\tName\tStatus\tAdressen",
+        f"bmds\tBMDS\taktiv\t{HOST_A}",
+    ]
 
 
 def test_uebernehmen_mit_namen(tmp_path: Path) -> None:
