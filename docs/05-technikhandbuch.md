@@ -72,8 +72,11 @@ services:
       - /opt/orgtool/ca-bundle.crt:/etc/orgtool/ca-bundle.crt:ro
 ```
 
-- `ORGT_FORWARDED_ALLOW_IPS`: Ohne den Wert sieht das orgtool als Adresse jedes Besuchers die
-  von Traefik; Protokoll und Sperre nach Fehlversuchen werfen dann alle zusammen. Das Netz zeigt
+- `ORGT_FORWARDED_ALLOW_IPS` **gehört bei öffentlich erreichbaren Instanzen dazu.** Ohne den Wert
+  sieht das orgtool als Adresse jedes Besuchers die von Traefik; Protokoll und Sperre nach
+  Fehlversuchen werfen dann alle zusammen: Probiert ein Bot 20-mal ein falsches Passwort, ist die
+  Anmeldung für alle Besucher 15 Minuten gesperrt. Runtipi bietet den Wert nicht im Formular an,
+  er kommt in die Datei unter `user-config`. Das Netz zeigt
   `docker inspect fox-orgtool --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}'`
   (Name) und `docker network inspect <name> --format '{{(index .IPAM.Config 0).Subnet}}'`.
 - Befehle für den Betreiber laufen mit `docker exec -u 10002:10002 fox-orgtool python -m app …`.
@@ -361,7 +364,11 @@ stoppen, die vorige Version auschecken, den Datenordner aus der Sicherung zurüc
 - **Basic Auth:** Für Skripte und API-Clients gilt parallel `Authorization: Basic …`, unabhängig
   von Sitzungen.
 - **Schutz gegen Raten:** nach 5 Fehlversuchen je Kennung oder 20 je IP in 15 Minuten ist die
-  Anmeldung 15 Minuten gesperrt.
+  Anmeldung 15 Minuten gesperrt. Als Fehlversuch zählen nur mitgeschickte, falsche Zugangsdaten
+  (Passwort, Code der Zwei-Faktor-Anmeldung, Basic Auth, Einmal-Link), keine Aufrufe ohne
+  Anmeldung wie die von Scannern auf `/.env` (D-120). Die Sperre liegt im Speicher, ein Neustart
+  hebt sie auf. Hinter einem Proxy braucht sie die echte Adresse der Besucher
+  (`ORGT_FORWARDED_ALLOW_IPS`, Abschnitt 2).
 - **Ohne Anmeldung erreichbar:** `/api/health`, `/api/v1/health`, die Login-Seite, statische
   Dateien sowie `/branding.css` und `/branding/logo` (für die gefärbte Login-Seite, ohne
   Organigramm-Daten), `/einrichten` und `/api/einrichten` (Einmal-Link), `/api/anmeldung/start`

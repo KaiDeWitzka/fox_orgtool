@@ -71,8 +71,11 @@ services:
       - /opt/orgtool/ca-bundle.crt:/etc/orgtool/ca-bundle.crt:ro
 ```
 
-- `ORGT_FORWARDED_ALLOW_IPS`: without it, the orgtool sees Traefik's address for every visitor;
-  the log and the lockout after failed attempts then lump everyone together. The network is shown
+- `ORGT_FORWARDED_ALLOW_IPS` **belongs to every publicly reachable instance.** Without it, the
+  orgtool sees Traefik's address for every visitor; the log and the lockout after failed attempts
+  then lump everyone together: if a bot tries a wrong password 20 times, sign-in is locked for all
+  visitors for 15 minutes. Runtipi does not offer the value in its form; it goes into the file under
+  `user-config`. The network is shown
   by `docker inspect fox-orgtool --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}'`
   (name) and `docker network inspect <name> --format '{{(index .IPAM.Config 0).Subnet}}'`.
 - Operator commands run with `docker exec -u 10002:10002 fox-orgtool python -m app …`.
@@ -354,7 +357,10 @@ rebuild.
 - **Basic Auth:** for scripts and API clients, `Authorization: Basic …` works in parallel,
   independent of sessions.
 - **Protection against guessing:** after 5 failed attempts per account or 20 per IP within 15
-  minutes, sign-in is locked for 15 minutes.
+  minutes, sign-in is locked for 15 minutes. Only submitted, wrong credentials count as failed
+  attempts (password, two-factor code, Basic Auth, one-time link), not requests without sign-in such
+  as scanners probing `/.env` (D-120). The lockout lives in memory; a restart lifts it. Behind a
+  proxy it needs the visitors' real address (`ORGT_FORWARDED_ALLOW_IPS`, section 2).
 - **Reachable without sign-in:** `/api/health`, `/api/v1/health`, the login page, static files as
   well as `/branding.css` and `/branding/logo` (for the coloured login page, without org chart
   data), `/einrichten` and `/api/einrichten` (one-time link), `/api/anmeldung/start` and

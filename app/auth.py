@@ -527,7 +527,11 @@ def auth_middleware(settings: Settings):
                 request.state.role = role
                 request.state.quelle = "lokal"
                 return await call_next(request)
-        throttle.register_failure(ip, _throttle_key(mandant, user))
+        # D-120: nur mitgeschickte, falsche Zugangsdaten sind ein Fehlversuch. Aufrufe ohne Anmeldung
+        # (Scanner auf /.env, Lesezeichen vor dem Login) zaehlen nicht; sonst sperrten 20 davon die IP,
+        # hinter einem Proxy ohne ORGT_FORWARDED_ALLOW_IPS also alle Besucher.
+        if header.lower().startswith("basic "):
+            throttle.register_failure(ip, _throttle_key(mandant, user))
         if path.startswith("/api/"):
             return JSONResponse({"detail": "anmeldung erforderlich"}, status_code=401)
         return RedirectResponse("/login", status_code=303)

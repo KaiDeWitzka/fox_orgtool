@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Behoben
+
+- Anmeldesperre (W73, D-120): Aufrufe ohne Anmeldung, etwa von Scannern auf `/.env` oder `/.git/config`, zählten als Fehlversuch. Nach 20 davon war die IP 15 Minuten gesperrt; hinter Traefik ohne `ORGT_FORWARDED_ALLOW_IPS` also alle Besucher, obwohl niemand ein falsches Passwort eingegeben hatte. Jetzt zählen nur mitgeschickte, falsche Zugangsdaten. Das Technikhandbuch weist deutlicher auf `ORGT_FORWARDED_ALLOW_IPS` hin
+- Tests: `tests/test_login.py::test_aufrufe_ohne_anmeldung_sperren_niemanden`, `::test_falsche_basic_zugangsdaten_zaehlen_weiter`
+
 ## [1.3.0] — 2026-12-19
 
 ### Neu
