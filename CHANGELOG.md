@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-19
+
 ### Neu
 
 - Organisationsart im Assistenten (W72, D-119): Schritt 1 beginnt mit der Auswahl der Organisationsart, vorbelegt mit der Voreinstellung des Mandanten und je Organigramm änderbar. Die Art wird als `document.orgArt` (JSON) bzw. `orgt:organisationsart` (TTL) gespeichert und gilt vor der Voreinstellung, auch für Bericht und Klartext-Stufen. Die Einstellung heißt jetzt „Organisationsart (Voreinstellung)“. Der Einleitungstext des Assistenten nennt das Ergebnis (JSON- oder TTL-Datei im Verlauf, als Organigramm oder um Geschäftsverteilungsplan bzw. Aufgabenverteilung ergänzt)
