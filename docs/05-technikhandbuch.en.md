@@ -268,6 +268,12 @@ Unknown types stand one level below the parent unit, staff units on the level of
 report gives directorate and division counts after the GGO only for federal and state
 administration. The file format does not change.
 
+**Type per org chart (D-119):** in the assistant the type is chosen in step 1 (preset with
+`org_art`) and saved as `document.orgArt` or `orgt:organisationsart`. A type in the file takes
+precedence over the tenant's default (`orgart.art_von`), also for the report and plain-text levels;
+own levels (`levels`) take precedence over both. The setting `org_art` is thus the default for texts,
+uploaded files without the field and the assistant.
+
 Outside public administration, also:
 
 - **Texts:** overrides per type in `app/static/i18n.js` (`I18N_ART`, de/en), for example “your
@@ -339,7 +345,7 @@ rebuild.
   `admin` (additionally approve, delete, settings, users).
 - **Accounts** are managed by the administrators in the interface or via `POST /api/users`
   (create, or change password and role) and `DELETE /api/users/{name}`. Name 2–32 characters
-  (`A-Z a-z 0-9 _ . -`), password at least 8 characters. At least one admin account always
+  (`A-Z a-z 0-9 _ . -`), password at least 12 characters (as with the one-time link). At least one admin account always
   remains.
 - **Storage:** `<data>/users.json` with PBKDF2 hashes, never plain text.
 - **Sessions:** cookie `orgtool_session` (HttpOnly, SameSite=Lax), valid for 12 hours, held in
@@ -355,6 +361,31 @@ rebuild.
   `/api/anmeldung/rueckruf` (sign-in service), `/api/anmeldung/saml` and
   `/api/anmeldung/saml/metadata` (SAML) and `/api/anmeldedienst/oeffentlich` (only enabled yes/no
   and display name).
+
+### Changing passwords and emergency access
+
+Passwords have at least 12 characters, in the form, via the API and with the one-time link
+(`app/users.py`, `MIN_PASSWORT`). For the account `admin`, the emergency access next to a sign-in
+service, there are three ways:
+
+| Situation                               | Way                                                                                                             |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| An administrator can sign in            | **Settings → Users & roles**: name, new password, role, save (`POST /api/users`); two-factor stays              |
+| Several tenants, nobody can sign in     | `python -m app mandant einladen <id> --benutzer admin`: one-time link, 72 hours; resets password and two-factor |
+| Single installation, nobody can sign in | set `ORGT_AUTH_PASS` in `.env` and restart the container: the start overwrites the password of `ORGT_AUTH_USER` |
+
+With Docker Compose from source:
+
+```bash
+docker compose exec -u 10002:10002 orgtool python -m app mandant einladen amt-a --benutzer admin
+# single installation: enter the password in .env, then
+docker compose up -d orgtool
+```
+
+`ORGT_AUTH_PASS` applies at every start; if the value stays, a later restart resets a password
+changed in the interface. After the reset, remove the value from `.env` or keep it up to date
+there. An administrator resets two-factor of an account under **Users & roles → Reset two-factor**
+(`DELETE /api/users/{name}/zwei-faktor`).
 
 ### Two-factor sign-in (local accounts)
 

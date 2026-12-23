@@ -294,3 +294,7 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 ## Welle 71 (W71) — Eigene Organisation mit eigenen Ebenen (D-118)
 
 - Ebenen im Assistenten benennen, ordnen und entfernen; Feld `levels` in JSON und TTL
+
+## Welle 72 (W72) — Organisationsart im Assistenten, Einleitung, Passwörter (D-119)
+
+- Art je Organigramm in Schritt 1, in der Datei gespeichert; Einleitung nennt das Ergebnis; Passwörter mindestens 12 Zeichen, Wege zum neuen Passwort dokumentiert

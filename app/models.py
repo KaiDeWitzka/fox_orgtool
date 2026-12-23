@@ -192,6 +192,9 @@ class OrgDocument(BaseModel):
     # D-118: Ebenen unter der Leitung, von oben nach unten (eigene Organisation; JSON document.levels,
     # TTL orgt:ebenen). Leer = Ebenen aus der Organisationsart bzw. dem Traeger.
     levels: list[str] = Field(default_factory=list)
+    # D-119: Organisationsart, die der Assistent gewaehlt hat (JSON document.orgArt, TTL orgt:organisationsart);
+    # leer = Voreinstellung des Mandanten
+    org_art: str = ""
     level_issues: list[str] = Field(default_factory=list)  # D-118: Korrekturen beim Einlesen
 
     def iter_units(self) -> Iterator[Unit]:

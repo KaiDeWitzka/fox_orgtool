@@ -263,12 +263,21 @@
         </div>
         <div id="create-wiz" hidden>
           <h2 data-i18n="wiz_h">Mit dem Assistenten</h2>
-          <p class="hint" data-i18n="wiz_hint">Der Assistent fragt Schritt für Schritt nach Organisation, Ebenen, Einheiten und Posten. Er schlägt Ebenen und Bezeichnungen nach dem Organisationsmodell vor und ergänzt nichts, was Sie nicht eintragen.</p>
+          <p class="hint" data-i18n="wiz_hint">Der Assistent fragt Schritt für Schritt nach Organisation, Ebenen, Einheiten und Posten. Er schlägt Ebenen und Bezeichnungen nach dem Organisationsmodell vor und ergänzt nichts, was Sie nicht eintragen. Das Ergebnis ist eine JSON- oder TTL-Datei im Verlauf: Sie können sie als Organigramm ansehen und exportieren oder um einen Geschäftsverteilungsplan ergänzen.</p>
           <ol id="wiz-steps" class="wiz-steps" aria-label="Schritte" data-i18n-aria="wiz_steps_label"></ol>
           <div id="wiz-errors" class="wiz-errors" role="alert" tabindex="-1" hidden></div>
           <form id="wiz-form" novalidate>
             <fieldset class="st-group wiz-step" data-step="1">
               <legend id="wiz-legend-1"></legend>
+              <label><span data-i18n="wiz_org_art">Organisationsart</span>
+                <select id="wiz-org-art" aria-describedby="wiz-org-art-hint">
+                  <option value="verwaltung" data-i18n="oa_verwaltung">Verwaltung (Bund, Land, Kommune)</option>
+                  <option value="unternehmen" data-i18n="oa_unternehmen">Unternehmen</option>
+                  <option value="bildung" data-i18n="oa_bildung">Bildung (Volkshochschule, Schule, Hochschule)</option>
+                  <option value="eigene" data-i18n="oa_eigene">Eigene Organisation</option>
+                </select>
+              </label>
+              <p id="wiz-org-art-hint" class="hint" data-i18n="wiz_org_art_hint">Vorbelegt mit der Voreinstellung Ihres Hauses. Die Art bestimmt die vorgeschlagenen Ebenen und wird mit dem Organigramm gespeichert.</p>
               <label><span data-i18n="wiz_org_name">Name der Organisation (Pflicht)</span> <input type="text" id="wiz-org-name" autocomplete="off" aria-required="true" /></label>
               <label><span data-i18n="wiz_org_alt">Kürzel</span> <input type="text" id="wiz-org-alt" autocomplete="off" /></label>
               <label id="wiz-carrier-wrap"><span data-i18n="wiz_carrier">Träger (Pflicht)</span>
@@ -580,7 +589,7 @@
                 <option value="en">English</option>
               </select>
             </label>
-            <label><span data-i18n="st_org_art">Organisationsart</span>
+            <label><span data-i18n="st_org_art">Organisationsart (Voreinstellung)</span>
               <select id="st-org-art" aria-describedby="st-org-art-hint">
                 <option value="verwaltung" data-i18n="oa_verwaltung">Verwaltung (Bund, Land, Kommune)</option>
                 <option value="unternehmen" data-i18n="oa_unternehmen">Unternehmen</option>
@@ -588,7 +597,7 @@
                 <option value="eigene" data-i18n="oa_eigene">Eigene Organisation</option>
               </select>
             </label>
-            <p class="hint" id="st-org-art-hint" data-i18n="st_org_art_hint">Legt fest, welche Einheitentypen auf welcher Ebene stehen: Farbschema „Ebenen“, Zeilen im Baum und Kennzahlen je Ebene. Bei „Eigene Organisation“ benennen Sie die Ebenen im Assistenten; ohne benannte Ebenen zählt der Aufbau.</p>
+            <p class="hint" id="st-org-art-hint" data-i18n="st_org_art_hint">Voreinstellung für Ihr Haus: Texte, Ebenen hochgeladener Organigramme (Farbschema „Ebenen“, Zeilen im Baum, Kennzahlen) und Vorbelegung im Assistenten. Im Assistenten wählen Sie die Art je Organigramm; sie wird mit der Datei gespeichert.</p>
           </fieldset>
           <fieldset class="st-group">
             <legend data-i18n="st_g_data">Daten &amp; Limits</legend>
@@ -676,7 +685,7 @@
           </div>
           <div class="btn-row">
             <label class="inline"><span class="visually-hidden" data-i18n="user_name">Benutzer</span><input type="text" id="user-name" data-i18n-ph="user_name_ph" placeholder="Benutzername" autocomplete="off" /></label>
-            <label class="inline"><span class="visually-hidden" data-i18n="user_pass">Passwort</span><input type="password" id="user-pass" data-i18n-ph="user_pass_ph" placeholder="Passwort (min. 8 Zeichen)" autocomplete="new-password" /></label>
+            <label class="inline"><span class="visually-hidden" data-i18n="user_pass">Passwort</span><input type="password" id="user-pass" data-i18n-ph="user_pass_ph" placeholder="Passwort (mindestens 12 Zeichen)" minlength="12" autocomplete="new-password" /></label>
             <label class="inline">
               <span class="visually-hidden" data-i18n="user_role">Rolle</span>
               <select id="user-role">

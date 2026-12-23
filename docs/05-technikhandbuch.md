@@ -274,6 +274,12 @@ Unbekannte Typen stehen eine Ebene unter der übergeordneten Einheit, Stäbe auf
 Einheit. Abteilungs- und Referatszahlen nach GGO liefert der Bericht nur für Bund und Land. Das
 Dateiformat ändert sich nicht.
 
+**Art je Organigramm (D-119):** Im Assistenten wird die Art in Schritt 1 gewählt (vorbelegt mit
+`org_art`) und als `document.orgArt` bzw. `orgt:organisationsart` gespeichert. Eine Art in der Datei
+gilt vor der Voreinstellung des Mandanten (`orgart.art_von`), auch für Bericht und Klartext-Stufen;
+eigene Ebenen (`levels`) gehen beiden vor. Die Einstellung `org_art` ist damit die Voreinstellung für
+Texte, hochgeladene Dateien ohne Angabe und den Assistenten.
+
 Außerhalb der Verwaltung gilt außerdem:
 
 - **Texte:** Überschreibungen je Art in `app/static/i18n.js` (`I18N_ART`, de/en), etwa „Ihr
@@ -346,7 +352,7 @@ stoppen, die vorige Version auschecken, den Datenordner aus der Sicherung zurüc
   pseudonymisieren, einreichen), `admin` (zusätzlich freigeben, löschen, Einstellungen, Benutzer).
 - **Kennungen** verwaltet die Verwaltung in der Oberfläche oder per `POST /api/users`
   (anlegen oder Passwort und Rolle ändern) und `DELETE /api/users/{name}`. Name 2–32 Zeichen
-  (`A-Z a-z 0-9 _ . -`), Passwort mindestens 8 Zeichen. Mindestens eine Admin-Kennung bleibt
+  (`A-Z a-z 0-9 _ . -`), Passwort mindestens 12 Zeichen (wie beim Einmal-Link). Mindestens eine Admin-Kennung bleibt
   immer bestehen.
 - **Ablage:** `<data>/users.json` mit PBKDF2-Hashes, nie Klartext.
 - **Sitzungen:** Cookie `orgtool_session` (HttpOnly, SameSite=Lax), 12 Stunden gültig, nur im
@@ -362,6 +368,31 @@ stoppen, die vorige Version auschecken, den Datenordner aus der Sicherung zurüc
   und `/api/anmeldung/rueckruf` (Anmeldedienst), `/api/anmeldung/saml` und
   `/api/anmeldung/saml/metadata` (SAML) und `/api/anmeldedienst/oeffentlich` (nur eingeschaltet
   ja/nein und Anzeigename).
+
+### Passwort ändern und Notfallzugang
+
+Passwörter haben mindestens 12 Zeichen, im Formular, über die API und beim Einmal-Link
+(`app/users.py`, `MIN_PASSWORT`). Für die Kennung `admin`, den Notfallzugang neben einem
+Anmeldedienst, gibt es drei Wege:
+
+| Lage                                  | Weg                                                                                                                           |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Ein Administrator kommt hinein        | **Einstellungen → Benutzer & Rollen**: Name, neues Passwort, Rolle, speichern (`POST /api/users`); Zwei-Faktor bleibt         |
+| Mehrere Mandanten, niemand kommt rein | `python -m app mandant einladen <id> --benutzer admin`: Einmal-Link, 72 Stunden; setzt Passwort und Zwei-Faktor neu           |
+| Einzelbetrieb, niemand kommt rein     | `ORGT_AUTH_PASS` in der `.env` setzen und den Container neu starten: Der Start überschreibt das Passwort von `ORGT_AUTH_USER` |
+
+Mit Docker Compose aus dem Quellcode:
+
+```bash
+docker compose exec -u 10002:10002 orgtool python -m app mandant einladen amt-a --benutzer admin
+# Einzelbetrieb: Passwort in .env eintragen, dann
+docker compose up -d orgtool
+```
+
+`ORGT_AUTH_PASS` gilt bei jedem Start; bleibt der Wert stehen, setzt ein späterer Neustart ein in
+der Oberfläche geändertes Passwort wieder zurück. Nach dem Zurücksetzen den Wert daher aus der
+`.env` nehmen oder dort mitpflegen. Zwei-Faktor einer Kennung setzt ein Administrator unter
+**Benutzer & Rollen → Zwei-Faktor zurücksetzen** zurück (`DELETE /api/users/{name}/zwei-faktor`).
 
 ### Zwei-Faktor-Anmeldung (lokale Konten)
 

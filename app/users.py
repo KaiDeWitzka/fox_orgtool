@@ -24,6 +24,8 @@ ROLES = ("view", "editor", "admin")
 RANK = {"view": 1, "editor": 2, "admin": 3}
 PBKDF2_ITER = 100_000
 USERNAME_RE = __import__("re").compile(r"^[A-Za-z0-9_.-]{2,32}$")
+# D-119: eine Regel fuer neue Passwoerter, im Formular "Benutzer & Rollen" wie beim Einmal-Link
+MIN_PASSWORT = 12
 
 
 def users_path(data_dir: str | Path) -> Path:

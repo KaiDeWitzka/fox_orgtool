@@ -92,6 +92,7 @@ def to_json(doc: OrgDocument) -> bytes:
             "paperOrientation": doc.paper_orientation or "landscape",
             "note": doc.note,
             **({"levels": list(doc.levels)} if doc.levels else {}),  # D-118: eigene Ebenen
+            **({"orgArt": doc.org_art} if doc.org_art else {}),  # D-119: Organisationsart
         },
         "organisations": [_json_unit(r) for r in doc.organisations],
     }
@@ -215,6 +216,16 @@ def _ttl_subjects(doc: OrgDocument, base: str) -> dict[int, URIRef]:
     return out
 
 
+def _ttl_art_und_ebenen(g: Graph, organogram: URIRef, doc: OrgDocument) -> None:
+    """D-118: eigene Ebenen als geordnete Liste; D-119: Organisationsart aus dem Assistenten."""
+    if doc.levels:
+        head = BNode()
+        Collection(g, head, [Literal(name) for name in doc.levels])
+        g.add((organogram, ORGT.ebenen, head))
+    if doc.org_art:
+        g.add((organogram, ORGT.organisationsart, Literal(doc.org_art)))
+
+
 def to_ttl(doc: OrgDocument) -> bytes:
     g = Graph()
     g.bind("org", ORG)
@@ -229,10 +240,7 @@ def to_ttl(doc: OrgDocument) -> bytes:
     g.add((organogram, RDFS.label, Literal(doc.title or "Organigramm", lang="de")))
     if doc.version:
         g.add((organogram, DCTERMS.issued, Literal(doc.version)))
-    if doc.levels:  # D-118: eigene Ebenen als geordnete Liste
-        head = BNode()
-        Collection(g, head, [Literal(name) for name in doc.levels])
-        g.add((organogram, ORGT.ebenen, head))
+    _ttl_art_und_ebenen(g, organogram, doc)
     subject = _ttl_subjects(doc, base)
 
     def node(u: Unit) -> URIRef:

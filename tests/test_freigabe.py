@@ -104,16 +104,18 @@ def test_users_api_admin_only_und_env_fallback(auth_client, tmp_path) -> None:
     # ohne Auth: 401 (429 wenn das Rate-Limit aus frueheren Tests im selben Prozess greift)
     assert auth_client.get("/api/users").status_code in (401, 429)
     # erster User im Store schaltet Store-Modus an
-    r = auth_client.post("/api/users", json={"name": "admin2", "password": "pw-admin2", "role": "admin"}, headers=good)
+    r = auth_client.post(
+        "/api/users", json={"name": "admin2", "password": "pw-admin2-lang", "role": "admin"}, headers=good
+    )
     assert r.status_code == 201
     users = r.json()["users"]
     assert {"name": "admin2", "role": "admin", "zwei_faktor": False} in users
     assert all("hash" not in u and "salt" not in u for u in users)  # nie Hashes in API-Antworten
     store = (tmp_path / "data" / "users.json").read_text(encoding="utf-8")
-    assert "pw-admin2" not in store and "ci-secret" not in store  # kein Klartext im Store
+    assert "pw-admin2-lang" not in store and "ci-secret" not in store  # kein Klartext im Store
     # D-64: ORGT_AUTH_PASS seedet den Env-Admin dauerhaft in den Store (ueberschreibt altes
     # Zufallspasswort) - nach weiterem User bleibt admin gueltig, unbekannter User nicht
-    a2 = _basic("admin2", "pw-admin2")
+    a2 = _basic("admin2", "pw-admin2-lang")
     assert auth_client.get("/api/meta", headers=a2).json().get("role") == "admin"
     assert auth_client.get("/api/documents", headers=good).status_code == 200
     assert auth_client.get("/api/documents", headers=_basic("ghost", "ci-secret")).status_code == 401
@@ -124,18 +126,18 @@ def test_users_api_admin_only_und_env_fallback(auth_client, tmp_path) -> None:
     )
     assert (
         auth_client.post(
-            "/api/users", json={"name": "x", "password": "lang genug", "role": "chef"}, headers=a2
+            "/api/users", json={"name": "x", "password": "lang genug genug", "role": "chef"}, headers=a2
         ).status_code
         == 400
     )
     # editor anlegen, anmelden (Rolle editor), wieder loeschen (mit admin2, solange der lebt)
     assert (
         auth_client.post(
-            "/api/users", json={"name": "edi", "password": "pw-editor", "role": "editor"}, headers=a2
+            "/api/users", json={"name": "edi", "password": "pw-editor-lang", "role": "editor"}, headers=a2
         ).status_code
         == 201
     )
-    edi = _basic("edi", "pw-editor")
+    edi = _basic("edi", "pw-editor-lang")
     assert auth_client.get("/api/meta", headers=edi).json().get("role") == "editor"
     assert auth_client.delete("/api/users/edi", headers=a2).status_code == 200
     # D-64: admin ist geseeded — admin2 loeschbar (admin bleibt), letzter Admin nicht; unbekannter User 404

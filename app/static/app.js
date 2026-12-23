@@ -2394,8 +2394,7 @@
   }
 
   // D-117: ausserhalb der Verwaltung gibt die Organisationsart die Vorlage vor, ein Traeger entfaellt
-  function wizArtVorlage() {
-    const art = aktiveOrgArt();
+  function wizArtVorlage(art) {
     return art !== "verwaltung" && state.vorlagen && state.vorlagen.templates[art] ? art : "";
   }
 
@@ -2416,10 +2415,16 @@
   }
 
   // Organisationsart auf den Assistenten anwenden (Start, Zuruecksetzen, Wechsel in den Einstellungen)
+  // D-119 (W72): Vorbelegung mit der Voreinstellung des Mandanten (Start, Neu beginnen, Einstellungen)
   function wizApplyArt() {
+    wizSetArt(aktiveOrgArt());
+  }
+
+  // D-119 (W72): Art des Organigramms im Assistenten; "verwaltung" = Traeger waehlen, sonst Vorlage der Art
+  function wizSetArt(art) {
     if (!state.wiz || !state.vorlagen) return;
     const org = state.wiz.org;
-    const neu = wizArtVorlage();
+    const neu = wizArtVorlage(art);
     if ((org.vorlage || "") === neu) return;
     if (!state.wiz.eigeneEbenen) state.wiz.eigeneEbenen = [];
     const prev = wizTpl();
@@ -2636,6 +2641,7 @@
   // Schritt 1: Organisation
   function renderWizOrg() {
     const o = state.wiz.org;
+    $("#wiz-org-art").value = o.vorlage || "verwaltung"; // D-119 (W72)
     $("#wiz-org-name").value = o.name;
     $("#wiz-org-alt").value = o.alt_name;
     $("#wiz-carrier").value = o.carrier;
@@ -2821,6 +2827,7 @@
     });
     bind("#wiz-version", (v) => (state.wiz.version = v));
     $("#wiz-authority").addEventListener("change", (ev) => (o().authority_level = ev.target.value));
+    $("#wiz-org-art").addEventListener("change", (ev) => wizSetArt(ev.target.value)); // D-119 (W72)
     $("#wiz-carrier").addEventListener("change", (ev) => {
       const prev = wizTpl();
       const org = o();

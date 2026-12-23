@@ -152,10 +152,12 @@ def test_erster_store_user_ohne_admin_wird_abgelehnt(auth_client) -> None:
     # D-64: ORGT_AUTH_PASS seedet den admin bereits beim Start in den Store — daher ist ein
     # erster weiterer User als editor bedenkenlos erlaubt (es gibt schon einen Admin)
     good = _basic("admin", "ci-secret")
-    r = auth_client.post("/api/users", json={"name": "edi", "password": "pw-editor-1", "role": "editor"}, headers=good)
+    r = auth_client.post(
+        "/api/users", json={"name": "edi", "password": "pw-editor-1-lang", "role": "editor"}, headers=good
+    )
     assert r.status_code == 201, r.text
     r = auth_client.post(
-        "/api/users", json={"name": "admin2", "password": "pw-admin2-1", "role": "admin"}, headers=good
+        "/api/users", json={"name": "admin2", "password": "pw-admin2-1-lang", "role": "admin"}, headers=good
     )
     assert r.status_code == 201, r.text
 
@@ -163,14 +165,18 @@ def test_erster_store_user_ohne_admin_wird_abgelehnt(auth_client) -> None:
 def test_letzter_admin_nicht_herabstufbar(auth_client) -> None:
     # D-64: admin ist per ORGT_AUTH_PASS im Store geseeded — als einziger Admin nicht herabstufbar
     good = _basic("admin", "ci-secret")
-    r = auth_client.post("/api/users", json={"name": "admin", "password": "pw-admin-2", "role": "view"}, headers=good)
+    r = auth_client.post(
+        "/api/users", json={"name": "admin", "password": "pw-admin-2-lang", "role": "view"}, headers=good
+    )
     assert r.status_code == 409, r.text  # letzter Admin -> 409 (R8/2)
     # mit zweitem Admin ist die Herabstufung erlaubt
-    auth_client.post("/api/users", json={"name": "admin2", "password": "pw-admin2-1", "role": "admin"}, headers=good)
+    auth_client.post(
+        "/api/users", json={"name": "admin2", "password": "pw-admin2-1-lang", "role": "admin"}, headers=good
+    )
     r = auth_client.post(
         "/api/users",
-        json={"name": "admin", "password": "pw-admin-2", "role": "editor"},
-        headers=_basic("admin2", "pw-admin2-1"),
+        json={"name": "admin", "password": "pw-admin-2-lang", "role": "editor"},
+        headers=_basic("admin2", "pw-admin2-1-lang"),
     )
     assert r.status_code == 201, r.text
 
@@ -188,7 +194,7 @@ def test_unbekannte_rolle_fail_closed() -> None:
 def test_users_json_wird_mit_chmod_600_geschrieben(auth_client, tmp_path) -> None:
     good = _basic("admin", "ci-secret")
     r = auth_client.post(
-        "/api/users", json={"name": "admin2", "password": "pw-admin2-1", "role": "admin"}, headers=good
+        "/api/users", json={"name": "admin2", "password": "pw-admin2-1-lang", "role": "admin"}, headers=good
     )
     assert r.status_code == 201, r.text
     mode = (tmp_path / "data" / "users.json").stat().st_mode & 0o777

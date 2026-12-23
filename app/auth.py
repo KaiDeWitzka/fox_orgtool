@@ -23,7 +23,7 @@ from .logsetup import get_logger
 from .mandanten import Mandant
 from .mandanten import mandant_der_anfrage as get_mandant
 from .security import LoginThrottle
-from .users import load_users, save_users, verify_user
+from .users import MIN_PASSWORT, load_users, save_users, verify_user
 
 throttle = LoginThrottle()
 log = get_logger("auth")
@@ -240,8 +240,8 @@ def einrichten(body: EinrichtenRequest, request: Request) -> Response:
     key = _throttle_key(mandant, "(einrichten)") if not mandant.env_admin else "(einrichten)"
     if throttle.is_locked(ip, key):
         return JSONResponse({"detail": "zu viele fehlgeschlagene Versuche, spaeter erneut"}, status_code=429)
-    if len(body.password) < 12:
-        return JSONResponse({"detail": "Passwort zu kurz (mindestens 12 Zeichen)"}, status_code=400)
+    if len(body.password) < MIN_PASSWORT:
+        return JSONResponse({"detail": f"Passwort zu kurz (mindestens {MIN_PASSWORT} Zeichen)"}, status_code=400)
     benutzer = einrichtung_einloesen(mandant.settings.data_dir, body.token, body.password)
     if benutzer is None:
         throttle.register_failure(ip, key)

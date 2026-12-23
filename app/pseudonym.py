@@ -20,7 +20,7 @@ from typing import Any
 
 from .colors import rank_map
 from .models import OrgDocument
-from .orgart import dokument_ebene
+from .orgart import art_des_dokuments, dokument_ebene
 from .orgmodell import kategorie, schluessel
 
 # --- Optionen (D-74): Pseudonym-Vorlage und Klartext fuer die Leitungsebenen -------------------
@@ -92,6 +92,12 @@ def _ist_leitung(role: str) -> bool:
 
 
 def klartext_namen(doc: OrgDocument, ebene: str) -> frozenset[str]:
+    """D-119: Kategorien nach der Art des Dokuments (Assistent), sonst des Mandanten."""
+    with art_des_dokuments(doc):
+        return _klartext_namen(doc, ebene)
+
+
+def _klartext_namen(doc: OrgDocument, ebene: str) -> frozenset[str]:
     """Personen (Inhaber:in und Vertretung) auf Leitungsposten bis einschliesslich ``ebene``.
     Wer einmal im Klartext steht, steht ueberall im Klartext (der Name ist ohnehin sichtbar)."""
     limit = KLARTEXT_EBENEN.get(ebene)

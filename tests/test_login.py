@@ -136,3 +136,17 @@ def test_seiten_mit_no_cache_und_kennung(tmp_path) -> None:
         assert r.status_code == 200, pfad
         assert r.headers.get("cache-control") == "no-cache", pfad
         assert '<meta name="orgtool-seite"' in r.text, pfad
+
+
+def test_passwort_mindestens_12_zeichen_ueberall(tmp_path) -> None:
+    """D-119: Formular "Benutzer & Rollen" (POST /api/users) verlangt wie der Einmal-Link 12 Zeichen."""
+    from app.users import MIN_PASSWORT
+
+    assert MIN_PASSWORT == 12
+    with make_client(tmp_path, auth_enabled=True, auth_user="admin", auth_pass="ci-secret") as c:
+        c.post("/api/login", json={"username": "admin", "password": "ci-secret"})
+        good = {"Origin": "http://testserver"}
+        kurz = c.post("/api/users", json={"name": "edi", "password": "elf-zeichen", "role": "editor"}, headers=good)
+        assert kurz.status_code == 400 and "12" in kurz.json()["detail"]
+        lang = c.post("/api/users", json={"name": "edi", "password": "zwoelf-zeich", "role": "editor"}, headers=good)
+        assert lang.status_code == 201
