@@ -20,6 +20,7 @@ from rdflib.namespace import DCTERMS, ORG, RDF, RDFS, SKOS
 
 from .kiras import KirasError, from_kiras, is_kiras
 from .models import RELATION_ARTEN, Gvpl, Matrix, MatrixCell, OrgDocument, Position, Relation, Subtask, Task, Unit
+from .orgart import pruefe_ebenen
 from .pdfua import PdfRemediationError, pdf_title
 
 VCARD = Namespace("http://www.w3.org/2006/vcard/ns#")
@@ -621,7 +622,10 @@ def _parse_json(data: dict[str, Any], source_format: str) -> OrgDocument:
         if "gvpl" in data and data["gvpl"] is not None and not isinstance(data["gvpl"], dict)
         else []
     )
+    levels, level_issues = pruefe_ebenen(doc.get("levels"))  # D-118: eigene Ebenen
     return OrgDocument(
+        levels=levels,
+        level_issues=level_issues,
         title=_str(doc.get("title")),
         version=_str(doc.get("version")),
         uri=_str(uri.get("uri")),
@@ -873,7 +877,13 @@ def _parse_ttl(text: str, source_format: str) -> OrgDocument:
     roots = _assemble_tree(g, unit_subjects, organogram, nodes)
 
     version = ""
+    levels: list[str] = []
+    level_issues: list[str] = []
     if organogram is not None:
+        for p, o in g.predicate_objects(organogram):
+            if _local(p) == "ebenen":  # D-118: orgt:ebenen ( "Ressort" "Arbeitskreis" )
+                levels, level_issues = pruefe_ebenen([str(x) for x in Collection(g, o)])
+                break
         for pred in (DCTERMS.issued, DCTERMS.modified, DCTERMS.created):
             vals = [str(o) for o in g.objects(organogram, pred)]
             if vals:
@@ -893,6 +903,8 @@ def _parse_ttl(text: str, source_format: str) -> OrgDocument:
         relations=_ttl_relations(g, nodes),
         matrix=_ttl_matrix(g, nodes),
         gvpl=_ttl_gvpl(g, nodes),
+        levels=levels,
+        level_issues=level_issues,
     )
 
 

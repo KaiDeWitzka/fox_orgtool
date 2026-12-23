@@ -2401,7 +2401,18 @@
 
   function wizTpl() {
     const c = state.wiz.org.vorlage || state.wiz.org.carrier;
-    return state.vorlagen && c ? state.vorlagen.templates[c] : null;
+    const tpl = state.vorlagen && c ? state.vorlagen.templates[c] : null;
+    if (!tpl || !tpl.frei) return tpl;
+    // D-118 (W71): eigene Organisation - die Ebenen benennt der Nutzer im Schritt "Ebenen"
+    const levels = (state.wiz.eigeneEbenen || []).map((name, i) => ({
+      id: "e" + i,
+      label: name.trim() || t("wiz_eigene_ohne_name").replace("{n}", String(i + 1)),
+      types: [name.trim()],
+      role: t("wiz_eigene_rolle"),
+      optional: false,
+      preset: true,
+    }));
+    return Object.assign({}, tpl, { levels });
   }
 
   // Organisationsart auf den Assistenten anwenden (Start, Zuruecksetzen, Wechsel in den Einstellungen)
@@ -2410,6 +2421,7 @@
     const org = state.wiz.org;
     const neu = wizArtVorlage();
     if ((org.vorlage || "") === neu) return;
+    if (!state.wiz.eigeneEbenen) state.wiz.eigeneEbenen = [];
     const prev = wizTpl();
     org.vorlage = neu;
     if (neu) {
@@ -2418,10 +2430,62 @@
       org.federal_state = "";
       org.ags = "";
     }
+    const roh = neu && state.vorlagen.templates[neu];
+    state.wiz.eigeneEbenen = roh && roh.frei ? (roh.beispiel || []).slice() : [];
     const tpl = wizTpl();
     if (!org.type || (prev && prev.root_types.includes(org.type))) org.type = tpl ? tpl.root_types[0] : "";
     wizInitLevels();
     if ($("#wiz-org-name")) renderWizOrg();
+  }
+
+  // D-118 (W71): Schritt "Ebenen" der eigenen Organisation - Bezeichnungen frei, Reihenfolge von oben nach unten
+  function renderWizEigeneEbenen(box, focusId) {
+    const tpl = wizTpl();
+    const liste = state.wiz.eigeneEbenen;
+    const max = tpl.max_levels || 4;
+    box.appendChild(mk("p", { className: "hint", id: "wiz-eigene-hint" }, t("wiz_eigene_hint").replace("{max}", String(max))));
+    const ol = mk("ol", { className: "wiz-eigene", "aria-describedby": "wiz-eigene-hint" });
+    const neuZeichnen = (fokus) => {
+      wizInitLevels();
+      renderWizLevels(fokus);
+    };
+    liste.forEach((name, i) => {
+      const n = String(i + 1);
+      const li = mk("li", { className: "wiz-level" });
+      const id = "wiz-eb-" + i;
+      li.appendChild(mk("label", { for: id, className: "visually-hidden" }, t("wiz_eigene_name").replace("{n}", n)));
+      const inp = mk("input", { type: "text", id, maxlength: 60, autocomplete: "off" });
+      inp.value = name;
+      inp.addEventListener("input", () => {
+        liste[i] = inp.value;
+        wizInitLevels();
+      });
+      li.appendChild(inp);
+      const hoch = mk("button", { type: "button", className: "btn", id: "wiz-eb-hoch-" + i, "aria-label": t("wiz_eigene_hoch").replace("{n}", n) }, "↑");
+      hoch.disabled = i === 0;
+      hoch.addEventListener("click", () => {
+        [liste[i - 1], liste[i]] = [liste[i], liste[i - 1]];
+        neuZeichnen("wiz-eb-hoch-" + Math.max(i - 1, 1));
+      });
+      const weg = mk("button", { type: "button", className: "btn", "aria-label": t("wiz_eigene_weg").replace("{n}", n) }, t("wiz_eigene_weg_kurz"));
+      weg.disabled = liste.length === 1;
+      weg.addEventListener("click", () => {
+        liste.splice(i, 1);
+        neuZeichnen("wiz-eb-" + Math.max(i - 1, 0));
+      });
+      li.appendChild(hoch);
+      li.appendChild(weg);
+      ol.appendChild(li);
+    });
+    box.appendChild(ol);
+    const dazu = mk("button", { type: "button", className: "btn", id: "wiz-eb-dazu" }, t("wiz_eigene_dazu"));
+    dazu.disabled = liste.length >= max;
+    dazu.addEventListener("click", () => {
+      liste.push("");
+      neuZeichnen("wiz-eb-" + (liste.length - 1));
+    });
+    box.appendChild(dazu);
+    if (focusId && document.getElementById(focusId)) document.getElementById(focusId).focus();
   }
 
   function wizInitLevels() {
@@ -2523,6 +2587,8 @@
         matrix_rows: wizMatrixKeys(w.matrixRows),
         matrix_columns: wizMatrixKeys(w.matrixCols),
         matrix_cells: wizMatrixCells(),
+        // D-118 (W71): eigene Ebenen nur bei der eigenen Organisation
+        ...(w.org.vorlage === "eigene" ? { levels: w.eigeneEbenen.map((n) => n.trim()) } : {}),
       },
       extra || {}
     );
@@ -2777,7 +2843,7 @@
   }
 
   // Schritt 2: Ebenen
-  function renderWizLevels() {
+  function renderWizLevels(focusId) {
     const box = $("#wiz-levels");
     box.replaceChildren();
     const tpl = wizTpl();
@@ -2786,6 +2852,10 @@
     root.appendChild(mk("strong", {}, t("wiz_level_root") + ": "));
     root.appendChild(document.createTextNode(state.wiz.org.type || tpl.root_types[0]));
     box.appendChild(root);
+    if (tpl.frei) {
+      renderWizEigeneEbenen(box, typeof focusId === "string" ? focusId : "");
+      return;
+    }
     for (const lv of tpl.levels) {
       const st = state.wiz.levels[lv.id];
       const row = mk("div", { className: "wiz-level" });
@@ -3024,6 +3094,15 @@
       if (!w.org.name.trim()) errs.push([t("wiz_err_name"), "wiz-org-name"]);
       if (!w.org.carrier && !w.org.vorlage) errs.push([t("wiz_err_carrier"), "wiz-carrier"]);
       if (w.org.ags && !/^(\d{8}|\d{12})$/.test(w.org.ags)) errs.push([t("wiz_err_ags"), "wiz-ags"]);
+    }
+    if (step === 2 && w.org.vorlage === "eigene") {
+      const gesehen = new Set();
+      w.eigeneEbenen.forEach((n, i) => {
+        const k = n.trim().toLowerCase();
+        if (!k) errs.push([t("wiz_err_eigene_leer").replace("{n}", String(i + 1)), "wiz-eb-" + i]);
+        else if (gesehen.has(k)) errs.push([t("wiz_err_eigene_doppelt").replace("{name}", n.trim()), "wiz-eb-" + i]);
+        gesehen.add(k);
+      });
     }
     if (step === 3) {
       for (const u of w.units) if (!u.name.trim()) errs.push([t("wiz_err_unit_name"), `wiz-u-${u.key}-name`]);

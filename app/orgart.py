@@ -11,12 +11,14 @@ Verwaltung behaelt die Unterscheidung nach Traeger (Bund/Land nach D-30, Kommune
 
 from __future__ import annotations
 
+import unicodedata
 from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
+from typing import Any
 
-from .models import OrgDocument
-from .orgmodell import traeger_von
+from .models import OrgDocument, Unit
+from .orgmodell import schluessel, traeger_von
 
 ARTEN = ("verwaltung", "unternehmen", "bildung", "eigene")
 STANDARD = "verwaltung"
@@ -49,9 +51,56 @@ def mit_art(art: str) -> Iterator[None]:
 
 
 def profil_von(doc: OrgDocument) -> str:
-    """Profil fuer die Ebenen eines Dokuments: bei Verwaltung der Traeger ("bund", "land",
-    "kommune", "mittelbar" oder ""), sonst die Organisationsart."""
+    """Profil fuer die Ebenen eines Dokuments: "dokument", wenn die Datei eigene Ebenen festlegt
+    (D-118, gilt ueberall gleich); sonst bei Verwaltung der Traeger ("bund", "land", "kommune",
+    "mittelbar" oder ""), sonst die Organisationsart."""
+    if doc.levels:
+        return "dokument"
     art = aktive_art()
     if art == STANDARD:
         return traeger_von(doc)
     return art
+
+
+# --- D-118 (W71): eigene Ebenen im Dokument ------------------------------------------------------
+
+MAX_EBENEN = 4  # unter der Leitung; das Farbschema "Ebenen" hat Leitung + vier Stufen
+EBENE_MAX_LEN = 60
+
+
+def pruefe_ebenen(raw: Any) -> tuple[list[str], list[str]]:
+    """Ebenen-Bezeichnungen aus der Datei: (gueltige Ebenen, Korrekturen). Ungueltiges faellt weg
+    und wird gemeldet, statt die ganze Datei abzulehnen (wie Matrix und GVPL, D-75/D-84)."""
+    if raw is None or raw == []:
+        return [], []
+    if not isinstance(raw, list):
+        return [], ["Ebenen: die Angabe „levels“ muss eine Liste von Bezeichnungen sein"]
+    out: list[str] = []
+    issues: list[str] = []
+    gesehen: set[str] = set()
+    for i, eintrag in enumerate(raw, start=1):
+        name = " ".join(str(eintrag).split()) if isinstance(eintrag, (str, int, float)) else ""
+        if not name:
+            issues.append(f"Ebenen: Eintrag {i} ist leer oder kein Text, weggelassen")
+        elif len(name) > EBENE_MAX_LEN or any(unicodedata.category(c) in ("Cc", "Cf") for c in name):
+            issues.append(f"Ebenen: Eintrag {i} ist länger als {EBENE_MAX_LEN} Zeichen oder enthält Steuerzeichen")
+        elif schluessel(name) in gesehen:
+            issues.append(f"Ebenen: „{name}“ kommt doppelt vor, weggelassen")
+        elif len(out) == MAX_EBENEN:
+            issues.append(f"Ebenen: höchstens {MAX_EBENEN} unter der Leitung, „{name}“ weggelassen")
+        else:
+            out.append(name)
+            gesehen.add(schluessel(name))
+    return out, issues
+
+
+def dokument_ebene(doc: OrgDocument, unit: Unit) -> int | None:
+    """Ebene einer Einheit aus den Ebenen des Dokuments (1 = erste unter der Leitung), None wenn
+    ihr Typ bzw. Ebenen-Label keine der Ebenen ist."""
+    if not doc.levels:
+        return None
+    nummer = {schluessel(name): i + 1 for i, name in enumerate(doc.levels)}
+    for raw in (unit.level_label, unit.type):
+        if raw and schluessel(raw) in nummer:
+            return nummer[schluessel(raw)]
+    return None

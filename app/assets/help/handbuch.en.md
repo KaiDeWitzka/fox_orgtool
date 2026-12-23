@@ -309,9 +309,14 @@ responsibilities.
    administration), plus further details depending on the level. With the type of organisation
    company or education (section 17) there is no level of government and no authority tier; the
    levels come from the template of the type (for example division, department, team), plus the
-   legal form if wanted. If the organisation is a matrix
+   legal form if wanted. With **Own organisation** you name the levels yourself in the next step.
+   If the organisation is a matrix
    (section 9), tick **Matrix organisation** here.
-2. **Levels:** which levels exist below the head; the assistant suggests the usual ones.
+2. **Levels:** which levels exist below the head; the assistant suggests the usual ones. For an
+   own organisation you enter up to four levels from top to bottom (prefilled as for an
+   association: Ressort, Arbeitskreis); **+ Level** adds one, **↑** moves a level up, **Remove**
+   takes it out. The levels are saved with the org chart; colours and figures follow them even
+   after downloading.
 3. **Units:** build the structure with **+ Sub-unit**, plus staff units, project groups, boards.
 4. **Posts and contact:** the usual head role is suggested. Only enter persons if the information
    may be published.
@@ -419,13 +424,13 @@ Only administrators may change the **Settings**. **Save** applies all groups.
   organisation**. It sets which unit types stand on which level. This affects the colour scheme
   “By level”, the rows in the tree and the units per level in the report:
 
-  | Type of organisation                     | Levels from top to bottom                                      |
-  | ---------------------------------------- | -------------------------------------------------------------- |
-  | Public administration, federal and state | head, state secretaries, directorate, subdirectorate, division |
-  | Public administration, municipal         | head of administration, department, office, service/section    |
-  | Company                                  | management, division/business unit, department, team/group     |
-  | Education                                | head, faculty/department, programme area/institute, team       |
-  | Own organisation                         | structure only: every unit one level below the one above       |
+  | Type of organisation                     | Levels from top to bottom                                          |
+  | ---------------------------------------- | ------------------------------------------------------------------ |
+  | Public administration, federal and state | head, state secretaries, directorate, subdirectorate, division     |
+  | Public administration, municipal         | head of administration, department, office, service/section        |
+  | Company                                  | management, division/business unit, department, team/group         |
+  | Education                                | head, faculty/department, programme area/institute, team           |
+  | Own organisation                         | the levels named in the assistant; without them only the structure |
 
   Types that a kind does not know stand one level below their parent unit; staff units stand on
   the level of their unit. Outside public administration the texts speak of your company,

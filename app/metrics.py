@@ -59,7 +59,7 @@ _LABELS = {
     "eigene": EIGENE_RANK_LABELS,
 }
 # Abteilungs- und Referatszahlen nach D-30 ergeben nur in Bund und Land einen Sinn
-OHNE_BUNDES_KENNZAHLEN = frozenset(_LABELS)
+OHNE_BUNDES_KENNZAHLEN = frozenset({*_LABELS, "dokument"})
 
 
 def rank_labels(carrier: str) -> dict[int, str]:
@@ -85,6 +85,8 @@ def compute_metrics(doc: OrgDocument) -> dict[str, Any]:
     # W10/R4: exakt nach D-30-Typ — Referatsgruppe/Stabsreferat zaehlen nicht als Referat
     carrier = profil_von(doc)
     labels = rank_labels(carrier)
+    if carrier == "dokument":  # D-118: Bezeichnungen aus der Datei
+        labels = {RANK_LEITUNG: "Leitung", **{i + 1: name for i, name in enumerate(doc.levels)}}
     referate: int | None = sum(1 for u in units if type_rank(u) == RANK_REFERAT)
     abteilungen: int | None = sum(1 for u in units if type_rank(u) == RANK_ABTEILUNG)
     if carrier in OHNE_BUNDES_KENNZAHLEN:  # D-54/D-116: Bundes-Kennzahlen nur fuer Bund und Land

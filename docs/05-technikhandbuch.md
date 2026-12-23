@@ -266,7 +266,9 @@ Einstellungen des Mandanten; Kommandozeile und Aufrufe ohne Anfrage gliedern wie
   Bereich/Ressort → Abteilung → Team/Gruppe.
 - **Bildung:** Leitung (Volkshochschule, Schule, Hochschule, Direktion …) → Fachbereich/Fakultät →
   Programmbereich/Institut → Team/Lehrstuhl.
-- **Eigene Organisation:** nur der Aufbau, jede Einheit eine Ebene unter der übergeordneten.
+- **Eigene Organisation:** die Ebenen, die der Assistent in die Datei schreibt (`document.levels`
+  bzw. `orgt:ebenen`, `docs/09-dateiformate.md`); ohne sie nur der Aufbau. Ebenen in einer Datei
+  gelten in jeder Art und jeder Instanz (Profil `dokument` in `orgart.profil_von`).
 
 Unbekannte Typen stehen eine Ebene unter der übergeordneten Einheit, Stäbe auf der Ebene ihrer
 Einheit. Abteilungs- und Referatszahlen nach GGO liefert der Bericht nur für Bund und Land. Das
@@ -278,7 +280,8 @@ Außerhalb der Verwaltung gilt außerdem:
   Unternehmen“ statt „Ihre Behörde“ und „Aufgabenverteilung“ statt „Geschäftsverteilungsplan“.
   `/api/meta` liefert `org_art`. Die Anmeldeseite ist für alle Arten neutral formuliert
   („Anmeldedienst Ihrer Organisation“).
-- **Assistent:** Vorlagen `unternehmen` und `bildung` (`app/wizard.py`, `ART_VORLAGEN`). Die
+- **Assistent:** Vorlagen `unternehmen`, `bildung` und `eigene` (`app/wizard.py`, `ART_VORLAGEN`);
+  bei `eigene` kommen die Ebenen als `levels` im Payload (bis zu vier, streng geprüft). Die
   Oberfläche schickt `org.vorlage` statt `org.carrier`; Träger, Behördenstufe, Bundesland und
   Gemeindeschlüssel lehnt der Server dann ab.
 - **Bericht:** kein Hinweis `traeger_unklar`, Typen der Art gelten nicht als `typ_unbekannt`, in der

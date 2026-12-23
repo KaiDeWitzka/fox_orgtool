@@ -20,6 +20,7 @@ from typing import Any
 
 from .colors import rank_map
 from .models import OrgDocument
+from .orgart import dokument_ebene
 from .orgmodell import kategorie, schluessel
 
 # --- Optionen (D-74): Pseudonym-Vorlage und Klartext fuer die Leitungsebenen -------------------
@@ -99,7 +100,9 @@ def klartext_namen(doc: OrgDocument, ebene: str) -> frozenset[str]:
     ranks = rank_map(doc)
     out: set[str] = set()
     for u in doc.iter_units():
-        if ranks.get(u.id, 99) > limit or kategorie(u) not in _KLARTEXT_KATEGORIEN:
+        # D-118: eine Einheit auf einer Ebene der Datei ist Linie, auch wenn die Verwaltung den Typ nicht kennt
+        linie = kategorie(u) in _KLARTEXT_KATEGORIEN or dokument_ebene(doc, u) is not None
+        if ranks.get(u.id, 99) > limit or not linie:
             continue
         for p in u.positions:
             if _ist_leitung(p.role):

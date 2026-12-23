@@ -73,6 +73,12 @@ Pflicht ist nur `organisations` mit mindestens einer Einheit. Alles andere ist
 optional (`?`). `[…]` steht für eine Liste. Mit „nur gelesen“ markierte
 Schlüssel schreibt der Export nicht.
 
+**Eigene Ebenen (`levels`, D-118):** Legt eine Datei Ebenen fest, stehen Einheiten, deren Typ oder
+Ebenen-Label einer Ebene entspricht, auf deren Stufe (1 = erste unter der Leitung), in jeder
+Organisationsart und in jeder Instanz gleich. Andere Typen stehen eine Ebene unter der
+übergeordneten Einheit, Stäbe auf der Ebene ihrer Einheit. Leere, doppelte, zu lange (über 60
+Zeichen) oder mehr als vier Einträge fallen weg und erscheinen als Hinweis in Bericht und Editor.
+
 ```text
 {
   document?            Objekt   Titel, Stand, Papier
@@ -81,6 +87,7 @@ Schlüssel schreibt der Export nicht.
     paperSize?         Text     A0 … A4 (Vorgabe A0)
     paperOrientation?  Text     landscape | portrait
     note?              Text
+    levels?            […]      Ebenen unter der Leitung, von oben nach unten, höchstens 4 (D-118)
     creator?           Text     Urheber (PDF-Autor), nur gelesen
     schemaVersion?     Text     nur gelesen
   organisations        […]      Wurzeln, jede ist eine Einheit (siehe 3.2)
@@ -260,7 +267,7 @@ Namensräume sind frei wählbar, die URIs oben sind nur die Vorgabe beim Export.
 ### 4.2 Gerüst
 
 ```text
-<organigramm>  a bundorgs:Organogram ;  rdfs:label Titel ;  dcterms:issued Stand
+<organigramm>  a bundorgs:Organogram ;  rdfs:label Titel ;  dcterms:issued Stand ;  orgt:ebenen ( "…" )
       │ bundorgs:contains
       ▼
 <einheit/bm>   a org:Organization (Hauptorganisation) | org:OrganizationalUnit , orgt:typ-…
@@ -283,6 +290,7 @@ Namensräume sind frei wählbar, die URIs oben sind nur die Vorgabe beim Export.
 | Im Modell                            | In TTL                                                                                                                                                                                                                                            |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Wurzel                               | `bundorgs:Organogram` → `bundorgs:contains` → Einheit                                                                                                                                                                                             |
+| Eigene Ebenen (D-118)                | `orgt:ebenen` am `bundorgs:Organogram`: RDF-Liste von Texten, von oben nach unten                                                                                                                                                                 |
 | Einheit                              | `org:OrganizationalUnit`, Hauptorganisation `org:Organization`                                                                                                                                                                                    |
 | ID der Einheit                       | lokaler Name der URI `…/einheit/<kurzname>`; der Export bildet ihn aus der ID (klein, Umlaute als ae/oe/ue/ss, andere Zeichen als „-“, Doppelte mit `-2` …, D-89)                                                                                 |
 | Typ                                  | zweite Klasse `orgt:typ-<slug>` mit `rdfs:label` (z. B. „Referat“)                                                                                                                                                                                |
@@ -546,6 +554,7 @@ Einheiten; fehlerhafte Einträge fallen weg und werden gemeldet.
 | Darstellung                | `layout.order`, `layout.bgColor` | `orgt:reihenfolge`, `orgt:hintergrundfarbe`          | –                                                                            |
 | Beziehungen                | `relations`                      | `orgt:betreut` …                                     | –                                                                            |
 | Matrix                     | `matrix`                         | `orgt:Matrix`                                        | –                                                                            |
+| Eigene Ebenen              | `document.levels`                | `orgt:ebenen`                                        | –                                                                            |
 | Aufgabe                    | `gvpl.tasks[]`                   | `orgt:Aufgabe`                                       | `units[].tasks[]`                                                            |
 | Teilaufgabe                | `subtasks[]`                     | `orgt:Teilaufgabe`                                   | `subtasks[]`                                                                 |
 | Aufgabe → Einheit          | `unit` (ID)                      | `orgt:einheit`                                       | steht unter der Einheit                                                      |

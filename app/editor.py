@@ -56,7 +56,7 @@ def check_content(filename: str, raw: bytes) -> dict[str, Any]:
         "position_count": doc.position_count,
         "title": doc.title,
         "version": doc.version,
-        "warnings": [*doc.matrix_issues, *doc.gvpl_issues],  # D-75/D-84: Datei gueltig, aber korrigiert
+        "warnings": [*doc.matrix_issues, *doc.gvpl_issues, *doc.level_issues],  # D-75/D-84/D-118: korrigiert
     }
 
 

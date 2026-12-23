@@ -88,7 +88,8 @@ const makeWin = (url, seite = html) => {
         unternehmen: { root_types: ["Unternehmen", "GmbH"], root_role: "Geschäftsführung", authority_levels: false, levels: [
           { id: "bereich", label: "Bereich", types: ["Bereich", "Ressort"], role: "Bereichsleitung", optional: true, preset: true },
           { id: "abteilung", label: "Abteilung", types: ["Abteilung"], role: "Abteilungsleitung", optional: false, preset: true },
-        ] } } });
+        ] },
+        eigene: { root_types: ["Verein", "Verband"], root_role: "Vorstand", authority_levels: false, frei: true, beispiel: ["Ressort", "Arbeitskreis"], max_levels: 4, levels: [] } } });
     if (u === "/api/create/check" && opts.method === "POST") {
       w.__wizCheck = opts.body;
       if (w.__wizFail) return json({ detail: "Kürzel „Z“ kommt doppelt vor" }, 422);
@@ -1591,6 +1592,43 @@ check("Beispiel ansehen laedt das Beispiel und zeigt es", calls.some((c) => c.ur
   const [arten, de] = wp.eval(i18nJs + "\n;[I18N_ART, I18N.de]");
   const ok = Object.entries(arten).every(([, v]) => Object.keys(v.de).sort().join() === Object.keys(v.en).sort().join() && Object.keys(v.de).every((k) => k in de));
   check("Texte je Organisationsart: Parität de/en, nur bekannte Schlüssel", ok && Object.keys(arten).sort().join() === "bildung,eigene,unternehmen");
+}
+
+// D-118 (W71): eigene Organisation - Ebenen frei benennen, ordnen, entfernen
+{
+  const we = makeWin("http://localhost/");
+  we.__metaOrgArt = "eigene";
+  we.document.dispatchEvent(new we.Event("DOMContentLoaded", { bubbles: true }));
+  await sleep(150);
+  const de = we.document;
+  de.querySelector('.tab[data-tab="erstellen"]').click();
+  await sleep(20);
+  de.querySelector("#create-mode-wiz").click();
+  await sleep(80);
+  check("Eigene Organisation: kein Träger, Art „Verein“ vorbelegt", de.querySelector("#wiz-carrier-wrap").hidden && de.querySelector("#wiz-org-type").value === "Verein");
+  const setE = (el, v) => { el.value = v; el.dispatchEvent(new we.Event("input", { bubbles: true })); };
+  setE(de.querySelector("#wiz-org-name"), "Beispielverein");
+  de.querySelector("#wiz-next").click();
+  await sleep(60);
+  const werte = () => [...de.querySelectorAll(".wiz-eigene input")].map((i) => i.value);
+  check("Eigene Organisation: Schritt 2 mit vorbelegten Ebenen, jede beschriftet", werte().join() === "Ressort,Arbeitskreis" && [...de.querySelectorAll(".wiz-eigene input")].every((i) => de.querySelector(`label[for="${i.id}"]`)));
+  de.querySelector("#wiz-eb-dazu").click();
+  await sleep(20);
+  check("Eigene Organisation: + Ebene legt ein leeres Feld an und fokussiert es", werte().length === 3 && de.activeElement === de.querySelector("#wiz-eb-2"));
+  de.querySelector("#wiz-next").click();
+  await sleep(40);
+  check("Eigene Organisation: leere Ebene wird gemeldet, Fokus im Feld", !de.querySelector("#wiz-errors").hidden && de.activeElement === de.querySelector("#wiz-eb-2"));
+  setE(de.querySelector("#wiz-eb-2"), "Projekt");
+  de.querySelector("#wiz-eb-hoch-2").click();
+  await sleep(20);
+  check("Eigene Organisation: Ebene eine Stufe nach oben", werte().join() === "Ressort,Projekt,Arbeitskreis");
+  de.querySelector('.wiz-eigene li:nth-child(3) button:last-child').click();
+  await sleep(20);
+  check("Eigene Organisation: Ebene entfernen", werte().join() === "Ressort,Projekt");
+  de.querySelector("#wiz-next").click();
+  await sleep(60);
+  const body = JSON.parse(we.__wizCheck || "{}");
+  check("Eigene Organisation: Ebenen und Vorlage im Payload", (body.levels || []).join() === "Ressort,Projekt" && body.org.vorlage === "eigene");
 }
 
 // D-113: Mandantenbetrieb - Kennung unter "Abmelden", als Text (kein Markup), sonst ausgeblendet

@@ -189,6 +189,10 @@ class OrgDocument(BaseModel):
     matrix_issues: list[str] = Field(default_factory=list)  # D-75: Korrekturen beim Einlesen
     gvpl: Gvpl | None = None  # D-84: Geschaeftsverteilungsplan
     gvpl_issues: list[str] = Field(default_factory=list)  # D-84: Korrekturen beim Einlesen
+    # D-118: Ebenen unter der Leitung, von oben nach unten (eigene Organisation; JSON document.levels,
+    # TTL orgt:ebenen). Leer = Ebenen aus der Organisationsart bzw. dem Traeger.
+    levels: list[str] = Field(default_factory=list)
+    level_issues: list[str] = Field(default_factory=list)  # D-118: Korrekturen beim Einlesen
 
     def iter_units(self) -> Iterator[Unit]:
         for root in self.organisations:
