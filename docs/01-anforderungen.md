@@ -298,3 +298,7 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 ## Welle 72 (W72) — Organisationsart im Assistenten, Einleitung, Passwörter (D-119)
 
 - Art je Organigramm in Schritt 1, in der Datei gespeichert; Einleitung nennt das Ergebnis; Passwörter mindestens 12 Zeichen, Wege zum neuen Passwort dokumentiert
+
+## Welle 73 (W73) — Anmeldesperre nur nach falschen Zugangsdaten (D-120)
+
+- Aufrufe ohne Anmeldung zählen nicht als Fehlversuch; Hinweis auf `ORGT_FORWARDED_ALLOW_IPS` für öffentliche Instanzen

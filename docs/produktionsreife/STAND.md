@@ -1,13 +1,14 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-23, `main` `d140b0d` (seit v1.2.4 dazu W51–W71). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
+Stand: 2026-12-23, `main` `06f20ef`. Letztes Release **v1.3.0** (`06f20ef`, W51–W72; Tag, Release mit SBOM CycloneDX/SPDX und
 Trivy-Bericht; Versionierung nach SemVer, D-92). Image-Digest und Runtipi-Store `foxhole` trägt der
 Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidungen:
-`docs/entscheidungen.md` (bis D-119).
+`docs/entscheidungen.md` (bis D-120).
 
 ## Laufende Welle
 
-- **W72 Organisationsart im Assistenten, Einleitung, Passwörter (D-119)**, Draft-PR.
+- **W73 Anmeldesperre nur nach falschen Zugangsdaten (D-120)**, Draft-PR; danach Patch-Release 1.3.1
+  auf Anweisung von Kai.
 
 ## Offen
 
@@ -74,4 +75,5 @@ Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidun
 | W69   | Organisationsart je Mandant (D-116)                             | erledigt, #155                                      | `tests/test_orgart.py`, UI-DOM                                     |
 | W70   | Organisationsart in Texten, Assistent und Beispielen (D-117)    | erledigt, #156                                      | `tests/test_orgart_texte.py`, UI-DOM                               |
 | W71   | Eigene Organisation mit eigenen Ebenen (D-118)                  | erledigt, #157                                      | `tests/test_eigene_ebenen.py`, UI-DOM                              |
-| W72   | Organisationsart im Assistenten, Einleitung, Passwörter (D-119) | Draft-PR                                            | `tests/test_orgart_dokument.py`, UI-DOM                            |
+| W72   | Organisationsart im Assistenten, Einleitung, Passwörter (D-119) | erledigt, #158                                      | `tests/test_orgart_dokument.py`, UI-DOM                            |
+| W73   | Anmeldesperre nur nach falschen Zugangsdaten (D-120)            | Draft-PR                                            | `tests/test_login.py`                                              |

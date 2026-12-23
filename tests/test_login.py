@@ -150,3 +150,21 @@ def test_passwort_mindestens_12_zeichen_ueberall(tmp_path) -> None:
         assert kurz.status_code == 400 and "12" in kurz.json()["detail"]
         lang = c.post("/api/users", json={"name": "edi", "password": "zwoelf-zeich", "role": "editor"}, headers=good)
         assert lang.status_code == 201
+
+
+def test_aufrufe_ohne_anmeldung_sperren_niemanden(tmp_path) -> None:
+    """D-120: Scanner rufen /.env, /config.json, /api/... ohne Zugangsdaten auf. Das sind keine
+    Fehlversuche; vorher sperrten 20 solcher Aufrufe die IP (hinter Traefik: alle Besucher)."""
+    with make_client(tmp_path, auth_enabled=True, auth_user="admin", auth_pass="ci-secret") as c:
+        for pfad in ["/.env", "/.git/config", "/api/config", "/config.json", "/"] * 10:
+            assert c.get(pfad, follow_redirects=False).status_code in (303, 401, 404)
+        assert c.post("/api/login", json={"username": "admin", "password": "ci-secret"}).status_code == 200
+
+
+def test_falsche_basic_zugangsdaten_zaehlen_weiter(tmp_path) -> None:
+    """Wer Zugangsdaten mitschickt und sie sind falsch, zaehlt weiter als Fehlversuch (5 je Kennung)."""
+    falsch = {"Authorization": "Basic " + base64.b64encode(b"admin:falsch").decode()}
+    with make_client(tmp_path, auth_enabled=True, auth_user="admin", auth_pass="ci-secret") as c:
+        for _ in range(5):
+            assert c.get("/api/documents", headers=falsch).status_code == 401
+        assert c.post("/api/login", json={"username": "admin", "password": "ci-secret"}).status_code == 429
