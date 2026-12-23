@@ -59,7 +59,9 @@ only once; the operator issues a new one if needed.
 
 - **Sidebar on the left:** the areas in three groups. **View**: Org chart, Report, Version
   compare. **Create**: Create, Editor, Pseudonymize. **Manage**: Approval, Settings. Below them
-  **Light / Dark**, **Online help** and **Log out**. In narrow windows the bar moves to the top.
+  **Light / Dark**, **Online help** and **Log out**. If your administration runs several tenants,
+  the tenant you are signed in to is shown below **Log out**. In narrow windows the bar moves to
+  the top.
 - **Header:** the **current org chart** with its status, **+ Upload**, the **search** and the
   **Export** menu.
 - **Map:** takes up the whole area. At the bottom floats the **view bar** with layout, colour

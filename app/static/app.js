@@ -4687,6 +4687,11 @@
         .split(",")
         .filter(Boolean);
       state.user = meta.user || null;
+      // D-113: Mandantenbetrieb - eigenen Mandanten unter "Abmelden" zeigen
+      if (meta.mandant) {
+        $("#mandant-kennung").textContent = String(meta.mandant);
+        $("#mandant-anzeige").hidden = false;
+      }
     } catch (e) {
       /* Meta optional */
     }

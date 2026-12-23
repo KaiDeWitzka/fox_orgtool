@@ -1184,3 +1184,10 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Entscheidung:** (1) Alle drei Seiten mit `Cache-Control: no-cache`. (2) Jede Seite trägt `<meta name="orgtool-seite">`. Fehlt die Kennung, zeigen `app.js` und `login.js` einen Hinweis zum Neuladen, statt abzubrechen; `login.js` schickt die Anmeldung auch ohne Code-Feld ab. (3) Kein Versions-Anhang an den Skript-Adressen (`?v=`): `no-cache` reicht, und die Seiten bleiben statisch
 - **Grenze:** Für das Update von 1.2.4 hilft (1) nicht mehr, die alte Seite liegt schon ohne Kopf im Cache. Dafür ist (2) da; zusätzlich Hinweis im CHANGELOG und im Technikhandbuch, den Beschäftigten Strg+F5 anzukündigen
 - **Tests:** `tests/test_login.py::test_seiten_mit_no_cache_und_kennung`; UI-DOM: veraltete Seite und veraltete Anmeldeseite (mit Zwei-Faktor-Antwort)
+
+## D-113: W66 — Mandant unter „Abmelden“ (2026-12-23, Kai: „kannst Du noch den Mandanten unter Abmelden einblenden lassen“)
+
+- **Anlass:** Beim Einschalten des Mandantenbetriebs unter Runtipi war in der Oberfläche nicht zu sehen, in welchem Mandanten man gerade arbeitet; nur die Adresszeile verriet es
+- **Entscheidung:** `/api/meta` liefert im Modus `mehrere` das Feld `mandant` mit der Kennung, aber nur nach der Anmeldung (im selben Zweig wie `role` und `user`). Die Oberfläche zeigt unter **Abmelden** „Mandant: <Kennung>“, die Kennung als Text. Im Einzelbetrieb fehlt das Feld, die Zeile bleibt ausgeblendet
+- **Bewusst nicht:** kein eigener Anzeigename je Mandant im Register. Die Kennung reicht zur Orientierung, ein Anzeigename wäre ein neues Feld in Register und Kommandozeile. Ohne Anmeldung keine Kennung, damit die Anmeldeseite nichts über die Einrichtung verrät
+- **Tests:** `tests/test_mandanten.py::test_meta_nennt_mandanten_nach_anmeldung`, `::test_meta_ohne_mandant_im_einzelbetrieb`; UI-DOM: Anzeige mit Kennung als Text, im Einzelbetrieb ausgeblendet
