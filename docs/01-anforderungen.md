@@ -282,3 +282,7 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 ## Welle 61 (W61) — Nacharbeit Betrieb (D-108)
 
 - Kommandozeile nur als Eigentümer des Datenverzeichnisses, nginx-Beispiel nach BSI TR-02102-2, Kubernetes mit Gateway API
+
+## Welle 69 (W69) — Organisationsart je Mandant (D-116)
+
+- Verwaltung, Unternehmen, Bildung oder eigene Organisation; Ebenen, Farben und Kennzahlen je Art

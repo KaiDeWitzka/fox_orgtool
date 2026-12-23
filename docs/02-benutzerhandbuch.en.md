@@ -155,7 +155,8 @@ use the calculated arrangement.
 **Colour scheme:**
 
 - **Off (document colors):** the colours from the file or from section 8.
-- **By level:** one colour per level.
+- **By level:** one colour per level. Which unit types stand on which level depends on the
+  **type of organisation** in the settings (section 17).
 - **By branch:** one colour per main branch.
 - **By type:** one colour per unit type.
 
@@ -410,7 +411,22 @@ the selection at the top, and the newest approved version is never deleted autom
 
 Only administrators may change the **Settings**. **Save** applies all groups.
 
-- **General:** colour theme (automatic, light, dark) and language (German, English).
+- **General:** colour theme (automatic, light, dark), language (German, English) and **type of
+  organisation**. It sets which unit types stand on which level. This affects the colour scheme
+  “By level”, the rows in the tree and the units per level in the report:
+
+  | Type of organisation                     | Levels from top to bottom                                      |
+  | ---------------------------------------- | -------------------------------------------------------------- |
+  | Public administration, federal and state | head, state secretaries, directorate, subdirectorate, division |
+  | Public administration, municipal         | head of administration, department, office, service/section    |
+  | Company                                  | management, division/business unit, department, team/group     |
+  | Education                                | head, faculty/department, programme area/institute, team       |
+  | Own organisation                         | structure only: every unit one level below the one above       |
+
+  Types that a kind does not know stand one level below their parent unit; staff units stand on
+  the level of their unit. The setting applies to all org charts of your organisation. The
+  report counts divisions per directorate only for federal and state administration.
+
 - **Data & limits:** size and number of files per upload, retention period and maximum number of
   versions. If a shorter period or a lower maximum would delete versions right away, the app asks
   first and shows the number. If a service provider runs the tool for several authorities, it can

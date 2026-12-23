@@ -3699,6 +3699,7 @@
     ["#st-brand-export", "brand_export"],
     ["#st-pseudo-vorlage", "pseudonym_vorlage"],
     ["#st-pseudo-klartext", "pseudonym_klartext_bis"],
+    ["#st-org-art", "org_art"], // D-116
   ];
 
   // --- Branding-Profil (W25, D-69) ---
@@ -3913,6 +3914,7 @@
           else el.value = s[key];
         }
       }
+      state.orgArt = s.org_art; // D-116: zum Vergleich beim Speichern
       applyObergrenzen(s.obergrenzen || {});
       msg.textContent = "";
     } catch (err) {
@@ -3974,6 +3976,11 @@
       });
       msg.className = "status ok";
       msg.textContent = t("st_saved");
+      // D-116: andere Organisationsart = andere Ebenen; Karte des offenen Organigramms neu zeichnen
+      if (body.org_art && body.org_art !== state.orgArt) {
+        state.orgArt = body.org_art;
+        if (state.current) renderSvg().catch(() => {});
+      }
       // Branding-Schalter (D-69): Karte neu einfaerben, Export-Links anpassen
       reloadBrandingCss();
       await loadBranding();

@@ -198,6 +198,7 @@ All settings are environment variables with the prefix `ORGT_`. Template: `.env.
 | `ORGT_BRAND_EXPORT`           | `false`      | branding profile also colours SVG and PDF                                          | yes                   |
 | `ORGT_PSEUDONYM_VORLAGE`      | `Person {n}` | form of the pseudonyms, `{n}` = running number                                     | yes                   |
 | `ORGT_PSEUDONYM_KLARTEXT_BIS` | `keine`      | head posts in plain text down to `leitung`, `sts`, `abteilung` or `unterabteilung` | yes                   |
+| `ORGT_ORG_ART`                | `verwaltung` | type of organisation: `verwaltung`, `unternehmen`, `bildung` or `eigene`           | yes                   |
 
 **Precedence:** what the administrators save in the **Settings** tab is stored in the `settings`
 table of the database and wins over the environment on the next start. The environment is only
@@ -243,6 +244,27 @@ implemented. Before going live, work through the
 - **Health check:** `/api/health` answers on every address.
 - **Session cookie:** on HTTPS with the prefix `__Host-` (`Secure` only, `Path=/`, no `Domain`); no
   other address can set it. Behind a proxy, therefore pass `X-Forwarded-Proto: https`.
+
+### Type of organisation
+
+Each tenant chooses a type of organisation in the **Settings** tab (`org_art`, default
+`verwaltung`, environment variable `ORGT_ORG_ART` as default): `verwaltung`, `unternehmen`,
+`bildung` or `eigene`. It sets which unit types stand on which level (`app/orgart.py`, tables in
+`app/colors.py`). This applies to the colour scheme “By level”, rows in the tree, figures per
+level, SVG, PDF and API v1. The middleware sets the type per request from the tenant's settings;
+the command line and calls outside a request use the public administration rules.
+
+- **Public administration (`verwaltung`):** as before by carrier, federal and state after the GGO,
+  municipal after the organisation model (`docs/08-organisationsmodell.md`).
+- **Company (`unternehmen`):** management (company, GmbH, executive board, management …) →
+  division/business unit → department → team/group.
+- **Education (`bildung`):** head (adult education centre, school, university, directorate …) →
+  faculty/department → programme area/institute → team/chair.
+- **Own organisation (`eigene`):** structure only, every unit one level below its parent.
+
+Unknown types stand one level below the parent unit, staff units on the level of their unit. The
+report gives directorate and division counts after the GGO only for federal and state
+administration. The file format does not change.
 
 ### Switching a single installation to tenants
 

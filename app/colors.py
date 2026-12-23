@@ -9,7 +9,7 @@ Kontrast zum Text in beiden Themes stimmt (BITV/WCAG)."""
 import zlib
 
 from .models import OrgDocument, Unit
-from .orgmodell import traeger_von
+from .orgart import profil_von
 
 SCHEMES = {"aus", "ebenen", "zweige", "typen"}
 
@@ -169,10 +169,107 @@ def _kommune_rank(t: str) -> int | None:
     return None
 
 
+# D-116: Organisationsart Unternehmen und Bildung (Kai 2026-12-23). Gleiche Ebenen-Nummern wie in
+# der Verwaltung, damit Farben, Zeilen und Kennzahlen dieselbe Logik nutzen. Ebene 4 bleibt frei.
+_UNTERNEHMEN_RANK = {
+    "unternehmen": RANK_LEITUNG,
+    "konzern": RANK_LEITUNG,
+    "holding": RANK_LEITUNG,
+    "gesellschaft": RANK_LEITUNG,
+    "firma": RANK_LEITUNG,
+    "gmbh": RANK_LEITUNG,
+    "ag": RANK_LEITUNG,
+    "vorstand": RANK_LEITUNG,
+    "geschaeftsfuehrung": RANK_LEITUNG,
+    "geschaeftsleitung": RANK_LEITUNG,
+    "unternehmensleitung": RANK_LEITUNG,
+    "konzernleitung": RANK_LEITUNG,
+    "bereich": RANK_STS,
+    "geschaeftsbereich": RANK_STS,
+    "unternehmensbereich": RANK_STS,
+    "zentralbereich": RANK_STS,
+    "ressort": RANK_STS,
+    "vorstandsressort": RANK_STS,
+    "division": RANK_STS,
+    "sparte": RANK_STS,
+    "abteilung": RANK_ABTEILUNG,
+    "hauptabteilung": RANK_ABTEILUNG,
+    "fachabteilung": RANK_ABTEILUNG,
+    "team": RANK_UNTERABTEILUNG,
+    "gruppe": RANK_UNTERABTEILUNG,
+}
+_UNTERNEHMEN_ENDUNG = (
+    ("bereich", RANK_STS),
+    ("ressort", RANK_STS),
+    ("abteilung", RANK_ABTEILUNG),
+    ("team", RANK_UNTERABTEILUNG),
+)
+
+_BILDUNG_RANK = {
+    "volkshochschule": RANK_LEITUNG,
+    "vhs": RANK_LEITUNG,
+    "schule": RANK_LEITUNG,
+    "hochschule": RANK_LEITUNG,
+    "fachhochschule": RANK_LEITUNG,
+    "universitaet": RANK_LEITUNG,
+    "akademie": RANK_LEITUNG,
+    "bildungszentrum": RANK_LEITUNG,
+    "bildungseinrichtung": RANK_LEITUNG,
+    "direktion": RANK_LEITUNG,
+    "leitung": RANK_LEITUNG,
+    "schulleitung": RANK_LEITUNG,
+    "hochschulleitung": RANK_LEITUNG,
+    "rektorat": RANK_LEITUNG,
+    "praesidium": RANK_LEITUNG,
+    "geschaeftsfuehrung": RANK_LEITUNG,
+    "fachbereich": RANK_STS,
+    "fakultaet": RANK_STS,
+    "programmbereich": RANK_ABTEILUNG,
+    "institut": RANK_ABTEILUNG,
+    "fachgruppe": RANK_ABTEILUNG,
+    "team": RANK_UNTERABTEILUNG,
+    "lehrstuhl": RANK_UNTERABTEILUNG,
+}
+_BILDUNG_ENDUNG = (
+    ("schule", RANK_LEITUNG),  # Berufsschule, Musikschule
+    ("programmbereich", RANK_ABTEILUNG),
+    ("fachbereich", RANK_STS),
+    ("fakultaet", RANK_STS),
+    ("institut", RANK_ABTEILUNG),
+    ("team", RANK_UNTERABTEILUNG),
+)
+_ART_TABELLEN = {"unternehmen": (_UNTERNEHMEN_RANK, _UNTERNEHMEN_ENDUNG), "bildung": (_BILDUNG_RANK, _BILDUNG_ENDUNG)}
+
+
+def _art_rank(t: str, art: str) -> int | None:
+    tabelle, endungen = _ART_TABELLEN[art]
+    if t.startswith("stab"):  # Stabsbereich, Stabsstelle: Ebene der zugeordneten Einheit (D-30)
+        return None
+    if t in tabelle:
+        return tabelle[t]
+    if art == "unternehmen" and t.startswith(("geschaeftsfuehr", "vorstand")):
+        return RANK_LEITUNG
+    if art == "bildung" and t.startswith(("direktor", "rektor", "praesident")):
+        return RANK_LEITUNG
+    for endung, rank in endungen:
+        if t.endswith(endung):
+            return rank
+    return None
+
+
 def type_rank(unit: Unit, carrier: str = "") -> int | None:
     """Ebene allein aus dem Typ (bzw. dem Ebenen-Label der Quelle), None wenn der Typ keine
-    Ebene festlegt (Stab, Projektgruppe, Beauftragte, ...). `carrier` = normierter Traeger
-    (D-54); ohne Angabe gilt die Bundes-Gliederung (D-30)."""
+    Ebene festlegt (Stab, Projektgruppe, Beauftragte, ...). `carrier` = Profil aus
+    `orgart.profil_von`: normierter Traeger (D-54) oder Organisationsart (D-116); ohne Angabe
+    gilt die Bundes-Gliederung (D-30)."""
+    if carrier in _ART_TABELLEN:
+        for raw in (unit.level_label, unit.type):
+            r = _art_rank(_norm_type(Unit(id="", name="", type=raw)).replace(" ", ""), carrier)
+            if r is not None:
+                return r
+        return None
+    if carrier == "eigene":  # ohne festgelegte Ebenen zaehlt nur der Aufbau
+        return None
     if carrier == "kommune":
         for raw in (unit.level_label, unit.type):
             t = _norm_type(Unit(id="", name="", type=raw)).replace(" ", "")
@@ -199,7 +296,7 @@ def rank_map(doc: OrgDocument) -> dict[str, int]:
     """unit.id -> Ebene. Bekannter Typ: feste Ebene. Stab: Ebene der Einheit, der er
     zugeordnet ist. Sonst (Projektgruppe, Arbeitsgruppe, Sonstige, ...): eine Ebene unter
     der uebergeordneten Einheit; Wurzeln ohne bekannten Typ: Leitungsebene."""
-    carrier = traeger_von(doc)
+    carrier = profil_von(doc)
     out: dict[str, int] = {}
 
     def walk(u: Unit, parent_rank: int | None) -> None:

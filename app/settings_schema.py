@@ -65,6 +65,8 @@ FIELDS: dict[str, SettingField] = {
     "pseudonym_klartext_bis": SettingField(
         "str", str, choices=("keine", "leitung", "sts", "abteilung", "unterabteilung")
     ),
+    # D-116: Organisationsart; bestimmt Ebenen, Farben und Kennzahlen (app/orgart.py)
+    "org_art": SettingField("str", str, choices=("verwaltung", "unternehmen", "bildung", "eigene")),
 }
 
 

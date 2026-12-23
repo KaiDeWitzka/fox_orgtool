@@ -4,6 +4,8 @@
 
 ### Neu
 
+- Organisationsart je Mandant (W69, D-116): neue Einstellung **Organisationsart** (`org_art`, `ORGT_ORG_ART`) mit Verwaltung (Standard, wie bisher), Unternehmen, Bildung und eigener Organisation. Sie legt fest, welche Einheitentypen auf welcher Ebene stehen: Farbschema „Ebenen“, Zeilen im Baum, Kennzahlen je Ebene, SVG, PDF und API v1. Unternehmen: Unternehmensleitung → Bereich/Ressort → Abteilung → Team/Gruppe; Bildung: Leitung → Fachbereich/Fakultät → Programmbereich/Institut → Team; eigene Organisation: nur der Aufbau. Abteilungs- und Referatszahlen nur für Bund und Land. Benutzerhandbuch, Online-Hilfe und Technikhandbuch (de/en) beschreiben die Einstellung
+- Tests: `tests/test_orgart.py`, UI-DOM
 - Feste ID und Anzeigename je Mandant (W68, D-115): Die Kennung bleibt die feste ID (Ordner, Sicherung, Protokoll, Befehle); ohne Vorgabe vergibt `mandant anlegen --name "…"` eine UUID. Der Anzeigename darf Großbuchstaben, Leerzeichen und Umlaute haben und steht unter „Abmelden“ und in `mandant liste` (an der Konsole mit Kopfzeile ID, Name, Status, Adressen; Skripte lesen weiter Spalte 1 als ID). Nach einer Wahl ändert `mandant umbenennen <id> --name "…"` nur den Namen, ohne Daten zu verschieben. Auch `uebernehmen` nimmt `--name`. Bestehende Kennungen bleiben gültig
 - Tests: `tests/test_mandanten_name.py`
 - Mandant unter „Abmelden“ (W66, D-113): Im Modus `mehrere` steht unten in der Seitenleiste unter **Abmelden**, in welchem Mandanten man angemeldet ist (Kennung, z. B. „Mandant: amt-a“). `/api/meta` nennt die Kennung nur nach der Anmeldung (Feld `mandant`); im Einzelbetrieb bleibt die Zeile weg

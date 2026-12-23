@@ -186,7 +186,7 @@ const makeWin = (url, seite = html) => {
       return json({ ok: true, settings: { lang: b.lang, theme: b.theme, max_upload_mb: b.max_upload_mb, max_files_per_request: b.max_files_per_request, retention_days: b.retention_days, max_documents: b.max_documents } });
     }
     if (u === "/api/settings" && (!opts.method || opts.method === "GET"))
-      return json({ lang: "de", theme: "auto", max_upload_mb: 25, max_files_per_request: 20, retention_days: 90, max_documents: 20, brand_map: true, brand_export: false, pseudonym_vorlage: "pseudonymisiert {n}", pseudonym_klartext_bis: "abteilung", obergrenzen: { max_upload_mb: 30, max_documents: 50 } });
+      return json({ lang: "de", theme: "auto", max_upload_mb: 25, max_files_per_request: 20, retention_days: 90, max_documents: 20, brand_map: true, brand_export: false, pseudonym_vorlage: "pseudonymisiert {n}", pseudonym_klartext_bis: "abteilung", org_art: "bildung", obergrenzen: { max_upload_mb: 30, max_documents: 50 } });
     // Branding-Profil (W25, D-69)
     const brandView = () => ({
       active: !!w.__brandProfile,
@@ -921,6 +921,7 @@ check("Settings-Formular mit 4 gruppierten Fieldsets (inkl. Pseudonymisieren, Er
 }
 check("Settings-Formular gefuellt aus GET /api/settings", doc.querySelector("#st-retention-days").value === "90" && doc.querySelector("#st-theme").value === "auto" && doc.querySelector("#st-lang").value === "de");
 check("Settings: Pseudonym-Vorlage und Klartext-Ebene geladen, beschriftet", doc.querySelector("#st-pseudo-vorlage").value === "pseudonymisiert {n}" && doc.querySelector("#st-pseudo-klartext").value === "abteilung" && doc.querySelector("#st-pseudo-vorlage").closest("label").textContent.includes("Pseudonym") && doc.querySelectorAll("#st-pseudo-klartext option").length === 5);
+check("Settings: Organisationsart geladen, vier Arten, beschriftet (D-116)", doc.querySelector("#st-org-art").value === "bildung" && doc.querySelectorAll("#st-org-art option").length === 4 && doc.querySelector("#st-org-art").closest("label").textContent.includes("Organisationsart") && doc.querySelector("#st-org-art").getAttribute("aria-describedby") === "st-org-art-hint");
 check("Settings-Formular fuer admin freigeschaltet", !doc.querySelector("#settings-save").disabled);
 check("Betriebs-Hinweis ohne Variablennamen", doc.querySelector("#settings-form > .hint").textContent.includes("Container") && !doc.querySelector("#settings-form .hint").textContent.includes("ORGT_"));
 w.confirm = () => true; // W10/R9: dry_run -> Bestaetigung
@@ -929,6 +930,7 @@ doc.querySelector("#settings-form").dispatchEvent(new w.Event("submit", { bubble
 await sleep(40);
 check("Settings: dry_run-PATCH vor echtem PATCH (W10/R9)", calls.some((c) => c.url === "/api/settings?dry_run=1" && c.method === "PATCH") && calls.some((c) => c.url === "/api/settings" && c.method === "PATCH"));
 check("Settings: Pseudonym-Einstellungen werden mitgespeichert", w.__settingsBody && w.__settingsBody.pseudonym_vorlage === "pseudonymisiert {n}" && w.__settingsBody.pseudonym_klartext_bis === "abteilung");
+check("Settings: Organisationsart wird mitgespeichert (D-116)", w.__settingsBody && w.__settingsBody.org_art === "bildung");
 check("Settings-Meldung ok", doc.querySelector("#settings-msg").className.includes("ok"));
 // D-85: Hinweis zum KIRAS-Export folgt dem Sprachwechsel
 for (const [lang, text] of [["en", "Allocation of responsibilities for KIRAS (JSON)"], ["de", "Geschäftsverteilungsplan für KIRAS (JSON)"]]) {
