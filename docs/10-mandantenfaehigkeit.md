@@ -34,7 +34,7 @@ Kurzfassung:
 - **Betreiber:** wer den Container betreibt. Im Selbstbetrieb ist das die Behörde selbst, beim
   Dienstleister ist es der Dienstleister als Auftragsverarbeiter (Art. 28 DSGVO).
 - **Behördenadministrator:** Konto mit der Rolle `admin` innerhalb eines Mandanten.
-- **Mandantenregister:** die Liste der Mandanten mit Kennung, Adressen, Status und Limits. Sie
+- **Mandantenregister:** die Liste der Mandanten mit Kennung, Anzeigename, Adressen, Status und Limits. Sie
   enthält keine Inhalte.
 
 ## 2. Ausgangslage im Code (Stand v1.2.4)
@@ -131,8 +131,10 @@ nötig sein kann. Dafür gibt es Form C.
 - Je Mandant ein eigenes Verzeichnis `mandanten/<kennung>/` mit eigener `orgtool.db`, `uploads/`,
   `pseudonym/`, `branding/` und eigenem Benutzerspeicher. Es gibt **keine gemeinsame Tabelle** mit
   einer Mandantenspalte.
-- Die Kennung hat eine feste Form (Kleinbuchstaben, Ziffern, Bindestrich, höchstens 40 Zeichen).
-  Der Pfad wird nur aus dem Register gebildet, nie aus Eingaben der Anfrage.
+- Die Kennung hat eine feste Form (Kleinbuchstaben, Ziffern, Bindestrich, höchstens 40 Zeichen)
+  und ändert sich nie; ohne Vorgabe ist sie eine UUID. Der Pfad wird nur aus dem Register gebildet,
+  nie aus Eingaben der Anfrage. Nach außen steht ein Anzeigename, der nie in Pfade eingeht und nach
+  einer Wahl geändert werden kann (W68).
 - Verzeichnisse mit Rechten `0700`, Dateien `0600` (wie heute beim Start-Passwort).
 - Alle Module greifen nur noch über den Mandantenkontext auf Daten zu: `get_settings(request)` und
   `get_conn(request)` liefern Einstellungen (mit dem Verzeichnis des Mandanten) und Datenbank des
@@ -140,8 +142,8 @@ nötig sein kann. Dafür gibt es Form C.
   mehr; ein Guard-Test verbietet ihn. Fehlt der Mandant, scheitert die Anfrage, statt auf einen
   anderen zurückzufallen. (Umgesetzt in W53; die erste Fassung sah einen Guard gegen
   `settings.data_dir` vor, der passt nicht mehr, weil die Einstellungen selbst je Mandant sind.)
-- Das Mandantenregister liegt getrennt von den Mandantendaten und enthält nur Kennung, Adressen,
-  Status, Schutzbedarf, Limits und Zeitstempel.
+- Das Mandantenregister liegt getrennt von den Mandantendaten und enthält nur Kennung, Anzeigename,
+  Adressen, Status, Schutzbedarf, Limits und Zeitstempel.
 
 ### 6.3 Konfiguration
 

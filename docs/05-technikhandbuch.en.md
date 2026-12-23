@@ -225,7 +225,12 @@ implemented. Before going live, work through the
   Unknown or locked addresses get 404.
 - **Data per tenant:** `ORGT_DATA_DIR/mandanten/<id>/` with its own database, uploads, pseudonym
   mappings, branding and users (mode `0700`). The register `ORGT_DATA_DIR/mandanten.json` (`0600`)
-  holds only id, addresses and status.
+  holds only id, display name, addresses and status.
+- **Id and display name:** the id (`kennung`) is the tenant's fixed identifier (folder, backup,
+  log, all commands). Without a given id, `anlegen` assigns a UUID. Outwards, for example below
+  “Log out”, the display name is shown, with capitals, spaces and umlauts (up to 120 characters,
+  unique per tenant). After an election, `umbenennen` changes the name and `adressen` the address;
+  no data is moved.
 - **Sign-in:** each tenant has its own users and sessions. A session or Basic Auth credentials
   only work on their own address. `ORGT_AUTH_USER`/`ORGT_AUTH_PASS` apply to no tenant in mode
   `mehrere`. The mode refuses to start without `ORGT_AUTH_ENABLED=true`.
@@ -252,7 +257,7 @@ docker compose stop orgtool
 sudo tar -czpf ~/orgtool-before-tenants.tar.gz data  # backup, keeps permissions
 git pull && docker compose build orgtool
 docker compose run --rm --no-deps -u 10002:10002 orgtool \
-  mandant uebernehmen amt-a --host amt-a.example.org
+  mandant uebernehmen amt-a --name "Office A" --host amt-a.example.org  # without amt-a: UUID as id
 echo "ORGT_MANDANTEN_MODUS=mehrere" >> .env           # if .env already has the value: change it there
 docker compose up -d orgtool
 docker compose exec -u 10002:10002 orgtool python -m app mandant liste
@@ -650,8 +655,10 @@ then belong to root and be unreadable for the application.
 Tenants (operator only, mode `mehrere`):
 
 ```bash
-python -m app mandant liste                                   # id, status, addresses
-python -m app mandant anlegen amt-a --host amt-a.example.org  # new tenant, one-time link
+python -m app mandant liste                                   # id, name, status, addresses
+python -m app mandant anlegen --name "Office A" --host amt-a.example.org  # UUID as id, one-time link
+python -m app mandant anlegen amt-a --host amt-a.example.org  # with your own id
+python -m app mandant umbenennen amt-a --name "Office A (new)" # display name only
 python -m app mandant einladen amt-a [--benutzer admin]       # new one-time link (old one expires)
 python -m app mandant adressen amt-a --host neu.example.org   # replace addresses
 python -m app mandant sperren amt-a                           # address answers with 404

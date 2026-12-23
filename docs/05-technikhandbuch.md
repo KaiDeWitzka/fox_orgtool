@@ -229,7 +229,12 @@ abarbeiten.
   weitergeben. Unbekannte oder gesperrte Adressen bekommen 404.
 - **Daten je Mandant:** `ORGT_DATA_DIR/mandanten/<kennung>/` mit eigener Datenbank, Uploads,
   Pseudonym-Zuordnungen, Branding und Benutzern (Rechte `0700`). Das Register
-  `ORGT_DATA_DIR/mandanten.json` (`0600`) enthält nur Kennung, Adressen und Status.
+  `ORGT_DATA_DIR/mandanten.json` (`0600`) enthält nur Kennung, Anzeigename, Adressen und Status.
+- **ID und Anzeigename:** Die Kennung ist die feste ID des Mandanten (Ordner, Sicherung,
+  Protokoll, alle Befehle). Ohne vorgegebene Kennung vergibt `anlegen` eine UUID. Nach außen, etwa
+  unter „Abmelden“, steht der Anzeigename mit Großbuchstaben, Leerzeichen und Umlauten (bis 120
+  Zeichen, je Mandant eindeutig). Nach einer Wahl ändert `umbenennen` den Namen und `adressen` die
+  Adresse; Daten werden dabei nicht verschoben.
 - **Anmeldung:** Jeder Mandant hat eigene Benutzer und Sitzungen. Eine Sitzung oder ein
   Basic-Auth-Zugang gilt nur für die eigene Adresse. `ORGT_AUTH_USER`/`ORGT_AUTH_PASS` gelten im
   Modus `mehrere` in keinem Mandanten. Ohne `ORGT_AUTH_ENABLED=true` startet der Modus nicht.
@@ -259,7 +264,7 @@ docker compose stop orgtool
 sudo tar -czpf ~/orgtool-vor-mandanten.tar.gz data   # Sicherung, Rechte bleiben erhalten
 git pull && docker compose build orgtool
 docker compose run --rm --no-deps -u 10002:10002 orgtool \
-  mandant uebernehmen amt-a --host amt-a.example.org
+  mandant uebernehmen amt-a --name "Amt A" --host amt-a.example.org   # ohne amt-a: UUID als ID
 echo "ORGT_MANDANTEN_MODUS=mehrere" >> .env           # steht der Wert schon in .env: dort ändern
 docker compose up -d orgtool
 docker compose exec -u 10002:10002 orgtool python -m app mandant liste
@@ -665,8 +670,10 @@ root gehören und für die Anwendung unlesbar sind.
 Mandanten (nur Betreiber, Modus `mehrere`):
 
 ```bash
-python -m app mandant liste                                   # Kennung, Status, Adressen
-python -m app mandant anlegen amt-a --host amt-a.example.org  # neuer Mandant, Einmal-Link
+python -m app mandant liste                                   # Kennung, Name, Status, Adressen
+python -m app mandant anlegen --name "Amt A" --host amt-a.example.org  # ID als UUID, Einmal-Link
+python -m app mandant anlegen amt-a --host amt-a.example.org  # mit eigener Kennung
+python -m app mandant umbenennen amt-a --name "Amt A (neu)"   # nur der Anzeigename
 python -m app mandant einladen amt-a [--benutzer admin]       # neuer Einmal-Link (alter verfällt)
 python -m app mandant adressen amt-a --host neu.example.org   # Adressen ersetzen
 python -m app mandant sperren amt-a                           # Adresse antwortet mit 404

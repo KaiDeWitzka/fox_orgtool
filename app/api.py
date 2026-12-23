@@ -228,7 +228,8 @@ def meta(request: Request) -> dict[str, str]:
         out["user"] = getattr(request.state, "user", "")
         mandant = get_mandant(request)
         if mandant.settings.mandanten_modus == "mehrere":
-            out["mandant"] = mandant.kennung  # D-113: unter "Abmelden" anzeigen, nur nach Anmeldung
+            # D-113: unter "Abmelden" anzeigen, nur nach Anmeldung; D-115: Anzeigename statt ID
+            out["mandant"] = mandant.name or mandant.kennung
     return out
 
 
