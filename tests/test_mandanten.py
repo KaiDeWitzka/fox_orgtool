@@ -373,3 +373,21 @@ def test_kein_app_weiter_zugriff_auf_settings_oder_datenbank() -> None:
             if muster in text:
                 treffer.append(f"{p.name}: {muster}")
     assert not treffer, treffer
+
+
+def test_meta_nennt_mandanten_nach_anmeldung(zwei) -> None:
+    """D-113: angemeldet zeigt die Oberflaeche den eigenen Mandanten unter "Abmelden"."""
+    _, _, a, b = zwei
+    assert a.get("/api/meta", headers=_auth("amt-a")).json()["mandant"] == "amt-a"
+    assert b.get("/api/meta", headers=_auth("amt-b")).json()["mandant"] == "amt-b"
+    # ohne Anmeldung verraet /api/meta die Kennung nicht
+    assert "mandant" not in a.get("/api/meta").json()
+
+
+def test_meta_ohne_mandant_im_einzelbetrieb(tmp_path: Path) -> None:
+    basis = _basis(tmp_path, mandanten_modus="einzeln")
+    with TestClient(create_app(basis)) as c:
+        env = {"Authorization": "Basic " + base64.b64encode(b"admin:env-geheim").decode()}
+        body = c.get("/api/meta", headers=env).json()
+    assert body["role"] == "admin"
+    assert "mandant" not in body

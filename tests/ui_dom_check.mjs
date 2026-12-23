@@ -60,7 +60,7 @@ const makeWin = (url, seite = html) => {
     calls.push({ url: String(url), method: opts.method || "GET", body: opts.body ? opts.body.constructor.name : null });
     const u = String(url);
     const json = (data, status = 200) => ({ ok: status < 300, status, json: async () => data, text: async () => JSON.stringify(data) });
-    if (u.includes("/api/meta")) return json({ name: "fox_orgtool", version: "0.1.0", lang: "de", theme: "auto", role: w.__metaRole || "admin", user: "admin", examples: "bund,kommune" });
+    if (u.includes("/api/meta")) return json({ name: "fox_orgtool", version: "0.1.0", lang: "de", theme: "auto", role: w.__metaRole || "admin", user: "admin", examples: "bund,kommune", ...(w.__metaMandant ? { mandant: w.__metaMandant } : {}) });
     if (u === "/api/documents" && (!opts.method || opts.method === "GET") && w.__docsEmpty) return json({ documents: [] });
     if (u === "/api/documents" && (!opts.method || opts.method === "GET") && w.__docsPdf)
       return json({ documents: [
@@ -1556,6 +1556,20 @@ check("Beispiel ansehen laedt das Beispiel und zeigt es", calls.some((c) => c.ur
   d6.querySelector('.tab[data-tab="erstellen"]').click();
   await sleep(150);
   check("GVPL-UI: nach dem ersten Dokument weicht der Hinweis dem Editor", d6.querySelector("#gvpl-readonly").hidden && !d6.querySelector("#gvpl-editor").hidden && d6.querySelector("#gvpl-doc").options.length >= 1);
+}
+
+// D-113: Mandantenbetrieb - Kennung unter "Abmelden", als Text (kein Markup), sonst ausgeblendet
+{
+  const wm = makeWin("http://localhost/");
+  wm.__metaMandant = "amt-<b>a</b>";
+  wm.document.dispatchEvent(new wm.Event("DOMContentLoaded", { bubbles: true }));
+  await sleep(150);
+  const ma = wm.document.querySelector("#mandant-anzeige");
+  check("Mandant unter Abmelden: sichtbar mit Kennung als Text", !ma.hidden && ma.textContent === "Mandant: amt-<b>a</b>" && !ma.querySelector("b") && ma.previousElementSibling.id === "btn-logout");
+  const wn = makeWin("http://localhost/");
+  wn.document.dispatchEvent(new wn.Event("DOMContentLoaded", { bubbles: true }));
+  await sleep(150);
+  check("Mandant unter Abmelden: im Einzelbetrieb ausgeblendet", wn.document.querySelector("#mandant-anzeige").hidden);
 }
 
 // W65 (Update-Test 2026-12-23): alte Seite aus dem Browser-Cache + neues Skript -> Hinweis statt Absturz

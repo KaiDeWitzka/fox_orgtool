@@ -226,6 +226,9 @@ def meta(request: Request) -> dict[str, str]:
     if role:
         out["role"] = role
         out["user"] = getattr(request.state, "user", "")
+        mandant = get_mandant(request)
+        if mandant.settings.mandanten_modus == "mehrere":
+            out["mandant"] = mandant.kennung  # D-113: unter "Abmelden" anzeigen, nur nach Anmeldung
     return out
 
 

@@ -62,8 +62,9 @@ Link gilt 72 Stunden und nur einmal; danach stellt der Betreiber bei Bedarf eine
 
 - **Seitenleiste links:** die Bereiche in drei Gruppen. **Ansehen**: Organigramm, Bericht,
   Versionsvergleich. **Erstellen**: Erstellen, Editor, Pseudonymisieren. **Verwalten**: Freigabe,
-  Einstellungen. Darunter **Hell / Dunkel**, **Online-Hilfe** und **Abmelden**. In schmalen
-  Fenstern rückt die Leiste nach oben.
+  Einstellungen. Darunter **Hell / Dunkel**, **Online-Hilfe** und **Abmelden**. Betreibt Ihre
+  Verwaltung mehrere Mandanten, steht unter **Abmelden**, in welchem Sie angemeldet sind. In
+  schmalen Fenstern rückt die Leiste nach oben.
 - **Kopfzeile:** das **aktuelle Organigramm** mit seinem Status, **+ Hochladen**, die **Suche**
   und das Menü **Exportieren**.
 - **Karte:** nimmt die ganze Fläche ein. Unten schwebt die **Ansichtsleiste** mit Ansicht,
