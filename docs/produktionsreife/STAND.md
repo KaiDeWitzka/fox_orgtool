@@ -1,14 +1,14 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-23, `main` `4857e18` (seit v1.2.4 dazu W51–W68). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
+Stand: 2026-12-23, `main` `3cbcd7c` (seit v1.2.4 dazu W51–W68). Letztes Release **v1.2.4** (`50d5c75`; Tag, Release mit SBOM CycloneDX/SPDX und
 Trivy-Bericht; Versionierung nach SemVer, D-92). Image-Digest und Runtipi-Store `foxhole` trägt der
 Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidungen:
-`docs/entscheidungen.md` (bis D-115).
+`docs/entscheidungen.md` (bis D-116).
 
 ## Laufende Welle
 
-- **W68 Nachtrag (D-115)**, Draft-PR: Kopfzeile in `mandant liste` an der Konsole; mit #153 war der
-  Branch-Stand vor dem letzten Push gemergt worden.
+- **W69 Organisationsart je Mandant (D-116)**, Draft-PR; danach W70 (Texte, Assistent, Beispiele) und
+  W71 (eigene Organisation im Assistenten, Ebenen im Dateiformat), Go von Kai für W69–W71.
 
 ## Offen
 
@@ -72,3 +72,4 @@ Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidun
 | W66   | Mandant unter „Abmelden“ (D-113)                            | erledigt, #151                                      | `tests/test_mandanten.py`, UI-DOM                                  |
 | W67   | Umstellung auf Mandanten aus dem Quellcode (D-114)          | erledigt, #152                                      | `tests/test_docs.py`                                               |
 | W68   | Feste ID und Anzeigename je Mandant (D-115)                 | erledigt, #153                                      | `tests/test_mandanten_name.py`, UI-DOM                             |
+| W69   | Organisationsart je Mandant (D-116)                         | Draft-PR                                            | `tests/test_orgart.py`, UI-DOM                                     |

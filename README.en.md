@@ -53,6 +53,7 @@ attached to every GitHub release). All settings via `ORGT_*` environment variabl
   organisation model, checks per step, preview, save as JSON or TTL
 - REST API: `POST/GET/DELETE /api/documents`, `GET /api/documents/{uuid}`,
   `/svg`, `/pdf`, `/file`, `/api/health`, `/api/meta` (OpenAPI: `/api/openapi.json`; `/api/v1` read-only, D-42)
+- Type of organisation per tenant: public administration (federal, state, municipal), company, education or own organisation; sets levels, colours and figures
 - Light/dark switch in the sidebar, persisted; search via `Ctrl`+`K` (macOS `⌘`+`K`); default follows `prefers-color-scheme`
 - Branding profiles (W25): interface and, on request, map and exports in an organisation's colours, every colour contrast-checked before saving (WCAG 2.1 AA); profile and logo only in the data volume
 - Settings tab (like fox_netmap): runtime settings (theme, language, upload/history limits, retention) via `GET/PATCH /api/settings` (admin only), persisted in the data volume; container operation (host, port, auth, data dir) stays environment variables

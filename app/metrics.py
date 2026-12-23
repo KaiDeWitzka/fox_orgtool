@@ -19,7 +19,7 @@ from .colors import (
     type_rank,
 )
 from .models import OrgDocument
-from .orgmodell import traeger_von
+from .orgart import profil_von
 
 # W10/R4: Ebenen-Namen nach D-30 (gleiche Logik wie Farbschema 'ebenen' und Baum)
 RANK_LABELS = {
@@ -38,8 +38,32 @@ KOMMUNE_RANK_LABELS = {
 }
 
 
+# D-116: Organisationsart (app/orgart.py)
+UNTERNEHMEN_RANK_LABELS = {
+    RANK_LEITUNG: "Unternehmensleitung",
+    RANK_STS: "Bereich / Ressort",
+    RANK_ABTEILUNG: "Abteilung",
+    RANK_UNTERABTEILUNG: "Team / Gruppe",
+}
+BILDUNG_RANK_LABELS = {
+    RANK_LEITUNG: "Leitung",
+    RANK_STS: "Fachbereich / Fakultät",
+    RANK_ABTEILUNG: "Programmbereich / Institut",
+    RANK_UNTERABTEILUNG: "Team",
+}
+EIGENE_RANK_LABELS = {RANK_LEITUNG: "Leitung", 1: "Ebene 1", 2: "Ebene 2", 3: "Ebene 3", 4: "Ebene 4"}
+_LABELS = {
+    "kommune": KOMMUNE_RANK_LABELS,
+    "unternehmen": UNTERNEHMEN_RANK_LABELS,
+    "bildung": BILDUNG_RANK_LABELS,
+    "eigene": EIGENE_RANK_LABELS,
+}
+# Abteilungs- und Referatszahlen nach D-30 ergeben nur in Bund und Land einen Sinn
+OHNE_BUNDES_KENNZAHLEN = frozenset(_LABELS)
+
+
 def rank_labels(carrier: str) -> dict[int, str]:
-    return KOMMUNE_RANK_LABELS if carrier == "kommune" else RANK_LABELS
+    return _LABELS.get(carrier, RANK_LABELS)
 
 
 def compute_metrics(doc: OrgDocument) -> dict[str, Any]:
@@ -59,11 +83,11 @@ def compute_metrics(doc: OrgDocument) -> dict[str, Any]:
     tiefe = (max(depth_counts) + 1) if depth_counts else 0
     breite = max(depth_counts.values()) if depth_counts else 0
     # W10/R4: exakt nach D-30-Typ — Referatsgruppe/Stabsreferat zaehlen nicht als Referat
-    carrier = traeger_von(doc)
+    carrier = profil_von(doc)
     labels = rank_labels(carrier)
     referate: int | None = sum(1 for u in units if type_rank(u) == RANK_REFERAT)
     abteilungen: int | None = sum(1 for u in units if type_rank(u) == RANK_ABTEILUNG)
-    if carrier == "kommune":  # D-54: Bundes-Kennzahlen ergeben in der Kommune keinen Sinn
+    if carrier in OHNE_BUNDES_KENNZAHLEN:  # D-54/D-116: Bundes-Kennzahlen nur fuer Bund und Land
         referate = abteilungen = None
     # W10/R4: "pro Ebene" nach D-30-Ebene (rank_map), nicht nach Baumtiefe
     rank_counts: dict[int, int] = {}

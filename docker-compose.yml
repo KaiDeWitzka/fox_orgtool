@@ -19,6 +19,7 @@ x-orgt-env: &orgt-env
   ORGT_BRAND_EXPORT: ${ORGT_BRAND_EXPORT:-false}
   ORGT_PSEUDONYM_VORLAGE: ${ORGT_PSEUDONYM_VORLAGE:-Person {n}}
   ORGT_PSEUDONYM_KLARTEXT_BIS: ${ORGT_PSEUDONYM_KLARTEXT_BIS:-keine}
+  ORGT_ORG_ART: ${ORGT_ORG_ART:-verwaltung}
   TZ: ${TZ:-Europe/Berlin}
 
 services:

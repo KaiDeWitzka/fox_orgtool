@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     brand_export: bool = False  # ... und auf Wunsch auch SVG-/PDF-Exporte
     pseudonym_vorlage: str = "Person {n}"  # Ausgabeform der Pseudonyme, {n} = laufende Nummer
     pseudonym_klartext_bis: str = "keine"  # Leitungsposten bis zu dieser Ebene im Klartext
+    # D-116: Organisationsart je Mandant (verwaltung | unternehmen | bildung | eigene, app/orgart.py)
+    org_art: str = "verwaltung"
     forwarded_allow_ips: str = ""
     # D-99: "einzeln" (ein Mandant, wie bisher) oder "mehrere" (Mandantenregister, Verzeichnis je Mandant)
     mandanten_modus: str = "einzeln"

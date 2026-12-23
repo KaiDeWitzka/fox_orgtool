@@ -161,7 +161,8 @@ gelten nur, solange die Seite offen ist; Exporte nutzen die berechnete Anordnung
 **Farbschema:**
 
 - **Aus (Dokumentfarben):** die Farben aus der Datei oder aus Abschnitt 8.
-- **Ebenen:** eine Farbe je Ebene.
+- **Ebenen:** eine Farbe je Ebene. Welche Einheitentypen auf welcher Ebene stehen, hängt von der
+  **Organisationsart** in den Einstellungen ab (Abschnitt 17).
 - **Zweige:** eine Farbe je Hauptzweig.
 - **Typen:** eine Farbe je Einheitentyp.
 
@@ -425,7 +426,23 @@ Auswahl oben zuerst, und der neueste freigegebene Stand wird nie automatisch gel
 
 Die **Einstellungen** darf nur die Verwaltung ändern. **Speichern** übernimmt alle Gruppen.
 
-- **Allgemein:** Farbthema (automatisch, hell, dunkel) und Sprache (Deutsch, Englisch).
+- **Allgemein:** Farbthema (automatisch, hell, dunkel), Sprache (Deutsch, Englisch) und
+  **Organisationsart**. Die Organisationsart legt fest, welche Einheitentypen auf welcher Ebene
+  stehen. Das wirkt auf das Farbschema „Ebenen“, die Zeilen im Baum und die Einheiten je Ebene im
+  Bericht:
+
+  | Organisationsart          | Ebenen von oben nach unten                                          |
+  | ------------------------- | ------------------------------------------------------------------- |
+  | Verwaltung, Bund und Land | Leitung, Staatssekretär:innen, Abteilung, Unterabteilung, Referat   |
+  | Verwaltung, Kommune       | Verwaltungsspitze, Dezernat, Amt/Fachbereich, Fachdienst/Sachgebiet |
+  | Unternehmen               | Unternehmensleitung, Bereich/Ressort, Abteilung, Team/Gruppe        |
+  | Bildung                   | Leitung, Fachbereich/Fakultät, Programmbereich/Institut, Team       |
+  | Eigene Organisation       | nur der Aufbau: jede Einheit eine Ebene unter der darüber           |
+
+  Typen, die eine Art nicht kennt, stehen eine Ebene unter ihrer übergeordneten Einheit; Stäbe
+  stehen auf der Ebene ihrer Einheit. Die Einstellung gilt für alle Organigramme Ihres Hauses.
+  Referate je Abteilung zählt der Bericht nur in Bund und Land.
+
 - **Daten & Limits:** Größe und Zahl der Dateien je Upload, Aufbewahrungsfrist und Höchstzahl der
   Stände. Löscht eine kleinere Frist oder Höchstzahl sofort Stände, fragt die App vorher mit der
   Anzahl nach. Betreibt ein Dienstleister das Tool für mehrere Behörden, kann er Obergrenzen

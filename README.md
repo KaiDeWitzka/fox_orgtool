@@ -11,6 +11,8 @@ interaktive, barrierefreie SVG-Karte in der Web-UI, als SVG-Datei und als PDF
 - **Beispieldaten:** `examples/` enthält ausschließlich pseudonymisierte Beispieldaten (Bundesministerium und, seit D-54, eine Beispielstadt)
   (Basis-URI `example.org`). **Originaldaten gehören nie ins Repo** — ein Guard-Test
   (`tests/test_no_real_data.py`) und gitleaks in der CI verhindern das.
+- **Organisationsart:** Verwaltung (Bund, Land, Kommune), Unternehmen, Bildung oder eigene
+  Organisation, je Mandant einstellbar; bestimmt Ebenen, Farben und Kennzahlen.
 - **Barrierefreiheit:** WCAG 2.1 AA / BITV 2.0 — Tastaturbedienung, Fokus-Sichtbarkeit,
   aria-Labels, Kontraste, `prefers-reduced-motion`, Hell/Dunkel-Modus (Schalter in der Seitenleiste).
 - **Datenschutz/Grundschutz:** Daten bleiben lokal im Daten-Volume, gehärtetes

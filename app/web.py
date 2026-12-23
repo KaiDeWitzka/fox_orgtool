@@ -9,7 +9,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import api, api_v1, branding, protokoll
+from . import api, api_v1, branding, orgart, protokoll
 from .auth import auth_middleware
 from .auth import router as auth_router
 from .config import Settings
@@ -79,7 +79,12 @@ def mandant_middleware(mandanten: Mandanten) -> Callable[[Request, _CallNext], A
                     headers={"Retry-After": str(warten)},
                 )
         request.state.mandant = mandant
-        return await call_next(request)
+        # D-116: Organisationsart des Mandanten gilt fuer SVG, PDF, Bericht und API dieser Anfrage
+        token = orgart.setze(mandant.settings.org_art)
+        try:
+            return await call_next(request)
+        finally:
+            orgart.zuruecksetzen(token)
 
     return middleware
 

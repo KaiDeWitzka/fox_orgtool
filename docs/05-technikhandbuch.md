@@ -201,6 +201,7 @@ Alle Einstellungen sind Umgebungsvariablen mit dem Präfix `ORGT_`. Vorlage: `.e
 | `ORGT_BRAND_EXPORT`           | `false`      | Branding-Profil färbt auch SVG und PDF                                             | ja              |
 | `ORGT_PSEUDONYM_VORLAGE`      | `Person {n}` | Ausgabeform der Pseudonyme, `{n}` = laufende Nummer                                | ja              |
 | `ORGT_PSEUDONYM_KLARTEXT_BIS` | `keine`      | Leitungsposten im Klartext bis `leitung`, `sts`, `abteilung` oder `unterabteilung` | ja              |
+| `ORGT_ORG_ART`                | `verwaltung` | Organisationsart: `verwaltung`, `unternehmen`, `bildung` oder `eigene`             | ja              |
 
 **Vorrang:** Was die Verwaltung im Tab **Einstellungen** speichert, steht in der Tabelle
 `settings` der Datenbank und gewinnt beim nächsten Start gegen die Umgebung. Die Umgebung ist
@@ -249,6 +250,27 @@ abarbeiten.
 - **Sitzungscookie:** bei HTTPS mit dem Präfix `__Host-` (nur `Secure`, `Path=/`, ohne `Domain`);
   keine andere Adresse kann es setzen. Hinter einem Proxy deshalb `X-Forwarded-Proto: https`
   weitergeben.
+
+### Organisationsart
+
+Jeder Mandant wählt im Tab **Einstellungen** eine Organisationsart (`org_art`, Standard
+`verwaltung`, Umgebungsvariable `ORGT_ORG_ART` als Vorgabe): `verwaltung`, `unternehmen`,
+`bildung` oder `eigene`. Sie legt fest, welche Einheitentypen auf welcher Ebene stehen
+(`app/orgart.py`, Tabellen in `app/colors.py`). Das gilt für Farbschema „Ebenen“, Zeilen im Baum,
+Kennzahlen je Ebene, SVG, PDF und API v1. Die Middleware setzt die Art je Anfrage aus den
+Einstellungen des Mandanten; Kommandozeile und Aufrufe ohne Anfrage gliedern wie die Verwaltung.
+
+- **Verwaltung:** wie bisher nach Träger, Bund und Land nach GGO, Kommune nach Organisationsmodell
+  (`docs/08-organisationsmodell.md`).
+- **Unternehmen:** Unternehmensleitung (Unternehmen, GmbH, Vorstand, Geschäftsführung …) →
+  Bereich/Ressort → Abteilung → Team/Gruppe.
+- **Bildung:** Leitung (Volkshochschule, Schule, Hochschule, Direktion …) → Fachbereich/Fakultät →
+  Programmbereich/Institut → Team/Lehrstuhl.
+- **Eigene Organisation:** nur der Aufbau, jede Einheit eine Ebene unter der übergeordneten.
+
+Unbekannte Typen stehen eine Ebene unter der übergeordneten Einheit, Stäbe auf der Ebene ihrer
+Einheit. Abteilungs- und Referatszahlen nach GGO liefert der Bericht nur für Bund und Land. Das
+Dateiformat ändert sich nicht.
 
 ### Einzelbetrieb auf Mandanten umstellen
 
