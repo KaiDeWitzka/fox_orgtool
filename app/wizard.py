@@ -38,6 +38,7 @@ _SONDERTYPEN: list[dict[str, str]] = [
     {"type": "Beauftragte", "role": ""},
     {"type": "Beratungsgremium", "role": "Vorsitz"},
     {"type": "Personalrat", "role": "Vorsitz"},
+    {"type": "Betriebsrat", "role": "Vorsitz"},
 ]
 
 # Ebenen je Traeger. "types": erlaubte Bezeichnungen (erste = Vorschlag), "role": vorgeschlagene
@@ -148,6 +149,74 @@ VORLAGEN: dict[str, dict[str, Any]] = {
 }
 
 
+# D-117: Vorlagen je Organisationsart ausserhalb der Verwaltung (kein Traeger, keine Behoerdenstufe).
+# Die Typen passen zu den Ebenen-Tabellen in app/colors.py.
+ART_VORLAGEN: dict[str, dict[str, Any]] = {
+    "unternehmen": {
+        "root_types": ["Unternehmen", "GmbH", "AG", "Konzern"],
+        "root_role": "Geschäftsführung",
+        "authority_levels": False,
+        "levels": [
+            {
+                "id": "bereich",
+                "label": "Bereich",
+                "types": ["Bereich", "Geschäftsbereich", "Ressort"],
+                "role": "Bereichsleitung",
+                "optional": True,
+                "preset": True,
+            },
+            {
+                "id": "abteilung",
+                "label": "Abteilung",
+                "types": ["Abteilung"],
+                "role": "Abteilungsleitung",
+                "optional": False,
+                "preset": True,
+            },
+            {
+                "id": "team",
+                "label": "Team",
+                "types": ["Team", "Gruppe"],
+                "role": "Teamleitung",
+                "optional": True,
+                "preset": True,
+            },
+        ],
+    },
+    "bildung": {
+        "root_types": ["Volkshochschule", "Schule", "Hochschule", "Akademie"],
+        "root_role": "Leitung",
+        "authority_levels": False,
+        "levels": [
+            {
+                "id": "fachbereich",
+                "label": "Fachbereich",
+                "types": ["Fachbereich", "Fakultät"],
+                "role": "Fachbereichsleitung",
+                "optional": False,
+                "preset": True,
+            },
+            {
+                "id": "programmbereich",
+                "label": "Programmbereich",
+                "types": ["Programmbereich", "Institut"],
+                "role": "Programmbereichsleitung",
+                "optional": True,
+                "preset": True,
+            },
+            {
+                "id": "team",
+                "label": "Team",
+                "types": ["Team", "Lehrstuhl"],
+                "role": "Teamleitung",
+                "optional": True,
+                "preset": False,
+            },
+        ],
+    },
+}
+
+
 def vorlagen() -> dict[str, Any]:
     """Vorschlaege fuer die UI: Ebenen je Traeger, Sondertypen, kontrollierte Werte."""
     return {
@@ -155,7 +224,7 @@ def vorlagen() -> dict[str, Any]:
         "authority_levels": list(BEHOERDENSTUFEN),
         "status": list(STATUS_WERTE),
         "special": _SONDERTYPEN,
-        "templates": VORLAGEN,
+        "templates": {**VORLAGEN, **ART_VORLAGEN},
     }
 
 
@@ -223,6 +292,9 @@ def _positions(raw: Any, name: str) -> list[Position]:
 def _org_unit(raw: Any) -> Unit:
     org = raw if isinstance(raw, dict) else {}
     name = _text(org.get("name"), "Name der Organisation", required=True)
+    vorlage = _text(org.get("vorlage"), "Vorlage").lower()
+    if vorlage:
+        return _art_org_unit(org, name, vorlage)
     carrier = _text(org.get("carrier"), "Träger", required=True).lower()
     if carrier not in TRAEGER:
         raise WizardError("Träger muss Bund, Land, Kommune oder mittelbar sein")
@@ -245,6 +317,34 @@ def _org_unit(raw: Any) -> Unit:
         authority_level=level,
         federal_state=_text(org.get("federal_state"), "Bundesland"),
         ags=ags,
+        legal_form=_text(org.get("legal_form"), "Rechtsform"),
+        purpose=_text(org.get("purpose"), "Aufgabe"),
+        contact=contact,
+        address=address,
+        positions=_positions(org.get("positions"), name),
+    )
+
+
+def _art_org_unit(org: dict[str, Any], name: str, vorlage: str) -> Unit:
+    """D-117: Organisation nach einer Vorlage der Organisationsart; Angaben der Verwaltung
+    (Traeger, Behoerdenstufe, Bundesland, Gemeindeschluessel) gibt es dort nicht."""
+    if vorlage not in ART_VORLAGEN:
+        raise WizardError("Vorlage muss Unternehmen oder Bildung sein")
+    for feld, text in (
+        ("carrier", "Träger"),
+        ("authority_level", "Behördenstufe"),
+        ("federal_state", "Bundesland"),
+        ("ags", "Gemeindeschlüssel"),
+    ):
+        if _text(org.get(feld), text):
+            raise WizardError(f"{text} gibt es nur in der Verwaltung")
+    contact, address = _contact(org.get("contact"), name)
+    return Unit(
+        id="org",
+        name=name,
+        alt_name=_text(org.get("alt_name"), "Kürzel der Organisation"),
+        type=_text(org.get("type"), "Art der Organisation") or ART_VORLAGEN[vorlage]["root_types"][0],
+        is_main=True,
         legal_form=_text(org.get("legal_form"), "Rechtsform"),
         purpose=_text(org.get("purpose"), "Aufgabe"),
         contact=contact,

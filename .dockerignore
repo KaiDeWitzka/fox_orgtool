@@ -16,6 +16,8 @@ examples/*
 # D-56: nur die beiden pseudonymen Beispiele fuer "Beispiel ansehen" ins Image
 !examples/organigramm-beispiel.json
 !examples/kommune-beispiel.json
+!examples/unternehmen-beispiel.json
+!examples/vhs-beispiel.json
 *.md
 !README.md
 !LICENSE

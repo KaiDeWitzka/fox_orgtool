@@ -116,6 +116,8 @@
             <p data-i18n="first_steps">Noch kein Organigramm? Ein pseudonymes Beispiel zeigt, was das Werkzeug kann.</p>
             <button type="button" id="example-bund" class="btn" data-i18n="example_bund">Beispiel ansehen: Bundesministerium</button>
             <button type="button" id="example-kommune" class="btn" data-i18n="example_kommune">Beispiel ansehen: Stadt</button>
+            <button type="button" id="example-unternehmen" class="btn" data-i18n="example_unternehmen" hidden>Beispiel ansehen: Unternehmen</button>
+            <button type="button" id="example-vhs" class="btn" data-i18n="example_vhs" hidden>Beispiel ansehen: Volkshochschule</button>
           </div>
           <p class="hint" id="drop-hint" data-i18n="drop_hint">Akzeptiert werden JSON-Exporte und TTL/RDF-Dateien (auch mehrere auf einmal, Drag &amp; Drop möglich).</p>
         </div>
@@ -269,7 +271,7 @@
               <legend id="wiz-legend-1"></legend>
               <label><span data-i18n="wiz_org_name">Name der Organisation (Pflicht)</span> <input type="text" id="wiz-org-name" autocomplete="off" aria-required="true" /></label>
               <label><span data-i18n="wiz_org_alt">Kürzel</span> <input type="text" id="wiz-org-alt" autocomplete="off" /></label>
-              <label><span data-i18n="wiz_carrier">Träger (Pflicht)</span>
+              <label id="wiz-carrier-wrap"><span data-i18n="wiz_carrier">Träger (Pflicht)</span>
                 <select id="wiz-carrier" aria-required="true" aria-describedby="wiz-carrier-hint">
                   <option value="" data-i18n="wiz_choose">Bitte wählen</option>
                   <option value="bund" data-i18n="carrier_bund">Bund</option>

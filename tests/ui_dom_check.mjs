@@ -60,7 +60,7 @@ const makeWin = (url, seite = html) => {
     calls.push({ url: String(url), method: opts.method || "GET", body: opts.body ? opts.body.constructor.name : null });
     const u = String(url);
     const json = (data, status = 200) => ({ ok: status < 300, status, json: async () => data, text: async () => JSON.stringify(data) });
-    if (u.includes("/api/meta")) return json({ name: "fox_orgtool", version: "0.1.0", lang: "de", theme: "auto", role: w.__metaRole || "admin", user: "admin", examples: "bund,kommune", ...(w.__metaMandant ? { mandant: w.__metaMandant } : {}) });
+    if (u.includes("/api/meta")) return json({ name: "fox_orgtool", version: "0.1.0", lang: "de", theme: "auto", role: w.__metaRole || "admin", user: "admin", examples: "bund,kommune,unternehmen,vhs", org_art: w.__metaOrgArt || "verwaltung", ...(w.__metaMandant ? { mandant: w.__metaMandant } : {}) });
     if (u === "/api/documents" && (!opts.method || opts.method === "GET") && w.__docsEmpty) return json({ documents: [] });
     if (u === "/api/documents" && (!opts.method || opts.method === "GET") && w.__docsPdf)
       return json({ documents: [
@@ -84,6 +84,10 @@ const makeWin = (url, seite = html) => {
           { id: "abteilung", label: "Abteilung", types: ["Abteilung"], role: "Abteilungsleitung", optional: false, preset: true },
           { id: "unterabteilung", label: "Unterabteilung", types: ["Unterabteilung", "Gruppe"], role: "Unterabteilungsleitung", optional: true, preset: false },
           { id: "referat", label: "Referat", types: ["Referat"], role: "Referatsleitung", optional: false, preset: true },
+        ] },
+        unternehmen: { root_types: ["Unternehmen", "GmbH"], root_role: "Geschäftsführung", authority_levels: false, levels: [
+          { id: "bereich", label: "Bereich", types: ["Bereich", "Ressort"], role: "Bereichsleitung", optional: true, preset: true },
+          { id: "abteilung", label: "Abteilung", types: ["Abteilung"], role: "Abteilungsleitung", optional: false, preset: true },
         ] } } });
     if (u === "/api/create/check" && opts.method === "POST") {
       w.__wizCheck = opts.body;
@@ -1261,7 +1265,7 @@ const delBtn = [...doc.querySelectorAll("#history-body .btn")].find((b) => b.tex
 delBtn.click();
 await sleep(80);
 check("Nach dem Loeschen: Karte weg, Toolbar gesperrt, Auswahl oben ausgeblendet", doc.querySelector("#viewer").hidden === true && doc.querySelector("#layout-select").disabled === true && doc.querySelector("#docbar").hidden === true);
-check("Leerer Verlauf: Upload gross, Beispiel-Knoepfe sichtbar", !doc.querySelector("#tab-organigramm").classList.contains("has-docs") && doc.querySelector("#first-steps").hidden === false && !doc.querySelector("#example-bund").hidden);
+check("Leerer Verlauf: Upload gross, Beispiel-Knoepfe sichtbar", !doc.querySelector("#tab-organigramm").classList.contains("has-docs") && doc.querySelector("#first-steps").hidden === false && !doc.querySelector("#example-bund").hidden && !doc.querySelector("#example-kommune").hidden && doc.querySelector("#example-unternehmen").hidden);
 w.__docsEmpty = false;
 doc.querySelector("#example-bund").click();
 await sleep(100);
@@ -1558,6 +1562,35 @@ check("Beispiel ansehen laedt das Beispiel und zeigt es", calls.some((c) => c.ur
   d6.querySelector('.tab[data-tab="erstellen"]').click();
   await sleep(150);
   check("GVPL-UI: nach dem ersten Dokument weicht der Hinweis dem Editor", d6.querySelector("#gvpl-readonly").hidden && !d6.querySelector("#gvpl-editor").hidden && d6.querySelector("#gvpl-doc").options.length >= 1);
+}
+
+// D-117 (W70): Organisationsart Unternehmen - Texte, Beispiele und Assistent
+{
+  const wu = makeWin("http://localhost/");
+  wu.__metaOrgArt = "unternehmen";
+  wu.document.dispatchEvent(new wu.Event("DOMContentLoaded", { bubbles: true }));
+  await sleep(150);
+  const du = wu.document;
+  const sichtbar = ["bund", "kommune", "unternehmen", "vhs"].filter((n) => !du.querySelector("#example-" + n).hidden);
+  check("Organisationsart Unternehmen: nur das Beispiel Unternehmen", sichtbar.join() === "unternehmen");
+  check("Organisationsart Unternehmen: Texte ohne Behörde", du.querySelector('[data-i18n="protokoll_hint"]').textContent.includes("Ihrem Unternehmen") && !du.body.textContent.includes("Ihrer Behörde") && du.querySelector('#create-mode-gvpl').textContent === "Aufgabenverteilung");
+  du.querySelector('.tab[data-tab="erstellen"]').click();
+  await sleep(20);
+  du.querySelector("#create-mode-wiz").click();
+  await sleep(80);
+  check("Organisationsart Unternehmen: Assistent ohne Träger und Behördenstufe, Rechtsform da, Art vorbelegt", du.querySelector("#wiz-carrier-wrap").hidden && du.querySelector("#wiz-carrier-hint").hidden && du.querySelector("#wiz-level-wrap").hidden && !du.querySelector("#wiz-legal-wrap").hidden && du.querySelector("#wiz-org-type").value === "Unternehmen");
+  const setU = (sel, v) => { const el = du.querySelector(sel); el.value = v; el.dispatchEvent(new wu.Event("input", { bubbles: true })); };
+  setU("#wiz-org-name", "Beispiel GmbH");
+  du.querySelector("#wiz-next").click();
+  await sleep(60);
+  check("Organisationsart Unternehmen: Schritt 2 mit den Ebenen der Vorlage, Vorlage im Payload", !!du.querySelector("#wiz-lv-bereich") && du.querySelector("#wiz-lv-abteilung").disabled && JSON.parse(wu.__wizCheck || "{}").org.vorlage === "unternehmen" && JSON.parse(wu.__wizCheck).org.carrier === "");
+}
+{
+  // Texte je Art: jede Art hat dieselben Schluessel auf Deutsch und Englisch, und alle gibt es in der Verwaltung
+  const wp = makeWin("http://localhost/");
+  const [arten, de] = wp.eval(i18nJs + "\n;[I18N_ART, I18N.de]");
+  const ok = Object.entries(arten).every(([, v]) => Object.keys(v.de).sort().join() === Object.keys(v.en).sort().join() && Object.keys(v.de).every((k) => k in de));
+  check("Texte je Organisationsart: Parität de/en, nur bekannte Schlüssel", ok && Object.keys(arten).sort().join() === "bildung,eigene,unternehmen");
 }
 
 // D-113: Mandantenbetrieb - Kennung unter "Abmelden", als Text (kein Markup), sonst ausgeblendet

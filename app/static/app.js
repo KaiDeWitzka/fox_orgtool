@@ -246,11 +246,16 @@
     $("#docbar").hidden = !has;
     $("#tab-organigramm").classList.toggle("has-docs", has);
     // Einstieg (Beispiele) bleibt erreichbar, solange kein Dokument ausgewaehlt ist (Kai)
-    $("#first-steps").hidden = !!state.current || !state.examples.length;
-    for (const name of ["bund", "kommune"]) {
+    // D-117: Beispiele passend zur Organisationsart; bei der eigenen Organisation alle
+    const passend = WIZ_BEISPIELE[aktiveOrgArt()] || WIZ_BEISPIELE.verwaltung;
+    let sichtbar = 0;
+    for (const name of ["bund", "kommune", "unternehmen", "vhs"]) {
       const b = $("#example-" + name);
-      if (b) b.hidden = !state.examples.includes(name);
+      const zeigen = state.examples.includes(name) && passend.includes(name);
+      if (b) b.hidden = !zeigen;
+      if (zeigen) sichtbar++;
     }
+    $("#first-steps").hidden = !!state.current || !sichtbar;
   }
 
   // Organigramm fuer alle Tabs wechseln; der offene Tab zeigt sofort den neuen Stand
@@ -2303,6 +2308,15 @@
   }
   const WIZ_MATRIX_STEP = 5; // Position des Rasters, wenn es eine Matrix gibt
   const WIZ_OTHER = "Sonstige Organisationseinheit";
+  // D-117: Organisationsart der Anmeldung (/api/meta; nach dem Speichern in den Einstellungen neu)
+  const aktiveOrgArt = () => window.__orgtool_org_art || "verwaltung";
+  // D-117: welche Beispiele "Beispiel ansehen" je Organisationsart anbietet
+  const WIZ_BEISPIELE = {
+    verwaltung: ["bund", "kommune"],
+    unternehmen: ["unternehmen"],
+    bildung: ["vhs"],
+    eigene: ["bund", "kommune", "unternehmen", "vhs"],
+  };
   const WIZ_EXTRA_ROLES = ["Ständige:r Vertreter:in", "Persönliche:r Referent:in", "Sekretär:in", "Sachbearbeitung"];
 
   function wizNew() {
@@ -2310,7 +2324,7 @@
       step: 1,
       max: 1,
       seq: 0,
-      org: { name: "", alt_name: "", carrier: "", type: "", authority_level: "", federal_state: "", ags: "", legal_form: "", contact: {}, positions: [] },
+      org: { name: "", alt_name: "", carrier: "", vorlage: "", type: "", authority_level: "", federal_state: "", ags: "", legal_form: "", contact: {}, positions: [] },
       title: "",
       titleTouched: false,
       version: new Date().toISOString().slice(0, 10),
@@ -2375,12 +2389,39 @@
       }
     }
     $("#wiz-form").hidden = false;
+    wizApplyArt(); // D-117: Vorlage der Organisationsart, bevor Schritt 1 gezeichnet wird
     renderWizard();
   }
 
+  // D-117: ausserhalb der Verwaltung gibt die Organisationsart die Vorlage vor, ein Traeger entfaellt
+  function wizArtVorlage() {
+    const art = aktiveOrgArt();
+    return art !== "verwaltung" && state.vorlagen && state.vorlagen.templates[art] ? art : "";
+  }
+
   function wizTpl() {
-    const c = state.wiz.org.carrier;
+    const c = state.wiz.org.vorlage || state.wiz.org.carrier;
     return state.vorlagen && c ? state.vorlagen.templates[c] : null;
+  }
+
+  // Organisationsart auf den Assistenten anwenden (Start, Zuruecksetzen, Wechsel in den Einstellungen)
+  function wizApplyArt() {
+    if (!state.wiz || !state.vorlagen) return;
+    const org = state.wiz.org;
+    const neu = wizArtVorlage();
+    if ((org.vorlage || "") === neu) return;
+    const prev = wizTpl();
+    org.vorlage = neu;
+    if (neu) {
+      org.carrier = "";
+      org.authority_level = "";
+      org.federal_state = "";
+      org.ags = "";
+    }
+    const tpl = wizTpl();
+    if (!org.type || (prev && prev.root_types.includes(org.type))) org.type = tpl ? tpl.root_types[0] : "";
+    wizInitLevels();
+    if ($("#wiz-org-name")) renderWizOrg();
   }
 
   function wizInitLevels() {
@@ -2546,10 +2587,13 @@
   function renderWizOrgVisibility() {
     const c = state.wiz.org.carrier;
     const tpl = wizTpl();
+    const art = !!state.wiz.org.vorlage; // D-117: Unternehmen, Bildung: kein Traeger, keine Behoerdenstufe
+    $("#wiz-carrier-wrap").hidden = art;
+    $("#wiz-carrier-hint").hidden = art;
     $("#wiz-level-wrap").hidden = !(tpl && tpl.authority_levels);
     $("#wiz-state-wrap").hidden = !(c === "land" || c === "kommune");
     $("#wiz-ags-wrap").hidden = c !== "kommune";
-    $("#wiz-legal-wrap").hidden = c !== "mittelbar";
+    $("#wiz-legal-wrap").hidden = !(c === "mittelbar" || art);
     const dl = $("#wiz-root-types");
     dl.replaceChildren();
     for (const ty of tpl ? tpl.root_types : []) dl.appendChild(mk("option", { value: ty }));
@@ -2719,7 +2763,7 @@
       if (!org.type || (prev && prev.root_types.includes(org.type))) org.type = tpl ? tpl.root_types[0] : "";
       if (!(tpl && tpl.authority_levels)) org.authority_level = "";
       if (org.carrier !== "kommune") org.ags = "";
-      if (org.carrier !== "mittelbar") org.legal_form = "";
+      if (org.carrier !== "mittelbar" && !org.vorlage) org.legal_form = "";
       if (!(org.carrier === "land" || org.carrier === "kommune")) org.federal_state = "";
       wizInitLevels();
       renderWizOrg();
@@ -2978,7 +3022,7 @@
     const errs = [];
     if (step === 1) {
       if (!w.org.name.trim()) errs.push([t("wiz_err_name"), "wiz-org-name"]);
-      if (!w.org.carrier) errs.push([t("wiz_err_carrier"), "wiz-carrier"]);
+      if (!w.org.carrier && !w.org.vorlage) errs.push([t("wiz_err_carrier"), "wiz-carrier"]);
       if (w.org.ags && !/^(\d{8}|\d{12})$/.test(w.org.ags)) errs.push([t("wiz_err_ags"), "wiz-ags"]);
     }
     if (step === 3) {
@@ -3618,6 +3662,7 @@
       return;
     }
     state.wiz = wizNew();
+    wizApplyArt();
     btn.textContent = t("wiz_reset");
     status.textContent = t("wiz_reset_done");
     wizShowErrors([]);
@@ -3979,6 +4024,10 @@
       // D-116: andere Organisationsart = andere Ebenen; Karte des offenen Organigramms neu zeichnen
       if (body.org_art && body.org_art !== state.orgArt) {
         state.orgArt = body.org_art;
+        window.__orgtool_org_art = body.org_art; // D-117: Texte, Assistent und Beispiele folgen sofort
+        applyI18n();
+        fillCurrentDoc();
+        wizApplyArt();
         if (state.current) renderSvg().catch(() => {});
       }
       // Branding-Schalter (D-69): Karte neu einfaerben, Export-Links anpassen
@@ -4687,6 +4736,7 @@
       const meta = await apiJson("/api/meta");
       window.__orgtool_meta_lang = meta.lang; // Server-Default Sprache (Einstellungen-Tab, D-38)
       window.__orgtool_meta_theme = meta.theme; // Server-Default Theme
+      window.__orgtool_org_art = meta.org_art || "verwaltung"; // D-117: Texte je Organisationsart (i18n.js)
       $("#brand-ver").textContent = `v${meta.version}`;
       document.title = `fox_orgtool v${meta.version}`; // mit Profil: applyBrandShell setzt den Namen
       state.role = meta.role || null; // UC7: Rolle aus der Auth-Middleware (null = Auth aus)
@@ -4740,7 +4790,7 @@
       selectCurrent(ev.target.value).catch(() => {});
     });
     $("#docbar-clear").addEventListener("click", clearSelection);
-    for (const name of ["bund", "kommune"]) {
+    for (const name of ["bund", "kommune", "unternehmen", "vhs"]) {
       const b = $("#example-" + name);
       if (b) b.addEventListener("click", () => loadExample(name));
     }

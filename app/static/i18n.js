@@ -301,6 +301,8 @@ const I18N = {
     first_steps: "Noch kein Organigramm? Ein pseudonymes Beispiel zeigt, was das Werkzeug kann.",
     example_bund: "Beispiel ansehen: Bundesministerium",
     example_kommune: "Beispiel ansehen: Stadt",
+    example_unternehmen: "Beispiel ansehen: Unternehmen",
+    example_vhs: "Beispiel ansehen: Volkshochschule",
     map_more: "Die Karte geht {dirs} weiter. Mit der Maus ziehen oder in der Karte die Pfeiltasten nutzen; 0 passt sie wieder ein.",
     dir_left: "links",
     dir_right: "rechts",
@@ -597,10 +599,10 @@ const I18N = {
     st_og_documents: "höchstens {n} Organigramme im Verlauf",
     login_oder: "oder",
     login_dienst_btn: "Mit {name} anmelden",
-    login_nur_dienst: "Bitte melden Sie sich über den Anmeldedienst Ihrer Behörde an.",
-    login_dienst_dienst: "Die Anmeldung über den Anmeldedienst ist fehlgeschlagen. Bitte versuchen Sie es erneut oder wenden Sie sich an Ihre Verwaltung.",
+    login_nur_dienst: "Bitte melden Sie sich über den Anmeldedienst Ihrer Organisation an.",
+    login_dienst_dienst: "Die Anmeldung über den Anmeldedienst ist fehlgeschlagen. Bitte versuchen Sie es erneut oder wenden Sie sich an die Administration.",
     login_dienst_state: "Die Anmeldung ist abgelaufen oder wurde in einem anderen Fenster begonnen. Bitte erneut anmelden.",
-    login_dienst_rolle: "Sie sind beim Anmeldedienst angemeldet, haben aber keinen Zugang zu diesem Werkzeug. Bitte wenden Sie sich an Ihre Verwaltung.",
+    login_dienst_rolle: "Sie sind beim Anmeldedienst angemeldet, haben aber keinen Zugang zu diesem Werkzeug. Bitte wenden Sie sich an die Administration.",
     login_dienst_abgelehnt: "Der Anmeldedienst hat die Anmeldung abgelehnt.",
     login_dienst_gesperrt: "Zu viele Fehlversuche – bitte später erneut versuchen",
     st_g_dienst: "Anmeldedienst",
@@ -965,6 +967,8 @@ const I18N = {
     first_steps: "No org chart yet? A pseudonymous example shows what the tool can do.",
     example_bund: "View example: federal ministry",
     example_kommune: "View example: town",
+    example_unternehmen: "View example: company",
+    example_vhs: "View example: adult education centre",
     map_more: "The map continues {dirs}. Drag with the mouse or use the arrow keys in the map; 0 fits it again.",
     dir_left: "to the left",
     dir_right: "to the right",
@@ -1260,10 +1264,10 @@ const I18N = {
     st_og_documents: "at most {n} organisation charts in the history",
     login_oder: "or",
     login_dienst_btn: "Sign in with {name}",
-    login_nur_dienst: "Please sign in via your authority's sign-in service.",
-    login_dienst_dienst: "Signing in via the sign-in service failed. Please try again or contact your administration.",
+    login_nur_dienst: "Please sign in via your organisation's sign-in service.",
+    login_dienst_dienst: "Signing in via the sign-in service failed. Please try again or contact your administrators.",
     login_dienst_state: "The sign-in expired or was started in another window. Please sign in again.",
-    login_dienst_rolle: "You are signed in at the sign-in service but have no access to this tool. Please contact your administration.",
+    login_dienst_rolle: "You are signed in at the sign-in service but have no access to this tool. Please contact your administrators.",
     login_dienst_abgelehnt: "The sign-in service rejected the sign-in.",
     login_dienst_gesperrt: "Too many failed attempts – please try again later",
     st_g_dienst: "Sign-in service",
@@ -1343,9 +1347,88 @@ function currentLang() {
   return LANGS.includes(lang) ? lang : "de";
 }
 
+// D-117: Texte je Organisationsart. Ohne Eintrag gilt der Text der Verwaltung oben. Die Art kommt
+// nach der Anmeldung aus /api/meta (window.__orgtool_org_art); die Anmeldeseite ist neutral formuliert.
+const _GVPL_DE = {
+  gvpl_h: "Aufgabenverteilung",
+  gvpl_ro_role: "Die Aufgabenverteilung können nur Bearbeiter und Admins ändern.",
+  gvpl_dirty_other: "In der Aufgabenverteilung eines anderen Organigramms gibt es ungespeicherte Änderungen. Bitte zuerst speichern oder verwerfen.",
+  detail_tasks: "Aufgaben (Aufgabenverteilung)",
+};
+const _GVPL_EN = {
+  gvpl_h: "Allocation of tasks",
+  gvpl_ro_role: "Only editors and admins can change the allocation of tasks.",
+  gvpl_dirty_other: "The allocation of tasks of another org chart has unsaved changes. Please save or discard them first.",
+  detail_tasks: "Tasks (allocation of tasks)",
+};
+const I18N_ART = {
+  unternehmen: {
+    de: Object.assign({}, _GVPL_DE, {
+      protokoll_hint: "Anmeldungen und Änderungen in Ihrem Unternehmen, mit Benutzer, Zeit und Adresse; keine Inhalte. Nur Administratoren sehen es.",
+      dienst_hint: "Anmeldung über den Anmeldedienst Ihres Unternehmens (OpenID Connect, OAuth 2.0 oder SAML 2.0). Die Rolle ergibt sich aus den Gruppen. Lokale Konten bleiben als Notfallzugang.",
+      ldap_hint: "Anmeldung im normalen Anmeldeformular mit dem Konto aus dem Verzeichnis Ihres Unternehmens. Gilt, wenn kein lokales Konto passt. Nur verschlüsselt (LDAPS oder StartTLS).",
+      pk_leitung: "Unternehmensleitung (Vorstand, Geschäftsführung)",
+      pk_sts: "bis Bereichs- bzw. Ressortleitung",
+      pk_abteilung: "bis Abteilungsleitung",
+      pk_unterabteilung: "bis Team- bzw. Gruppenleitung",
+    }),
+    en: Object.assign({}, _GVPL_EN, {
+      protokoll_hint: "Sign-ins and changes in your company, with user, time and address; no content. Only administrators see it.",
+      dienst_hint: "Sign-in via your company's sign-in service (OpenID Connect, OAuth 2.0 or SAML 2.0). The role follows from the groups. Local accounts remain as emergency access.",
+      ldap_hint: "Sign-in in the normal sign-in form with the account from your company's directory. Applies when no local account matches. Encrypted only (LDAPS or StartTLS).",
+      pk_leitung: "Management (executive board, managing directors)",
+      pk_sts: "down to head of division or business unit",
+      pk_abteilung: "down to head of department",
+      pk_unterabteilung: "down to team or group lead",
+    }),
+  },
+  bildung: {
+    de: Object.assign({}, _GVPL_DE, {
+      protokoll_hint: "Anmeldungen und Änderungen in Ihrer Einrichtung, mit Benutzer, Zeit und Adresse; keine Inhalte. Nur Administratoren sehen es.",
+      dienst_hint: "Anmeldung über den Anmeldedienst Ihrer Einrichtung (OpenID Connect, OAuth 2.0 oder SAML 2.0). Die Rolle ergibt sich aus den Gruppen. Lokale Konten bleiben als Notfallzugang.",
+      ldap_hint: "Anmeldung im normalen Anmeldeformular mit dem Konto aus dem Verzeichnis Ihrer Einrichtung. Gilt, wenn kein lokales Konto passt. Nur verschlüsselt (LDAPS oder StartTLS).",
+      pk_leitung: "Leitung (Direktion, Rektorat, Schulleitung)",
+      pk_sts: "bis Fachbereichs- bzw. Fakultätsleitung",
+      pk_abteilung: "bis Programmbereichs- bzw. Institutsleitung",
+      pk_unterabteilung: "bis Teamleitung",
+    }),
+    en: Object.assign({}, _GVPL_EN, {
+      protokoll_hint: "Sign-ins and changes in your institution, with user, time and address; no content. Only administrators see it.",
+      dienst_hint: "Sign-in via your institution's sign-in service (OpenID Connect, OAuth 2.0 or SAML 2.0). The role follows from the groups. Local accounts remain as emergency access.",
+      ldap_hint: "Sign-in in the normal sign-in form with the account from your institution's directory. Applies when no local account matches. Encrypted only (LDAPS or StartTLS).",
+      pk_leitung: "Head (directorate, rectorate, head of school)",
+      pk_sts: "down to head of faculty or department",
+      pk_abteilung: "down to head of programme area or institute",
+      pk_unterabteilung: "down to team lead",
+    }),
+  },
+  eigene: {
+    de: Object.assign({}, _GVPL_DE, {
+      protokoll_hint: "Anmeldungen und Änderungen in Ihrer Organisation, mit Benutzer, Zeit und Adresse; keine Inhalte. Nur Administratoren sehen es.",
+      dienst_hint: "Anmeldung über den Anmeldedienst Ihrer Organisation (OpenID Connect, OAuth 2.0 oder SAML 2.0). Die Rolle ergibt sich aus den Gruppen. Lokale Konten bleiben als Notfallzugang.",
+      ldap_hint: "Anmeldung im normalen Anmeldeformular mit dem Konto aus dem Verzeichnis Ihrer Organisation. Gilt, wenn kein lokales Konto passt. Nur verschlüsselt (LDAPS oder StartTLS).",
+      pk_leitung: "Leitung",
+      pk_sts: "bis zur Leitung der Ebene 1",
+      pk_abteilung: "bis zur Leitung der Ebene 2",
+      pk_unterabteilung: "bis zur Leitung der Ebene 3",
+    }),
+    en: Object.assign({}, _GVPL_EN, {
+      protokoll_hint: "Sign-ins and changes in your organisation, with user, time and address; no content. Only administrators see it.",
+      dienst_hint: "Sign-in via your organisation's sign-in service (OpenID Connect, OAuth 2.0 or SAML 2.0). The role follows from the groups. Local accounts remain as emergency access.",
+      ldap_hint: "Sign-in in the normal sign-in form with the account from your organisation's directory. Applies when no local account matches. Encrypted only (LDAPS or StartTLS).",
+      pk_leitung: "Head",
+      pk_sts: "down to the head of level 1",
+      pk_abteilung: "down to the head of level 2",
+      pk_unterabteilung: "down to the head of level 3",
+    }),
+  },
+};
+
 function t(key) {
   const lang = currentLang();
-  return (I18N[lang] && I18N[lang][key]) || I18N.de[key] || key;
+  const art = I18N_ART[window.__orgtool_org_art];
+  const eigen = art && art[lang] && art[lang][key];
+  return eigen || (I18N[lang] && I18N[lang][key]) || I18N.de[key] || key;
 }
 
 // codeql[js/unused-local-variable]: applyI18n wird von app.js als klassisches Script im globalen Scope aufgerufen

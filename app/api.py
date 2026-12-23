@@ -221,6 +221,7 @@ def meta(request: Request) -> dict[str, str]:
     settings = get_settings(request)
     out["lang"] = settings.lang  # Server-Default fuer die UI (Einstellungen-Tab, D-38)
     out["theme"] = settings.theme
+    out["org_art"] = settings.org_art  # D-117: Texte, Assistent und Beispiele je Organisationsart
     out["examples"] = ",".join(available_examples())  # "Beispiel ansehen" nur, wenn im Image
     role = getattr(request.state, "role", None)  # von der Auth-Middleware gesetzt (W8)
     if role:
@@ -735,7 +736,12 @@ def _store(request: Request, settings: Settings, name: str, raw: bytes, doc: Org
 # Pseudonyme Beispiele aus dem Repo (example.org, D-3/D-46) fuer den ersten Aufruf ("Beispiel
 # ansehen"). Feste Liste: der Name aus der URL wird nie als Pfad verwendet.
 EXAMPLES_DIR = Path(__file__).resolve().parent.parent / "examples"
-EXAMPLES = {"bund": "organigramm-beispiel.json", "kommune": "kommune-beispiel.json"}
+EXAMPLES = {
+    "bund": "organigramm-beispiel.json",
+    "kommune": "kommune-beispiel.json",
+    "unternehmen": "unternehmen-beispiel.json",  # D-117
+    "vhs": "vhs-beispiel.json",
+}
 
 
 def available_examples() -> list[str]:

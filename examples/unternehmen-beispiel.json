@@ -1,0 +1,372 @@
+{
+  "export": {
+    "saveExport": "export",
+    "includeLogo": false,
+    "exportType": "json",
+    "excludePersonalData": true,
+    "rdfType": "json-ld",
+    "baseUri": "",
+    "pdfType": "print",
+    "filename": "unternehmen"
+  },
+  "document": {
+    "paperSize": "A3",
+    "paperOrientation": "landscape",
+    "uri": {
+      "sameAsUris": [],
+      "uri": "https://example.org/unternehmen/organigramm"
+    },
+    "title": "Beispiel GmbH – Organigramm",
+    "version": "2026-12-23",
+    "creator": "",
+    "logo": "",
+    "note": "Pseudonymes Beispiel (D-117), kein echtes Unternehmen"
+  },
+  "organisations": [
+    {
+      "id": "firma",
+      "type": "Unternehmen",
+      "name": "Beispiel GmbH",
+      "altName": "BG",
+      "uri": {
+        "sameAsUris": [],
+        "uri": "https://example.org/unternehmen/firma"
+      },
+      "positions": [
+        {
+          "uri": {
+            "uri": "https://example.org/unternehmen/position-firma"
+          },
+          "person": {},
+          "positionType": "Geschäftsführung"
+        }
+      ],
+      "departments": [],
+      "organisations": [
+        {
+          "id": "recht",
+          "type": "Stabsstelle",
+          "name": "Stabsstelle Recht und Datenschutz",
+          "altName": "SR",
+          "uri": {
+            "sameAsUris": [],
+            "uri": "https://example.org/unternehmen/recht"
+          },
+          "positions": [
+            {
+              "uri": {
+                "uri": "https://example.org/unternehmen/position-recht"
+              },
+              "person": {},
+              "positionType": "Leitung"
+            }
+          ],
+          "departments": [],
+          "organisations": []
+        },
+        {
+          "id": "technik",
+          "type": "Geschäftsbereich",
+          "name": "Geschäftsbereich Technik",
+          "altName": "T",
+          "uri": {
+            "sameAsUris": [],
+            "uri": "https://example.org/unternehmen/technik"
+          },
+          "positions": [
+            {
+              "uri": {
+                "uri": "https://example.org/unternehmen/position-technik"
+              },
+              "person": {},
+              "positionType": "Bereichsleitung"
+            }
+          ],
+          "departments": [],
+          "organisations": [
+            {
+              "id": "entwicklung",
+              "type": "Abteilung",
+              "name": "Abteilung Entwicklung",
+              "altName": "T1",
+              "uri": {
+                "sameAsUris": [],
+                "uri": "https://example.org/unternehmen/entwicklung"
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/unternehmen/position-entwicklung"
+                  },
+                  "person": {},
+                  "positionType": "Abteilungsleitung"
+                }
+              ],
+              "departments": [],
+              "organisations": [
+                {
+                  "id": "web",
+                  "type": "Team",
+                  "name": "Team Web",
+                  "altName": "T1.1",
+                  "uri": {
+                    "sameAsUris": [],
+                    "uri": "https://example.org/unternehmen/web"
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/unternehmen/position-web"
+                      },
+                      "person": {},
+                      "positionType": "Teamleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": []
+                },
+                {
+                  "id": "app",
+                  "type": "Team",
+                  "name": "Team App",
+                  "altName": "T1.2",
+                  "uri": {
+                    "sameAsUris": [],
+                    "uri": "https://example.org/unternehmen/app"
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/unternehmen/position-app"
+                      },
+                      "person": {},
+                      "positionType": "Teamleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": []
+                }
+              ]
+            },
+            {
+              "id": "betrieb",
+              "type": "Abteilung",
+              "name": "Abteilung Betrieb",
+              "altName": "T2",
+              "uri": {
+                "sameAsUris": [],
+                "uri": "https://example.org/unternehmen/betrieb"
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/unternehmen/position-betrieb"
+                  },
+                  "person": {},
+                  "positionType": "Abteilungsleitung"
+                }
+              ],
+              "departments": [],
+              "organisations": [
+                {
+                  "id": "support",
+                  "type": "Team",
+                  "name": "Team Support",
+                  "altName": "T2.1",
+                  "uri": {
+                    "sameAsUris": [],
+                    "uri": "https://example.org/unternehmen/support"
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/unternehmen/position-support"
+                      },
+                      "person": {},
+                      "positionType": "Teamleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vertrieb",
+          "type": "Geschäftsbereich",
+          "name": "Geschäftsbereich Vertrieb",
+          "altName": "V",
+          "uri": {
+            "sameAsUris": [],
+            "uri": "https://example.org/unternehmen/vertrieb"
+          },
+          "positions": [
+            {
+              "uri": {
+                "uri": "https://example.org/unternehmen/position-vertrieb"
+              },
+              "person": {},
+              "positionType": "Bereichsleitung"
+            }
+          ],
+          "departments": [],
+          "organisations": [
+            {
+              "id": "inland",
+              "type": "Abteilung",
+              "name": "Abteilung Vertrieb Inland",
+              "altName": "V1",
+              "uri": {
+                "sameAsUris": [],
+                "uri": "https://example.org/unternehmen/inland"
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/unternehmen/position-inland"
+                  },
+                  "person": {},
+                  "positionType": "Abteilungsleitung"
+                }
+              ],
+              "departments": [],
+              "organisations": [
+                {
+                  "id": "key",
+                  "type": "Team",
+                  "name": "Team Großkunden",
+                  "altName": "V1.1",
+                  "uri": {
+                    "sameAsUris": [],
+                    "uri": "https://example.org/unternehmen/key"
+                  },
+                  "positions": [
+                    {
+                      "uri": {
+                        "uri": "https://example.org/unternehmen/position-key"
+                      },
+                      "person": {},
+                      "positionType": "Teamleitung"
+                    }
+                  ],
+                  "departments": [],
+                  "organisations": []
+                }
+              ]
+            },
+            {
+              "id": "marketing",
+              "type": "Abteilung",
+              "name": "Abteilung Marketing",
+              "altName": "V2",
+              "uri": {
+                "sameAsUris": [],
+                "uri": "https://example.org/unternehmen/marketing"
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/unternehmen/position-marketing"
+                  },
+                  "person": {},
+                  "positionType": "Abteilungsleitung"
+                }
+              ],
+              "departments": [],
+              "organisations": []
+            }
+          ]
+        },
+        {
+          "id": "verwaltung",
+          "type": "Geschäftsbereich",
+          "name": "Geschäftsbereich Finanzen und Personal",
+          "altName": "F",
+          "uri": {
+            "sameAsUris": [],
+            "uri": "https://example.org/unternehmen/verwaltung"
+          },
+          "positions": [
+            {
+              "uri": {
+                "uri": "https://example.org/unternehmen/position-verwaltung"
+              },
+              "person": {},
+              "positionType": "Bereichsleitung"
+            }
+          ],
+          "departments": [],
+          "organisations": [
+            {
+              "id": "finanzen",
+              "type": "Abteilung",
+              "name": "Abteilung Finanzen",
+              "altName": "F1",
+              "uri": {
+                "sameAsUris": [],
+                "uri": "https://example.org/unternehmen/finanzen"
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/unternehmen/position-finanzen"
+                  },
+                  "person": {},
+                  "positionType": "Abteilungsleitung"
+                }
+              ],
+              "departments": [],
+              "organisations": []
+            },
+            {
+              "id": "personal",
+              "type": "Abteilung",
+              "name": "Abteilung Personal",
+              "altName": "F2",
+              "uri": {
+                "sameAsUris": [],
+                "uri": "https://example.org/unternehmen/personal"
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/unternehmen/position-personal"
+                  },
+                  "person": {},
+                  "positionType": "Abteilungsleitung"
+                }
+              ],
+              "departments": [],
+              "organisations": []
+            }
+          ]
+        }
+      ],
+      "isMainOrganisation": true
+    },
+    {
+      "id": "betriebsrat",
+      "type": "Betriebsrat",
+      "name": "Betriebsrat",
+      "altName": "BR",
+      "uri": {
+        "sameAsUris": [],
+        "uri": "https://example.org/unternehmen/betriebsrat"
+      },
+      "positions": [
+        {
+          "uri": {
+            "uri": "https://example.org/unternehmen/position-betriebsrat"
+          },
+          "person": {},
+          "positionType": "Vorsitz"
+        }
+      ],
+      "departments": [],
+      "organisations": []
+    }
+  ],
+  "relations": []
+}

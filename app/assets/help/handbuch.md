@@ -28,8 +28,9 @@ Ein paar Begriffe kommen immer wieder vor:
 1. Öffnen Sie die Adresse, die Ihnen die Technik genannt hat, und melden Sie sich mit Ihrer
    Kennung an. Pro Kennung gilt eine Sitzung: Melden Sie sich an einem zweiten Gerät an, endet
    die Sitzung am ersten.
-2. Ist der Verlauf noch leer, bietet die Startseite **Beispiel ansehen** an: ein fiktives
-   Bundesministerium oder eine Beispielstadt. Ein Beispiel landet wie ein eigener Upload als
+2. Ist der Verlauf noch leer, bietet die Startseite **Beispiel ansehen** an, passend zur
+   Organisationsart (Abschnitt 17): ein fiktives Bundesministerium oder eine Beispielstadt, ein
+   Unternehmen oder eine Volkshochschule. Ein Beispiel landet wie ein eigener Upload als
    Entwurf im Verlauf und lässt sich wieder löschen.
 3. Eigene Dateien laden Sie über **+ Hochladen** oder per Ziehen ins Fenster (Abschnitt 4).
 4. Die Karte öffnet sich sofort. Klicken Sie auf eine Einheit, um ihre Details zu sehen.
@@ -316,7 +317,9 @@ Geschäftsverteilungsplan.
 ![Der Assistent im ersten Schritt mit den Feldern Name, Kürzel und Träger der Organisation](screenshots/assistent.de.png)
 
 1. **Organisation:** Name und Träger (Bund, Land, Kommune, mittelbare Verwaltung), je nach Träger
-   weitere Angaben. Ist die Organisation eine Matrix (Abschnitt 9), hier **Matrix-Organisation**
+   weitere Angaben. Bei der Organisationsart Unternehmen oder Bildung (Abschnitt 17) gibt es keinen
+   Träger und keine Behördenstufe; die Ebenen kommen aus der Vorlage der Art (etwa Bereich,
+   Abteilung, Team), dazu optional die Rechtsform. Ist die Organisation eine Matrix (Abschnitt 9), hier **Matrix-Organisation**
    anhaken.
 2. **Ebenen:** welche Ebenen es unter der Leitung gibt; der Assistent schlägt die üblichen vor.
 3. **Einheiten:** mit **+ Untereinheit** aufbauen, dazu Stäbe, Projektgruppen, Gremien.
@@ -353,7 +356,7 @@ Amtsbezeichnung.
 
 ### Geschäftsverteilungsplan bearbeiten
 
-Unter **Geschäftsverteilungsplan** legen Sie die Aufgaben der Einheiten an und ändern sie. Am
+Unter **Geschäftsverteilungsplan** (außerhalb der Verwaltung **Aufgabenverteilung**) legen Sie die Aufgaben der Einheiten an und ändern sie. Am
 schnellsten geht es aus der Detailansicht einer Einheit mit **Aufgaben bearbeiten** (bzw.
 **Aufgaben anlegen**, wenn sie noch keine hat): Das Werkzeug öffnet diesen Bereich mit der Einheit.
 
@@ -440,7 +443,10 @@ Die **Einstellungen** darf nur die Verwaltung ändern. **Speichern** übernimmt 
   | Eigene Organisation       | nur der Aufbau: jede Einheit eine Ebene unter der darüber           |
 
   Typen, die eine Art nicht kennt, stehen eine Ebene unter ihrer übergeordneten Einheit; Stäbe
-  stehen auf der Ebene ihrer Einheit. Die Einstellung gilt für alle Organigramme Ihres Hauses.
+  stehen auf der Ebene ihrer Einheit. Außerhalb der Verwaltung sprechen die Texte von Ihrem
+  Unternehmen, Ihrer Einrichtung oder Ihrer Organisation statt von der Behörde, der Assistent fragt
+  keinen Träger ab, die Beispiele passen zur Art, und der Bericht meldet weder einen fehlenden Träger
+  noch die Typen der Art als unbekannt. Die Einstellung gilt für alle Organigramme Ihres Hauses.
   Referate je Abteilung zählt der Bericht nur in Bund und Land.
 
 - **Daten & Limits:** Größe und Zahl der Dateien je Upload, Aufbewahrungsfrist und Höchstzahl der
