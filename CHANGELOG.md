@@ -4,6 +4,8 @@
 
 ### Neu
 
+- Feste ID und Anzeigename je Mandant (W68, D-115): Die Kennung bleibt die feste ID (Ordner, Sicherung, Protokoll, Befehle); ohne Vorgabe vergibt `mandant anlegen --name "…"` eine UUID. Der Anzeigename darf Großbuchstaben, Leerzeichen und Umlaute haben und steht unter „Abmelden“ und in `mandant liste`. Nach einer Wahl ändert `mandant umbenennen <id> --name "…"` nur den Namen, ohne Daten zu verschieben. Auch `uebernehmen` nimmt `--name`. Bestehende Kennungen bleiben gültig
+- Tests: `tests/test_mandanten_name.py`
 - Mandant unter „Abmelden“ (W66, D-113): Im Modus `mehrere` steht unten in der Seitenleiste unter **Abmelden**, in welchem Mandanten man angemeldet ist (Kennung, z. B. „Mandant: amt-a“). `/api/meta` nennt die Kennung nur nach der Anmeldung (Feld `mandant`); im Einzelbetrieb bleibt die Zeile weg
 - Tests: `tests/test_mandanten.py` (Kennung nur nach Anmeldung und nur im Modus `mehrere`), UI-DOM
 - Abmelden auch beim Anmeldedienst (W63, D-110): Wer über OpenID Connect angemeldet ist, wird beim Abmelden zusätzlich beim Anmeldedienst abgemeldet (RP-Initiated Logout über den `end_session_endpoint` der Discovery, nur auf freigegebenen Adressen). Vorher genügte nach dem Abmelden ein Klick auf „Mit … anmelden“, um ohne Passwort wieder hineinzukommen (Test 2, Fall A6). Die Adresse nach dem Abmelden steht in den Einstellungen und wird beim Dienst eingetragen. Das ID-Token liegt nur im Speicher des Servers. Restrisiko R6 gilt nur noch für SAML und OAuth 2.0

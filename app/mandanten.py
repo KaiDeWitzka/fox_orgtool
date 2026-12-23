@@ -96,6 +96,43 @@ def register_pfad(basis: str | Path) -> Path:
     return Path(basis) / REGISTER_DATEI
 
 
+# D-115: Anzeigename nach aussen. Die Kennung bleibt die feste ID (Ordner, Sicherung, Protokoll);
+# der Name darf Grossbuchstaben, Leerzeichen und Umlaute haben und aendert sich nach einer Wahl.
+NAME_MAX = 120
+
+
+def pruefe_name(name: str) -> str:
+    """Anzeigename: 1 bis 120 Zeichen, ohne Steuer- und unsichtbare Formatzeichen."""
+    import unicodedata
+
+    n = (name or "").strip()
+    if not n or len(n) > NAME_MAX:
+        raise MandantFehler(f"Anzeigename muss 1 bis {NAME_MAX} Zeichen haben")
+    if any(unicodedata.category(c) in ("Cc", "Cf", "Zl", "Zp") for c in n):
+        raise MandantFehler("Anzeigename ohne Zeilenumbrueche, Steuer- oder unsichtbare Zeichen")
+    return n
+
+
+def anzeigename(kennung: str, rec: dict[str, Any]) -> str:
+    """Name fuer die Oberflaeche; ohne eigenen Namen die Kennung."""
+    name = rec.get("name")
+    return name if isinstance(name, str) and name else kennung
+
+
+def _pruefe_name_frei(register: dict[str, dict[str, Any]], name: str, ausser: str | None = None) -> None:
+    """Ein Anzeigename nur einmal, gross/klein egal (sonst zwei \"BMDS\" in der Liste)."""
+    for k, rec in register.items():
+        if k != ausser and anzeigename(k, rec).casefold() == name.casefold():
+            raise MandantFehler(f"Anzeigename {name!r} hat schon Mandant {k}")
+
+
+def neue_kennung() -> str:
+    """Feste ID fuer einen neuen Mandanten, wenn der Betreiber keine Kennung vorgibt (UUID)."""
+    import uuid
+
+    return str(uuid.uuid4())
+
+
 def mandant_verzeichnis(basis: str | Path, kennung: str) -> Path:
     """Verzeichnis eines Mandanten. Der Pfad entsteht nur aus einer geprueften Kennung."""
     return Path(basis) / MANDANTEN_VERZEICHNIS / pruefe_kennung(kennung)
@@ -131,7 +168,14 @@ def lade_register(basis: str | Path) -> dict[str, dict[str, Any]]:
                 continue
             gesehen[n] = kennung
             hosts.append(n)
-        out[kennung] = {**rec, "hosts": hosts, "status": status}
+        eintrag = {**rec, "hosts": hosts, "status": status}
+        if "name" in eintrag:
+            try:
+                eintrag["name"] = pruefe_name(str(eintrag["name"]))
+            except MandantFehler:
+                log.warning("Register: Anzeigename bei %s verworfen (ungueltig)", kennung)
+                eintrag.pop("name")
+        out[kennung] = eintrag
     return out
 
 
@@ -200,6 +244,8 @@ class Mandant:
     # Adressen, die der Betreiber fuer den Anmeldedienst freigegeben hat (D-102); None = Modus einzeln,
     # dort entscheidet der Administrator selbst
     dienst_hosts: list[str] | None = None
+    # D-115: Anzeigename (Oberflaeche); Modus einzeln und ohne eigenen Namen: die Kennung
+    name: str = ""
 
 
 class Mandanten:
@@ -256,6 +302,7 @@ class Mandanten:
             else:
                 m.limits = wirksame_limits(self.basis.data_dir, rec, standard)
                 m.dienst_hosts = _dienst_hosts(rec)
+                m.name = anzeigename(kennung, rec)  # Umbenennen wirkt ohne Neustart
                 m.settings = _mit_limits(m.conn, self._basis_fuer(m.settings.data_dir), m.limits)
 
     def _oeffne(self, kennung: str) -> Mandant:
@@ -273,6 +320,7 @@ class Mandanten:
             limits=limits,
             stand=_identitaet(rec),
             dienst_hosts=_dienst_hosts(rec),
+            name=anzeigename(kennung, rec),
         )
         aufraeumen(mandant)
         return mandant
@@ -401,8 +449,12 @@ EINZEL_EINTRAEGE = (
 )
 
 
-def _pruefe_neu(register: dict[str, dict[str, Any]], kennung: str, hosts: list[str]) -> list[str]:
+def _pruefe_neu(
+    register: dict[str, dict[str, Any]], kennung: str, hosts: list[str], name: str | None = None
+) -> list[str]:
     pruefe_kennung(kennung)
+    if name is not None:
+        _pruefe_name_frei(register, pruefe_name(name))
     if kennung in register:
         raise MandantFehler(f"Mandant {kennung!r} gibt es schon")
     if not hosts:
@@ -417,7 +469,9 @@ def _pruefe_neu(register: dict[str, dict[str, Any]], kennung: str, hosts: list[s
     return norm
 
 
-def _eintragen(basis: str | Path, register: dict[str, dict[str, Any]], kennung: str, hosts: list[str]) -> Path:
+def _eintragen(
+    basis: str | Path, register: dict[str, dict[str, Any]], kennung: str, hosts: list[str], name: str | None = None
+) -> Path:
     from .db import utcnow
 
     verzeichnis = mandant_verzeichnis(basis, kennung)
@@ -428,6 +482,8 @@ def _eintragen(basis: str | Path, register: dict[str, dict[str, Any]], kennung: 
 
     # "instanz": eindeutig je Anlage, auch wenn dieselbe Kennung in derselben Sekunde neu angelegt wird
     register[kennung] = {"hosts": hosts, "status": "aktiv", "angelegt": utcnow(), "instanz": secrets.token_hex(8)}
+    if name is not None:
+        register[kennung]["name"] = pruefe_name(name)
     speichere_register(basis, register)
     return verzeichnis
 
@@ -436,15 +492,15 @@ EINRICHTUNG_DATEI = "einrichtung.json"
 EINRICHTUNG_STUNDEN = 72
 
 
-def anlegen(basis: Settings, kennung: str, hosts: list[str]) -> str:
+def anlegen(basis: Settings, kennung: str, hosts: list[str], name: str | None = None) -> str:
     """Neuen Mandanten anlegen. Der erste Administrator (ORGT_AUTH_USER) hat noch kein Passwort;
     er setzt es ueber den Einmal-Link, den diese Funktion zurueckgibt (einladen)."""
     register = lade_register(basis.data_dir)
-    norm = _pruefe_neu(register, kennung, hosts)
+    norm = _pruefe_neu(register, kennung, hosts, name)
     verzeichnis = mandant_verzeichnis(basis.data_dir, kennung)
     if verzeichnis.exists() and any(verzeichnis.iterdir()):
         raise MandantFehler(f"Verzeichnis {verzeichnis} ist nicht leer")
-    _eintragen(basis.data_dir, register, kennung, norm)
+    _eintragen(basis.data_dir, register, kennung, norm, name)
     return einladen(basis, kennung, basis.auth_user)
 
 
@@ -553,11 +609,11 @@ def loeschen(basis: Settings, kennung: str) -> int:
     return anzahl
 
 
-def uebernehmen(basis: Settings, kennung: str, hosts: list[str]) -> list[str]:
+def uebernehmen(basis: Settings, kennung: str, hosts: list[str], name: str | None = None) -> list[str]:
     """Daten aus dem Modus "einzeln" (direkt im Datenverzeichnis) als Mandanten uebernehmen.
     Nur bei gestopptem Container. Rueckgabe: verschobene Eintraege."""
     register = lade_register(basis.data_dir)
-    norm = _pruefe_neu(register, kennung, hosts)
+    norm = _pruefe_neu(register, kennung, hosts, name)
     quelle = Path(basis.data_dir)
     vorhanden = [n for n in EINZEL_EINTRAEGE if (quelle / n).exists()]
     if "orgtool.db" not in vorhanden:
@@ -565,10 +621,24 @@ def uebernehmen(basis: Settings, kennung: str, hosts: list[str]) -> list[str]:
     verzeichnis = mandant_verzeichnis(basis.data_dir, kennung)
     if verzeichnis.exists() and any(verzeichnis.iterdir()):
         raise MandantFehler(f"Verzeichnis {verzeichnis} ist nicht leer")
-    ziel = _eintragen(basis.data_dir, register, kennung, norm)
-    for name in vorhanden:
-        os.replace(quelle / name, ziel / name)  # gleiches Dateisystem: atomar, kein Kopieren
+    ziel = _eintragen(basis.data_dir, register, kennung, norm, name)
+    for eintrag in vorhanden:
+        os.replace(quelle / eintrag, ziel / eintrag)  # gleiches Dateisystem: atomar, kein Kopieren
     return vorhanden
+
+
+def umbenennen(basis: Settings, kennung: str, name: str) -> tuple[str, str]:
+    """Anzeigenamen aendern (etwa nach einer Wahl). Kennung, Daten und Adressen bleiben.
+    Rueckgabe: (alter Name, neuer Name)."""
+    register = lade_register(basis.data_dir)
+    if pruefe_kennung(kennung) not in register:
+        raise MandantFehler(f"Mandant {kennung!r} gibt es nicht")
+    neu = pruefe_name(name)
+    _pruefe_name_frei(register, neu, ausser=kennung)
+    alt = anzeigename(kennung, register[kennung])
+    register[kennung]["name"] = neu
+    speichere_register(basis.data_dir, register)
+    return alt, neu
 
 
 def status_setzen(basis: Settings, kennung: str, status: str) -> None:
@@ -778,8 +848,15 @@ def _parser(basis: Settings) -> Any:
         ("adressen", "Adressen eines Mandanten ersetzen"),
     ):
         sp = sub.add_parser(name, help=hilfe)
-        sp.add_argument("kennung")
+        if name == "adressen":
+            sp.add_argument("kennung")
+        else:  # D-115: ohne Kennung vergibt das orgtool eine UUID als feste ID, dann ist --name Pflicht
+            sp.add_argument("kennung", nargs="?", default="", help="feste ID; weglassen: UUID")
+            sp.add_argument("--name", help='Anzeigename, etwa "BMDS" (umbenennbar)')
         sp.add_argument("--host", action="append", default=[], required=True, help="Adresse, mehrfach moeglich")
+    sp = sub.add_parser("umbenennen", help="Anzeigenamen aendern (Kennung, Daten und Adressen bleiben)")
+    sp.add_argument("kennung")
+    sp.add_argument("--name", required=True)
     for name in ("sperren", "entsperren"):
         sub.add_parser(name).add_argument("kennung")
     sp = sub.add_parser("einladen", help="neuer Einmal-Link fuer einen Administrator (72 Stunden)")
@@ -856,6 +933,27 @@ def _cli_wartung(basis: Settings, args: Any) -> None:
         print(f"{kennung} wiederhergestellt ({info['dateien']} Dateien, Stand {info['erstellt']}). Danach entsperren.")
 
 
+def _cli_name(basis: Settings, args: Any, kennung: str, name: str | None) -> None:
+    """anlegen, uebernehmen, umbenennen: Befehle mit Anzeigename (D-115)."""
+    from . import protokoll
+
+    if args.befehl == "anlegen":
+        link = anlegen(basis, kennung, args.host, name)
+        rec = lade_register(basis.data_dir)[kennung]
+        protokoll.betreiber(basis.data_dir, "anlegen", kennung, hosts=rec["hosts"], name=anzeigename(kennung, rec))
+        print(f"Mandant {anzeigename(kennung, rec)} angelegt, ID {kennung}.")
+        print(f"Einmal-Link fuer {basis.auth_user} (72 Stunden, einmal nutzbar), nur an die Behoerde geben:")
+        print(link)
+    elif args.befehl == "uebernehmen":
+        verschoben = uebernehmen(basis, kennung, args.host, name)
+        protokoll.betreiber(basis.data_dir, "uebernehmen", kennung, eintraege=verschoben, name=name or kennung)
+        print(f"Mandant {name or kennung} angelegt, ID {kennung}, uebernommen: {', '.join(verschoben)}")
+    else:
+        alt, neu = umbenennen(basis, kennung, args.name)
+        protokoll.betreiber(basis.data_dir, "umbenennen", kennung, alt=alt, neu=neu)
+        print(f"Mandant {kennung}: {alt} -> {neu}")
+
+
 def pruefe_eigentuemer(data_dir: str | Path) -> None:
     """D-108: Die Kommandozeile laeuft nur als Eigentuemer des Datenverzeichnisses.
 
@@ -882,7 +980,12 @@ def cli(argv: list[str], basis: Settings) -> int:
 
     args = _parser(basis).parse_args(argv)
     kennung = getattr(args, "kennung", "")
+    name = getattr(args, "name", None)
     try:
+        if args.befehl in ("anlegen", "uebernehmen") and not kennung:
+            if name is None:
+                raise MandantFehler("ohne Kennung einen Anzeigenamen angeben (--name)")
+            kennung = neue_kennung()
         pruefe_eigentuemer(basis.data_dir)
         if not basis.mandanten_modus == "mehrere" and args.befehl not in ("liste", "protokoll", "uebernehmen"):
             raise MandantFehler("nur mit ORGT_MANDANTEN_MODUS=mehrere")
@@ -891,7 +994,8 @@ def cli(argv: list[str], basis: Settings) -> int:
             for k, rec in sorted(lade_register(basis.data_dir).items()):
                 lim = wirksame_limits(basis.data_dir, rec, standard)
                 text = " ".join(f"{n}={v}" for n, v in sorted(lim.items()))
-                print(f"{k}\t{rec['status']}\t{', '.join(rec['hosts'])}" + (f"\t{text}" if text else ""))
+                zeile = f"{k}\t{anzeigename(k, rec)}\t{rec['status']}\t{', '.join(rec['hosts'])}"
+                print(zeile + (f"\t{text}" if text else ""))
             return 0
         if args.befehl == "protokoll":
             return _cli_protokoll(basis, args.pruefen)
@@ -901,23 +1005,13 @@ def cli(argv: list[str], basis: Settings) -> int:
             hosts = dienst_hosts_setzen(basis, kennung, args.host)
             protokoll.betreiber(basis.data_dir, "anmeldedienst-hosts", kennung, hosts=hosts)
             print(f"Mandant {kennung}, Anmeldedienst freigegeben fuer: {', '.join(hosts) or 'keine Adresse'}")
-        elif args.befehl == "anlegen":
-            link = anlegen(basis, kennung, args.host)
-            protokoll.betreiber(
-                basis.data_dir, "anlegen", kennung, hosts=lade_register(basis.data_dir)[kennung]["hosts"]
-            )
-            print(f"Mandant {kennung} angelegt.")
-            print(f"Einmal-Link fuer {basis.auth_user} (72 Stunden, einmal nutzbar), nur an die Behoerde geben:")
-            print(link)
+        elif args.befehl in ("anlegen", "uebernehmen", "umbenennen"):
+            _cli_name(basis, args, kennung, name)
         elif args.befehl == "einladen":
             link = einladen(basis, kennung, args.benutzer)
             protokoll.betreiber(basis.data_dir, "einladen", kennung, benutzer=args.benutzer)
             print(f"Einmal-Link fuer {args.benutzer} (72 Stunden, einmal nutzbar), nur an die Behoerde geben:")
             print(link)
-        elif args.befehl == "uebernehmen":
-            verschoben = uebernehmen(basis, kennung, args.host)
-            protokoll.betreiber(basis.data_dir, "uebernehmen", kennung, eintraege=verschoben)
-            print(f"Mandant {kennung} angelegt, uebernommen: {', '.join(verschoben)}")
         elif args.befehl == "adressen":
             hosts = adressen_setzen(basis, kennung, args.host)
             protokoll.betreiber(basis.data_dir, "adressen", kennung, hosts=hosts)
