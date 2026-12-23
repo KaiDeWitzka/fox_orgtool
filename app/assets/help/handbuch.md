@@ -313,12 +313,17 @@ gestrichelt für verschoben, blau für geändert. Entfernte Einheiten stehen nur
 Der Bereich **Erstellen** bietet zwei Wege, ein Organigramm anzulegen, und einen dritten für den
 Geschäftsverteilungsplan.
 
-**Mit dem Assistenten** entsteht ein Organigramm ohne Vorlage, in fünf Schritten:
+**Mit dem Assistenten** entsteht ein Organigramm ohne Vorlage, in fünf Schritten. Das Ergebnis ist
+eine JSON- oder TTL-Datei im Verlauf: Sie können sie als Organigramm ansehen und exportieren oder um
+einen Geschäftsverteilungsplan (außerhalb der Verwaltung: Aufgabenverteilung) ergänzen.
 
 ![Der Assistent im ersten Schritt mit den Feldern Name, Kürzel und Träger der Organisation](screenshots/assistent.de.png)
 
-1. **Organisation:** Name und Träger (Bund, Land, Kommune, mittelbare Verwaltung), je nach Träger
-   weitere Angaben. Bei der Organisationsart Unternehmen oder Bildung (Abschnitt 17) gibt es keinen
+1. **Organisation:** zuerst die **Organisationsart** (Verwaltung, Unternehmen, Bildung, eigene
+   Organisation). Sie ist mit der Voreinstellung Ihres Hauses vorbelegt (Abschnitt 17), lässt sich
+   für dieses Organigramm ändern und wird mit der Datei gespeichert; Farben und Kennzahlen folgen ihr
+   dann überall. Danach Name und Träger (Bund, Land, Kommune, mittelbare Verwaltung), je nach Träger
+   weitere Angaben. Bei der Organisationsart Unternehmen oder Bildung gibt es keinen
    Träger und keine Behördenstufe; die Ebenen kommen aus der Vorlage der Art (etwa Bereich,
    Abteilung, Team), dazu optional die Rechtsform. Bei **Eigene Organisation** benennen Sie im
    nächsten Schritt die Ebenen selbst. Ist die Organisation eine Matrix (Abschnitt 9), hier **Matrix-Organisation**
@@ -436,7 +441,9 @@ Auswahl oben zuerst, und der neueste freigegebene Stand wird nie automatisch gel
 Die **Einstellungen** darf nur die Verwaltung ändern. **Speichern** übernimmt alle Gruppen.
 
 - **Allgemein:** Farbthema (automatisch, hell, dunkel), Sprache (Deutsch, Englisch) und
-  **Organisationsart**. Die Organisationsart legt fest, welche Einheitentypen auf welcher Ebene
+  **Organisationsart (Voreinstellung)**. Sie gilt für die Texte, für hochgeladene Organigramme ohne
+  eigene Angabe und als Vorbelegung im Assistenten; dort wählen Sie die Art je Organigramm
+  (Abschnitt 13). Die Organisationsart legt fest, welche Einheitentypen auf welcher Ebene
   stehen. Das wirkt auf das Farbschema „Ebenen“, die Zeilen im Baum und die Einheiten je Ebene im
   Bericht:
 
@@ -473,7 +480,9 @@ Die **Einstellungen** darf nur die Verwaltung ändern. **Speichern** übernimmt 
   Authenticator-App ein und bestätigen Sie mit dem aktuellen Code. Abschalten geht nur mit einem
   gültigen Code. Für die Verwaltung dringend empfohlen. Danach funktioniert für dieses Konto keine
   Anmeldung per Basic Auth mehr.
-- **Benutzer & Rollen:** Kennungen anlegen und löschen und ihre Rolle festlegen. Die letzte
+- **Benutzer & Rollen:** Kennungen anlegen und löschen und ihre Rolle festlegen. Für eine
+  bestehende Kennung setzen Sie hier auch ein neues Passwort: Namen und neues Passwort eintragen,
+  Rolle wählen, speichern. Passwörter haben mindestens 12 Zeichen. Die letzte
   Verwaltungskennung lässt sich nicht löschen. Bei Kennungen mit Zwei-Faktor-Anmeldung steht
   **Zwei-Faktor zurücksetzen**, etwa wenn ein Smartphone verloren ging.
 - **Anmeldedienst:** Anmeldung über den Anmeldedienst Ihrer Behörde (OpenID Connect, OAuth 2.0
@@ -511,6 +520,11 @@ Für Screenreader eignet sich die Ansicht **Indented Tree** am besten. Die Seite
 vergrößern.
 
 ## 19. Häufige Fragen
+
+**Wie ändere ich das Passwort einer Kennung, auch des Notfall-Admins?** Als Administrator unter
+**Einstellungen → Benutzer & Rollen** Namen und neues Passwort (mindestens 12 Zeichen) eintragen,
+die Rolle wählen und speichern. Die Zwei-Faktor-Anmeldung bleibt dabei bestehen. Kommt niemand mehr
+als Administrator hinein, setzt der Betrieb das Passwort zurück (Technikhandbuch, Abschnitt 4).
 
 **Ein Knopf ist ausgegraut.** Ihre Rolle erlaubt die Aktion nicht, oder der Status passt nicht
 (Freigabe). Wenden Sie sich an die Verwaltung.

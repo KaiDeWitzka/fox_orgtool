@@ -497,8 +497,11 @@ def build_wizard_document(payload: dict[str, Any]) -> OrgDocument:
         parent = root if parent_of[key] == "org" else nodes[parent_of[key]]
         parent.children.append(nodes[key])
     title = _text(payload.get("title"), "Titel") or f"Organigramm {root.name}"
+    roh = payload.get("org")
+    vorlage = str(roh.get("vorlage") or "").lower() if isinstance(roh, dict) else ""
     return OrgDocument(
         levels=_ebenen(payload),
+        org_art=vorlage or "verwaltung",  # D-119: gewaehlte Art reist mit der Datei
         title=title,
         version=_text(payload.get("version"), "Version"),
         note="Mit dem Assistenten erstellt (W15)",

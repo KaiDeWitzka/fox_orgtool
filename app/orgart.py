@@ -50,13 +50,35 @@ def mit_art(art: str) -> Iterator[None]:
         zuruecksetzen(token)
 
 
+def art_von(doc: OrgDocument) -> str:
+    """D-119: Organisationsart des Dokuments (aus dem Assistenten), sonst die des Mandanten."""
+    return doc.org_art if doc.org_art in ARTEN else aktive_art()
+
+
+@contextmanager
+def art_des_dokuments(doc: OrgDocument) -> Iterator[None]:
+    """Kategorien und Hinweise eines Dokuments nach seiner eigenen Art bestimmen (Bericht, Klartext)."""
+    with mit_art(art_von(doc)):
+        yield
+
+
+def pruefe_art(raw: Any) -> tuple[str, list[str]]:
+    """D-119: Organisationsart aus der Datei; Unbekanntes faellt weg und wird gemeldet."""
+    if raw is None or raw == "":
+        return "", []
+    wert = str(raw).strip().lower() if isinstance(raw, str) else ""
+    if wert in ARTEN:
+        return wert, []
+    return "", ["Ebenen: Organisationsart muss verwaltung, unternehmen, bildung oder eigene sein, Angabe ignoriert"]
+
+
 def profil_von(doc: OrgDocument) -> str:
     """Profil fuer die Ebenen eines Dokuments: "dokument", wenn die Datei eigene Ebenen festlegt
     (D-118, gilt ueberall gleich); sonst bei Verwaltung der Traeger ("bund", "land", "kommune",
     "mittelbar" oder ""), sonst die Organisationsart."""
     if doc.levels:
         return "dokument"
-    art = aktive_art()
+    art = art_von(doc)
     if art == STANDARD:
         return traeger_von(doc)
     return art

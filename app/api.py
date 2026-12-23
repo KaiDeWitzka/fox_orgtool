@@ -62,7 +62,7 @@ from .search import reachability, search_document
 from .settings_schema import FIELDS, exposed_fields, validate_value
 from .svg import render_svg
 from .textexport import TEXT_EXT, TEXT_FORMATS, render_organigramm, render_report
-from .users import RANK, USERNAME_RE, hash_password, load_users, public_user_list, save_users
+from .users import MIN_PASSWORT, RANK, USERNAME_RE, hash_password, load_users, public_user_list, save_users
 from .wizard import WizardError, build_wizard_document, vorlagen
 from .writer import serialize
 
@@ -441,8 +441,8 @@ def upsert_user(request: Request, payload: UserIn) -> dict[str, object]:
     name = payload.name.strip()
     if not USERNAME_RE.fullmatch(name):
         raise HTTPException(status_code=400, detail="ungueltiger Benutzername (2-32 Zeichen: A-Z a-z 0-9 _ . -)")
-    if len(payload.password) < 8:
-        raise HTTPException(status_code=400, detail="Passwort zu kurz (min. 8 Zeichen)")
+    if len(payload.password) < MIN_PASSWORT:
+        raise HTTPException(status_code=400, detail=f"Passwort zu kurz (mindestens {MIN_PASSWORT} Zeichen)")
     if payload.role not in RANK:
         raise HTTPException(status_code=400, detail=f"ungueltige Rolle '{payload.role}' (erlaubt: {list(RANK)})")
     users = load_users(settings.data_dir)

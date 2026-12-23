@@ -301,13 +301,18 @@ changed. Removed units only appear in the list.
 The **Create** area offers two ways to create an org chart and a third one for the allocation of
 responsibilities.
 
-**With the assistant** you create an org chart without a template, in five steps:
+**With the assistant** you create an org chart without a template, in five steps. The result is a
+JSON or TTL file in the history: you can view and export it as an org chart or add an allocation of
+responsibilities (outside public administration: allocation of tasks).
 
 ![The assistant in its first step with the fields name, abbreviation and level of government](screenshots/assistent.en.png)
 
-1. **Organisation:** name and level of government (federal, state, municipal, indirect public
+1. **Organisation:** first the **type of organisation** (public administration, company,
+   education, own organisation). It is preset with the default of your organisation (section 17),
+   can be changed for this org chart and is saved with the file; colours and figures then follow it
+   everywhere. Then name and level of government (federal, state, municipal, indirect public
    administration), plus further details depending on the level. With the type of organisation
-   company or education (section 17) there is no level of government and no authority tier; the
+   company or education there is no level of government and no authority tier; the
    levels come from the template of the type (for example division, department, team), plus the
    legal form if wanted. With **Own organisation** you name the levels yourself in the next step.
    If the organisation is a matrix
@@ -421,7 +426,9 @@ the selection at the top, and the newest approved version is never deleted autom
 Only administrators may change the **Settings**. **Save** applies all groups.
 
 - **General:** colour theme (automatic, light, dark), language (German, English) and **type of
-  organisation**. It sets which unit types stand on which level. This affects the colour scheme
+  organisation (default)**. It applies to the texts, to uploaded org charts without their own
+  setting and as the preset in the assistant; there you choose the type per org chart (section 13).
+  It sets which unit types stand on which level. This affects the colour scheme
   “By level”, the rows in the tree and the units per level in the report:
 
   | Type of organisation                     | Levels from top to bottom                                          |
@@ -456,7 +463,9 @@ Only administrators may change the **Settings**. **Save** applies all groups.
   smartphone also as a link straight into the app); enter it in your authenticator app and confirm
   with the current code. Switching it off needs a valid code. Strongly recommended for
   administrators. Afterwards Basic Auth no longer works for this account.
-- **Users & roles:** create and delete accounts and set their role. The last administrator account
+- **Users & roles:** create and delete accounts and set their role. Here you also set a new password
+  for an existing account: enter the name and the new password, choose the role, save. Passwords
+  have at least 12 characters. The last administrator account
   cannot be deleted. Accounts with two-factor sign-in show **Reset two-factor**, for example when a
   smartphone was lost.
 - **Sign-in service:** set up sign-in via your authority's sign-in service (OpenID Connect, OAuth
@@ -494,6 +503,11 @@ their full name for screen readers, and the system's "reduce motion" setting is 
 **Indented tree** layout works best with screen readers. The page can be zoomed to 200 %.
 
 ## 19. Frequently asked questions
+
+**How do I change the password of an account, including the emergency admin?** As an
+administrator, enter the name and the new password (at least 12 characters) under **Settings →
+Users & roles**, choose the role and save. Two-factor sign-in stays in place. If no administrator
+can sign in any more, operations reset the password (technical manual, section 4).
 
 **A button is greyed out.** Your role does not allow the action, or the status does not fit
 (approval). Contact your administrators.

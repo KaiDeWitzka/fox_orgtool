@@ -36,7 +36,7 @@ from dataclasses import dataclass, field
 
 from .colors import RANK_ABTEILUNG, RANK_REFERAT, RANK_UNTERABTEILUNG, is_staff, type_rank
 from .models import RELATION_ARTEN, OrgDocument, Unit
-from .orgart import aktive_art, dokument_ebene
+from .orgart import aktive_art, art_des_dokuments, dokument_ebene
 from .orgmodell import (
     ist_bund,
     ist_klassenname,
@@ -293,6 +293,12 @@ def _modell2_findings(doc: OrgDocument) -> list[Finding]:
 
 
 def build_report(doc: OrgDocument) -> Report:
+    """D-119: Kategorien und Hinweise nach der Art des Dokuments (Assistent), sonst des Mandanten."""
+    with art_des_dokuments(doc):
+        return _build_report(doc)
+
+
+def _build_report(doc: OrgDocument) -> Report:
     findings: list[Finding] = []
     for unit in doc.iter_units():
         leitung = [p for p in unit.positions if _is_leitung(p.role)]

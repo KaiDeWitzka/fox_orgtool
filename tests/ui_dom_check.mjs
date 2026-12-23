@@ -846,6 +846,7 @@ doc.querySelector("#user-name").value = "edi";
 doc.querySelector("#user-pass").value = "pw-editor";
 doc.querySelector("#user-add").click();
 await sleep(40);
+check("Benutzerformular: Passwort mindestens 12 Zeichen (D-119)", doc.querySelector("#user-pass").getAttribute("minlength") === "12" && doc.querySelector("#user-pass").getAttribute("placeholder").includes("12"));
 check("User anlegen postet /api/users", calls.some((c) => c.url === "/api/users" && c.method === "POST"));
 // --- Einstellungen-Formular (D-38, Vorbild fox_netmap) ---
 check("Settings-Formular mit 4 gruppierten Fieldsets (inkl. Pseudonymisieren, Erscheinungsbild) + Benutzer-Gruppe", doc.querySelectorAll("#settings-form .st-group").length === 4 && !!doc.querySelector("#settings-form #st-pseudonym") && !!doc.querySelector("#settings-form #st-branding") && doc.querySelectorAll('#tab-einstellungen > .st-group').length === 5);
@@ -1150,6 +1151,15 @@ check("Assistent: Matrix-Organisation angehakt -> 6 Schritte", doc.querySelector
 doc.querySelector("#wiz-matrix").click();
 await sleep(30);
 check("Assistent: Matrix abgewählt -> wieder 5 Schritte", doc.querySelectorAll("#wiz-steps li").length === 5);
+// D-119 (W72): Organisationsart in Schritt 1 - vorbelegt mit der Voreinstellung, umschaltbar
+check("Assistent: Art-Auswahl ganz oben, vorbelegt mit Verwaltung, beschriftet", doc.querySelector('.wiz-step[data-step="1"] select') === doc.querySelector("#wiz-org-art") && doc.querySelector("#wiz-org-art").value === "verwaltung" && doc.querySelector("#wiz-org-art").getAttribute("aria-describedby") === "wiz-org-art-hint" && !doc.querySelector("#wiz-carrier-wrap").hidden);
+check("Assistent: Einleitung nennt das Ergebnis (JSON oder TTL, Geschäftsverteilungsplan)", doc.querySelector('[data-i18n="wiz_hint"]').textContent.includes("JSON- oder TTL-Datei im Verlauf") && doc.querySelector('[data-i18n="wiz_hint"]').textContent.includes("Geschäftsverteilungsplan"));
+setVal("#wiz-org-art", "unternehmen", "change");
+await sleep(20);
+check("Assistent: Art Unternehmen -> kein Träger, Vorlage Unternehmen", doc.querySelector("#wiz-carrier-wrap").hidden && doc.querySelector("#wiz-org-type").value === "Unternehmen");
+setVal("#wiz-org-art", "verwaltung", "change");
+await sleep(20);
+check("Assistent: zurück auf Verwaltung -> Träger wieder Pflicht, Art leer", !doc.querySelector("#wiz-carrier-wrap").hidden && doc.querySelector("#wiz-org-type").value === "" && doc.querySelector("#wiz-carrier").value === "");
 const checksBefore = calls.filter((c) => c.url === "/api/create/check").length;
 doc.querySelector("#wiz-next").click();
 await sleep(30);
@@ -1579,6 +1589,7 @@ check("Beispiel ansehen laedt das Beispiel und zeigt es", calls.some((c) => c.ur
   await sleep(20);
   du.querySelector("#create-mode-wiz").click();
   await sleep(80);
+  check("Organisationsart Unternehmen: Auswahl in Schritt 1 vorbelegt, Einleitung nennt Aufgabenverteilung (D-119)", du.querySelector("#wiz-org-art").value === "unternehmen" && du.querySelector('[data-i18n="wiz_hint"]').textContent.includes("Aufgabenverteilung"));
   check("Organisationsart Unternehmen: Assistent ohne Träger und Behördenstufe, Rechtsform da, Art vorbelegt", du.querySelector("#wiz-carrier-wrap").hidden && du.querySelector("#wiz-carrier-hint").hidden && du.querySelector("#wiz-level-wrap").hidden && !du.querySelector("#wiz-legal-wrap").hidden && du.querySelector("#wiz-org-type").value === "Unternehmen");
   const setU = (sel, v) => { const el = du.querySelector(sel); el.value = v; el.dispatchEvent(new wu.Event("input", { bubbles: true })); };
   setU("#wiz-org-name", "Beispiel GmbH");
