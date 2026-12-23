@@ -4654,6 +4654,16 @@
   async function boot() {
     if (booted) return; // idempotent: doppeltes DOMContentLoaded darf Listener nicht doppelt anhaengen
     booted = true;
+    // W65/D-112: Seite aus dem Browser-Cache passt nicht zum neuen Skript (Update) -> Hinweis statt Absturz
+    if (!document.querySelector('meta[name="orgtool-seite"]')) {
+      const status = $("#upload-status");
+      if (status) {
+        status.className = "status err";
+        status.setAttribute("role", "alert");
+        status.textContent = t("seite_veraltet");
+      }
+      return;
+    }
     try {
       await bootInner();
     } catch (err) {

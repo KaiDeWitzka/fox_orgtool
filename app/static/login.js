@@ -10,6 +10,10 @@
   document.title = tr("login_title");
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = tr(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = tr(el.dataset.i18nPh); });
+  // W65/D-112: alte Anmeldeseite aus dem Browser-Cache (Update) -> Hinweis statt stiller Absturz beim Anmelden
+  if (!document.querySelector('meta[name="orgtool-seite"]')) {
+    document.getElementById("login-err").textContent = tr("seite_veraltet");
+  }
   // Anmeldedienst der Behoerde (D-102): Knopf nur, wenn eingerichtet; Fehler aus dem Rueckruf anzeigen
   const fehler = new URLSearchParams(location.search).get("fehler");
   if (fehler) {
@@ -34,7 +38,7 @@
       body: JSON.stringify({
         username: document.getElementById("login-user").value,
         password: document.getElementById("login-pass").value,
-        code: document.getElementById("login-code").value
+        code: (document.getElementById("login-code") || { value: "" }).value
       })
     });
     if (r.ok) {
@@ -45,8 +49,12 @@
     const d = await r.json().catch(() => ({}));
     if (d.code === "zweiter_faktor" || d.code === "zweiter_faktor_falsch") {
       const box = document.getElementById("login-code-box");
-      box.hidden = false;
       const feld = document.getElementById("login-code");
+      if (!box || !feld) {
+        err.textContent = tr("seite_veraltet");
+        return;
+      }
+      box.hidden = false;
       feld.required = true;
       feld.value = "";
       feld.focus();
