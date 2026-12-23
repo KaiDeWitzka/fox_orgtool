@@ -440,6 +440,10 @@ test (`tests/test_no_real_data.py`) and gitleaks check this in CI.
 - **Versions:** the version is in `app/__init__.py`; a tag `vX.Y.Z` triggers `release.yml`
   (multi-arch image, SBOM, Trivy report attached to the release). Changes are listed in
   `CHANGELOG.md`.
+- **Browser cache:** pages and scripts are sent with `Cache-Control: no-cache`, so the browser
+  checks back after an update. Versions up to 1.2.4 sent the pages without this header. After the
+  first update from there a browser may still show the old page; the interface says so and asks
+  for a reload with Ctrl+F5 (Mac: Cmd+Shift+R). Announce this to staff with the update.
 - **Security updates:** base images are pinned by digest; Dependabot and a weekly Trivy rescan
   (`image-scan.yml`) report new vulnerabilities.
 

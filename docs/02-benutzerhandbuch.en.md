@@ -468,6 +468,9 @@ their full name for screen readers, and the system's "reduce motion" setting is 
 **A button is greyed out.** Your role does not allow the action, or the status does not fit
 (approval). Contact your administrators.
 
+**After an update you see "This page is from the previous version".** Your browser still shows
+the old page from its cache. Reload the page once with Ctrl+F5 (Mac: Cmd+Shift+R).
+
 **I was signed out.** You signed in with the same account on another device or browser, the
 session expired after 12 hours, or the server was restarted. If this happens while saving, your
 entries stay and a notice appears at the top: sign in through its link in a new tab, then save

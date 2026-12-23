@@ -450,6 +450,11 @@ Test (`tests/test_no_real_data.py`) und gitleaks prüfen das in der CI.
   aktualisieren. Runtipi erkennt Updates an `tipi_version`.
 - **Versionen:** Die Version steht in `app/__init__.py`; ein Tag `vX.Y.Z` löst `release.yml` aus
   (Multi-Arch-Image, SBOM, Trivy-Bericht am Release). Änderungen stehen in `CHANGELOG.md`.
+- **Browser-Cache:** Seiten und Skripte gehen mit `Cache-Control: no-cache` hinaus, der Browser
+  fragt nach einem Update also nach. Versionen bis 1.2.4 schickten die Seiten ohne diesen Kopf.
+  Nach dem ersten Update von dort kann ein Browser noch die alte Seite zeigen; die Oberfläche
+  meldet das und bittet um Neuladen mit Strg+F5 (Mac: Cmd+Umschalt+R). Den Beschäftigten das beim
+  Update ankündigen.
 - **Sicherheitsupdates:** Basis-Images sind per Digest gepinnt; Dependabot und ein wöchentlicher
   Trivy-Nachscan (`image-scan.yml`) melden neue Lücken.
 

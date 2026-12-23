@@ -485,6 +485,10 @@ vergrößern.
 **Ein Knopf ist ausgegraut.** Ihre Rolle erlaubt die Aktion nicht, oder der Status passt nicht
 (Freigabe). Wenden Sie sich an die Verwaltung.
 
+**Nach einem Update erscheint „Die Seite stammt noch aus der vorigen Version“.** Ihr Browser zeigt
+noch die alte Seite aus seinem Zwischenspeicher. Laden Sie die Seite einmal mit Strg+F5 neu (Mac:
+Cmd+Umschalt+R).
+
 **Ich wurde abgemeldet.** Sie haben sich mit derselben Kennung an einem anderen Gerät oder Browser
 angemeldet, die Sitzung ist nach 12 Stunden abgelaufen oder der Server wurde neu gestartet.
 Geschieht das beim Speichern, bleiben Ihre Eingaben stehen und oben erscheint ein Hinweis: Melden

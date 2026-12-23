@@ -120,3 +120,19 @@ def test_andere_kennung_bleibt_von_neuer_anmeldung_unberuehrt(auth_client) -> No
     assert c.get("/api/meta", cookies={"orgtool_session": t_admin1}).status_code == 401
     assert c.get("/api/meta", cookies={"orgtool_session": t_editor}).status_code == 200
     assert c.get("/api/meta", cookies={"orgtool_session": t_admin2}).status_code == 200
+
+
+def test_seiten_mit_no_cache_und_kennung(tmp_path) -> None:
+    """W65 (Update-Test 2026-12-23): Ohne Cache-Kopf nahm Firefox nach dem Update die alte Seite aus
+    dem Cache und das neue Skript ("$(...) is null", leere Seite). Alle Seiten brauchen no-cache und
+    die Kennung, an der die Skripte eine veraltete Seite erkennen."""
+    c = make_client(tmp_path, auth_enabled=True, auth_user="admin", auth_pass="ci-secret")
+    seiten = {
+        "/": c.get("/", headers=_basic("admin", "ci-secret")),
+        "/login": c.get("/login"),
+        "/einrichten": c.get("/einrichten"),
+    }
+    for pfad, r in seiten.items():
+        assert r.status_code == 200, pfad
+        assert r.headers.get("cache-control") == "no-cache", pfad
+        assert '<meta name="orgtool-seite"' in r.text, pfad

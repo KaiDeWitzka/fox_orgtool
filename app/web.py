@@ -167,18 +167,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth_router)  # /api/login, /api/logout (Login-Pflicht)
     app.mount("/api/v1", api_v1.create_v1_app())  # versionierter Vertrag (UC6 / W7)
 
+    # W65/D-112: Seiten wie die Skripte unter /static mit no-cache ausliefern. Ohne den Kopf darf der
+    # Browser eine alte Seite aus dem Cache nehmen und mit einem neuen Skript kombinieren (nach einem
+    # Update: "$(...) is null", leere Seite, Anmeldung ohne Wirkung).
+    seite_kopf = {"Cache-Control": "no-cache"}
+
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:
-        return FileResponse(STATIC_DIR / "index.html")
+        return FileResponse(STATIC_DIR / "index.html", headers=seite_kopf)
 
     @app.get("/login", include_in_schema=False)
     def login_page() -> FileResponse:
-        return FileResponse(STATIC_DIR / "login.html")
+        return FileResponse(STATIC_DIR / "login.html", headers=seite_kopf)
 
     @app.get("/einrichten", include_in_schema=False)
     def einrichten_page() -> FileResponse:
         """Einmal-Link (D-100): Seite zum Setzen des ersten Administrator-Passworts."""
-        return FileResponse(STATIC_DIR / "einrichten.html")
+        return FileResponse(STATIC_DIR / "einrichten.html", headers=seite_kopf)
 
     @app.get("/help", include_in_schema=False)
     def help_de() -> HTMLResponse:

@@ -48,8 +48,8 @@ const SVG =
   "</svg>";
 
 const calls = [];
-const makeWin = (url) => {
-  const dom = new JSDOM(html, { url, runScripts: "dangerously", pretendToBeVisual: true });
+const makeWin = (url, seite = html) => {
+  const dom = new JSDOM(seite, { url, runScripts: "dangerously", pretendToBeVisual: true });
   const w = dom.window;
   const style = w.document.createElement("style");
   style.textContent = css;
@@ -1556,6 +1556,44 @@ check("Beispiel ansehen laedt das Beispiel und zeigt es", calls.some((c) => c.ur
   d6.querySelector('.tab[data-tab="erstellen"]').click();
   await sleep(150);
   check("GVPL-UI: nach dem ersten Dokument weicht der Hinweis dem Editor", d6.querySelector("#gvpl-readonly").hidden && !d6.querySelector("#gvpl-editor").hidden && d6.querySelector("#gvpl-doc").options.length >= 1);
+}
+
+// W65 (Update-Test 2026-12-23): alte Seite aus dem Browser-Cache + neues Skript -> Hinweis statt Absturz
+{
+  const alt = html.replace(/<meta name="orgtool-seite"[^>]*>\n?/, "").replace('id="import-confirm-all"', 'id="x-alt"');
+  const wa = makeWin("http://localhost/", alt);
+  wa.document.dispatchEvent(new wa.Event("DOMContentLoaded", { bubbles: true }));
+  await sleep(150);
+  const st = wa.document.querySelector("#upload-status");
+  check("Veraltete Seite (ohne Kennung): Hinweis zum Neuladen statt 'Fehler beim Laden'", st.textContent.startsWith("Die Seite stammt noch aus der vorigen Version") && st.getAttribute("role") === "alert");
+}
+
+// W65: Anmeldeseite aus der vorigen Version (ohne Kennung und ohne Feld fuer den Code) -> Hinweis, kein Absturz
+{
+  const loginHtml = fs
+    .readFileSync(path.join(repo, "app/static/login.html"), "utf8")
+    .replace(/<script src="\/static\/[a-z0-9]+\.js"><\/script>/g, "");
+  const altLogin = loginHtml.replace(/<meta name="orgtool-seite"[^>]*>\n?/, "").replace(/<div[^>]*id="login-code-box"[\s\S]*?<\/div>/, "");
+  const dl = new JSDOM(altLogin, { url: "http://localhost/login?lang=de", runScripts: "dangerously" });
+  const wl = dl.window;
+  let gesendet = null;
+  wl.fetch = async (u, o = {}) => {
+    if (String(u) === "/api/login") {
+      gesendet = JSON.parse(o.body);
+      return { ok: false, status: 401, json: async () => ({ detail: "code", code: "zweiter_faktor" }) };
+    }
+    return { ok: true, status: 200, json: async () => ({ aktiv: false }) };
+  };
+  // ein eval: login.js nutzt die Konstante I18N aus i18n.js direkt
+  wl.eval(i18nJs + "\n" + fs.readFileSync(path.join(repo, "app/static/login.js"), "utf8"));
+  const err = wl.document.getElementById("login-err");
+  const hinweisSofort = err.textContent.startsWith("Die Seite stammt noch aus der vorigen Version");
+  wl.document.getElementById("login-user").value = "admin";
+  wl.document.getElementById("login-pass").value = "x";
+  wl.document.getElementById("login-form").dispatchEvent(new wl.Event("submit", { cancelable: true }));
+  await sleep(50);
+  check("Veraltete Anmeldeseite: Hinweis sofort, Anmeldung schickt trotzdem ab, Zwei-Faktor ohne Feld -> Hinweis statt Absturz",
+    hinweisSofort && gesendet && gesendet.code === "" && err.textContent.startsWith("Die Seite stammt noch aus der vorigen Version"));
 }
 
 // Regression (Kai, 2026-12-10, Safari): wird die Seite neu geladen, bleibt der Tab aus der Adresse
