@@ -670,7 +670,7 @@ root gehören und für die Anwendung unlesbar sind.
 Mandanten (nur Betreiber, Modus `mehrere`):
 
 ```bash
-python -m app mandant liste                                   # Kennung, Name, Status, Adressen
+python -m app mandant liste                                   # ID, Name, Status, Adressen (Kopfzeile nur an der Konsole)
 python -m app mandant anlegen --name "Amt A" --host amt-a.example.org  # ID als UUID, Einmal-Link
 python -m app mandant anlegen amt-a --host amt-a.example.org  # mit eigener Kennung
 python -m app mandant umbenennen amt-a --name "Amt A (neu)"   # nur der Anzeigename

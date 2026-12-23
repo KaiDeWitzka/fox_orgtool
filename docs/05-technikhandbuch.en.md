@@ -655,7 +655,7 @@ then belong to root and be unreadable for the application.
 Tenants (operator only, mode `mehrere`):
 
 ```bash
-python -m app mandant liste                                   # id, name, status, addresses
+python -m app mandant liste                                   # id, name, status, addresses (header only on a terminal)
 python -m app mandant anlegen --name "Office A" --host amt-a.example.org  # UUID as id, one-time link
 python -m app mandant anlegen amt-a --host amt-a.example.org  # with your own id
 python -m app mandant umbenennen amt-a --name "Office A (new)" # display name only
