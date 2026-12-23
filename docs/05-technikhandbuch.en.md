@@ -110,7 +110,7 @@ needs its own name, and all of them must reach the container:
 An existing single-tenant installation switches like this: stop the app in Runtipi, back up the
 data folder (path under `Mounts` in `docker inspect fox-orgtool`), then run `mandant uebernehmen`
 as in section 11 with the same image and data folder
-(`docker run --rm -u 10002:10002 -v <data-folder>:/data -e ORGT_DATA_DIR=/data <image> python -m app mandant uebernehmen …`),
+(`docker run --rm -u 10002:10002 -v <data-folder>:/data -e ORGT_DATA_DIR=/data <image> mandant uebernehmen …`; without `python -m app`, the entrypoint adds it),
 then create the file above and start the app.
 
 ### Kubernetes (several authorities)
@@ -238,6 +238,40 @@ implemented. Before going live, work through the
 - **Health check:** `/api/health` answers on every address.
 - **Session cookie:** on HTTPS with the prefix `__Host-` (`Secure` only, `Path=/`, no `Domain`); no
   other address can set it. Behind a proxy, therefore pass `X-Forwarded-Proto: https`.
+
+### Switching a single installation to tenants
+
+The existing data becomes the first tenant; more are added with `mandant anlegen`. `uebernehmen`
+moves database, uploads, pseudonym mappings, branding and users; the container must be stopped.
+Back up the data folder first.
+
+**Docker Compose from source** (installed as in section 2), all commands in the repository folder:
+
+```bash
+docker compose stop orgtool
+sudo tar -czpf ~/orgtool-before-tenants.tar.gz data  # backup, keeps permissions
+git pull && docker compose build orgtool
+docker compose run --rm --no-deps -u 10002:10002 orgtool \
+  mandant uebernehmen amt-a --host amt-a.example.org
+echo "ORGT_MANDANTEN_MODUS=mehrere" >> .env           # if .env already has the value: change it there
+docker compose up -d orgtool
+docker compose exec -u 10002:10002 orgtool python -m app mandant liste
+```
+
+Git ignores `.env` and `data/`; later updates run as before with
+`git pull && docker compose up -d --build orgtool`.
+
+**Runtipi:** as in the Runtipi section (section 2), with `docker run` on the app's data folder and
+the file in `user-config`.
+
+**Command form:** With `docker run` and `docker compose run` the image's entrypoint adds
+`python -m app` itself; the command starts with the subcommand (`mandant …`). With `docker exec`
+and `docker compose exec` no entrypoint runs, so `python -m app` is needed there.
+
+Every tenant needs a DNS name pointing to the machine; called through a name without a tenant or
+through the IP address, the orgtool answers 404. **Way back:** stop the container, check out the
+previous version, restore the data folder from the backup, remove `ORGT_MANDANTEN_MODUS` and
+rebuild.
 
 ### Logs
 
@@ -608,7 +642,8 @@ python -m app parse FILE [--svg out.svg] [--pdf out.pdf] \
 ```
 
 `parse` works without a server and without a database, for example for batch processing. In the
-container always as the app user: `docker compose exec -u 10002:10002 orgtool python -m app …`.
+container always as the app user: `docker compose exec -u 10002:10002 orgtool python -m app …` (with
+`docker compose run` without `python -m app`, see “Switching a single installation to tenants”).
 Without `-u` the command runs as root; the tenant commands refuse that, because their files would
 then belong to root and be unreadable for the application.
 

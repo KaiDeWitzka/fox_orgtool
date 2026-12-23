@@ -184,3 +184,34 @@ def test_runtipi_abschnitt_passt_zu_compose() -> None:
         assert f"services:\n  {dienst.group(1)}:" in abschnitt, datei
         assert f"docker exec -u 10002:10002 {container.group(1)} " in abschnitt, datei
         assert "ORGT_FORWARDED_ALLOW_IPS" in abschnitt, datei
+
+
+def _befehlszeilen(text: str) -> list[str]:
+    """Logische Zeilen: Fortsetzungen mit Backslash werden zusammengefuegt."""
+    return re.sub(r"[ \t]*\\\n\s*", " ", text).splitlines()
+
+
+def test_docker_run_ohne_doppeltes_python_m_app() -> None:
+    """D-114: Der Entrypoint des Images setzt `python -m app` selbst davor. Bei `docker run` und
+    `docker compose run` beginnt der Befehl deshalb mit dem Unterbefehl; sonst kommt
+    `unbekannter Befehl: python` (Test von Kai am 2026-12-23). Bei `docker exec` gehoert
+    `python -m app` dazu, dort laeuft kein Entrypoint."""
+    dateien = [*(REPO / "docs").glob("*.md"), *(REPO / "app/assets/help").glob("*.md")]
+    dateien += [REPO / "README.md", REPO / "README.en.md"]
+    funde = [
+        f"{d.name}: {zeile.strip()}"
+        for d in dateien
+        for zeile in _befehlszeilen(d.read_text(encoding="utf-8"))
+        # innerhalb eines Befehls: ein Backtick beendet das Code-Stueck (Prosa daneben zaehlt nicht)
+        if re.search(r"docker (compose )?run\b[^`]*python -m app", zeile)
+    ]
+    assert not funde, funde
+
+
+def test_technikhandbuch_umstellung_mit_compose_und_runtipi() -> None:
+    """D-114: Umstellung eines Einzelbetriebs auf Mandanten fuer beide Betriebsarten beschrieben."""
+    for datei in ("docs/05-technikhandbuch.md", "docs/05-technikhandbuch.en.md"):
+        zeilen = "\n".join(_befehlszeilen((REPO / datei).read_text(encoding="utf-8")))
+        assert "docker compose run --rm --no-deps -u 10002:10002 orgtool mandant uebernehmen" in zeilen, datei
+        assert "ORGT_MANDANTEN_MODUS=mehrere" in zeilen, datei
+        assert "docker run --rm -u 10002:10002" in zeilen and "mandant uebernehmen" in zeilen, datei

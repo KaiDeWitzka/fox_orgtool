@@ -112,7 +112,7 @@ braucht einen eigenen Namen, und alle müssen beim Container ankommen:
 Ein bestehender Einzelbetrieb wechselt so: App in Runtipi stoppen, Sicherung des Datenordners
 (Pfad unter `Mounts` in `docker inspect fox-orgtool`), dann
 `mandant uebernehmen` wie in Abschnitt 11 mit demselben Image und demselben Datenordner
-(`docker run --rm -u 10002:10002 -v <datenordner>:/data -e ORGT_DATA_DIR=/data <image> python -m app mandant uebernehmen …`),
+(`docker run --rm -u 10002:10002 -v <datenordner>:/data -e ORGT_DATA_DIR=/data <image> mandant uebernehmen …`; ohne `python -m app`, das setzt der Entrypoint davor),
 danach die Datei oben anlegen und die App starten.
 
 ### Kubernetes (mehrere Behörden)
@@ -244,6 +244,41 @@ abarbeiten.
 - **Sitzungscookie:** bei HTTPS mit dem Präfix `__Host-` (nur `Secure`, `Path=/`, ohne `Domain`);
   keine andere Adresse kann es setzen. Hinter einem Proxy deshalb `X-Forwarded-Proto: https`
   weitergeben.
+
+### Einzelbetrieb auf Mandanten umstellen
+
+Der bisherige Bestand wird der erste Mandant, weitere kommen mit `mandant anlegen` dazu.
+`uebernehmen` verschiebt Datenbank, Uploads, Pseudonym-Zuordnungen, Branding und Benutzer; der
+Container muss dabei gestoppt sein. Vorher den Datenordner sichern.
+
+**Docker Compose aus dem Quellcode** (Installation wie in Abschnitt 2), alle Befehle im
+Repo-Ordner:
+
+```bash
+docker compose stop orgtool
+sudo tar -czpf ~/orgtool-vor-mandanten.tar.gz data   # Sicherung, Rechte bleiben erhalten
+git pull && docker compose build orgtool
+docker compose run --rm --no-deps -u 10002:10002 orgtool \
+  mandant uebernehmen amt-a --host amt-a.example.org
+echo "ORGT_MANDANTEN_MODUS=mehrere" >> .env           # steht der Wert schon in .env: dort ändern
+docker compose up -d orgtool
+docker compose exec -u 10002:10002 orgtool python -m app mandant liste
+```
+
+Git ignoriert `.env` und `data/`; spätere Updates laufen wie bisher mit
+`git pull && docker compose up -d --build orgtool`.
+
+**Runtipi:** wie im Abschnitt Runtipi (Abschnitt 2), mit `docker run` auf den Datenordner der App
+und der Datei in `user-config`.
+
+**Befehlsform:** Bei `docker run` und `docker compose run` setzt der Entrypoint des Images
+`python -m app` selbst davor; der Befehl beginnt mit dem Unterbefehl (`mandant …`). Bei
+`docker exec` und `docker compose exec` läuft kein Entrypoint, dort gehört `python -m app` dazu.
+
+Jeder Mandant braucht einen Namen im DNS, der auf den Rechner zeigt; aufgerufen über einen Namen
+ohne Mandanten oder über die IP-Adresse antwortet das orgtool mit 404. **Rückweg:** Container
+stoppen, die vorige Version auschecken, den Datenordner aus der Sicherung zurückspielen,
+`ORGT_MANDANTEN_MODUS` entfernen und neu bauen.
 
 ### Protokolle
 
@@ -622,7 +657,8 @@ python -m app parse DATEI [--svg out.svg] [--pdf out.pdf] \
 ```
 
 `parse` arbeitet ohne Server und ohne Datenbank, etwa für Stapelverarbeitung. Im Container
-immer als App-Benutzer: `docker compose exec -u 10002:10002 orgtool python -m app …`. Ohne `-u`
+immer als App-Benutzer: `docker compose exec -u 10002:10002 orgtool python -m app …` (bei
+`docker compose run` ohne `python -m app`, siehe „Einzelbetrieb auf Mandanten umstellen“). Ohne `-u`
 läuft der Befehl als root; die Befehle für Mandanten lehnen das ab, weil ihre Dateien sonst
 root gehören und für die Anwendung unlesbar sind.
 
