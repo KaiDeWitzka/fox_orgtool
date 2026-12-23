@@ -290,3 +290,7 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 ## Welle 70 (W70) — Organisationsart in Texten, Assistent und Beispielen (D-117)
 
 - Texte je Art, Vorlagen Unternehmen und Bildung im Assistenten, Beispiele Unternehmen und Volkshochschule, Bericht ohne Träger-Hinweis außerhalb der Verwaltung
+
+## Welle 71 (W71) — Eigene Organisation mit eigenen Ebenen (D-118)
+
+- Ebenen im Assistenten benennen, ordnen und entfernen; Feld `levels` in JSON und TTL

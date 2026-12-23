@@ -293,7 +293,8 @@ Der **Bericht** prüft das aktuelle Organigramm auf Lücken und Widersprüche.
 - **Befunde** links, erst **Warnungen** (sollten behoben werden), dann **Hinweise** (zur
   Kenntnis), filterbar. Beispiele: Referat ohne Leitung, doppelte Leitungsrollen, unbesetzte
   Posten, Einheiten ohne Posten, doppelte IDs, Beziehungen ins Leere, unbekannte Typen,
-  Abteilungen unter dem Richtwert von fünf Referaten, Fehler in der Matrix-Angabe.
+  Abteilungen unter dem Richtwert von fünf Referaten, Fehler in der Matrix-Angabe oder in den
+  eigenen Ebenen der Datei.
 - **In Karte zeigen →** springt zur betroffenen Einheit.
 - **Einheiten je Ebene** rechts als Balken.
 
@@ -319,9 +320,14 @@ Geschäftsverteilungsplan.
 1. **Organisation:** Name und Träger (Bund, Land, Kommune, mittelbare Verwaltung), je nach Träger
    weitere Angaben. Bei der Organisationsart Unternehmen oder Bildung (Abschnitt 17) gibt es keinen
    Träger und keine Behördenstufe; die Ebenen kommen aus der Vorlage der Art (etwa Bereich,
-   Abteilung, Team), dazu optional die Rechtsform. Ist die Organisation eine Matrix (Abschnitt 9), hier **Matrix-Organisation**
+   Abteilung, Team), dazu optional die Rechtsform. Bei **Eigene Organisation** benennen Sie im
+   nächsten Schritt die Ebenen selbst. Ist die Organisation eine Matrix (Abschnitt 9), hier **Matrix-Organisation**
    anhaken.
 2. **Ebenen:** welche Ebenen es unter der Leitung gibt; der Assistent schlägt die üblichen vor.
+   Bei der eigenen Organisation tragen Sie bis zu vier Ebenen von oben nach unten ein (vorbelegt
+   wie bei einem Verein: Ressort, Arbeitskreis), mit **+ Ebene** kommt eine dazu, **↑** schiebt
+   eine Ebene nach oben, **Entfernen** nimmt sie heraus. Die Ebenen werden mit dem Organigramm
+   gespeichert, Farben und Kennzahlen folgen ihnen auch nach dem Herunterladen.
 3. **Einheiten:** mit **+ Untereinheit** aufbauen, dazu Stäbe, Projektgruppen, Gremien.
 4. **Posten und Kontakt:** die übliche Leitungsrolle ist vorgeschlagen. Personen nur eintragen,
    wenn die Angabe veröffentlicht werden darf.
@@ -440,7 +446,7 @@ Die **Einstellungen** darf nur die Verwaltung ändern. **Speichern** übernimmt 
   | Verwaltung, Kommune       | Verwaltungsspitze, Dezernat, Amt/Fachbereich, Fachdienst/Sachgebiet |
   | Unternehmen               | Unternehmensleitung, Bereich/Ressort, Abteilung, Team/Gruppe        |
   | Bildung                   | Leitung, Fachbereich/Fakultät, Programmbereich/Institut, Team       |
-  | Eigene Organisation       | nur der Aufbau: jede Einheit eine Ebene unter der darüber           |
+  | Eigene Organisation       | die im Assistenten benannten Ebenen; ohne sie nur der Aufbau        |
 
   Typen, die eine Art nicht kennt, stehen eine Ebene unter ihrer übergeordneten Einheit; Stäbe
   stehen auf der Ebene ihrer Einheit. Außerhalb der Verwaltung sprechen die Texte von Ihrem

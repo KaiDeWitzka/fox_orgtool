@@ -9,7 +9,7 @@ Kontrast zum Text in beiden Themes stimmt (BITV/WCAG)."""
 import zlib
 
 from .models import OrgDocument, Unit
-from .orgart import profil_von
+from .orgart import dokument_ebene, profil_von
 
 SCHEMES = {"aus", "ebenen", "zweige", "typen"}
 
@@ -300,7 +300,11 @@ def rank_map(doc: OrgDocument) -> dict[str, int]:
     out: dict[str, int] = {}
 
     def walk(u: Unit, parent_rank: int | None) -> None:
-        r = type_rank(u, carrier)
+        # D-118: eigene Ebenen der Datei; Wurzeln bleiben Leitung
+        if carrier == "dokument":
+            r = RANK_LEITUNG if parent_rank is None else dokument_ebene(doc, u)
+        else:
+            r = type_rank(u, carrier)
         if r is None:
             if parent_rank is None:
                 r = RANK_LEITUNG

@@ -1115,6 +1115,11 @@ input[type="search"] {
 .wiz-level .hint {
   margin: 0;
 }
+/* D-118 (W71): Ebenen der eigenen Organisation, nummeriert von oben nach unten */
+.wiz-eigene {
+  margin: 8px 0;
+  padding-left: 24px;
+}
 .wiz-tree,
 .wiz-tree ul {
   list-style: none;
@@ -1136,6 +1141,7 @@ input[type="search"] {
 .wiz-tree input[type="text"],
 .wiz-tree select,
 .wiz-level select,
+.wiz-eigene input[type="text"],
 .wiz-post input,
 .wiz-post select,
 .wiz-contact input {

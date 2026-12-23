@@ -260,7 +260,9 @@ the command line and calls outside a request use the public administration rules
   division/business unit → department → team/group.
 - **Education (`bildung`):** head (adult education centre, school, university, directorate …) →
   faculty/department → programme area/institute → team/chair.
-- **Own organisation (`eigene`):** structure only, every unit one level below its parent.
+- **Own organisation (`eigene`):** the levels the assistant writes into the file (`document.levels`
+  or `orgt:ebenen`, `docs/09-dateiformate.md`); without them only the structure. Levels in a file
+  apply in every type and every instance (profile `dokument` in `orgart.profil_von`).
 
 Unknown types stand one level below the parent unit, staff units on the level of their unit. The
 report gives directorate and division counts after the GGO only for federal and state
@@ -272,7 +274,8 @@ Outside public administration, also:
   company” instead of “your authority” and “allocation of tasks” instead of “allocation of
   responsibilities”. `/api/meta` returns `org_art`. The sign-in page is worded neutrally for all
   types (“your organisation's sign-in service”).
-- **Assistant:** templates `unternehmen` and `bildung` (`app/wizard.py`, `ART_VORLAGEN`). The
+- **Assistant:** templates `unternehmen`, `bildung` and `eigene` (`app/wizard.py`, `ART_VORLAGEN`);
+  with `eigene` the levels come as `levels` in the payload (up to four, strictly checked). The
   interface sends `org.vorlage` instead of `org.carrier`; the server then rejects level of
   government, authority tier, federal state and municipality key.
 - **Report:** no hint `traeger_unklar`, types of the kind do not count as `typ_unbekannt`, in an own

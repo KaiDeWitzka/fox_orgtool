@@ -13,6 +13,7 @@ import re
 from typing import Any
 
 from .models import STATUS_WERTE, Matrix, MatrixCell, OrgDocument, Position, Unit
+from .orgart import MAX_EBENEN, pruefe_ebenen
 from .orgmodell import BEHOERDENSTUFEN, TRAEGER
 from .parsers import ParseError
 
@@ -214,6 +215,16 @@ ART_VORLAGEN: dict[str, dict[str, Any]] = {
             },
         ],
     },
+    # D-118 (W71): Ebenen benennt die Organisation selbst; "beispiel" fuellt den Schritt "Ebenen" vor (Verein)
+    "eigene": {
+        "root_types": ["Verein", "Verband", "Stiftung", "Organisation"],
+        "root_role": "Vorstand",
+        "authority_levels": False,
+        "frei": True,
+        "beispiel": ["Ressort", "Arbeitskreis"],
+        "max_levels": MAX_EBENEN,
+        "levels": [],
+    },
 }
 
 
@@ -329,7 +340,7 @@ def _art_org_unit(org: dict[str, Any], name: str, vorlage: str) -> Unit:
     """D-117: Organisation nach einer Vorlage der Organisationsart; Angaben der Verwaltung
     (Traeger, Behoerdenstufe, Bundesland, Gemeindeschluessel) gibt es dort nicht."""
     if vorlage not in ART_VORLAGEN:
-        raise WizardError("Vorlage muss Unternehmen oder Bildung sein")
+        raise WizardError("Vorlage muss Unternehmen, Bildung oder eigene Organisation sein")
     for feld, text in (
         ("carrier", "Träger"),
         ("authority_level", "Behördenstufe"),
@@ -443,6 +454,23 @@ def _matrix_cells(raw: Any, rows: list[str], columns: list[str]) -> list[MatrixC
     return out
 
 
+def _ebenen(payload: dict[str, Any]) -> list[str]:
+    """D-118: eigene Ebenen nur bei der Vorlage "eigene"; hier streng (der Assistent korrigiert nichts still)."""
+    roh = payload.get("org")
+    org: dict[str, Any] = roh if isinstance(roh, dict) else {}
+    raw = payload.get("levels")
+    if str(org.get("vorlage") or "").lower() != "eigene":
+        if raw:
+            raise WizardError("eigene Ebenen gibt es nur bei der eigenen Organisation")
+        return []
+    levels, issues = pruefe_ebenen(raw if raw is not None else [])
+    if issues:
+        raise WizardError(issues[0].removeprefix("Ebenen: "))
+    if not levels:
+        raise WizardError("mindestens eine Ebene unter der Leitung angeben")
+    return levels
+
+
 def build_wizard_document(payload: dict[str, Any]) -> OrgDocument:
     """Antworten des Assistenten in ein Organigramm uebersetzen; WizardError bei Fehlern."""
     root = _org_unit(payload.get("org"))
@@ -470,6 +498,7 @@ def build_wizard_document(payload: dict[str, Any]) -> OrgDocument:
         parent.children.append(nodes[key])
     title = _text(payload.get("title"), "Titel") or f"Organigramm {root.name}"
     return OrgDocument(
+        levels=_ebenen(payload),
         title=title,
         version=_text(payload.get("version"), "Version"),
         note="Mit dem Assistenten erstellt (W15)",

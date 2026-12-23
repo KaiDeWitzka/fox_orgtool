@@ -55,7 +55,7 @@ def test_beispiele_stehen_auf_den_ebenen_ihrer_art() -> None:
     assert (r["vhs"], r["sprachen"], r["daf"], r["service"]) == (0, 1, 2, 3)
 
 
-@pytest.mark.parametrize("art", sorted(ART_VORLAGEN))
+@pytest.mark.parametrize("art", sorted(a for a, v in ART_VORLAGEN.items() if not v.get("frei")))
 def test_vorlage_passt_zur_ebenen_tabelle(art: str) -> None:
     """Jeder Typ der Vorlage hat in der Art eine Ebene, und die Ebenen steigen von oben nach unten."""
     vorlage = ART_VORLAGEN[art]
@@ -95,7 +95,7 @@ def test_assistent_baut_unternehmen_ohne_traeger() -> None:
         ({"carrier": "bund"}, "Träger gibt es nur in der Verwaltung"),
         ({"authority_level": "oberste"}, "Behördenstufe gibt es nur in der Verwaltung"),
         ({"ags": "12345678"}, "Gemeindeschlüssel gibt es nur in der Verwaltung"),
-        ({"vorlage": "partei"}, "Vorlage muss Unternehmen oder Bildung sein"),
+        ({"vorlage": "partei"}, "Vorlage muss Unternehmen, Bildung oder eigene Organisation sein"),
     ],
 )
 def test_assistent_lehnt_angaben_der_verwaltung_ab(org: dict, meldung: str) -> None:

@@ -91,6 +91,7 @@ def to_json(doc: OrgDocument) -> bytes:
             "paperSize": doc.paper_size or "A0",
             "paperOrientation": doc.paper_orientation or "landscape",
             "note": doc.note,
+            **({"levels": list(doc.levels)} if doc.levels else {}),  # D-118: eigene Ebenen
         },
         "organisations": [_json_unit(r) for r in doc.organisations],
     }
@@ -228,6 +229,10 @@ def to_ttl(doc: OrgDocument) -> bytes:
     g.add((organogram, RDFS.label, Literal(doc.title or "Organigramm", lang="de")))
     if doc.version:
         g.add((organogram, DCTERMS.issued, Literal(doc.version)))
+    if doc.levels:  # D-118: eigene Ebenen als geordnete Liste
+        head = BNode()
+        Collection(g, head, [Literal(name) for name in doc.levels])
+        g.add((organogram, ORGT.ebenen, head))
     subject = _ttl_subjects(doc, base)
 
     def node(u: Unit) -> URIRef:

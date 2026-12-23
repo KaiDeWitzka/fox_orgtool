@@ -36,7 +36,7 @@ from dataclasses import dataclass, field
 
 from .colors import RANK_ABTEILUNG, RANK_REFERAT, RANK_UNTERABTEILUNG, is_staff, type_rank
 from .models import RELATION_ARTEN, OrgDocument, Unit
-from .orgart import aktive_art
+from .orgart import aktive_art, dokument_ebene
 from .orgmodell import (
     ist_bund,
     ist_klassenname,
@@ -125,7 +125,7 @@ def _modell_findings(doc: OrgDocument) -> list[Finding]:
     familien: dict[str, list[Unit]] = {}
     bund = ist_bund(doc)
     for unit in doc.iter_units():
-        if ist_unbekannt(unit):
+        if ist_unbekannt(unit) and dokument_ebene(doc, unit) is None:  # D-118: Ebenen der Datei sind bekannt
             out.append(
                 Finding(
                     "typ_unbekannt",
@@ -252,7 +252,7 @@ def _relation_findings(doc: OrgDocument, by_id: dict[str, Unit]) -> list[Finding
 
 def _traeger_findings(doc: OrgDocument) -> list[Finding]:
     # D-117: ein Traeger gehoert zur Verwaltung; Unternehmen, Bildung und eigene Organisation haben keinen
-    if not doc.organisations or traeger_von(doc) or ist_bund(doc) or aktive_art() != "verwaltung":
+    if not doc.organisations or traeger_von(doc) or ist_bund(doc) or aktive_art() != "verwaltung" or doc.levels:
         return []
     main = next((r for r in doc.organisations if r.is_main), doc.organisations[0])
     detail = "kein Träger (Bund/Land/Kommune/mittelbar) angegeben; Ebenen nach Bundes-Gliederung"
@@ -284,6 +284,7 @@ def _modell2_findings(doc: OrgDocument) -> list[Finding]:
         out += _baum_findings(u) + _angaben_findings(u)
     out += _relation_findings(doc, by_id)
     out += [Finding("matrix", "warnung", "", "Matrix", d.removeprefix("Matrix: ")) for d in doc.matrix_issues]  # D-75
+    out += [Finding("ebenen", "warnung", "", "Ebenen", d.removeprefix("Ebenen: ")) for d in doc.level_issues]  # D-118
     out += [Finding("gvpl", "warnung", "", "GVPL", d.removeprefix("GVPL: ")) for d in doc.gvpl_issues]  # D-84
     out += _traeger_findings(doc)
     if ist_bund(doc):
