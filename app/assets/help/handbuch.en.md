@@ -26,8 +26,9 @@ A few terms come up again and again:
 
 1. Open the address you were given by your IT staff and sign in with your account. Each account
    has one session: if you sign in on a second device, the session on the first one ends.
-2. If the history is still empty, the start page offers **View example**: a fictitious federal
-   ministry or a sample town. An example lands in the history as a draft, like your own upload,
+2. If the history is still empty, the start page offers **View example**, matching the type of
+   organisation (section 17): a fictitious federal ministry or a sample town, a company or an adult
+   education centre. An example lands in the history as a draft, like your own upload,
    and can be deleted again.
 3. Load your own files with **+ Upload** or by dragging them into the window (section 4).
 4. The map opens immediately. Click a unit to see its details.
@@ -305,7 +306,10 @@ responsibilities.
 ![The assistant in its first step with the fields name, abbreviation and level of government](screenshots/assistent.en.png)
 
 1. **Organisation:** name and level of government (federal, state, municipal, indirect public
-   administration), plus further details depending on the level. If the organisation is a matrix
+   administration), plus further details depending on the level. With the type of organisation
+   company or education (section 17) there is no level of government and no authority tier; the
+   levels come from the template of the type (for example division, department, team), plus the
+   legal form if wanted. If the organisation is a matrix
    (section 9), tick **Matrix organisation** here.
 2. **Levels:** which levels exist below the head; the assistant suggests the usual ones.
 3. **Units:** build the structure with **+ Sub-unit**, plus staff units, project groups, boards.
@@ -340,7 +344,7 @@ title.
 
 ### Editing the allocation of responsibilities
 
-Under **Allocation of responsibilities** you create and change the tasks of the units. The fastest
+Under **Allocation of responsibilities** (outside public administration **Allocation of tasks**) you create and change the tasks of the units. The fastest
 way is from a unit's details with **Edit tasks** (or **Add tasks** if it has none yet): the tool
 opens this area with that unit.
 
@@ -424,7 +428,10 @@ Only administrators may change the **Settings**. **Save** applies all groups.
   | Own organisation                         | structure only: every unit one level below the one above       |
 
   Types that a kind does not know stand one level below their parent unit; staff units stand on
-  the level of their unit. The setting applies to all org charts of your organisation. The
+  the level of their unit. Outside public administration the texts speak of your company,
+  institution or organisation instead of the authority, the assistant does not ask for a level of
+  government, the examples match the type, and the report neither reports a missing level of
+  government nor the types of the kind as unknown. The setting applies to all org charts of your organisation. The
   report counts divisions per directorate only for federal and state administration.
 
 - **Data & limits:** size and number of files per upload, retention period and maximum number of

@@ -266,6 +266,20 @@ Unknown types stand one level below the parent unit, staff units on the level of
 report gives directorate and division counts after the GGO only for federal and state
 administration. The file format does not change.
 
+Outside public administration, also:
+
+- **Texts:** overrides per type in `app/static/i18n.js` (`I18N_ART`, de/en), for example “your
+  company” instead of “your authority” and “allocation of tasks” instead of “allocation of
+  responsibilities”. `/api/meta` returns `org_art`. The sign-in page is worded neutrally for all
+  types (“your organisation's sign-in service”).
+- **Assistant:** templates `unternehmen` and `bildung` (`app/wizard.py`, `ART_VORLAGEN`). The
+  interface sends `org.vorlage` instead of `org.carrier`; the server then rejects level of
+  government, authority tier, federal state and municipality key.
+- **Report:** no hint `traeger_unklar`, types of the kind do not count as `typ_unbekannt`, in an own
+  organisation no type at all.
+- **Examples:** `examples/unternehmen-beispiel.json` and `examples/vhs-beispiel.json` (in the image,
+  `example.org`); “View example” shows the examples of the type, with `eigene` all of them.
+
 ### Switching a single installation to tenants
 
 The existing data becomes the first tenant; more are added with `mandant anlegen`. `uebernehmen`

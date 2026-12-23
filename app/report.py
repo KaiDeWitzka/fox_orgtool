@@ -36,6 +36,7 @@ from dataclasses import dataclass, field
 
 from .colors import RANK_ABTEILUNG, RANK_REFERAT, RANK_UNTERABTEILUNG, is_staff, type_rank
 from .models import RELATION_ARTEN, OrgDocument, Unit
+from .orgart import aktive_art
 from .orgmodell import (
     ist_bund,
     ist_klassenname,
@@ -250,7 +251,8 @@ def _relation_findings(doc: OrgDocument, by_id: dict[str, Unit]) -> list[Finding
 
 
 def _traeger_findings(doc: OrgDocument) -> list[Finding]:
-    if not doc.organisations or traeger_von(doc) or ist_bund(doc):
+    # D-117: ein Traeger gehoert zur Verwaltung; Unternehmen, Bildung und eigene Organisation haben keinen
+    if not doc.organisations or traeger_von(doc) or ist_bund(doc) or aktive_art() != "verwaltung":
         return []
     main = next((r for r in doc.organisations if r.is_main), doc.organisations[0])
     detail = "kein Träger (Bund/Land/Kommune/mittelbar) angegeben; Ebenen nach Bundes-Gliederung"

@@ -8,7 +8,9 @@ REPO = Path(__file__).resolve().parents[1]
 
 
 def test_meta_nennt_vorhandene_beispiele(client) -> None:
-    assert client.get("/api/meta").json()["examples"] == "bund,kommune"
+    assert (
+        client.get("/api/meta").json()["examples"] == "bund,kommune,unternehmen,vhs"
+    )  # D-117: Unternehmen und Volkshochschule
 
 
 def test_beispiel_laden_legt_entwurf_im_verlauf_an(client) -> None:

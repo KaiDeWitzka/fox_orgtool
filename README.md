@@ -8,7 +8,7 @@ interaktive, barrierefreie SVG-Karte in der Web-UI, als SVG-Datei und als PDF
 
 - **Quellformate:** JSON-Export und TTL/RDF (W3C ORG + bundorgs-Vokabular) des
   Open-Source-Organigramm-Tools — beide werden in ein gemeinsames Modell normalisiert.
-- **Beispieldaten:** `examples/` enthält ausschließlich pseudonymisierte Beispieldaten (Bundesministerium und, seit D-54, eine Beispielstadt)
+- **Beispieldaten:** `examples/` enthält ausschließlich pseudonymisierte Beispieldaten (Bundesministerium und, seit D-54, eine Beispielstadt; seit D-117 ein Unternehmen und eine Volkshochschule)
   (Basis-URI `example.org`). **Originaldaten gehören nie ins Repo** — ein Guard-Test
   (`tests/test_no_real_data.py`) und gitleaks in der CI verhindern das.
 - **Organisationsart:** Verwaltung (Bund, Land, Kommune), Unternehmen, Bildung oder eigene

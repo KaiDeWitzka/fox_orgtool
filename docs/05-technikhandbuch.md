@@ -272,6 +272,20 @@ Unbekannte Typen stehen eine Ebene unter der übergeordneten Einheit, Stäbe auf
 Einheit. Abteilungs- und Referatszahlen nach GGO liefert der Bericht nur für Bund und Land. Das
 Dateiformat ändert sich nicht.
 
+Außerhalb der Verwaltung gilt außerdem:
+
+- **Texte:** Überschreibungen je Art in `app/static/i18n.js` (`I18N_ART`, de/en), etwa „Ihr
+  Unternehmen“ statt „Ihre Behörde“ und „Aufgabenverteilung“ statt „Geschäftsverteilungsplan“.
+  `/api/meta` liefert `org_art`. Die Anmeldeseite ist für alle Arten neutral formuliert
+  („Anmeldedienst Ihrer Organisation“).
+- **Assistent:** Vorlagen `unternehmen` und `bildung` (`app/wizard.py`, `ART_VORLAGEN`). Die
+  Oberfläche schickt `org.vorlage` statt `org.carrier`; Träger, Behördenstufe, Bundesland und
+  Gemeindeschlüssel lehnt der Server dann ab.
+- **Bericht:** kein Hinweis `traeger_unklar`, Typen der Art gelten nicht als `typ_unbekannt`, in der
+  eigenen Organisation keine Bezeichnung.
+- **Beispiele:** `examples/unternehmen-beispiel.json` und `examples/vhs-beispiel.json` (im Image,
+  `example.org`); „Beispiel ansehen“ zeigt die Beispiele der Art, bei `eigene` alle.
+
 ### Einzelbetrieb auf Mandanten umstellen
 
 Der bisherige Bestand wird der erste Mandant, weitere kommen mit `mandant anlegen` dazu.

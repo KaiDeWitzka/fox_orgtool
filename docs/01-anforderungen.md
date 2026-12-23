@@ -286,3 +286,7 @@ Kennzahlen pro Dokument: Einheiten pro Ebene, Ø Referate pro Abteilung, Vakanzq
 ## Welle 69 (W69) — Organisationsart je Mandant (D-116)
 
 - Verwaltung, Unternehmen, Bildung oder eigene Organisation; Ebenen, Farben und Kennzahlen je Art
+
+## Welle 70 (W70) — Organisationsart in Texten, Assistent und Beispielen (D-117)
+
+- Texte je Art, Vorlagen Unternehmen und Bildung im Assistenten, Beispiele Unternehmen und Volkshochschule, Bericht ohne Träger-Hinweis außerhalb der Verwaltung

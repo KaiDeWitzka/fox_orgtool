@@ -1,0 +1,285 @@
+{
+  "export": {
+    "saveExport": "export",
+    "includeLogo": false,
+    "exportType": "json",
+    "excludePersonalData": true,
+    "rdfType": "json-ld",
+    "baseUri": "",
+    "pdfType": "print",
+    "filename": "vhs"
+  },
+  "document": {
+    "paperSize": "A3",
+    "paperOrientation": "landscape",
+    "uri": {
+      "sameAsUris": [],
+      "uri": "https://example.org/vhs/organigramm"
+    },
+    "title": "Volkshochschule Beispielstadt – Organigramm",
+    "version": "2026-12-23",
+    "creator": "",
+    "logo": "",
+    "note": "Pseudonymes Beispiel (D-117), keine echte Volkshochschule"
+  },
+  "organisations": [
+    {
+      "id": "vhs",
+      "type": "Volkshochschule",
+      "name": "Volkshochschule Beispielstadt",
+      "altName": "VHS",
+      "uri": {
+        "sameAsUris": [],
+        "uri": "https://example.org/vhs/vhs"
+      },
+      "positions": [
+        {
+          "uri": {
+            "uri": "https://example.org/vhs/position-vhs"
+          },
+          "person": {},
+          "positionType": "Leitung"
+        }
+      ],
+      "departments": [],
+      "organisations": [
+        {
+          "id": "oeffentlichkeit",
+          "type": "Stabsstelle",
+          "name": "Stabsstelle Öffentlichkeitsarbeit",
+          "altName": "S",
+          "uri": {
+            "sameAsUris": [],
+            "uri": "https://example.org/vhs/oeffentlichkeit"
+          },
+          "positions": [
+            {
+              "uri": {
+                "uri": "https://example.org/vhs/position-oeffentlichkeit"
+              },
+              "person": {},
+              "positionType": "Leitung"
+            }
+          ],
+          "departments": [],
+          "organisations": []
+        },
+        {
+          "id": "sprachen",
+          "type": "Fachbereich",
+          "name": "Fachbereich Sprachen",
+          "altName": "FB1",
+          "uri": {
+            "sameAsUris": [],
+            "uri": "https://example.org/vhs/sprachen"
+          },
+          "positions": [
+            {
+              "uri": {
+                "uri": "https://example.org/vhs/position-sprachen"
+              },
+              "person": {},
+              "positionType": "Fachbereichsleitung"
+            }
+          ],
+          "departments": [],
+          "organisations": [
+            {
+              "id": "daf",
+              "type": "Programmbereich",
+              "name": "Programmbereich Deutsch als Fremdsprache",
+              "altName": "FB1.1",
+              "uri": {
+                "sameAsUris": [],
+                "uri": "https://example.org/vhs/daf"
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/vhs/position-daf"
+                  },
+                  "person": {},
+                  "positionType": "Programmbereichsleitung"
+                }
+              ],
+              "departments": [],
+              "organisations": []
+            },
+            {
+              "id": "fremd",
+              "type": "Programmbereich",
+              "name": "Programmbereich Fremdsprachen",
+              "altName": "FB1.2",
+              "uri": {
+                "sameAsUris": [],
+                "uri": "https://example.org/vhs/fremd"
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/vhs/position-fremd"
+                  },
+                  "person": {},
+                  "positionType": "Programmbereichsleitung"
+                }
+              ],
+              "departments": [],
+              "organisations": []
+            }
+          ]
+        },
+        {
+          "id": "gesundheit",
+          "type": "Fachbereich",
+          "name": "Fachbereich Gesundheit",
+          "altName": "FB2",
+          "uri": {
+            "sameAsUris": [],
+            "uri": "https://example.org/vhs/gesundheit"
+          },
+          "positions": [
+            {
+              "uri": {
+                "uri": "https://example.org/vhs/position-gesundheit"
+              },
+              "person": {},
+              "positionType": "Fachbereichsleitung"
+            }
+          ],
+          "departments": [],
+          "organisations": [
+            {
+              "id": "bewegung",
+              "type": "Programmbereich",
+              "name": "Programmbereich Bewegung und Entspannung",
+              "altName": "FB2.1",
+              "uri": {
+                "sameAsUris": [],
+                "uri": "https://example.org/vhs/bewegung"
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/vhs/position-bewegung"
+                  },
+                  "person": {},
+                  "positionType": "Programmbereichsleitung"
+                }
+              ],
+              "departments": [],
+              "organisations": []
+            },
+            {
+              "id": "ernaehrung",
+              "type": "Programmbereich",
+              "name": "Programmbereich Ernährung",
+              "altName": "FB2.2",
+              "uri": {
+                "sameAsUris": [],
+                "uri": "https://example.org/vhs/ernaehrung"
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/vhs/position-ernaehrung"
+                  },
+                  "person": {},
+                  "positionType": "Programmbereichsleitung"
+                }
+              ],
+              "departments": [],
+              "organisations": []
+            }
+          ]
+        },
+        {
+          "id": "beruf",
+          "type": "Fachbereich",
+          "name": "Fachbereich Beruf und Digitales",
+          "altName": "FB3",
+          "uri": {
+            "sameAsUris": [],
+            "uri": "https://example.org/vhs/beruf"
+          },
+          "positions": [
+            {
+              "uri": {
+                "uri": "https://example.org/vhs/position-beruf"
+              },
+              "person": {},
+              "positionType": "Fachbereichsleitung"
+            }
+          ],
+          "departments": [],
+          "organisations": [
+            {
+              "id": "edv",
+              "type": "Programmbereich",
+              "name": "Programmbereich EDV",
+              "altName": "FB3.1",
+              "uri": {
+                "sameAsUris": [],
+                "uri": "https://example.org/vhs/edv"
+              },
+              "positions": [
+                {
+                  "uri": {
+                    "uri": "https://example.org/vhs/position-edv"
+                  },
+                  "person": {},
+                  "positionType": "Programmbereichsleitung"
+                }
+              ],
+              "departments": [],
+              "organisations": []
+            }
+          ]
+        },
+        {
+          "id": "kultur",
+          "type": "Fachbereich",
+          "name": "Fachbereich Kultur und Gesellschaft",
+          "altName": "FB4",
+          "uri": {
+            "sameAsUris": [],
+            "uri": "https://example.org/vhs/kultur"
+          },
+          "positions": [
+            {
+              "uri": {
+                "uri": "https://example.org/vhs/position-kultur"
+              },
+              "person": {},
+              "positionType": "Fachbereichsleitung"
+            }
+          ],
+          "departments": [],
+          "organisations": []
+        },
+        {
+          "id": "service",
+          "type": "Team",
+          "name": "Team Kursverwaltung und Anmeldung",
+          "altName": "KV",
+          "uri": {
+            "sameAsUris": [],
+            "uri": "https://example.org/vhs/service"
+          },
+          "positions": [
+            {
+              "uri": {
+                "uri": "https://example.org/vhs/position-service"
+              },
+              "person": {},
+              "positionType": "Teamleitung"
+            }
+          ],
+          "departments": [],
+          "organisations": []
+        }
+      ],
+      "isMainOrganisation": true
+    }
+  ],
+  "relations": []
+}

@@ -108,7 +108,23 @@ def kategorie(unit: Unit) -> str:
         return "beauftragte"
     if "gremium" in k or k.endswith("rat") or "beirat" in k:
         return "gremium"
-    return "sonstige"
+    return _art_kategorie(unit, k) or "sonstige"
+
+
+def _art_kategorie(unit: Unit, k: str) -> str | None:
+    """D-117: Typen der Organisationsart (Unternehmen, Bildung) sind bekannt: Leitungsebene =
+    'organisation', sonst 'linie'. In der eigenen Organisation sind alle Typen Linie, die keine
+    Sonderform sind (die Ebenen benennt die Organisation selbst)."""
+    from .colors import type_rank  # spaet: colors -> orgart -> orgmodell
+    from .orgart import aktive_art
+
+    art = aktive_art()
+    if art in ("unternehmen", "bildung"):
+        r = type_rank(unit, art)
+        return None if r is None else ("organisation" if r == 0 else "linie")
+    if art == "eigene" and k not in _SONSTIGE_BEKANNT:
+        return "linie"
+    return None
 
 
 def ist_unbekannt(unit: Unit) -> bool:
