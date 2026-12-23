@@ -4,7 +4,7 @@
 
 ### Neu
 
-- Feste ID und Anzeigename je Mandant (W68, D-115): Die Kennung bleibt die feste ID (Ordner, Sicherung, Protokoll, Befehle); ohne Vorgabe vergibt `mandant anlegen --name "…"` eine UUID. Der Anzeigename darf Großbuchstaben, Leerzeichen und Umlaute haben und steht unter „Abmelden“ und in `mandant liste`. Nach einer Wahl ändert `mandant umbenennen <id> --name "…"` nur den Namen, ohne Daten zu verschieben. Auch `uebernehmen` nimmt `--name`. Bestehende Kennungen bleiben gültig
+- Feste ID und Anzeigename je Mandant (W68, D-115): Die Kennung bleibt die feste ID (Ordner, Sicherung, Protokoll, Befehle); ohne Vorgabe vergibt `mandant anlegen --name "…"` eine UUID. Der Anzeigename darf Großbuchstaben, Leerzeichen und Umlaute haben und steht unter „Abmelden“ und in `mandant liste` (an der Konsole mit Kopfzeile ID, Name, Status, Adressen; Skripte lesen weiter Spalte 1 als ID). Nach einer Wahl ändert `mandant umbenennen <id> --name "…"` nur den Namen, ohne Daten zu verschieben. Auch `uebernehmen` nimmt `--name`. Bestehende Kennungen bleiben gültig
 - Tests: `tests/test_mandanten_name.py`
 - Mandant unter „Abmelden“ (W66, D-113): Im Modus `mehrere` steht unten in der Seitenleiste unter **Abmelden**, in welchem Mandanten man angemeldet ist (Kennung, z. B. „Mandant: amt-a“). `/api/meta` nennt die Kennung nur nach der Anmeldung (Feld `mandant`); im Einzelbetrieb bleibt die Zeile weg
 - Tests: `tests/test_mandanten.py` (Kennung nur nach Anmeldung und nur im Modus `mehrere`), UI-DOM
