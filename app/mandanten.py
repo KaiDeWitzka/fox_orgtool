@@ -627,6 +627,45 @@ def uebernehmen(basis: Settings, kennung: str, hosts: list[str], name: str | Non
     return vorhanden
 
 
+def zurueckholen(basis: Settings, kennung: str) -> dict[str, Any]:
+    """D-122: Gegenstueck zu ``uebernehmen``. Verschiebt alles aus dem Mandantenverzeichnis zurueck
+    ins Datenverzeichnis und traegt den Mandanten aus dem Register aus. Danach mit
+    ORGT_MANDANTEN_MODUS=einzeln starten. Nur bei gestopptem Container.
+
+    Liegen im Datenverzeichnis schon Daten aus dem Modus einzeln, bricht es ab (nichts
+    ueberschreiben). Ein Nutzungsprotokoll von vor der Umstellung bleibt unter neuem Namen
+    erhalten. Rueckgabe: verschobene Eintraege, umbenanntes Altprotokoll, verbliebene Mandanten."""
+    from datetime import UTC, datetime
+
+    from .protokoll import NUTZUNG_VERZEICHNIS
+
+    register = lade_register(basis.data_dir)
+    if pruefe_kennung(kennung) not in register:
+        raise MandantFehler(f"Mandant {kennung!r} gibt es nicht")
+    ziel = Path(basis.data_dir)
+    quelle = mandant_verzeichnis(basis.data_dir, kennung)
+    eintraege = sorted(p.name for p in quelle.iterdir()) if quelle.exists() else []
+    if "orgtool.db" not in eintraege:
+        raise MandantFehler(f"Mandant {kennung!r} hat keine Datenbank (orgtool.db fehlt in {quelle})")
+    belegt = [n for n in eintraege if n != NUTZUNG_VERZEICHNIS and (ziel / n).exists()]
+    if belegt:
+        raise MandantFehler(
+            f"im Datenverzeichnis liegen schon Daten aus dem Modus einzeln ({', '.join(belegt)}); "
+            "erst sichern und wegraeumen"
+        )
+    altprotokoll = ""
+    if NUTZUNG_VERZEICHNIS in eintraege and (ziel / NUTZUNG_VERZEICHNIS).exists():
+        stempel = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+        altprotokoll = f"{NUTZUNG_VERZEICHNIS}-bis-{stempel}"
+        os.replace(ziel / NUTZUNG_VERZEICHNIS, ziel / altprotokoll)  # Hash-Ketten bleiben getrennt
+    del register[kennung]
+    speichere_register(basis.data_dir, register)  # zuerst austragen: Adresse sofort 404
+    for name in eintraege:
+        os.replace(quelle / name, ziel / name)  # gleiches Dateisystem: atomar, kein Kopieren
+    quelle.rmdir()
+    return {"eintraege": eintraege, "altprotokoll": altprotokoll, "verblieben": sorted(register)}
+
+
 def umbenennen(basis: Settings, kennung: str, name: str) -> tuple[str, str]:
     """Anzeigenamen aendern (etwa nach einer Wahl). Kennung, Daten und Adressen bleiben.
     Rueckgabe: (alter Name, neuer Name)."""
@@ -862,6 +901,9 @@ def _parser(basis: Settings) -> Any:
     sp = sub.add_parser("einladen", help="neuer Einmal-Link fuer einen Administrator (72 Stunden)")
     sp.add_argument("kennung")
     sp.add_argument("--benutzer", default=basis.auth_user)
+    sp = sub.add_parser("zurueckholen", help="Mandanten zurueck in den Modus einzeln holen (Container gestoppt)")
+    sp.add_argument("kennung")
+    sp.add_argument("--bestaetigen", required=True, help="die Kennung noch einmal")
     sp = sub.add_parser("loeschen", help="gesperrten Mandanten mit allen Daten loeschen")
     sp.add_argument("kennung")
     sp.add_argument("--bestaetigen", required=True, help="die Kennung noch einmal")
@@ -933,6 +975,24 @@ def _cli_wartung(basis: Settings, args: Any) -> None:
         print(f"{kennung} wiederhergestellt ({info['dateien']} Dateien, Stand {info['erstellt']}). Danach entsperren.")
 
 
+def _cli_zurueckholen(basis: Settings, args: Any) -> None:
+    from . import protokoll
+
+    if args.bestaetigen != args.kennung:
+        raise MandantFehler("--bestaetigen muss die Kennung wiederholen")
+    info = zurueckholen(basis, args.kennung)
+    protokoll.betreiber(basis.data_dir, "zurueckholen", args.kennung, **info)
+    print(f"Mandant {args.kennung} zurueckgeholt: {', '.join(info['eintraege'])}")
+    if info["altprotokoll"]:
+        print(f"Nutzungsprotokoll von vor der Umstellung liegt jetzt unter {info['altprotokoll']}")
+    if info["verblieben"]:
+        print(
+            "Hinweis: im Modus einzeln nicht erreichbar, Daten bleiben unter mandanten/: "
+            + ", ".join(info["verblieben"])
+        )
+    print("Jetzt ORGT_MANDANTEN_MODUS=einzeln setzen (oder entfernen) und den Container starten.")
+
+
 def _cli_liste(basis: Settings) -> None:
     """ID, Anzeigename, Status, Adressen, Limits je Zeile (Tabulator)."""
     import sys
@@ -1001,7 +1061,12 @@ def cli(argv: list[str], basis: Settings) -> int:
                 raise MandantFehler("ohne Kennung einen Anzeigenamen angeben (--name)")
             kennung = neue_kennung()
         pruefe_eigentuemer(basis.data_dir)
-        if not basis.mandanten_modus == "mehrere" and args.befehl not in ("liste", "protokoll", "uebernehmen"):
+        if not basis.mandanten_modus == "mehrere" and args.befehl not in (
+            "liste",
+            "protokoll",
+            "uebernehmen",
+            "zurueckholen",
+        ):
             raise MandantFehler("nur mit ORGT_MANDANTEN_MODUS=mehrere")
         if args.befehl == "liste":
             _cli_liste(basis)
@@ -1025,6 +1090,8 @@ def cli(argv: list[str], basis: Settings) -> int:
             hosts = adressen_setzen(basis, kennung, args.host)
             protokoll.betreiber(basis.data_dir, "adressen", kennung, hosts=hosts)
             print(f"Mandant {kennung}: {', '.join(hosts)}")
+        elif args.befehl == "zurueckholen":
+            _cli_zurueckholen(basis, args)
         elif args.befehl == "loeschen":
             if args.bestaetigen != kennung:
                 raise MandantFehler("--bestaetigen muss die Kennung wiederholen")

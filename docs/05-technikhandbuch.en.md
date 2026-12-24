@@ -322,9 +322,37 @@ the file in `user-config`.
 and `docker compose exec` no entrypoint runs, so `python -m app` is needed there.
 
 Every tenant needs a DNS name pointing to the machine; called through a name without a tenant or
-through the IP address, the orgtool answers 404. **Way back:** stop the container, check out the
-previous version, restore the data folder from the backup, remove `ORGT_MANDANTEN_MODUS` and
-rebuild.
+through the IP address, the orgtool answers 404.
+
+### Back to single-authority mode
+
+`mandant uebernehmen` moves the data to `mandanten/<id>/`. If you only switch
+`ORGT_MANDANTEN_MODUS` back, the orgtool therefore starts **empty**: single mode only reads the
+data directory itself, the tenants stay untouched but invisible next to it. `mandant zurueckholen`
+brings the wanted tenant back; all versions, including those from multi-tenant operation, users
+and settings are kept.
+
+```bash
+docker compose stop orgtool
+sudo tar -czpf ~/orgtool-before-single.tar.gz data   # backup, keeps permissions
+docker compose run --rm --no-deps -u 10002:10002 orgtool \
+  mandant zurueckholen amt-a --bestaetigen amt-a
+# set ORGT_MANDANTEN_MODUS in .env to einzeln or remove the line
+docker compose up -d orgtool
+```
+
+**Runtipi:** stop the app in Runtipi, then `docker run` as when switching, with
+`mandant zurueckholen <id> --bestaetigen <id>`. In the file under `user-config` remove
+`ORGT_MANDANTEN_MODUS` and the tenants' router labels, start the app.
+
+- If the data directory already holds data from a new single-mode operation (`orgtool.db`,
+  `users.json`, …), the command stops and changes nothing. Back up and move that data first.
+- A usage log from before the switch is kept as `protokoll-bis-<time>/`; the tenant's log
+  becomes `protokoll/`. The hash chains stay separate and verifiable.
+- Other tenants stay under `mandanten/` and in the register but cannot be reached in single
+  mode; the command lists them. Back them up first (`mandant sicherung`) or switch back to
+  multi-tenant mode later.
+- The command works in both modes and is written to the operator log.
 
 ### Logs
 
@@ -533,12 +561,39 @@ test (`tests/test_no_real_data.py`) and gitleaks check this in CI.
 ## 6. Backup and restore
 
 - **Backup:** the whole data directory. The database runs in WAL mode; while running, back it up
-  consistently with `sqlite3 /data/orgtool.db ".backup /backup/orgtool.db"` and copy `uploads/`,
+  consistently with `sudo sqlite3 data/orgtool.db ".backup /backup/orgtool.db"` and copy `uploads/`,
   `pseudonym/`, `branding/` and `users.json` as well. Alternatively stop the container briefly and
   copy the directory.
 - **Restore:** stop the container, put the directory back, set ownership to UID 10002, start the
   container.
-- The backup contains personal data and password hashes; keep it in a suitably protected place.
+- `sqlite3` is not in the image; the `.backup` command runs on the host (package `sqlite3`) and
+  needs root there, because the files belong to UID 10002 only (directories `0700`, files
+  `0600`). Simplest and always consistent is a backup with the app stopped:
+
+  ```bash
+  # Compose (in the folder with docker-compose.yml)
+  docker compose stop orgtool
+  sudo tar -czpf ~/orgtool-$(date +%F).tar.gz data
+  docker compose start orgtool
+  # Restore
+  docker compose stop orgtool
+  sudo rm -rf data && sudo tar -xzpf ~/orgtool-<date>.tar.gz
+  docker compose start orgtool
+  ```
+
+  **Runtipi:** stop the app in Runtipi, then with the app's data folder
+  (`runtipi/app-data/<store>/fox_orgtool/data`) the same `sudo tar -C <folder>/.. -czpf … data`,
+  start the app. If you use Runtipi's own backup, open the archive once and check that
+  `orgtool.db` is in it: the files are readable by UID 10002 only.
+
+- `-p` keeps owner and permissions. Without `-p` (or after copying with other tools) run
+  `sudo chown -R 10002:10002 data` and `sudo chmod -R u=rwX,go= data` before starting.
+- The backup contains personal data and password hashes; keep it in a suitably protected place,
+  encrypted when it leaves the machine (for example `gpg --symmetric` or an encrypted backup
+  target; BSI IT-Grundschutz CON.3, GDPR Art. 32).
+- **Practise restoring:** a backup only counts once it can be restored. At least after every
+  switch of mode and otherwise regularly (for example quarterly) restore it on a test instance and
+  sign in.
 - **Several authorities:** per tenant `python -m app mandant sicherung <id> --ziel <file.tar.gz>`
   while running. The archive (`0600`) contains `manifest.json` with id, time and SHA-256 per file.
   Restore only into the same, locked tenant: `sperren`,
@@ -745,6 +800,7 @@ python -m app mandant sperren amt-a                           # address answers 
 python -m app mandant entsperren amt-a
 python -m app mandant loeschen amt-a --bestaetigen amt-a      # locked only; all data gone
 python -m app mandant uebernehmen amt-a --host amt-a.example.org  # data from mode einzeln
+python -m app mandant zurueckholen amt-a --bestaetigen amt-a  # back to mode einzeln
 python -m app mandant protokoll [--pruefen]                   # operator log
 python -m app mandant limits amt-a --speicher-mb 500 --anfragen-pro-minute 600  # limits
 python -m app mandant limits --standard --max-dokumente 50    # default for all tenants

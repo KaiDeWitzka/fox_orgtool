@@ -6,6 +6,9 @@
 
 - PDF-Wasserzeichen (W74, D-121): Entwürfe und Stände in Prüfung bekommen im PDF automatisch „ENTWURF“ schräg und halb durchsichtig über jede Seite. Im Menü Exportieren lässt sich der Text ändern (etwa „VS – Nur für den Dienstgebrauch“, höchstens 60 Zeichen) oder abwählen; die API nimmt `wasserzeichen=` entgegen. Der Text ist echter Text im PDF, kein Bild
 - Tests: `tests/test_wasserzeichen.py`, UI-Prüfungen in `tests/ui_dom_check.mjs`
+- Zurück in den Einzelbetrieb (W75, D-122): `mandant zurueckholen <kennung> --bestaetigen <kennung>` holt einen Mandanten aus `mandanten/<kennung>/` zurück ins Datenverzeichnis, mit allen Ständen, Benutzern und Einstellungen. Bisher startete das orgtool nach dem Zurückstellen von `ORGT_MANDANTEN_MODUS` leer, weil die Daten unsichtbar im Mandantenverzeichnis lagen. Bricht ab, statt vorhandene Daten zu überschreiben; ein altes Nutzungsprotokoll bleibt als `protokoll-bis-<zeitpunkt>/` erhalten
+- Technikhandbuch: neuer Abschnitt „Zurück in den Einzelbetrieb“ (Compose und Runtipi); Sicherung mit fertigen Befehlen für Compose und Runtipi, Rechte nach dem Zurückspielen, Verschlüsselung und regelmäßiges Üben der Wiederherstellung
+- Tests: `tests/test_mandant_zurueckholen.py`
 
 ## [1.3.1] — 2026-12-23
 
