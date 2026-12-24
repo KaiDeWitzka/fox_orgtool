@@ -509,6 +509,7 @@
     if (ps && doc.paper_size && [...ps.options].some((o) => o.value === doc.paper_size.toUpperCase())) {
       ps.value = doc.paper_size.toUpperCase(); // DIN-Format aus dem Dokument vorbelegen
     }
+    prefillWatermark(doc, uuid);
     if (isPdf) renderPdfViewer(uuid);
     else await renderSvg();
     fillCurrentDoc(); // first-steps ausblenden, solange ein Dokument ausgewaehlt ist
@@ -1724,7 +1725,17 @@
       await renderSvg();
     });
     $("#paper-select").addEventListener("change", updateExportLinks);
+    $("#export-wm").addEventListener("input", updateExportLinks);
     $("#export-details").addEventListener("change", updateExportLinks);
+  }
+
+  // D-121: Entwuerfe und Staende in Pruefung bekommen "ENTWURF" vorbelegt, freigegebene nichts
+  function prefillWatermark(doc, uuid) {
+    const wm = $("#export-wm");
+    if (!wm) return;
+    const row = (state.docs || []).find((d) => d.uuid === uuid) || {};
+    const status = doc.status || row.status || "entwurf";
+    wm.value = status === "freigegeben" ? "" : t("export_wm_draft");
   }
 
   // Export-Links sind echte <a href> (statt Button+location): immer mit dem gewaehlten
@@ -1771,7 +1782,9 @@
     }
     if (pdf) {
       const paper = $("#paper-select") ? $("#paper-select").value : "";
-      if (base) pdf.setAttribute("href", `${base}/pdf?paper=${encodeURIComponent(paper)}&scheme=${encodeURIComponent(state.scheme)}&layout=${encodeURIComponent(state.layout)}${brand}`);
+      // D-121: Wasserzeichen immer mitschicken; leer = bewusst keins
+      const wm = $("#export-wm") ? $("#export-wm").value.trim() : "";
+      if (base) pdf.setAttribute("href", `${base}/pdf?paper=${encodeURIComponent(paper)}&scheme=${encodeURIComponent(state.scheme)}&layout=${encodeURIComponent(state.layout)}${brand}&wasserzeichen=${encodeURIComponent(wm)}`);
       else pdf.removeAttribute("href");
     }
   }

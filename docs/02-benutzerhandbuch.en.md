@@ -235,6 +235,11 @@ The **Export** menu at the top right offers:
   chosen layout and colour scheme, shows posts with persons directly in the box and fits the org
   chart onto the page; very large org charts are spread across several pages. It is an archive
   PDF (PDF/A-3b) and contains the source file as an attachment.
+- **Watermark in the PDF:** For drafts and versions in review the **Watermark** field already
+  says “DRAFT”. The text then lies diagonally and semi-transparent across every page, so nobody
+  takes a draft for the released version. You can change the text, for example to “Restricted”
+  (60 characters at most), or empty the field, then the PDF has no watermark. For released
+  versions the field is empty; your own text is still possible.
 - **SVG:** an image in the chosen layout, for embedding in web pages or presentations. It follows
   the viewer's light or dark mode.
 - **JSON** and **TTL:** the checked org chart as a file, also for org charts taken over from a

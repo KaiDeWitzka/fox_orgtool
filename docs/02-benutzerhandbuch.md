@@ -246,6 +246,12 @@ Das Menü **Exportieren** oben rechts bietet:
   PDF nutzt die gewählte Ansicht und das Farbschema, zeigt die Posten mit Personen direkt im
   Kästchen und passt das Organigramm auf die Seite; sehr große Organigramme verteilen sich auf
   mehrere Seiten. Es ist ein Archiv-PDF (PDF/A-3b) und enthält die Quelldatei als Anhang.
+- **Wasserzeichen im PDF:** Bei Entwürfen und Ständen in Prüfung steht im Feld **Wasserzeichen**
+  schon „ENTWURF“. Der Text liegt dann schräg und halb durchsichtig über jeder Seite, damit niemand
+  einen Entwurf für den freigegebenen Stand hält. Sie können den Text ändern, etwa in „VS – Nur
+  für den Dienstgebrauch“ (höchstens 60 Zeichen), oder das Feld leeren, dann hat das PDF kein
+  Wasserzeichen. Bei freigegebenen Ständen ist das Feld leer; ein eigener Text ist trotzdem
+  möglich.
 - **SVG:** ein Bild in der gewählten Ansicht, zum Einbetten in Webseiten oder Präsentationen. Es
   folgt dem Hell- oder Dunkelmodus des Betrachters.
 - **JSON** und **TTL:** das geprüfte Organigramm als Datei, auch für Organigramme, die aus einem

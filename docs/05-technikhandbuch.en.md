@@ -614,7 +614,7 @@ Important requests (v0):
 | POST      | `/api/documents`                                                 | upload (multipart, field `files`)                                             |
 | GET       | `/api/documents/{uuid}`                                          | parsed model as JSON                                                          |
 | GET       | `/api/documents/{uuid}/svg`                                      | map; `layout`, `scheme`, `rels=0`, `pseudo=1`, `brand=1`                      |
-| GET       | `/api/documents/{uuid}/pdf`                                      | PDF/A-3b; additionally `paper=A0…A4`, `orientation`                           |
+| GET       | `/api/documents/{uuid}/pdf`                                      | PDF/A-3b; additionally `paper=A0…A4`, `orientation`, `wasserzeichen` (below)  |
 | GET       | `/api/documents/{uuid}/file`                                     | original file (`pseudo=1` possible)                                           |
 | GET       | `/api/documents/{uuid}/export?format=json\|ttl\|kiras\|wiki\|md` | checked model as a file                                                       |
 | GET       | `/api/documents/{uuid}/report`                                   | report with findings and key figures                                          |
@@ -646,6 +646,10 @@ curl -sS $A -F "files=@orgchart.json" $B/api/documents
 curl -sS $A "$B/api/documents/<uuid>/pdf?paper=A3&layout=tree" -o orgchart.pdf
 curl -sS $A "$B/api/v1/documents/<uuid>/report"
 ```
+
+**Watermark in the PDF:** Without `wasserzeichen`, drafts and versions in review get “ENTWURF”,
+released versions none. `wasserzeichen=` (empty) turns it off, a text sets your own (one line,
+60 characters at most, otherwise `400`). This also applies to `pseudo=1`.
 
 ## 10. File formats
 

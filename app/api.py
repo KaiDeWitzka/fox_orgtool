@@ -42,7 +42,7 @@ from .mandanten import LIMITS, Mandant, mandant_der_anfrage
 from .metrics import compute_metrics, metrics_csv
 from .models import OrgDocument
 from .parsers import ParseError, parse_document, slugify
-from .pdf import render_pdf
+from .pdf import WATERMARK_MAX, render_pdf
 from .pdfa import make_pdfa3b
 from .pdfimport import PdfImportError, analyse_pdf, build_document, embedded_source
 from .pdfua import PdfRemediationError, remediate_pdf
@@ -1129,6 +1129,21 @@ def get_svg(
     )
 
 
+WATERMARK_DEFAULT = "ENTWURF"
+WATERMARK_AUTO = frozenset({"entwurf", "in_pruefung"})  # noch nicht freigegeben
+
+
+def _watermark_text(value: str | None, status: str) -> str:
+    """D-121: ohne Angabe bekommen Entwurf und In Pruefung "ENTWURF", freigegebene Staende keins.
+    Leerer Wert = bewusst abgewaehlt; sonst der eigene Text (eine Zeile, hoechstens 60 Zeichen)."""
+    if value is None:
+        return WATERMARK_DEFAULT if status in WATERMARK_AUTO else ""
+    text = value.strip()
+    if len(text) > WATERMARK_MAX or any(ord(ch) < 32 or ord(ch) == 127 for ch in text):
+        raise HTTPException(status_code=400, detail=f"Wasserzeichen: eine Zeile, hoechstens {WATERMARK_MAX} Zeichen")
+    return text
+
+
 @router.get("/documents/{uuid}/pdf")
 def get_pdf(
     request: Request,
@@ -1140,6 +1155,7 @@ def get_pdf(
     pseudo: bool = Query(False),
     brand: int = Query(0),
     rels: int = Query(1),
+    wasserzeichen: str | None = Query(None),
 ) -> Response:
     if paper and paper.upper() not in PAPERS:
         raise HTTPException(status_code=400, detail=f"unbekanntes Papierformat '{paper}' (erlaubt: {sorted(PAPERS)})")
@@ -1149,6 +1165,7 @@ def get_pdf(
         raise HTTPException(status_code=400, detail=f"unbekanntes Layout '{layout}' (erlaubt: {sorted(LAYOUTS)})")
     row, doc = _load_doc(request, uuid)
     _need_matrix(doc, layout)
+    watermark = _watermark_text(wasserzeichen, row.get("status") or "entwurf")
     if pseudo:
         doc = _pseudonymize(request, row, doc)
     settings = get_settings(request)
@@ -1160,6 +1177,7 @@ def get_pdf(
         layout=layout,
         brand=export_brand(request, brand),
         relations=bool(rels),
+        watermark=watermark,
     )
     # PDF/A-3b nach D-6: XMP + sRGB-OutputIntent + eingebettete TTF + Quelldatei als Attachment
     # W9/R5 (Release-Blocker): bei pseudo=1 wird NUR die pseudonymisierte Kopie eingebettet

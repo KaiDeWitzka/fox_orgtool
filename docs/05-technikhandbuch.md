@@ -629,7 +629,7 @@ Wichtige Abrufe (v0):
 | POST      | `/api/documents`                                                 | Upload (multipart, Feld `files`)                                                 |
 | GET       | `/api/documents/{uuid}`                                          | eingelesenes Modell als JSON                                                     |
 | GET       | `/api/documents/{uuid}/svg`                                      | Karte; `layout`, `scheme`, `rels=0`, `pseudo=1`, `brand=1`                       |
-| GET       | `/api/documents/{uuid}/pdf`                                      | PDF/A-3b; zusätzlich `paper=A0…A4`, `orientation`                                |
+| GET       | `/api/documents/{uuid}/pdf`                                      | PDF/A-3b; zusätzlich `paper=A0…A4`, `orientation`, `wasserzeichen` (s. u.)       |
 | GET       | `/api/documents/{uuid}/file`                                     | Originaldatei (`pseudo=1` möglich)                                               |
 | GET       | `/api/documents/{uuid}/export?format=json\|ttl\|kiras\|wiki\|md` | geprüftes Modell als Datei                                                       |
 | GET       | `/api/documents/{uuid}/report`                                   | Bericht mit Befunden und Kennzahlen                                              |
@@ -661,6 +661,10 @@ curl -sS $A -F "files=@organigramm.json" $B/api/documents
 curl -sS $A "$B/api/documents/<uuid>/pdf?paper=A3&layout=tree" -o organigramm.pdf
 curl -sS $A "$B/api/v1/documents/<uuid>/report"
 ```
+
+**Wasserzeichen im PDF:** Ohne `wasserzeichen` bekommen Entwürfe und Stände in Prüfung
+„ENTWURF“, freigegebene Stände keins. `wasserzeichen=` (leer) schaltet es ab, ein Text setzt einen
+eigenen (eine Zeile, höchstens 60 Zeichen, sonst `400`). Das gilt auch für `pseudo=1`.
 
 ## 10. Dateiformate
 

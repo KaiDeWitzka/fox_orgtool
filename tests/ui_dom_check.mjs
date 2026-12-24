@@ -704,6 +704,20 @@ check("Export-PDF-Link enthaelt Papier+Schema", (expPdf.getAttribute("href") || 
 doc.querySelector("#paper-select").value = "A4";
 doc.querySelector("#paper-select").dispatchEvent(new w.Event("change", { bubbles: true }));
 check("Papier-Wechsel aktualisiert Export-PDF-Href auf A4", (expPdf.getAttribute("href") || "").includes("paper=A4"));
+// D-121: Wasserzeichen im PDF - Entwurf vorbelegt, eigener Text, abwaehlbar
+{
+  const wm = doc.querySelector("#export-wm");
+  check("Wasserzeichen: Feld im Export-Menue, beschriftet und erklaert", !!wm && !!doc.querySelector("#export-pop #export-wm") && wm.closest("label").textContent.includes("Wasserzeichen") && wm.getAttribute("aria-describedby") === "export-wm-hint");
+  check("Wasserzeichen: Entwurf mit ENTWURF vorbelegt und im PDF-Link", wm.value === "ENTWURF" && (expPdf.getAttribute("href") || "").endsWith("&wasserzeichen=ENTWURF"));
+  wm.value = "VS – NfD";
+  wm.dispatchEvent(new w.Event("input", { bubbles: true }));
+  check("Wasserzeichen: eigener Text kodiert im PDF-Link", (expPdf.getAttribute("href") || "").endsWith("&wasserzeichen=" + encodeURIComponent("VS – NfD")));
+  wm.value = "";
+  wm.dispatchEvent(new w.Event("input", { bubbles: true }));
+  check("Wasserzeichen: leer = ausdruecklich keins", (expPdf.getAttribute("href") || "").endsWith("&wasserzeichen="));
+  wm.value = "ENTWURF";
+  wm.dispatchEvent(new w.Event("input", { bubbles: true }));
+}
 
 // Suche dimmt nicht passende Knoten
 const search = doc.querySelector("#search");

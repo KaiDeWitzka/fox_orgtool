@@ -48,7 +48,7 @@ an jedem GitHub-Release). Alle Einstellungen als `ORGT_*`-Umgebungsvariablen, si
   Einheit (Rollen, Stellvertretung, Zweck, Kontakt), Layouts „Baum“, „Indented Tree“, „Sunburst“, „Radial“, „Treemap“ (W23) und „Physik“ mit Drag & Drop (W24/W26); Reihenfolge und Farbe je Kästchen, Querbeziehungen gestrichelt (W28); Matrix-Organisation als Raster (W30); Geschäftsverteilungsplan mit Aufgaben je Einheit (W39) und Export für KIRAS (W40), Import aus KIRAS (W41), Geschäftsverteilungsplan lesend über `/api/v1` (W42) und in der Oberfläche bearbeitbar (W45/W46)
 - Suche in Einheiten/Rollen/Zwecken (clientseitig; serverseitige Volltextsuche folgt)
 - Konsistenz-Report (Tab „Bericht“ + `GET /api/documents/{uuid}/report`): Referat ohne Leitung, doppelte Leitungsrollen, N.N.-Markierungen, fehlende Elterndaten
-- Export: SVG (Datei), PDF (A0–A4 wählbar), JSON + TTL (W22), Originaldatei-Download
+- Export: SVG (Datei), PDF (A0–A4 wählbar, Wasserzeichen „ENTWURF“ oder eigener Text), JSON + TTL (W22), Originaldatei-Download
 - Editor-Tab (eigener Button): Syntax-Check & Formatieren für JSON/TTL (`POST /api/check`,
   `POST /api/format`), Bearbeiten und als neues Organigramm laden
 - Tab „Erstellen“ (W13): Organigramm aus einem PDF auslesen, unsichere Erkennungen im
