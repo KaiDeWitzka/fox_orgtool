@@ -64,7 +64,7 @@ Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidun
 | W58   | Zwei-Faktor, Betrieb und Prüfung (D-104)                        | erledigt, #142                                      | `tests/test_zwei_faktor.py`, UI-DOM                                |
 | W59   | Kubernetes (D-105)                                              | erledigt, #143                                      | `tests/test_kubernetes.py`                                         |
 | W60   | PDF-Import: alle unsicheren auf einmal bestätigen (D-107)       | erledigt, #144                                      | UI-DOM (Sammel-Knopf)                                              |
-| W61   | Nacharbeit Betrieb, Gateway API (D-108)                         | erledigt, #146                                      | `tests/test_betrieb_rechte.py`, `tests/test_kubernetes.py`, UI-DOM |
+| W61   | Nacharbeit Betrieb, Gateway API (D-124)                         | erledigt, #146                                      | `tests/test_betrieb_rechte.py`, `tests/test_kubernetes.py`, UI-DOM |
 | W62   | Nacharbeit aus Test 1 bis 3 (D-109)                             | erledigt, #147                                      | `tests/test_docs.py`, UI-DOM                                       |
 | W63   | Abmelden auch beim Anmeldedienst (D-110)                        | erledigt, #148                                      | `tests/test_anmeldedienst.py`, UI-DOM                              |
 | W64   | Runtipi im Technikhandbuch (D-111)                              | erledigt, #149                                      | `tests/test_docs.py`                                               |
@@ -80,3 +80,6 @@ Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidun
 | W74   | Wasserzeichen im PDF (D-121)                                    | erledigt, #162, Release v1.4.0 (#164)               | `tests/test_wasserzeichen.py`, UI-DOM                              |
 | W75   | Zurück in den Einzelbetrieb, Sicherung ausführlicher (D-122)    | erledigt, #163, Release v1.4.0 (#164)               | `tests/test_mandant_zurueckholen.py`                               |
 | W76   | Vorschau im Editor (D-123)                                      | Draft-PR                                            | `tests/test_editor_vorschau.py`, UI-DOM                            |
+| W74   | Wasserzeichen im PDF (D-121)                                    | erledigt, #162                                      | `tests/test_wasserzeichen.py`, UI-DOM                              |
+| W75   | Zurück in den Einzelbetrieb, Sicherung ausführlicher (D-122)    | Draft-PR #163                                       | `tests/test_mandant_zurueckholen.py`                               |
+| Doku  | Barrierefreiheits-Dokument 12-barrierefreiheit de/en (D-124)    | erledigt                                            | tests/test_docs.py                                                 |
