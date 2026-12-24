@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-12-23
+
 ### Neu
 
 - PDF-Wasserzeichen (W74, D-121): Entwürfe und Stände in Prüfung bekommen im PDF automatisch „ENTWURF“ schräg und halb durchsichtig über jede Seite. Im Menü Exportieren lässt sich der Text ändern (etwa „VS – Nur für den Dienstgebrauch“, höchstens 60 Zeichen) oder abwählen; die API nimmt `wasserzeichen=` entgegen. Der Text ist echter Text im PDF, kein Bild
