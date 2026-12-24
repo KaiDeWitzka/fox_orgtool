@@ -146,19 +146,27 @@ def render_pdf(
     layout: str = "tree",
     brand: dict[str, Any] | None = None,
     relations: bool = True,
+    watermark: str = "",
 ) -> bytes:
     """PDF des Organigramms; ``brand`` (gepruefte Profil-Daten) faerbt den Druck (D-69),
-    ``relations`` zeichnet Querbeziehungen gestrichelt (D-73)."""
+    ``relations`` zeichnet Querbeziehungen gestrichelt (D-73), ``watermark`` legt einen Text
+    schraeg ueber jede Seite (D-121, etwa "ENTWURF"; leer = keins)."""
     token = _INK.set(_ink_from_profile(brand)) if brand else None
     try:
-        return _render_pdf(doc, paper, orientation, scheme, layout, relations)
+        return _render_pdf(doc, paper, orientation, scheme, layout, relations, watermark)
     finally:
         if token is not None:
             _INK.reset(token)
 
 
 def _render_pdf(
-    doc: OrgDocument, paper: str, orientation: str, scheme: str, layout: str, relations: bool = True
+    doc: OrgDocument,
+    paper: str,
+    orientation: str,
+    scheme: str,
+    layout: str,
+    relations: bool = True,
+    watermark: str = "",
 ) -> bytes:
     paper = paper or doc.paper_size
     orientation = orientation or doc.paper_orientation
@@ -172,6 +180,7 @@ def _render_pdf(
 
     if layout == "matrix" and doc.matrix is not None:  # D-75: Matrix immer auf einer Seite
         _draw_matrix_page(c, doc, matrix_layout(doc, with_positions=True), pw, ph, scheme)
+        _draw_watermark(c, pw, ph, watermark)
         c.showPage()
         c.save()
         return buf.getvalue()
@@ -183,6 +192,7 @@ def _render_pdf(
         lay = make_layout(sub, layout, with_positions=True)  # gewaehltes Layout; Posten inline wie im Ziel-PDF
         cross = cross_relations(sub) if relations else []
         _draw_page(c, doc, sub, lay, pw, ph, page_no=i + 1, page_count=len(pages), scheme=scheme, rels=cross)
+        _draw_watermark(c, pw, ph, watermark)
         c.showPage()
     c.save()
     return buf.getvalue()
@@ -384,6 +394,31 @@ def _draw_header(
     if page_count > 1:
         sub_label += f" · Seite {page_no}/{page_count}"
     c.drawString(PDF_MARGIN * _MM, ph - 31, sub_label)
+
+
+WATERMARK_MAX = 60  # Zeichen; laengere Texte lehnt die API ab
+WATERMARK_GRAY = HexColor("#6e7781")
+WATERMARK_ALPHA = 0.22  # halb durchsichtig: der Inhalt darunter bleibt lesbar (PDF/A-3 erlaubt Transparenz)
+
+
+def _draw_watermark(c: canvas.Canvas, pw: float, ph: float, text: str) -> None:
+    """D-121: Text schraeg ueber die Seitendiagonale, als echter Text (durchsuchbar, kein Bild).
+    Gezeichnet nach dem Inhalt, damit gefuellte Kaesten ihn nicht verdecken."""
+    text = text.strip()
+    if not text:
+        return
+    angle = math.degrees(math.atan2(ph, pw))
+    diagonal = math.hypot(pw, ph)
+    width_at_1 = max(c.stringWidth(text, "Vera-Bold", 1.0), 1e-6)
+    size = min(0.7 * diagonal / width_at_1, ph / 6)  # kurze Texte nicht riesig
+    c.saveState()
+    c.setFillColor(WATERMARK_GRAY)
+    c.setFillAlpha(WATERMARK_ALPHA)
+    c.setFont("Vera-Bold", size)
+    c.translate(pw / 2, ph / 2)
+    c.rotate(angle)
+    c.drawCentredString(0, -size * 0.35, text)
+    c.restoreState()
 
 
 def _draw_footer(c: canvas.Canvas, pw: float, ph: float, page_no: int, page_count: int) -> None:

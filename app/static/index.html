@@ -89,6 +89,11 @@
                   <option value="A0">DIN A0</option>
                 </select>
               </label>
+              <label class="inline">
+                <span data-i18n="export_wm_label">Wasserzeichen</span>
+                <input type="text" id="export-wm" maxlength="60" autocomplete="off" aria-describedby="export-wm-hint" />
+              </label>
+              <p id="export-wm-hint" class="hint" data-i18n="export_wm_hint">Nur im PDF. Bei Entwürfen und Ständen in Prüfung vorbelegt; leer lassen für kein Wasserzeichen.</p>
               <a id="export-pdf" class="btn" download data-i18n="export_pdf">PDF</a>
               <a id="export-svg" class="btn" download data-i18n="export_svg">SVG</a>
               <a id="export-json" class="btn" download data-i18n="export_json">JSON</a>
