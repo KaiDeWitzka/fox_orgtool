@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Neu
+
+- Vorschau im Editor (W76, D-123): Neben dem Textfeld zeigt der Editor, wie das Organigramm nach dem Laden aussieht, mit wählbarem Layout und Farbschema. Sie erneuert sich eine Sekunde nach dem Tippen (über 500 KB per Knopf), markiert Änderungen gegenüber dem geladenen Stand wie der Versionsvergleich, listet entfernte Einheiten und nennt die Zahl der Befunde. Bei Syntaxfehlern bleibt die letzte gültige Vorschau ausgegraut stehen. Neuer Endpunkt `POST /api/preview` (speichert nichts, Rolle Bearbeiten)
+- Tests: `tests/test_editor_vorschau.py`, UI-Prüfungen „Vorschau: …“ in `tests/ui_dom_check.mjs`
+
 ## [1.4.0] — 2026-12-23
 
 ### Neu

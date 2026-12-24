@@ -1255,3 +1255,10 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 - **Bewusst nicht:** kein Zusammenführen mehrerer Mandanten in einen Einzelbetrieb; kein Löschen anderer Mandanten; keine Prüfung, ob der Container läuft (wie bei `uebernehmen`, Doku verlangt Stopp).
 - **Doku:** Technikhandbuch de/en Abschnitt „Zurück in den Einzelbetrieb“, Befehlsliste; Abschnitt 6 mit Befehlen für Compose und Runtipi, Rechte, Verschlüsselung, Wiederherstellung üben.
 - **Tests:** `tests/test_mandant_zurueckholen.py` (Hin und zurück mit Ständen aus beiden Betriebsarten, Altprotokoll, kein Überschreiben, Bestätigung, andere Mandanten, Aufruf im Modus einzeln, Betreiberprotokoll).
+
+## D-123: W76 — Vorschau im Editor (2026-12-24, Kai: „1: So wie Du sagst und 2 - Direkt mit rein“, „Go!“)
+
+- **Anlass:** Im Editor sah man das Ergebnis erst nach „Als Organigramm laden“, also mit einer neuen Version im Verlauf.
+- **Entscheidung:** `POST /api/preview` mit dem Body von `/api/check` plus `layout`, `scheme`, `compare`; zeichnet serverseitig wie die Karte (D-13), zählt Befunde (UC 2) und vergleicht mit einem gespeicherten Stand (`compare_documents`, Farben des Versionsvergleichs). Speichert nichts, Rolle Bearbeiten, gleiche Größengrenze. Syntaxfehler als `{ok: false, errors}`; `matrix` ohne Matrix-Angabe fällt auf `tree` zurück. Oberfläche: Vorschau neben dem Textfeld (ab 1100 px, sonst darunter), automatisch nach 1 s Tipp-Pause, ab 500 KB nur per Knopf; bei Fehlern bleibt das letzte Bild ausgegraut mit der Fehlerzeile; veraltete Antworten werden verworfen. Das SVG ist für Vorleser ausgeblendet, der Inhalt steht als Text daneben (Zahlen, Änderungen, Liste der entfernten Einheiten).
+- **Bewusst nicht:** kein Physik- und kein Matrix-Layout in der Vorschau; kein Zoom und keine Auswahl in der Vorschau (dafür ist die Karte da); keine Markierung entfernter Einheiten im Bild, weil sie dort fehlen.
+- **Tests:** `tests/test_editor_vorschau.py` (SVG ohne Speichern, Syntaxfehler mit Zeile, Layout/Schema, Rückfall Matrix, Änderungen inkl. entfernter Namen, 404 für fremden Stand, Rolle, Größengrenze), UI-Prüfungen „Vorschau: …“.

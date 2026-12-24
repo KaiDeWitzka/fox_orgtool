@@ -699,6 +699,7 @@ Wichtige Abrufe (v0):
 | POST      | `/api/documents/{uuid}/darstellung[/vorschau]`                   | Reihenfolge, Farben, Aufgaben in Matrix-Zellen ändern (speichern bzw. Vorschau)  |
 | POST      | `/api/documents/{uuid}/gvpl[/vorschau]`                          | Geschäftsverteilungsplan bearbeiten (neuer Entwurf bzw. Vorschau), ab Bearbeiter |
 | POST      | `/api/check`, `/api/format`                                      | Datei prüfen bzw. formatieren, speichert nichts                                  |
+| POST      | `/api/preview`                                                   | Vorschau im Editor (SVG, Befunde, Änderungen), speichert nichts (s. u.)          |
 | POST      | `/api/import/pdf/{uuid}/analyse`, `…/save`                       | PDF auslesen und bestätigte Fassung speichern                                    |
 | GET/POST  | `/api/create/vorlagen`, `/check`, `/save`                        | Assistent                                                                        |
 | GET/PATCH | `/api/settings`                                                  | Einstellungen (`PATCH` nur admin, `?dry_run=1` zählt Löschungen)                 |
@@ -716,6 +717,14 @@ curl -sS $A -F "files=@organigramm.json" $B/api/documents
 curl -sS $A "$B/api/documents/<uuid>/pdf?paper=A3&layout=tree" -o organigramm.pdf
 curl -sS $A "$B/api/v1/documents/<uuid>/report"
 ```
+
+**Vorschau im Editor:** `POST /api/preview` nimmt denselben Body wie `/api/check`
+(`{filename, content}`, Größengrenze `ORGT_MAX_UPLOAD_MB`) und optional `layout`, `scheme` und
+`compare` (UUID eines gespeicherten Stands). Antwort `{ok, svg, layout, unit_count,
+finding_count, by_severity, changes}`; `changes` enthält `by_kind` und die Namen der entfernten
+Einheiten, wenn `compare` gesetzt ist. Syntaxfehler kommen als `{ok: false, errors}` wie bei
+`/api/check`. Rolle Bearbeiten; speichert nichts. `matrix` ohne Matrix-Angabe fällt auf `tree`
+zurück.
 
 **Wasserzeichen im PDF:** Ohne `wasserzeichen` bekommen Entwürfe und Stände in Prüfung
 „ENTWURF“, freigegebene Stände keins. `wasserzeichen=` (leer) schaltet es ab, ein Text setzt einen
