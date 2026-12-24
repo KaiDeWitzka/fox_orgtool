@@ -443,6 +443,52 @@ label.block {
 .status.err {
   color: var(--bad);
 }
+/* D-123: Editor mit Vorschau - breit nebeneinander, schmal untereinander */
+.editor-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .editor-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.editor-preview h2 {
+  margin: 10px 0 6px;
+  font-size: 1rem;
+}
+.editor-pv-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.editor-pv-svg {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  min-height: 240px;
+  max-height: 70vh;
+  overflow: auto;
+}
+.editor-pv-svg svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.editor-pv-svg.stale {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+.editor-pv-removed {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 
 .dropzone {
   border: 2px dashed var(--line);

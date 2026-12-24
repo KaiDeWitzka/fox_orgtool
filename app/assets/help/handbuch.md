@@ -407,6 +407,23 @@ laden** holt sie neu; ein Bereichswechsel verwirft Ihre Änderungen nicht.
 - **Formatieren:** rückt JSON sauber ein bzw. ordnet TTL. Kommentare in TTL gehen dabei verloren.
 - **Als Organigramm laden:** speichert den Inhalt als neuen Stand und zeigt ihn in der Karte.
 
+### Vorschau
+
+Neben dem Textfeld (auf schmalen Bildschirmen darunter) zeigt die **Vorschau**, wie das
+Organigramm nach dem Laden aussehen wird. Sie erneuert sich etwa eine Sekunde, nachdem Sie aufhören
+zu tippen; gespeichert wird dabei nichts.
+
+- **Layout und Farbschema** wählen Sie über der Vorschau; vorbelegt sind die Werte der Karte.
+- **Änderungen markieren:** Neue Einheiten sind grün umrandet, verschobene gelb gestrichelt,
+  umbenannte oder sonst geänderte blau, wie im Versionsvergleich. Entfernte Einheiten stehen unter
+  der Vorschau als Liste. Verglichen wird mit dem Organigramm, das Sie in den Editor geladen haben.
+- Unter der Überschrift stehen die Zahl der Einheiten, der Befunde aus dem Bericht und der
+  Änderungen.
+- **Fehler in der Datei:** Die letzte gültige Vorschau bleibt ausgegraut stehen, darüber steht
+  die Zeile mit dem Fehler. Sobald die Datei wieder gültig ist, wird die Vorschau aktuell.
+- **Große Dateien** (über 500 KB) erneuern Sie mit **Vorschau aktualisieren**, damit das Tippen
+  flüssig bleibt.
+
 ## 15. Pseudonymisieren
 
 ![Der Bereich Pseudonymisieren mit der geltenden Regel und den drei Schritten Organigramm wählen, Fassung ansehen und Exportieren](screenshots/pseudonym.de.png)

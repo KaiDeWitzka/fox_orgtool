@@ -48,6 +48,7 @@ const SVG =
   "</svg>";
 
 const calls = [];
+const pvBodies = []; // D-123: Bodies der Vorschau-Anfragen
 const makeWin = (url, seite = html) => {
   const dom = new JSDOM(seite, { url, runScripts: "dangerously", pretendToBeVisual: true });
   const w = dom.window;
@@ -289,6 +290,13 @@ const makeWin = (url, seite = html) => {
       return json({ format: "json", ok: true, errors: [], unit_count: 2, position_count: 2, title: DOC.title, version: DOC.version });
     }
     if (u === "/api/format" && opts.method === "POST") return json({ format: "json", ok: true, errors: [], content: '{ "organisations": [] }\n' });
+    if (u === "/api/preview" && opts.method === "POST") {
+      const body = JSON.parse(opts.body);
+      pvBodies.push(body);
+      if (body.content.includes("kaputt")) return json({ ok: false, errors: [{ line: 3, col: 1, message: "Ungueltiges JSON" }] });
+      const changes = body.compare ? { by_kind: { neu: 1, umbenannt: 1, entfernt: 1 }, entfernt: ["Referat <b>Alt</b>"] } : null;
+      return json({ ok: true, svg: svgFor(), layout: body.layout, unit_count: 2, finding_count: 1, by_severity: {}, changes });
+    }
     return json({}, 404);
   };
   // jsdom hat kein matchMedia
@@ -1023,6 +1031,50 @@ check("Editor-Status zeigt Fehlerzahl", doc.querySelector("#editor-status").text
 doc.querySelector("#editor-format").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
 await sleep(60);
 check("Formatieren postet /api/format und setzt Inhalt", calls.some((c) => c.url === "/api/format" && c.method === "POST") && doc.querySelector("#editor").value.includes("organisations"));
+
+// D-123: Vorschau im Editor
+{
+  const pv = () => pvBodies;
+  const box = doc.querySelector("#editor-pv-svg");
+  check("Vorschau: Bereich mit Ueberschrift, Layout, Schema, Markieren, Aktualisieren", !!doc.querySelector("#tab-editor .editor-preview h2#h-editor-preview") && doc.querySelector("#editor-pv-layout").options.length >= 4 && doc.querySelector("#editor-pv-scheme").options.length === 4 && doc.querySelector("#editor-pv-diff").checked && !!doc.querySelector("#editor-pv-refresh"));
+  check("Vorschau: kein Matrix- oder Physik-Layout", ![...doc.querySelector("#editor-pv-layout").options].some((o) => o.value === "matrix" || o.value === "force"));
+  check("Vorschau: nach dem Laden gezeichnet", pv().length >= 1 && !!box.querySelector("svg"));
+  const vorher = pv().length;
+  const ed = doc.querySelector("#editor");
+  ed.value = '{ "organisations": [1] }';
+  ed.dispatchEvent(new w.Event("input", { bubbles: true }));
+  await sleep(300);
+  check("Vorschau: wartet die Tipp-Pause ab", pv().length === vorher);
+  await sleep(900);
+  const letzter = pv().at(-1);
+  check("Vorschau: nach der Pause automatisch angefragt, mit Vergleich zum geladenen Stand", pv().length === vorher + 1 && letzter.compare === "abc123");
+  check("Vorschau: Befunde und Aenderungen als Text", /2 Einheiten/.test(doc.querySelector("#editor-pv-status").textContent) && /1 Befunde/.test(doc.querySelector("#editor-pv-status").textContent) && /neu 1, verschoben 0, geändert 1, entfernt 1/.test(doc.querySelector("#editor-pv-status").textContent));
+  check("Vorschau: entfernte Einheiten als Text (kein HTML)", doc.querySelector("#editor-pv-removed li.mark-entfernt") && doc.querySelector("#editor-pv-removed b") === null && doc.querySelector("#editor-pv-removed").textContent.includes("<b>Alt</b>"));
+  ed.value = '{\n"x": 1,\n kaputt';
+  ed.dispatchEvent(new w.Event("input", { bubbles: true }));
+  await sleep(1200);
+  check("Vorschau: bei Fehler bleibt das letzte Bild ausgegraut stehen", !!box.querySelector("svg") && box.classList.contains("stale") && /Zeile 3/.test(doc.querySelector("#editor-pv-status").textContent));
+  doc.querySelector("#editor-pv-diff").checked = false;
+  ed.value = '{ "organisations": [2] }';
+  doc.querySelector("#editor-pv-diff").dispatchEvent(new w.Event("change", { bubbles: true }));
+  await sleep(60);
+  check("Vorschau: Markieren abgewaehlt = ohne Vergleich, wieder aktuell", pv().at(-1).compare === "" && !box.classList.contains("stale") && doc.querySelector("#editor-pv-removed").children.length === 0);
+  doc.querySelector("#editor-pv-layout").value = "sunburst";
+  doc.querySelector("#editor-pv-layout").dispatchEvent(new w.Event("change", { bubbles: true }));
+  await sleep(60);
+  check("Vorschau: Layout-Wechsel fragt sofort neu an", pv().at(-1).layout === "sunburst");
+  const n = pv().length;
+  ed.value = '{"x":"' + "x".repeat(510 * 1024) + '"}';
+  ed.dispatchEvent(new w.Event("input", { bubbles: true }));
+  await sleep(1200);
+  check("Vorschau: grosse Datei nur per Knopf", pv().length === n && /Vorschau aktualisieren/.test(doc.querySelector("#editor-pv-status").textContent));
+  doc.querySelector("#editor-pv-refresh").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+  await sleep(60);
+  check("Vorschau: Knopf fragt an", pv().length === n + 1);
+  doc.querySelector("#editor-pv-diff").checked = true;
+  doc.querySelector("#editor-pv-layout").value = "tree";
+  ed.value = '{ "organisations": [] }\n';
+}
 
 // --- Versionsvergleich (UC 1b / W3) ------------------------------------------------
 const cmpTab = doc.querySelector('.tab[data-tab="vergleich"]');

@@ -50,7 +50,8 @@ an jedem GitHub-Release). Alle Einstellungen als `ORGT_*`-Umgebungsvariablen, si
 - Konsistenz-Report (Tab „Bericht“ + `GET /api/documents/{uuid}/report`): Referat ohne Leitung, doppelte Leitungsrollen, N.N.-Markierungen, fehlende Elterndaten
 - Export: SVG (Datei), PDF (A0–A4 wählbar, Wasserzeichen „ENTWURF“ oder eigener Text), JSON + TTL (W22), Originaldatei-Download
 - Editor-Tab (eigener Button): Syntax-Check & Formatieren für JSON/TTL (`POST /api/check`,
-  `POST /api/format`), Bearbeiten und als neues Organigramm laden
+  `POST /api/format`), Vorschau mit markierten Änderungen (`POST /api/preview`), Bearbeiten und
+  als neues Organigramm laden
 - Tab „Erstellen“ (W13): Organigramm aus einem PDF auslesen, unsichere Erkennungen im
   Prüfschritt bestätigen, als JSON oder TTL speichern
 - Assistent im Tab „Erstellen“ (W15): neues Organigramm in fünf Schritten, Ebenen und Rollen nach

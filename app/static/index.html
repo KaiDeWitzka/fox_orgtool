@@ -473,10 +473,24 @@
         <div class="btn-row">
           <button type="button" id="editor-reload" class="btn" data-i18n="editor_reload">Aktuelles Organigramm laden</button>
         </div>
-        <label class="block">
-          <span data-i18n="editor_label">Inhalt (JSON oder TTL)</span>
-          <textarea id="editor" rows="18" spellcheck="false" autocomplete="off" aria-describedby="editor-status"></textarea>
-        </label>
+        <div class="editor-split">
+          <label class="block editor-text">
+            <span data-i18n="editor_label">Inhalt (JSON oder TTL)</span>
+            <textarea id="editor" rows="18" spellcheck="false" autocomplete="off" aria-describedby="editor-status"></textarea>
+          </label>
+          <section class="editor-preview" aria-labelledby="h-editor-preview">
+            <h2 id="h-editor-preview" data-i18n="editor_pv_title">Vorschau</h2>
+            <div class="editor-pv-tools">
+              <label><span class="visually-hidden" data-i18n="layout">Layout</span> <select id="editor-pv-layout"></select></label>
+              <label><span class="visually-hidden" data-i18n="scheme">Farbschema</span> <select id="editor-pv-scheme"></select></label>
+              <label class="tool-check"><input type="checkbox" id="editor-pv-diff" checked /> <span data-i18n="editor_pv_diff">Änderungen markieren</span></label>
+              <button type="button" id="editor-pv-refresh" class="btn" data-i18n="editor_pv_refresh">Vorschau aktualisieren</button>
+            </div>
+            <p id="editor-pv-status" class="status" role="status" aria-live="polite"></p>
+            <div id="editor-pv-svg" class="editor-pv-svg" role="img" aria-labelledby="h-editor-preview editor-pv-status"></div>
+            <ul id="editor-pv-removed" class="editor-pv-removed" aria-label="Entfernt" data-i18n-aria="editor_pv_removed"></ul>
+          </section>
+        </div>
         <div class="btn-row">
           <button type="button" id="editor-check" class="btn" data-i18n="editor_check">Syntax prüfen</button>
           <button type="button" id="editor-format" class="btn" data-i18n="editor_format">Formatieren</button>

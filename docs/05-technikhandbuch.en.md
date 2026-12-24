@@ -684,6 +684,7 @@ Important requests (v0):
 | POST      | `/api/documents/{uuid}/darstellung[/vorschau]`                   | change order, colours, tasks in matrix cells (save or preview)                |
 | POST      | `/api/documents/{uuid}/gvpl[/vorschau]`                          | edit the allocation of responsibilities (new draft or preview), editor and up |
 | POST      | `/api/check`, `/api/format`                                      | check or format a file, saves nothing                                         |
+| POST      | `/api/preview`                                                   | editor preview (SVG, findings, changes), saves nothing (below)                |
 | POST      | `/api/import/pdf/{uuid}/analyse`, `…/save`                       | read out a PDF and save the confirmed version                                 |
 | GET/POST  | `/api/create/vorlagen`, `/check`, `/save`                        | assistant                                                                     |
 | GET/PATCH | `/api/settings`                                                  | settings (`PATCH` admin only, `?dry_run=1` counts deletions)                  |
@@ -701,6 +702,13 @@ curl -sS $A -F "files=@orgchart.json" $B/api/documents
 curl -sS $A "$B/api/documents/<uuid>/pdf?paper=A3&layout=tree" -o orgchart.pdf
 curl -sS $A "$B/api/v1/documents/<uuid>/report"
 ```
+
+**Editor preview:** `POST /api/preview` takes the same body as `/api/check`
+(`{filename, content}`, size limit `ORGT_MAX_UPLOAD_MB`) and optionally `layout`, `scheme` and
+`compare` (UUID of a stored version). Response `{ok, svg, layout, unit_count, finding_count,
+by_severity, changes}`; `changes` holds `by_kind` and the names of removed units when `compare`
+is set. Syntax errors come as `{ok: false, errors}` as with `/api/check`. Role editor; saves
+nothing. `matrix` without a matrix block falls back to `tree`.
 
 **Watermark in the PDF:** Without `wasserzeichen`, drafts and versions in review get “ENTWURF”,
 released versions none. `wasserzeichen=` (empty) turns it off, a text sets your own (one line,

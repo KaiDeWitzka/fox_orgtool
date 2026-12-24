@@ -391,6 +391,20 @@ it again; switching areas does not discard your changes.
 - **Format:** indents JSON cleanly or orders TTL. Comments in TTL are lost in the process.
 - **Load as org chart:** saves the content as a new version and shows it in the map.
 
+### Preview
+
+Next to the text field (below it on narrow screens) the **Preview** shows how the org chart will
+look once loaded. It refreshes about a second after you stop typing; nothing is saved.
+
+- **Layout and colour scheme** are chosen above the preview; they start with the map's values.
+- **Mark changes:** new units get a green outline, moved ones a yellow dashed one, renamed or
+  otherwise changed ones a blue one, as in the version comparison. Removed units are listed below
+  the preview. The comparison is with the org chart you loaded into the editor.
+- Below the heading you see the number of units, of findings from the report and of changes.
+- **Errors in the file:** the last valid preview stays, greyed out, with the line of the error
+  above it. As soon as the file is valid again, the preview is up to date.
+- **Large files** (over 500 KB) are refreshed with **Refresh preview**, so typing stays smooth.
+
 ## 15. Pseudonymising
 
 ![The Pseudonymize area with the rule in force and the three steps choose org chart, view version and export](screenshots/pseudonym.en.png)

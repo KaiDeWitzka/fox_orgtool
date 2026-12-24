@@ -1019,6 +1019,54 @@ async def format_document(request: Request) -> dict[str, Any]:
     return editor.format_content(filename, raw)
 
 
+PREVIEW_PARAMS = ("layout", "scheme", "compare")
+
+
+@router.post("/preview")
+async def preview_document(request: Request) -> dict[str, Any]:
+    """D-123: Vorschau fuer den Editor - SVG wie auf der Karte, Befunde und optional die Aenderungen
+    gegenueber einem gespeicherten Stand. Body {filename, content, layout?, scheme?, compare?}.
+    Speichert nichts. Syntaxfehler kommen wie bei /check als {ok: false, errors} (kein 4xx)."""
+    require_role(request, "editor")
+    filename, raw = await _editor_payload(request)
+    body = await request.json()  # schon von _editor_payload geprueft
+    opts = {k: body.get(k) or "" for k in PREVIEW_PARAMS}
+    if not all(isinstance(v, str) for v in opts.values()):
+        raise HTTPException(status_code=400, detail="layout, scheme und compare muessen Text sein")
+    layout, scheme = opts["layout"] or "tree", opts["scheme"] or "aus"
+    if layout not in LAYOUTS:
+        raise HTTPException(status_code=400, detail=f"unbekanntes Layout '{layout}' (erlaubt: {sorted(LAYOUTS)})")
+    if scheme not in SCHEMES:
+        raise HTTPException(status_code=400, detail=f"unbekanntes Farbschema '{scheme}' (erlaubt: {sorted(SCHEMES)})")
+    checked = editor.check_content(filename, raw)
+    if not checked["ok"]:
+        return {"ok": False, "errors": checked["errors"]}
+    doc = parse_document(filename, raw)
+    if layout == "matrix" and doc.matrix is None:
+        layout = "tree"  # Vorschau faellt zurueck statt zu scheitern
+    marks = None
+    changes: dict[str, Any] | None = None
+    if opts["compare"]:
+        _row_a, doc_a = _load_doc(request, opts["compare"])  # 404 bei fremdem/fehlendem Stand
+        diff = compare_documents(doc_a, doc)
+        marks = {i: kind for kind, ids in diff["marks"].items() for i in ids}
+        changes = {
+            "by_kind": diff["by_kind"],
+            "entfernt": [c["name"] for c in diff["changes"] if c["kind"] == "entfernt"],
+        }
+    report = build_report(doc).as_dict()
+    svg = render_svg(doc, make_layout(doc, layout), scheme=scheme, marks=marks)
+    return {
+        "ok": True,
+        "svg": svg,
+        "layout": layout,
+        "unit_count": report["unit_count"],
+        "finding_count": report["finding_count"],
+        "by_severity": report["by_severity"],
+        "changes": changes,
+    }
+
+
 @router.get("/documents/{uuid}")
 def get_document(request: Request, uuid: str) -> dict[str, Any]:
     row, doc = _load_doc(request, uuid)

@@ -4581,6 +4581,116 @@
     $("#editor-load").addEventListener("click", () => {
       loadEditorAsDoc().catch((e) => setEditorStatus(String((e && e.message) || e), true));
     });
+    wireEditorPreview();
+  }
+
+  // --- D-123: Vorschau im Editor ----------------------------------------------------
+  // Automatisch nach einer Sekunde Tipp-Pause; ab PREVIEW_AUTO_MAX nur per Knopf. Bei Fehlern
+  // bleibt die letzte gueltige Vorschau ausgegraut stehen. Aenderungen gegenueber dem in den
+  // Editor geladenen Stand werden markiert (Versionsvergleich, D-14).
+  const PREVIEW_DELAY_MS = 1000;
+  const PREVIEW_AUTO_MAX = 500 * 1024;
+  const PREVIEW_LAYOUTS = ["tree", "indented", "sunburst", "radial", "treemap"];
+  let previewTimer = null;
+  let previewSeq = 0;
+
+  function wireEditorPreview() {
+    const lay = $("#editor-pv-layout");
+    const sch = $("#editor-pv-scheme");
+    for (const o of $("#layout-select").options) {
+      if (PREVIEW_LAYOUTS.includes(o.value)) lay.appendChild(o.cloneNode(true));
+    }
+    for (const o of $("#scheme-select").options) sch.appendChild(o.cloneNode(true));
+    const run = () => runEditorPreview().catch((e) => setPreviewStatus(String((e && e.message) || e), true));
+    $("#editor").addEventListener("input", schedulePreview);
+    for (const id of ["#editor-pv-layout", "#editor-pv-scheme", "#editor-pv-diff"]) $(id).addEventListener("change", run);
+    $("#editor-pv-refresh").addEventListener("click", run);
+  }
+
+  function previewTooBig() {
+    return new TextEncoder().encode($("#editor").value).length > PREVIEW_AUTO_MAX;
+  }
+
+  function schedulePreview() {
+    window.clearTimeout(previewTimer);
+    if (previewTooBig()) {
+      $("#editor-pv-svg").classList.add("stale");
+      setPreviewStatus(t("editor_pv_manual"));
+      return;
+    }
+    previewTimer = window.setTimeout(() => {
+      runEditorPreview().catch((e) => setPreviewStatus(String((e && e.message) || e), true));
+    }, PREVIEW_DELAY_MS);
+  }
+
+  function setPreviewStatus(msg, isErr) {
+    const s = $("#editor-pv-status");
+    s.className = isErr ? "status err" : "status";
+    s.textContent = msg;
+  }
+
+  function previewDefaults() {
+    const lay = $("#editor-pv-layout");
+    lay.value = PREVIEW_LAYOUTS.includes(state.layout) ? state.layout : "tree";
+    $("#editor-pv-scheme").value = state.scheme || "aus";
+  }
+
+  async function runEditorPreview() {
+    window.clearTimeout(previewTimer);
+    const seq = ++previewSeq;
+    const box = $("#editor-pv-svg");
+    if (!$("#editor").value.trim()) {
+      box.replaceChildren();
+      $("#editor-pv-removed").replaceChildren();
+      setPreviewStatus("");
+      return;
+    }
+    setPreviewStatus("…");
+    const compare = $("#editor-pv-diff").checked && state.editorDoc ? state.editorDoc : "";
+    const res = await apiJson("/api/preview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...editorPayload(), layout: $("#editor-pv-layout").value, scheme: $("#editor-pv-scheme").value, compare }),
+    });
+    if (seq !== previewSeq) return; // eine neuere Anfrage ist unterwegs
+    if (!res.ok) {
+      box.classList.add("stale");
+      const e = (res.errors || [])[0] || { line: 0, message: "" };
+      setPreviewStatus(e.line ? t("editor_pv_stale_line").replace("{line}", String(e.line)).replace("{msg}", e.message) : t("editor_pv_stale").replace("{msg}", e.message), true);
+      return;
+    }
+    // DOMParser statt innerHTML (CodeQL js/xss-through-dom): SVG wird inert geparst
+    const parsed = new DOMParser().parseFromString(String(res.svg).trim(), "image/svg+xml");
+    const svg = document.importNode(parsed.documentElement, true);
+    svg.setAttribute("data-theme", document.documentElement.getAttribute("data-theme") || "auto");
+    svg.setAttribute("aria-hidden", "true"); // Inhalt steht als Text in Status und Liste
+    box.replaceChildren(svg);
+    box.classList.remove("stale");
+    renderPreviewChanges(res);
+  }
+
+  function renderPreviewChanges(res) {
+    const parts = [t("editor_pv_units").replace("{units}", String(res.unit_count)), t("editor_pv_findings").replace("{count}", String(res.finding_count))];
+    const removed = $("#editor-pv-removed");
+    removed.replaceChildren();
+    if (res.changes) {
+      const k = res.changes.by_kind || {};
+      const changed = (k.umbenannt || 0) + (k.typ_geaendert || 0) + (k.posten_geaendert || 0);
+      parts.push(
+        t("editor_pv_changes")
+          .replace("{neu}", String(k.neu || 0))
+          .replace("{verschoben}", String(k.verschoben || 0))
+          .replace("{geaendert}", String(changed))
+          .replace("{entfernt}", String(k.entfernt || 0)),
+      );
+      for (const name of res.changes.entfernt || []) {
+        const li = document.createElement("li");
+        li.className = "chip mark-entfernt";
+        li.textContent = t("editor_pv_removed_item").replace("{name}", name);
+        removed.appendChild(li);
+      }
+    }
+    setPreviewStatus(parts.join(" · "));
   }
 
   // Beim Tabwechsel nur nachladen, wenn ein anderes Organigramm aktuell ist - sonst gingen
@@ -4603,6 +4713,8 @@
     $("#editor").value = await resp.text();
     const d = state.docs.find((x) => x.uuid === uuid);
     setEditorStatus(t("editor_loaded").replace("{filename}", d ? d.filename : uuid).replace("{format}", d ? d.format : ""));
+    previewDefaults();
+    if (!previewTooBig()) runEditorPreview().catch(() => {});
   }
 
   async function editDoc(uuid) {
@@ -4667,6 +4779,7 @@
     renderEditorErrors(res.errors);
     if (res.ok) {
       $("#editor").value = res.content;
+      schedulePreview();
       setEditorStatus(t("editor_ok").replace("{format}", res.format).replace("{units}", String(res.unit_count || 0)).replace("{posts}", String(res.position_count || 0)));
     } else {
       setEditorStatus(t("editor_err").replace("{count}", String((res.errors || []).length)), true);

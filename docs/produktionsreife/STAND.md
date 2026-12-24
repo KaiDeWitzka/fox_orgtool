@@ -1,14 +1,14 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-24, `main` `1b6289b`. Letztes Release **v1.3.1** (`b007e16`, W73; davor v1.3.0 mit W51–W72; Tag, Release mit SBOM CycloneDX/SPDX und
+Stand: 2026-12-24, `main` `f4a9466`. Letztes Release **v1.4.0** (`f4a9466`, W74–W75; davor v1.3.1 mit W73; Tag, Release mit SBOM CycloneDX/SPDX und
 Trivy-Bericht; Versionierung nach SemVer, D-92). Image-Digest und Runtipi-Store `foxhole` trägt der
 Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidungen:
-`docs/entscheidungen.md` (bis D-121, dazu D-122 der laufenden Welle).
+`docs/entscheidungen.md` (bis D-122, dazu D-123 der laufenden Welle).
 
 ## Laufende Welle
 
-- **W75 Zurück in den Einzelbetrieb (D-122)**, Draft-PR #163: `mandant zurueckholen`,
-  Technikhandbuch zu Rückweg und Sicherung.
+- **W76 Vorschau im Editor (D-123)**, Draft-PR: Vorschau neben dem Textfeld mit markierten
+  Änderungen, `POST /api/preview`.
 
 ## Offen
 
@@ -77,5 +77,6 @@ Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidun
 | W71   | Eigene Organisation mit eigenen Ebenen (D-118)                  | erledigt, #157                                      | `tests/test_eigene_ebenen.py`, UI-DOM                              |
 | W72   | Organisationsart im Assistenten, Einleitung, Passwörter (D-119) | erledigt, #158                                      | `tests/test_orgart_dokument.py`, UI-DOM                            |
 | W73   | Anmeldesperre nur nach falschen Zugangsdaten (D-120)            | erledigt, #160, Release v1.3.1 (#161)               | `tests/test_login.py`                                              |
-| W74   | Wasserzeichen im PDF (D-121)                                    | erledigt, #162                                      | `tests/test_wasserzeichen.py`, UI-DOM                              |
-| W75   | Zurück in den Einzelbetrieb, Sicherung ausführlicher (D-122)    | Draft-PR #163                                       | `tests/test_mandant_zurueckholen.py`                               |
+| W74   | Wasserzeichen im PDF (D-121)                                    | erledigt, #162, Release v1.4.0 (#164)               | `tests/test_wasserzeichen.py`, UI-DOM                              |
+| W75   | Zurück in den Einzelbetrieb, Sicherung ausführlicher (D-122)    | erledigt, #163, Release v1.4.0 (#164)               | `tests/test_mandant_zurueckholen.py`                               |
+| W76   | Vorschau im Editor (D-123)                                      | Draft-PR                                            | `tests/test_editor_vorschau.py`, UI-DOM                            |
