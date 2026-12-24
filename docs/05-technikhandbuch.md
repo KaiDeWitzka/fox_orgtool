@@ -329,9 +329,38 @@ und der Datei in `user-config`.
 `docker exec` und `docker compose exec` läuft kein Entrypoint, dort gehört `python -m app` dazu.
 
 Jeder Mandant braucht einen Namen im DNS, der auf den Rechner zeigt; aufgerufen über einen Namen
-ohne Mandanten oder über die IP-Adresse antwortet das orgtool mit 404. **Rückweg:** Container
-stoppen, die vorige Version auschecken, den Datenordner aus der Sicherung zurückspielen,
-`ORGT_MANDANTEN_MODUS` entfernen und neu bauen.
+ohne Mandanten oder über die IP-Adresse antwortet das orgtool mit 404.
+
+### Zurück in den Einzelbetrieb
+
+`mandant uebernehmen` verschiebt die Daten nach `mandanten/<kennung>/`. Stellt man nur
+`ORGT_MANDANTEN_MODUS` zurück, startet das orgtool deshalb **leer**: Der Einzelbetrieb liest nur
+das Datenverzeichnis selbst, die Mandanten liegen unangetastet, aber unsichtbar daneben. Den
+gewünschten Mandanten holt `mandant zurueckholen` zurück; alle Stände, auch die aus dem
+Mandantenbetrieb, Benutzer und Einstellungen bleiben erhalten.
+
+```bash
+docker compose stop orgtool
+sudo tar -czpf ~/orgtool-vor-einzelbetrieb.tar.gz data   # Sicherung, Rechte bleiben erhalten
+docker compose run --rm --no-deps -u 10002:10002 orgtool \
+  mandant zurueckholen amt-a --bestaetigen amt-a
+# ORGT_MANDANTEN_MODUS in .env auf einzeln setzen oder die Zeile entfernen
+docker compose up -d orgtool
+```
+
+**Runtipi:** App in Runtipi stoppen, dann `docker run` wie beim Umstellen mit
+`mandant zurueckholen <kennung> --bestaetigen <kennung>`. In der Datei unter `user-config`
+`ORGT_MANDANTEN_MODUS` und die Router-Labels der Mandanten entfernen, App starten.
+
+- Liegen im Datenverzeichnis schon Daten aus einem neuen Einzelbetrieb (`orgtool.db`,
+  `users.json`, …), bricht der Befehl ab und ändert nichts. Diese Daten erst sichern und
+  wegräumen.
+- Ein Nutzungsprotokoll von vor der Umstellung bleibt als `protokoll-bis-<zeitpunkt>/` erhalten;
+  das Protokoll des Mandanten wird zu `protokoll/`. Die Hash-Ketten bleiben getrennt und prüfbar.
+- Weitere Mandanten bleiben unter `mandanten/` und im Register, sind im Einzelbetrieb aber nicht
+  erreichbar; der Befehl nennt sie. Vorher sichern (`mandant sicherung`) oder später wieder in den
+  Mandantenbetrieb wechseln.
+- Der Befehl läuft in beiden Modi und landet im Betreiberprotokoll.
 
 ### Protokolle
 
@@ -544,13 +573,39 @@ Test (`tests/test_no_real_data.py`) und gitleaks prüfen das in der CI.
 ## 6. Sicherung und Wiederherstellung
 
 - **Sichern:** das ganze Datenverzeichnis. Die Datenbank läuft im WAL-Modus; im laufenden Betrieb
-  konsistent mit `sqlite3 /data/orgtool.db ".backup /sicherung/orgtool.db"` sichern und
+  konsistent mit `sudo sqlite3 data/orgtool.db ".backup /sicherung/orgtool.db"` sichern und
   `uploads/`, `pseudonym/`, `branding/` und `users.json` mitkopieren. Alternativ den Container
   kurz stoppen und das Verzeichnis kopieren.
 - **Wiederherstellen:** Container stoppen, Verzeichnis zurückspielen, Rechte für UID 10002
   setzen, Container starten.
+- `sqlite3` ist nicht im Image; der `.backup`-Befehl läuft auf dem Rechner (Paket `sqlite3`) und
+  braucht dort root, weil die Dateien nur UID 10002 gehören (Verzeichnisse `0700`, Dateien
+  `0600`). Am einfachsten und immer konsistent ist die Sicherung bei gestoppter App:
+
+  ```bash
+  # Compose (im Ordner mit docker-compose.yml)
+  docker compose stop orgtool
+  sudo tar -czpf ~/orgtool-$(date +%F).tar.gz data
+  docker compose start orgtool
+  # Zurückspielen
+  docker compose stop orgtool
+  sudo rm -rf data && sudo tar -xzpf ~/orgtool-<datum>.tar.gz
+  docker compose start orgtool
+  ```
+
+  **Runtipi:** App in Runtipi stoppen, dann mit dem Datenordner der App
+  (`runtipi/app-data/<store>/fox_orgtool/data`) genauso `sudo tar -C <ordner>/.. -czpf … data`,
+  App starten. Wer die Sicherung von Runtipi nutzt, öffnet das Archiv einmal und prüft, ob
+  `orgtool.db` darin ist: Die Dateien sind nur für UID 10002 lesbar.
+
+- `-p` erhält Eigentümer und Rechte. Ohne `-p` (oder nach dem Kopieren mit anderen Werkzeugen)
+  vor dem Start `sudo chown -R 10002:10002 data` und `sudo chmod -R u=rwX,go= data`.
 - Die Sicherung enthält Personendaten und Passwort-Hashes; sie gehört an einen entsprechend
-  geschützten Ort.
+  geschützten Ort, verschlüsselt, wenn sie den Rechner verlässt (etwa `gpg --symmetric` oder ein
+  verschlüsseltes Sicherungsziel; BSI-Grundschutz CON.3, DSGVO Art. 32).
+- **Wiederherstellung üben:** Eine Sicherung gilt erst als brauchbar, wenn sie sich zurückspielen
+  lässt. Mindestens nach jeder Umstellung und sonst regelmäßig (etwa vierteljährlich) auf einer
+  Testinstanz zurückspielen und anmelden.
 - **Mehrere Behörden:** je Mandant `python -m app mandant sicherung <kennung> --ziel <datei.tar.gz>`
   im laufenden Betrieb. Das Archiv (`0600`) enthält `manifest.json` mit Kennung, Zeitpunkt und
   SHA-256 je Datei. Zurückspielen nur in denselben, gesperrten Mandanten:
@@ -761,6 +816,7 @@ python -m app mandant sperren amt-a                           # Adresse antworte
 python -m app mandant entsperren amt-a
 python -m app mandant loeschen amt-a --bestaetigen amt-a      # nur gesperrt; alle Daten weg
 python -m app mandant uebernehmen amt-a --host amt-a.example.org  # Daten aus dem Modus einzeln
+python -m app mandant zurueckholen amt-a --bestaetigen amt-a  # zurück in den Modus einzeln
 python -m app mandant protokoll [--pruefen]                   # Betreiberprotokoll
 python -m app mandant limits amt-a --speicher-mb 500 --anfragen-pro-minute 600  # Obergrenzen
 python -m app mandant limits --standard --max-dokumente 50    # Standard für alle Mandanten
