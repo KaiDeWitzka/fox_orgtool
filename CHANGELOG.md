@@ -7,6 +7,10 @@
 - Vorschau im Editor (W76, D-123): Neben dem Textfeld zeigt der Editor, wie das Organigramm nach dem Laden aussieht, mit wählbarem Layout und Farbschema. Sie erneuert sich eine Sekunde nach dem Tippen (über 500 KB per Knopf), markiert Änderungen gegenüber dem geladenen Stand wie der Versionsvergleich, listet entfernte Einheiten und nennt die Zahl der Befunde. Bei Syntaxfehlern bleibt die letzte gültige Vorschau ausgegraut stehen. Neuer Endpunkt `POST /api/preview` (speichert nichts, Rolle Bearbeiten)
 - Tests: `tests/test_editor_vorschau.py`, UI-Prüfungen „Vorschau: …“ in `tests/ui_dom_check.mjs`
 
+### Doku: Barrierefreiheit (D-124)
+
+- Neu: `docs/12-barrierefreiheit.md` + `.en.md` – rechtlicher Rahmen (BITV 2.0 → EN 301 549 V3.2.1 → WCAG 2.1 AA; Ausblick EN 301 549 V4.1.1 / WCAG 2.2, online geprüft 2026-12-24), Umsetzungsstand mit Test-Nachweisen (UI-DOM/ARIA, test_colors, PDF/UA) und offene Punkte (Screenreader-Test, BITV-Erklärung/Feedback)
+
 ## [1.4.0] — 2026-12-23
 
 ### Neu
