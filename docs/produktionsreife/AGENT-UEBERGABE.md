@@ -36,7 +36,8 @@
 3. Commit (einzeln stagen, nie `git add -A`), push, Draft-PR; PR-URL an Kai melden, CI beobachten,
    Fehler fixen.
 4. Review-Runde bei verhaltensändernden Wellen: `docs/produktionsreife/review.md` (siehe UEBERGABE 9.6).
-5. Release nur auf Anweisung von Kai: Bump-PR → Kai merged → Tag `v<version>` → Release-Assets
+5. Release nur auf Anweisung von Kai: Rückweg prüfen (`pruefliste-review.md` Abschnitt 4) →
+   Bump-PR → Kai merged → Tag `v<version>` → Release-Assets
    (SBOM, Trivy-Report) + Image-Digest verifizieren → Runtipi-Store nachziehen.
 6. Wellen starten erst nach Go von Kai.
 
