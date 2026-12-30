@@ -1258,3 +1258,10 @@ Programmorganisation von Kai (Schichten × Streams, Programmbüro seitlich).
 
 - **Verhalten:** eigenes Dokument je Repo (`docs/12-barrierefreiheit.md`/`.en.md` hier, `docs/08-barrierefreiheit.*` in fox_netmap); Rechtsstand online geprüft (BITV 2.0 → EN 301 549 V3.2.1 → WCAG 2.1 AA verbindlich; EN 301 549 V4.1.1 mit WCAG 2.2 ab Sep 2026, Amtsblatt expected Dez 2026)
 - **Umsetzungsstand orgtool:** ARIA/Keyboard (UI-DOM), Kontrast test_colors.py (D-27), PDF/UA-Remediation test_pdfa/test_pdfua; offen: Screenreader-Test, BITV-Erklärung/Feedback-Mechanismus
+
+## D-125: W77 — Monatliche Dependabot-PRs für GitHub Actions (2026-12-30, Kai: Rollout von fox_logi#9)
+
+- **Anlass:** Die Technikhandbücher nannten Dependabot, die Konfiguration fehlte jedoch. Die Workflows nutzen bereits aktuelle, per SHA gepinnte Actions; gesucht war nur der automatische Updatevorschlag aus fox_logi#9.
+- **Entscheidung:** `.github/dependabot.yml` mit ausschließlich `github-actions`, Verzeichnis `/`, monatlichem Zeitplan und einer Gruppe `github-actions` für alle Actions. Commit-Präfix `ci`; kein Automerge, Kai prüft und merged. `tests/test_docs.py::test_dependabot_actions_monatlich_gruppiert` verhindert ein erneutes Fehlen der Konfiguration.
+- **Bewusst nicht:** keine Änderung an App-Abhängigkeiten, Docker-Basisimages, Workflows, Versionen oder Releases; kein zusätzlicher Updatebot.
+- **Tests:** Regressionstest zuerst rot (Datei fehlte), danach grün; YAML-Syntaxprüfung und `bash scripts/gate.sh`; CI inklusive gitleaks, CodeQL, Trivy und SBOM wird nach dem Push beobachtet.

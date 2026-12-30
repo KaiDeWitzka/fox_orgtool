@@ -18,6 +18,7 @@ interaktive, barrierefreie SVG-Karte in der Web-UI, als SVG-Datei und als PDF
 - **Datenschutz/Grundschutz:** Daten bleiben lokal im Daten-Volume, gehärtetes
   Docker-Image (non-root UID 10002, read-only Root-FS, keine Capabilities), optionale
   HTTP-Basic-Auth, Security-Header, Trivy/Gitleaks/CodeQL in der CI, SBOM je Release.
+- **Lieferkette:** GitHub Actions sind per Commit-SHA gepinnt; Dependabot schlägt Updates monatlich in einem gemeinsamen PR vor.
 
 ## Schnellstart
 

@@ -16,6 +16,7 @@ including an upload history and a REST API for other systems.
 - **Privacy/security:** data stays local in the data volume, hardened Docker image
   (non-root UID 10002, read-only root FS, no capabilities), optional HTTP basic auth,
   security headers, Trivy/Gitleaks/CodeQL in CI, SBOM with every release.
+- **Supply chain:** GitHub Actions are pinned by commit SHA; Dependabot proposes updates monthly in a single grouped PR.
 
 ## Quick start
 

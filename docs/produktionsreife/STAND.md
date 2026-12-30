@@ -1,17 +1,20 @@
 # Kampagnenstand fox_orgtool
 
-Stand: 2026-12-24, `main` `f4a9466`. Letztes Release **v1.4.0** (`f4a9466`, W74–W75; davor v1.3.1 mit W73; Tag, Release mit SBOM CycloneDX/SPDX und
-Trivy-Bericht; Versionierung nach SemVer, D-92). Image-Digest und Runtipi-Store `foxhole` trägt der
-Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidungen:
-`docs/entscheidungen.md` (bis D-122, dazu D-123 der laufenden Welle).
+Stand: 2026-12-30, `main` `f253fe1`. Letztes Release **v1.5.0** (#167, W76/D-123 und D-124), danach
+Doku-Sync #168. Tag und Release mit SBOM CycloneDX/SPDX und Trivy-Bericht; Versionierung nach SemVer
+(D-92). Image-Digest und Runtipi-Store `foxhole` trägt der Maintainer nach. Ältere Wellen und Notizen:
+[ARCHIV.md](ARCHIV.md); Entscheidungen: `docs/entscheidungen.md` (bis D-124, dazu D-125 der laufenden Welle).
 
 ## Laufende Welle
 
-- **W76 Vorschau im Editor (D-123)**, Draft-PR: Vorschau neben dem Textfeld mit markierten
-  Änderungen, `POST /api/preview`.
+- **W77 Dependabot für GitHub Actions (D-125)**, Draft-PR in Vorbereitung: monatlich ein
+  gemeinsamer PR für Action-Updates; bestehende SHA-Pins und Workflows bleiben unverändert.
+  Regressionstest `tests/test_docs.py::test_dependabot_actions_monatlich_gruppiert`, CI-Beobachtung nach Push.
 
 ## Offen
 
+- **Checkliste:** `docs/produktionsreife/checkliste.html` ist nicht vorhanden; bei diesem
+  mechanischen CI-Rollout werden STAND und ARCHIV gepflegt.
 - **Pillow-Update:** Sobald Pillow CVE-2026-137940 behebt, Lockfile aktualisieren und die Ausnahme
   `--ignore-vuln` in `scripts/gate.sh` entfernen (D-109).
 - **Pseudonymisierung mit Fantasie-Daten (D-46):** Fantasie-Fassung des öffentlichen
@@ -25,7 +28,9 @@ Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidun
    Den Tag nur als Tag anlegen, nicht über „Release erstellen“ im GitHub-UI: `release.yml` legt
    das Release selbst an und bricht ab, wenn es schon existiert (so bei v1.1.4; behoben durch
    Löschen des UI-Releases und erneutes Ausführen des Jobs). Workflow bleibt so (Kai, 2026-12-14).
-2. Vor jedem Merge: CHANGELOG `[Unreleased]`, Handbücher de/en, Entscheidungen, diese Datei.
+2. Vor jedem Merge: CHANGELOG `[Unreleased]`, Handbücher de/en, README de/en, Entscheidungen,
+   diese Datei und ARCHIV.
+3. CIs aller Rollout-PRs beobachten und Fehler nachbessern; die nächste Welle startet erst nach Kai-Go.
 
 ## Wellen-Log (ab W28; W0–W27 im Archiv)
 
@@ -79,7 +84,8 @@ Maintainer nach. Ältere Wellen und Notizen: [ARCHIV.md](ARCHIV.md); Entscheidun
 | W73   | Anmeldesperre nur nach falschen Zugangsdaten (D-120)            | erledigt, #160, Release v1.3.1 (#161)               | `tests/test_login.py`                                              |
 | W74   | Wasserzeichen im PDF (D-121)                                    | erledigt, #162, Release v1.4.0 (#164)               | `tests/test_wasserzeichen.py`, UI-DOM                              |
 | W75   | Zurück in den Einzelbetrieb, Sicherung ausführlicher (D-122)    | erledigt, #163, Release v1.4.0 (#164)               | `tests/test_mandant_zurueckholen.py`                               |
-| W76   | Vorschau im Editor (D-123)                                      | Draft-PR                                            | `tests/test_editor_vorschau.py`, UI-DOM                            |
+| W76   | Vorschau im Editor (D-123)                                      | erledigt, #167, v1.5.0                              | `tests/test_editor_vorschau.py`, UI-DOM                            |
+| W77   | Dependabot für GitHub Actions (D-125)                           | Draft-PR in Vorbereitung                            | `tests/test_docs.py`, Gate, CI                                     |
 | W74   | Wasserzeichen im PDF (D-121)                                    | erledigt, #162                                      | `tests/test_wasserzeichen.py`, UI-DOM                              |
 | W75   | Zurück in den Einzelbetrieb, Sicherung ausführlicher (D-122)    | Draft-PR #163                                       | `tests/test_mandant_zurueckholen.py`                               |
 | Doku  | Barrierefreiheits-Dokument 12-barrierefreiheit de/en (D-124)    | erledigt                                            | tests/test_docs.py                                                 |

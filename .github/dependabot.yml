@@ -1,0 +1,13 @@
+# Schlägt neue Versionen der GitHub-Actions als PR vor. Kai prüft und merged.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    # Ein gemeinsamer PR statt einer je Action.
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
