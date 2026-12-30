@@ -1,5 +1,11 @@
 # Archiv abgeschlossener Wellen
 
+## W77 — Dependabot für GitHub Actions (2026-12-30, Draft-PR)
+
+- `.github/dependabot.yml` ergänzt: monatlich ein gemeinsamer PR für alle GitHub Actions, Commit-Präfix `ci`, kein Automerge. Bestehende SHA-Pins und Workflows bleiben unverändert.
+- Regressionstest `tests/test_docs.py::test_dependabot_actions_monatlich_gruppiert` zuerst rot (Konfiguration fehlte), danach grün; YAML-Syntaxprüfung und `bash scripts/gate.sh`.
+- Doku: CHANGELOG, README de/en, Technikhandbuch de/en, D-125 und STAND. CI wird nach dem Push beobachtet; Kai merged im UI.
+
 ## W0 — Fundament (2026-11-28)
 
 - uv/pyproject + `uv.lock` (fastapi, uvicorn, pydantic-settings, python-multipart,

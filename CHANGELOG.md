@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Geändert
+
+- CI (W77, D-125): Dependabot schlägt neue Versionen der GitHub Actions monatlich in einem gemeinsamen PR vor. Bestehende SHA-Pins bleiben erhalten; Kai prüft und merged.
+
 ## [1.5.0] — 2026-12-24
 
 ### Neu

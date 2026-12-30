@@ -627,8 +627,9 @@ Test (`tests/test_no_real_data.py`) und gitleaks prüfen das in der CI.
   Nach dem ersten Update von dort kann ein Browser noch die alte Seite zeigen; die Oberfläche
   meldet das und bittet um Neuladen mit Strg+F5 (Mac: Cmd+Umschalt+R). Den Beschäftigten das beim
   Update ankündigen.
-- **Sicherheitsupdates:** Basis-Images sind per Digest gepinnt; Dependabot und ein wöchentlicher
-  Trivy-Nachscan (`image-scan.yml`) melden neue Lücken.
+- **Sicherheitsupdates:** Basis-Images sind per Digest gepinnt. Dependabot schlägt neue Versionen
+  der GitHub Actions monatlich in einem gemeinsamen PR vor; Kai prüft und merged. Ein wöchentlicher
+  Trivy-Nachscan (`image-scan.yml`) meldet neue Lücken.
 
 ## 8. Überwachung und Fehlersuche
 

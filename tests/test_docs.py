@@ -13,6 +13,14 @@ def test_changelog_has_unreleased() -> None:
     assert "## [Unreleased]" in text
 
 
+def test_dependabot_actions_monatlich_gruppiert() -> None:
+    text = (REPO / ".github/dependabot.yml").read_text(encoding="utf-8")
+    assert "  - package-ecosystem: github-actions\n" in text
+    assert "      interval: monthly\n" in text
+    assert '      github-actions:\n        patterns: ["*"]\n' in text
+    assert "      prefix: ci\n" in text
+
+
 def test_readme_version_matches_app() -> None:
     for name in ("README.md", "README.en.md"):
         text = (REPO / name).read_text(encoding="utf-8")

@@ -614,8 +614,9 @@ test (`tests/test_no_real_data.py`) and gitleaks check this in CI.
   checks back after an update. Versions up to 1.2.4 sent the pages without this header. After the
   first update from there a browser may still show the old page; the interface says so and asks
   for a reload with Ctrl+F5 (Mac: Cmd+Shift+R). Announce this to staff with the update.
-- **Security updates:** base images are pinned by digest; Dependabot and a weekly Trivy rescan
-  (`image-scan.yml`) report new vulnerabilities.
+- **Security updates:** base images are pinned by digest. Dependabot proposes new GitHub Actions
+  versions monthly in a single grouped PR; Kai reviews and merges. A weekly Trivy rescan
+  (`image-scan.yml`) reports new vulnerabilities.
 
 ## 8. Monitoring and troubleshooting
 
